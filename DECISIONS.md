@@ -3334,3 +3334,8 @@ Both LAN hosts' `/api/nowplaying` now emit one entry per song from the live queu
 carrying its request's requester/paid/approved_at. No `customer.html` change. The admin/bartender
 Up Next lists (six pages) are still per request — unchanged, still a known issue. Compile-verified
 only.
+
+**Device test results, 2026-10-12:** user confirmed the per-song LAN customer Up Next fix on both
+hosts (iOS and Android, customer page over LAN), reported the bartender page tested as well, and
+confirmed the map tiles work with `CARTO_API_KEY` set on Render (live page verified serving the
+key after the redeploy).
