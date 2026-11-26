@@ -3339,3 +3339,52 @@ only.
 hosts (iOS and Android, customer page over LAN), reported the bartender page tested as well, and
 confirmed the map tiles work with `CARTO_API_KEY` set on Render (live page verified serving the
 key after the redeploy).
+
+---
+
+## 2026-11-26 — Android: "Temporarily Unavailable" ↔ "App is pinned" loop on Spotify outage recovery (diagnosed, not fixed)
+
+**User report** (Android host, Internet transport, Local + Remote mode, playing, bartender paired):
+"was looking for the end session button on the remote admin page over render but I did not find
+it ... when I got back to the host machine, it says Temporarily Unavailable, Staff - I entered the
+pin; got to the public screen, got a warning about App is Pinned, and the screen got back to
+Temporarily Unavailable; this happened several times in a loop. Finally it started playing."
+
+**End Session on render:** not a regression — removed on purpose 2026-08-01 (`9aa44fb`, "remove
+remote Stop/End Session capability entirely"): End Session is kiosk-native admin only, on both
+platforms. Render/LAN admin keep Pause.
+
+**Loop cause (read from code, no device logs):** "Temporarily Unavailable" is
+`SpotifyOutageScreen` (two consecutive Spotify failures). The Staff PIN calls
+`PlaybackCoordinator.reconnectSpotify()`, which wakes Spotify by `startActivity()`-ing the Spotify
+app. In Local + Remote mode the kiosk is Screen Pinned (`startLockTask()`), and Android refuses to
+start another app from a pinned task — that refusal is the "App is pinned" message. Spotify is
+never woken, the retried `play()` fails, and since `reconnectSpotify()` deliberately keeps
+`consecutiveSpotifyFailures` at 2, that one failure re-trips the outage at once. It broke out only
+when a retry happened to reach Spotify on its own. Remote Only mode (no pinning) wouldn't loop.
+What tripped the outage while the user was away is unknown (no logs).
+
+**Open — fix not yet chosen.** Launching Spotify while pinned needs an un-pin around the nudge,
+and that collides with Device Protection (`onStop()` → `lockNow()` locks the device the moment
+Spotify takes the foreground), so it needs a suppression window too; alternatively wake Spotify
+without bringing its UI forward.
+
+**Fixed same day (Android only, compile-verified).** User: "if we could output something onto the
+locked screen, like an error message, like 'try restarting spotify in the background' or similar,
+depending on what caused the locking screen, that would be great.. If we can somehow try to wake
+it, that is also good; but Spotify error; pls restart is also fine (trying to keep the requests,
+as before)". Changes in `PlaybackCoordinator.kt` / `KioskView.kt`:
+- New `SpotifyFailureReason` (`NO_DEVICE`, `UNREACHABLE`, `WRONG_TRACK`, `STUCK_PAUSED`), passed
+  from each of the five `handleSpotifyFailure()` call sites; the reason that trips the outage is
+  kept in `spotifyOutageReason`.
+- `SpotifyOutageScreen` shows the problem and a staff fix under "Please ask staff". It adds a
+  how-to-unpin hint only while the kiosk is actually pinned, adds "Reconnecting didn't fix it." when
+  the outage comes back right after a Staff reconnect (`spotifyOutageAfterReconnect`), and notes
+  that queued requests are kept.
+- `reconnectSpotify()` no longer launches the Spotify app while pinned (`isScreenPinned()`, via
+  `lockTaskModeState`), which removes the "App is pinned" message. It nudges Spotify through the Web
+  API (`getActiveDeviceId()` + `transferPlayback(play=false)`) instead. When not pinned (Remote Only),
+  it launches Spotify as before.
+- Request handling unchanged: only a paid song that actually failed is marked unfulfilled.
+Not done: the reason is not sent to LAN/render admin pages (they still only see the outage flag),
+and iOS has no equivalent screen (no Spotify).

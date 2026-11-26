@@ -155,6 +155,11 @@ track whose id you'll submit, actively playing.
 - [ ] Let it actually play through.
 - [ ] Confirm it's pruned from Up Next **immediately** on kiosk, render customer, and admin — not lagging
       on any one surface (2026-07 regression: kiosk/render-customer used to lag behind admin here).
+- [X] **(regression, 2026-10-11) LAN transport variant**: on WiFi/Hotspot, get a request into Up Next
+      by any method (Stripe-paid, bartender-approved or auto-accepted) and confirm it shows in the
+      **wifi/hotspot customer** page's Up Next badge within one poll (~5s) — not only on the kiosk's
+      own screen. That page used to poll a token-gated endpoint and silently showed an empty Up Next.
+      _Tested 2026-10-11, both hosts: **iOS host ✓** (Android LAN client, Stripe-paid) · **Android host ✓** (hotspot client)._
 - [ ] Confirm it now appears in **Reports/Past Requests** on render admin with the 💳 badge and the
       price actually charged (not today's live price if pricing changed since).
 
@@ -330,6 +335,130 @@ toggle — that's A6's scenario, don't conflate them) — any catalog, actively 
 - [ ] Turn either one back ON — confirm the *next* new request goes back to requiring approval/payment;
       requests already auto-approved during the free window are unaffected retroactively.
 
+### A10. Auto-manage watermarks take over `accepting_requests` with no human tap, propagate everywhere — and the per-requester throttle independently blocks a flooding guest without ever tripping the watermark
+
+Proves two things at once, because they were built together and are easy to conflate: (1) the
+Auto-manage watermark (`auto_manage_requests`/`_max`/`_restart`) genuinely drives the host's own
+`accepting_requests` value with no admin tap involved, and that value still propagates out through
+the exact same single-slot `desired_settings`/echo mechanism as a manual toggle — so every surface
+agrees, with no special-cased path. (2) The per-requester pending-song throttle
+(`MAX_PENDING_SONGS_PER_REQUESTER = 2`) is a *separate* mechanism protecting against a different
+abuse shape (one guest flooding the *review queue*, not overall venue capacity) — it must never
+trip the watermark, and the watermark must never block the flooding guest either.
+
+**Setup**: internet transport (so render is reachable), Local + Remote kiosk mode, Bartender Pay
+mode (so requests sit `pending` for review instead of auto-approving — needed to control exactly
+when something becomes "outstanding"), actively playing. One admin on render, one bartender on a
+LAN admin/bartender page (either platform), one "legit" customer on render `customer.html`, one
+"abuser" customer also on render `customer.html` in a separate browser profile/incognito tab
+(shares the admin/legit-customer's public IP if run from the same machine — that's intentional,
+see the IP-collision step below).
+
+**Part 1 — the watermark:**
+
+> **Unit changed 2026-10-11:** the watermarks count **songs waiting in Up Next**, not requests
+> (a 3-song request counts as 3, and each song stops counting when it starts playing). The steps
+> below use 1-song requests, so their numbers still hold. A checkbox is ticked only once **both**
+> host platforms pass; per-platform status is noted inline.
+
+- [ ] From render admin, switch the "🚫 Requests" card's knob from "Manually" to "Automatically".
+      Confirm the knob shows "··· updating" briefly, then settles with "Manually" greyed out and
+      the two number fields (Max/Restart) now live instead.
+- [ ] Set Max = **3**, Restart = **1**, Save. Confirm the Save button is disabled until you've
+      actually changed a value (`autoManageNumsChanged()`), and that tapping into either field
+      auto-selects its current digits (`onfocus="this.select()"`) rather than just placing a cursor.
+- [ ] On the **host's own kiosk-native Admin screen**, confirm it already shows Auto mode with
+      Max=3/Restart=1 — this came from the host's own `host_sync()` echo of its *applied* state,
+      not a direct copy of what render sent, even though in practice they'll match almost
+      immediately.
+- [ ] Confirm the pre-existing manual Start/Stop `accepting_requests` toggle is now **disabled
+      (greyed, read-only)** on every admin surface — render, both LAN `admin.html` copies,
+      kiosk-native — not just hidden on render.
+- [ ] Have the legit customer submit 3 separate 1-song requests; have the bartender **Approve**
+      all 3 (via the LAN bartender page) so they sit in Up Next — outstanding (approved/up-next,
+      **not** pending) count is now 3, matching Max.
+- [X] Within one evaluation tick (≤2s iOS / ≤5s Android, whichever host you're running), confirm
+      `accepting_requests` flips to **OFF** with **no admin tap at all** — watch the render admin
+      Requests card: the (disabled) manual toggle itself visibly flips to Stop, and
+      `S.outstandingCount`/the "Currently N" caption reads 3.
+      _Tested 2026-10-11, both hosts: **iOS host ✓** (LAN + render) · **Android host ✓** (Local + Remote mode, hotspot + render clients)._
+- [X] Confirm this reaches every surface that reacts to `accepting_requests`/`effective_accepting_requests`
+      being off, the same as a manual toggle would: render `customer.html`'s Request button
+      disappears/disables, the kiosk's own local Request button disables, and (if you have a
+      second browser open on it) the LAN customer page too, if that transport is reachable.
+      _Tested 2026-10-11, both hosts: **iOS host ✓** (LAN + render) · **Android host ✓** (Local + Remote mode, hotspot + render clients)._
+- [ ] Confirm a **new** request attempt during this window gets the normal "not accepting
+      requests" rejection (403) — not the per-requester 429 from Part 2; don't let the two error
+      paths get confused.
+- [X] Let 2 of the 3 Up Next songs actually play through to "played" — outstanding drops from 3 to
+      1, at or below Restart. Within one evaluation tick, confirm `accepting_requests` flips back
+      **ON** automatically, and the Request button reappears on every surface from the previous
+      bullet.
+      _Tested 2026-10-11, both hosts: **iOS host ✓** (LAN + render) · **Android host ✓** (Local + Remote mode, hotspot + render clients)._
+- [X] **New (2026-10-11): multi-song requests count per song.** With Max = 5, get one 3-song
+      request approved (count 3, still accepting), then a second 3-song request (count 6 —
+      the accepted overshoot of up to Max + 2). Confirm requests close at that point, and that
+      the count drops by one each time a song starts playing — not only when a whole request
+      finishes.
+      _Tested 2026-10-11, both hosts, using two 3-song requests: second one accepted, then
+      requests closed. **iOS host ✓** (per-song drop explicitly confirmed) · **Android host ✓**._
+- [ ] **New (2026-10-11): "Currently N" matches everywhere.** While songs are waiting, confirm the
+      "Currently N" caption reads the same song count on kiosk admin, wifi/hotspot admin and
+      render admin, and that it equals the kiosk's Up Next badge.
+- [ ] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
+      stale snapshot — toggle Auto back OFF (to Manual) at this point and confirm the plain
+      Start/Stop control re-enables, showing whatever the current true value is, with the
+      auto-mode number fields fading out (not disappearing from the DOM entirely on native, but
+      visually de-emphasized — confirm the actual visibility rule per platform matches what's in
+      `CLAUDE.md`).
+- [ ] **Server-side enforcement, not just UI convention**: using a bartender token (not an admin
+      token), attempt `POST /api/bar/{id}/settings` with `auto_manage_requests`/`auto_manage_max`/
+      `auto_manage_restart` directly (curl/Postman, bypassing bartender.html which never exposes
+      this UI at all) — confirm a 403, same as attempting `bartender_pin_hash` with a bartender
+      token. The three existing toggle fields should still succeed with that same bartender token.
+
+**Part 2 — the per-requester throttle, same session, independently of Part 1:**
+- [X] With Auto-manage still active from Part 1 (or switch back to Manual + accepting_requests ON
+      — the throttle doesn't care which mode is active), have the **abuser** customer submit 3
+      separate 1-song pay-to-bartender requests **without** the bartender approving any of them —
+      all 3 sit `pending`. Confirm the outstanding/watermark count from Part 1 is **unaffected**
+      (still reads whatever it was before — pending requests never count toward the watermark).
+      _Tested 2026-10-11, both hosts: pending requests never moved the Up Next count (iOS ✓ · Android ✓)._
+- [X] Attempt a 4th submission from the same abuser (same `customer_id`) — confirm it's rejected
+      with **429** and the clear message, surfaced on `customer.html` as a lightweight `alert()`,
+      not the heavier full-screen error state used for 403/404.
+      _Tested 2026-10-11, both hosts: **Android host ✓** (hotspot + render clients — blocked while
+      a request was pending, unblocked as soon as it was approved) · **iOS host ✓** (WiFi + render
+      clients). Still open: a second device on a different connection via render._
+- [ ] Have the bartender **approve** one of the abuser's 3 pending requests — pending-song count
+      for that requester drops to 2. Confirm the abuser can now submit again successfully.
+- [ ] **IP-vs-customer_id union match**: from a *different* browser profile (different
+      `customer_id`, localStorage is per-origin-per-profile) but the **same machine/network** (same
+      source IP as the abuser), submit requests until that profile also gets 429'd purely off the
+      shared IP — confirms the match is IP **or** customer_id, not just customer_id, so clearing
+      browser storage alone doesn't reset the abuser's throttle.
+- [ ] **Stripe is exempt**: while the abuser is currently blocked (3+ pending non-Stripe songs),
+      have them complete a Stripe test-card payment for a new song — confirm it succeeds (not
+      blocked), since `create-payment-intent`/`payment-confirmed` deliberately never check this
+      throttle, and a request whose `payment_method == "stripe"` doesn't count toward anyone's
+      pending-song total even once it exists.
+- [ ] **Kiosk-native is exempt**: walk up to the kiosk itself and submit 5+ local requests back to
+      back as the same operator — confirm none of them ever 429, since the throttle is only wired
+      into the 3 anonymous network-request entry points (`bar_request()` and the two LAN/relay
+      equivalents of it), never the kiosk's own local-request path.
+- [ ] **(regression, 2026-08-28)** Confirm the threshold is counted in **songs**, not request
+      objects — have the abuser submit one single 3-song bundle request (via the `price_for_three`
+      pricing path) and confirm that alone is enough to push them over the limit on the very next
+      attempt, the same as 3 separate 1-song requests would.
+- [ ] **(timing subtlety, relay-mode only, not a bug)** If running internet transport: approve a
+      bundle via the bartender, then *immediately* (within the same second) have that requester
+      submit again. If the host's next 5s sync hasn't landed yet, the relay's own `bar.requests[rid]
+      .status` may still read raw `"pending"` even though the bartender already tapped Approve —
+      this can transiently make a just-approved bundle still count toward the submitter's own
+      throttle for up to one sync cycle. This is expected (`bartender_approve()`'s own docstring:
+      "host confirms via up_next on next sync") — only flag it if the block persists *past* the
+      host's next sync tick confirming the approval.
+
 ---
 
 ## 1. Setup & Onboarding `[Both]`
@@ -393,6 +522,34 @@ toggle — that's A6's scenario, don't conflate them) — any catalog, actively 
   - [ ] render admin reachable, functional
   - [ ] render bartender reachable, functional
   - [ ] kiosk admin/customer still fully functional locally while on internet transport
+
+- [ ] **(regression, 2026-10-11, Android)** Session leftovers don't cross sessions: run a
+      WiFi/Hotspot session, leave at least one request **pending** and one **approved** (not yet
+      played), End Session, then start a new session on **Internet** transport. Confirm render
+      admin's Requests and Up Next are empty, no bartender from the old session is still listed,
+      and the old admin login no longer works. Repeat internet → internet.
+      _2026-11-26, Android host: **internet → internet ✓** (render showed none of the old requests). Still to run: wifi/hotspot → internet, and internet → wifi/hotspot (old requests must not show on the LAN pages either)._
+
+- [ ] **(new 2026-10-11) `[Both]` End Session destroys the session everywhere, immediately**: with
+      requests pending and in Up Next, a bartender paired and an admin logged in, End Session.
+      Before starting anything new, confirm the render/LAN admin, bartender and customer pages all
+      report the session as gone (no stale list still served). Start a new session in a
+      **different** transport and kiosk mode: Requests, Up Next and Bartender Sessions start empty,
+      and the old admin/bartender logins are rejected. The ended session's report lists the
+      requests that were still pending/approved.
+- [ ] **(regression, 2026-10-11, Android)** Played requests don't come back: with a short playlist,
+      get a few requests played, let the queue run past its end (reshuffle), and confirm those
+      songs do not reappear in Up Next and "Currently N" stays at 0.
+
+- [X] **(regression, 2026-10-11) `[Both]` LAN customer Up Next tracks the kiosk per song**: on
+      WiFi/Hotspot, while a non-requested song plays, get **one 2-song request** approved — kiosk
+      and wifi/hotspot customer badge both read 2. Skip to the next song (first requested song now
+      playing): within ~5s both must read **1**. Skip again: both read 0. Before the fix the
+      customer page stayed at 2 until the second song started.
+      _Tested 2026-10-12, both hosts: **iOS host ✓** · **Android host ✓** (LAN customer page)._
+- **Known issue (2026-10-11, not fixed by decision):** the **admin/bartender** Up Next lists (LAN
+  and render) still list a multi-song request with all its songs until its last song starts. The
+  kiosk's count is the correct one. Don't log this as a new failure; see `DECISIONS.md`.
 
 ## 3. Kiosk Display Mode (orthogonal to transport — test against both WiFi/Hotspot and Internet)
 
@@ -778,6 +935,9 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       with the new PIN succeeded (so the PIN/pairing mechanics work end-to-end) — but this doesn't
       confirm the actual "QR/URL appears" wording in this checkbox, which is false on render/LAN as
       written. Other 4 surfaces (kiosk-native ×2, LAN admin.html ×2) not yet tested.
+      **Partially verified 2026-10-12**: user set a new bartender PIN "in the admin app" and
+      logged in on the bartender page with that new PIN. Which admin surface and host platform
+      this was has not been recorded yet, so no surface is ticked off from it.
 - [X] **New (2026-08-17): render `bartender.html` now asks for a name before the PIN**, matching
       LAN's existing "Your name" field — previously it only sent `{pin_hash, role}`, so every
       internet-authenticated bartender showed up identically as the literal string "Bartender" on
@@ -1452,6 +1612,17 @@ status. Any successful Spotify play resets the counter to 0.
 - [ ] Confirm Play is disabled on LAN, render, and the kiosk's own admin screen while the outage
       screen is active (2nd-strike trip only — 1st-strike skips should never disable Play anywhere),
       and that reconnecting via the existing PIN-gated flow clears it and resumes correctly
+- [ ] **(regression, 2026-11-26) No "App is pinned" loop on reconnect**: in Local + Remote (or Local
+      Only) mode, so the kiosk is Screen Pinned, trip the outage (e.g. force-stop Spotify, then let
+      two songs fail). Enter the Staff PIN: there must be **no** "App is pinned" message, and if
+      Spotify still can't be reached the screen comes back saying **"Reconnecting didn't fix it."**
+      plus the reason — not a silent bounce back to the same screen. Then follow the on-screen
+      fix (unpin, open Spotify, play a song, return), tap Staff + PIN again: playback resumes,
+      the kiosk re-pins itself, and queued requests are still in Up Next.
+- [ ] **(new 2026-11-26) Outage screen shows why**: the box under "Please ask staff" names the
+      cause — force-stopped Spotify → "Spotify isn't running on this device."; Wi-Fi off →
+      "Spotify stopped responding." — and shows the pinned-screen hint only when the kiosk is
+      actually pinned (not in Remote Only mode).
 - [ ] Kiosk-native `AdminScreen.kt` has **no** request-status display at all — confirm this is
       still true and expected, not a missed spot (LAN/render admin.html are the intended surfaces
       for this)
@@ -1535,3 +1706,84 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       flows (`POST /api/bartender/pair`'s response, `GET /api/bartender/status`, etc.) — this fix
       deliberately only touches the two Sessions-tab endpoints, not the wire contract bartenders'
       own devices depend on
+
+## 16. Auto-Manage Requests & Per-Requester Throttle (new 2026-08-28, all 13 surfaces + relay)
+
+See scenario **A10** above for the cross-surface propagation story — these are the remaining
+per-surface/UI/edge-case items that don't need a full multi-actor trace to verify.
+
+**Wire contract basics**
+- [ ] `BarSession.auto_manage_requests` defaults `False`, `auto_manage_max` defaults `10`,
+      `auto_manage_restart` defaults `5` on a bar that's never touched this feature — confirm a
+      freshly-registered bar's render admin shows "Manually" with 10/5 pre-filled in the (faded,
+      inactive) number fields, not blank/zero.
+- [ ] **Both-zero safety valve**: switch to Auto, set both Max and Restart to 0, Save. Submit and
+      approve requests well past any reasonable count — confirm `accepting_requests` never flips
+      off (the feature is inert at 0/0, by design, so an operator who hasn't filled in real numbers
+      yet doesn't accidentally freeze their own bar).
+- [ ] Confirm `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart` ride the same
+      self-healing echo as `stripe_enabled`/`bartender_enabled`/`accepting_requests`: change a
+      value, kill the relay connection (or just wait), confirm the host's next unconditional sync
+      re-asserts its own truth regardless of whether the admin's POST actually landed.
+
+**Setup wizard, both platforms**
+- [ ] New wizard step appears right after the payment/approval-mode step (iOS: between the
+      approval-mode screen and the Guided Access screen; Android: between Approval Mode and
+      Pricing) — confirm it's positioned there, not elsewhere, on a fresh setup run on both
+      platforms.
+- [ ] Confirm Next is never blocked on this step regardless of what's entered — Manual (default)
+      and Auto-with-any-numbers (including 0/0) both let you proceed, matching the non-blocking
+      advisory pattern already used for Device Protection/Guided Access.
+- [ ] Confirm the wizard step only renders the controls for whichever mode is selected (it never
+      had a plain Accepting-requests toggle to fade in the first place, unlike the live Admin
+      screen's version of this card).
+
+**UI mechanics — the "knob," all 7 places (render, 2× LAN admin.html, iOS live + iOS wizard,
+Android live + Android wizard)**
+- [ ] Confirm the control is a two-position slide knob with both labels ("Manually" /
+      "Automatically") always visible above it — not a plain on/off switch/toggle. This went
+      through two prior UI iterations (button-pair, then a boolean toggle) before landing here
+      because both of those implied one position was "the disabled one"; if you see either older
+      shape, that's a regression.
+- [ ] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
+      — confirm it is NOT a solid-color bar that fills the entire track regardless of state (a real
+      shipped bug, caused by a bare SwiftUI `Shape` having no intrinsic size in an `HStack`). Check
+      on both the live Admin screen and the wizard step.
+- [ ] Selecting Auto hides the Manual-mode's Accepting-requests toggle entirely (not just disables
+      it) and shows the two number fields; selecting Manual does the reverse — confirm on every one
+      of the 7 places that the *inactive* mode's controls aren't present in the DOM/view tree at
+      all, not merely `display:none`/visually faded.
+- [ ] Number fields: confirm visible input-field styling (a real border/fill distinguishable from
+      the surrounding card) on all three `admin.html` copies, and confirm tapping into a field
+      auto-selects its existing digits on every platform including iOS (needed a custom
+      `UITextField` bridge there, since native SwiftUI `TextField` has no select-all-on-focus at
+      all) — tap in, confirm the existing number is already highlighted, not just cursor-placed at
+      the end.
+
+**Render-specific: optimistic UI**
+- [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
+      the host confirms), shows "··· updating" alongside it, and settles with **no visible flicker**
+      back to the old value first — confirm you do *not* see the control jump to the old value and
+      then back to the new one a moment later (this was a real shipped bug: `poll()` was
+      overwriting the optimistic value with the relay's still-stale raw value on every 5s tick until
+      `settings_pending` started gating that overwrite).
+- [ ] Force a failed save (e.g. revoke the admin token / go offline mid-save) — confirm the control
+      reverts cleanly to the last known-good value, not stuck on the attempted new one.
+- [ ] Confirm this optimistic/flicker-free behavior is render-specific scope — both LAN
+      `admin.html` copies apply synchronously with no multi-second host-sync wait, so there's
+      nothing to flicker there; don't expect or require the identical fix shape on LAN.
+
+**Evaluation mechanics (host-side, "host is bible")**
+- [ ] Confirm the relay **never** independently flips `accepting_requests` — it only ever echoes
+      whatever value the host's own sync sent. If you want to prove this, you'd need to watch raw
+      request/response traffic; absent that, the live cross-surface propagation in A10 is the
+      practical proof.
+- [X] Confirm auto-manage evaluation runs regardless of transport — repeat a short version of A10's
+      Part 1 on WiFi/Hotspot transport (not just internet) and confirm the watermark still flips
+      `accepting_requests` with no relay involved at all (LAN admin/customer/bartender surfaces
+      only).
+      _Tested 2026-10-11, both hosts: **iOS host ✓** (LAN + render) · **Android host ✓** (Local + Remote mode, hotspot + render clients)._
+- [ ] Confirm switching modes or editing the thresholds triggers an **immediate** evaluation pass on
+      the host, not just "eventually within the next periodic tick" — flip to Auto with thresholds
+      already exceeded by current outstanding count, confirm `accepting_requests` flips off right
+      away rather than waiting a full tick.
