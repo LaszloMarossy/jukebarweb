@@ -1095,7 +1095,14 @@ async def bar_authenticate(jukebar_id: str, request: Request, s: str = Query(...
     Locked out per (bar, source IP, role) after BARTENDER_LOCKOUT_MAX_ATTEMPTS wrong guesses, for
     BARTENDER_LOCKOUT_SECONDS — other IPs/bartenders/the admin PIN are unaffected.
     """
-    bar = _customer_bar(jukebar_id, s)
+    # A link from an ended session (same bar, old ?s=) must read as "session ended", not as a
+    # wrong PIN (2026-12-03): _validate_session()'s 403 was indistinguishable from the 403 for a
+    # wrong PIN, so admin.html/bartender.html said "Incorrect PIN" to someone holding an old QR
+    # code. 404 is what both pages already show as "Session ended or bar offline".
+    bar = _get_bar(jukebar_id)
+    if bar.session != s:
+        raise HTTPException(404, "This session has ended — scan the current QR code")
+    _touch(bar)
     role = body.get("role") or "admin"
     if role not in ("admin", "bartender"):
         raise HTTPException(400, "role must be admin or bartender")

@@ -3492,3 +3492,33 @@ the in-session proactive refresh still keeps `authState` current). This also fix
 gap: an expired token at app start used to drop straight to the manual Spotify login even with a
 refresh token stored, and now refreshes silently. While refreshing, the auth screen shows its
 spinner (`AuthState.Connecting`), not the Connect button.
+
+## 2026-12-03 — Android: Screen Pinning vs Device Protection wording (option 1, done)
+
+User asked whether Device Protection is the same as the pinned app: they turned Device Protection
+off in the wizard, yet Android asked to pin the app when the session started. They are separate.
+Screen Pinning (`startLockTask()`) is automatic in localOnly/localAndRemote, and Android shows
+its confirmation each time. Device Protection (`lockNow()` from `onStop()`) is the opt-in backup.
+Of two options (clarify the wording / add a real pinning on/off setting), the user chose wording
+only. Android `40c5cce`: the Display Mode step says JukeBar pins itself at session start and Android
+will ask to confirm; the Device Protection wizard step and admin card say pinning is separate and
+automatic in the Local modes. iOS unaffected (no programmatic pinning).
+
+## 2026-12-03 — Render admin said "Incorrect PIN" for a link from an ended session (fixed)
+
+User: "is it possible that the render admin login screen from the last session says incorrect pin
+bc there is already a new session present? and if I QR code the new session, then I could log in?
+It incorrectly says Incorrect pin, whereas the problem is that the login to the old session does
+not work?"
+
+**Cause:** exactly that. After End Session the host re-registers the same `jukebar_id` with a new
+`session`. An old admin/bartender link still carries the old `?s=`, so `bar_authenticate()` →
+`_customer_bar()` → `_validate_session()` raised **403 "Invalid session"**. `admin.html` and
+`bartender.html` treat every 403 from that call as a wrong PIN. Scanning the new QR works.
+**Fix (`main.py`):** `bar_authenticate()` now checks the session itself and returns **404**
+"This session has ended — scan the current QR code", which both pages already show as "Session
+ended or bar offline". Wrong-session attempts also no longer count toward the per-IP PIN lockout
+(they never did; they were rejected before that check). Verified locally with TestClient: old
+`s` → 404, new `s` + wrong PIN → 403, new `s` + right PIN → 200. Other endpoints'
+`_validate_session()` 403 left unchanged (their clients already treat 403 as "session
+expired"). LAN surfaces have no `?s=` session code in the link, so they aren't affected.
