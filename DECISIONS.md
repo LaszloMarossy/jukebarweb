@@ -3481,3 +3481,14 @@ every observed detail.
   and refresh tokens) on success. It now logs only the HTTP code on success, and the body only on
   failure.
 iOS: not checked for an equivalent (Apple Music auth is a different mechanism).
+
+**Follow-up same day: token check moved to one place (Android `fac9ed3`).** User: "wouldnt it make sense
+to check the token validity when we connect to the spotify as part of the setup, and if we find a
+stale expired token, then we renew it? Shojuld not be end session;s job, as this could be present
+during startup of a brand new app too, no?" Agreed. End Session's own token handling was removed.
+`freshSpotifyToken()` on entering the wizard's Spotify steps is now the single check-and-renew
+point, covering a fresh app launch and End Session alike (plus `startQueue()` just before playback;
+the in-session proactive refresh still keeps `authState` current). This also fixed a launch-time
+gap: an expired token at app start used to drop straight to the manual Spotify login even with a
+refresh token stored, and now refreshes silently. While refreshing, the auth screen shows its
+spinner (`AuthState.Connecting`), not the Connect button.
