@@ -3445,3 +3445,39 @@ change path (wizard step, kiosk admin, LAN `/api/admin/settings`, relay `desired
 already calls `savePartialState()`, so all of them now persist. Existing installs pick up defaults
 once and then remember from the next change. `acceptingRequests` itself is still not persisted
 (unchanged; each launch starts accepting).
+
+## 2026-12-03 — Android: wizard couldn't find Spotify after End Session — stale access token (fixed)
+
+User: "right now I restarted the session (having an updates Spotify app in the background), and
+opened Spotify to connect to it; started playing a song on Spotify, got back to the app, but it
+still did not connect to Spotify.. Maybe bc of the update? pls check logs"
+
+**Cause (confirmed from logcat over USB).** It wasn't the Spotify update. After End Session
+(11:56:29), every `GET /me/player/devices` from the wizard returned **401 "Missing/invalid/expired
+access token"**, so the Spotify Device step showed "No active Spotify device found" no matter what
+Spotify was doing. `MainActivity.authState` held the access token from app launch (11:48). The
+in-session proactive refresh (11:50:02) stored a new token in `SpotifyAuthManager` and gave it to
+the coordinator, but never updated `authState`. `restartSession()` only touched `authState` when
+`authManager.isLoggedIn` was false, and it was true (the new token was valid), so the wizard kept
+using the launch-time token, which had expired by then. `startQueue(token)` received that same
+stale token from the wizard.
+
+**This very likely also explains the earlier "first song didn't auto-start" entry today**, and
+supersedes that entry's Spotify Connect / backgrounded-app theory. `startQueue()` handed the
+coordinator a client with the expired token, so `playTrack` failed. The restarted refresh job
+(30 s minimum delay once past expiry) then handed the coordinator a fresh client, which is why
+Re-attach worked moments later. Not proven for that run (its log had rotated out), but it fits
+every observed detail.
+
+**Fix (Android, compile-verified, pushed `a66b5e6`; needs a device test).**
+- `restartSession()` sets `authState` to the current token when it's still valid.
+- The proactive refresh also updates `authState`.
+- New `freshSpotifyToken()` refreshes an expired token and syncs `authState`. It's called by
+  `startQueue()` (which now uses its result, not the token captured by the caller) and on entering
+  the wizard's SPOTIFY_DEVICE/SPOTIFY_PLAYLIST steps (no refresh job runs between sessions, so the
+  token can expire while the wizard is open).
+- `SpotifyDeviceStep`'s check is keyed on the token, so a check that raced a refresh re-runs.
+- Security, found in the same log: `SpotifyAuthManager` logged the whole token response (access
+  and refresh tokens) on success. It now logs only the HTTP code on success, and the body only on
+  failure.
+iOS: not checked for an equivalent (Apple Music auth is a different mechanism).
