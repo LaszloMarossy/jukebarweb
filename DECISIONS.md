@@ -3438,7 +3438,7 @@ read them. Every app restart or End Session → wizard pre-fill therefore fell b
 unaffected: its saved config is Codable, and `SetupView.swift` already pre-fills from
 `saved.autoManageRequests`/`autoManageMax`/`autoManageRestart`.
 
-**Fix (Android `MainActivity.kt`, compile-verified, not yet device-tested).** Write
+**Fix (Android `MainActivity.kt`; device-tested 2026-12-03, setting kept after a session restart).** Write
 `bar_auto_manage_requests` (Boolean), `bar_auto_manage_max` and `bar_auto_manage_restart` (Int) in
 both save functions, and read them back with the same defaults (false/10/5) in restore. Every
 change path (wizard step, kiosk admin, LAN `/api/admin/settings`, relay `desired_settings`)

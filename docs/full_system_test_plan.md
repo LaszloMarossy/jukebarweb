@@ -1747,7 +1747,9 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       shows the defaults; it remembers from the next change on.
       **iOS**: the code already restores all three (`SetupView.swift` pre-fills from the saved
       config), but this has never been checked on a device.
-      iOS [ ]   Android [ ]
+      iOS [ ]   Android [X]
+      _Android tested 2026-12-03: the setting was kept after restarting the session ✓ (relaunch and
+      admin-page-change variants not separately reported)._
 
 **UI mechanics — the "knob," all 7 places (render, 2× LAN admin.html, iOS live + iOS wizard,
 Android live + Android wizard)**
