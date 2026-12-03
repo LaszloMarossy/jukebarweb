@@ -3469,7 +3469,9 @@ coordinator a client with the expired token, so `playTrack` failed. The restarte
 Re-attach worked moments later. Not proven for that run (its log had rotated out), but it fits
 every observed detail.
 
-**Fix (Android, compile-verified, pushed `a66b5e6`; needs a device test).**
+**Fix (Android, pushed `a66b5e6`; device-tested 2026-12-03: after End Session Spotify was found and
+the first song auto-started ✓. The wizard-open-past-an-hour and fresh-launch-after-an-hour cases are
+not yet tested).**
 - `restartSession()` sets `authState` to the current token when it's still valid.
 - The proactive refresh also updates `authState`.
 - New `freshSpotifyToken()` refreshes an expired token and syncs `authState`. It's called by
