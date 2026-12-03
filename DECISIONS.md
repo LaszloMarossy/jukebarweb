@@ -3388,3 +3388,60 @@ as before)". Changes in `PlaybackCoordinator.kt` / `KioskView.kt`:
 - Request handling unchanged: only a paid song that actually failed is marked unfulfilled.
 Not done: the reason is not sent to LAN/render admin pages (they still only see the outage flag),
 and iOS has no equivalent screen (no Spotify).
+
+## 2026-12-03 — Android: first song didn't auto-start after setup (diagnosed, not fixed)
+
+User: "while I started up the android app, connecting to Spotify had some issues, but I followed
+procedure to reattach to it. It worked, and I could continue with the app setup and startup;
+however, when I got to the final admin screen, instead of playing the song, I got the Re-attach to
+spotify green button. I reattached, and the song started playing off of it" … "look into why the
+first song didn't auto-start; I just updated the spotify app on the device."
+
+(Side question answered: the green "Re-attach to Spotify" button on `AdminScreen.kt` is always
+shown by design; only the yellow "⚠ Spotify disconnected" line above it depends on
+`spotifyOutageActive`.)
+
+**Likely cause (from the code; no logcat, the device wasn't connected).** The wizard's
+`SpotifyDeviceStep` checks only that Spotify shows up in `/me/player/devices` *at that moment*.
+The operator then works through the rest of the wizard while Spotify sits paused in the
+background. `startQueue()` → `play()` → `playSpotify()` then relies purely on the Web API: fetch
+the device, `playTrack`, re-fetch, `transferPlayback(play=false)`, `playTrack`. It never nudges
+the Spotify app the way `reconnectSpotify()` does (launch intent when not pinned). A backgrounded,
+paused Spotify that was just updated (so its process was killed and only briefly reopened) drops
+out of Spotify Connect, which `reconnectSpotify()`'s own comment already describes from production.
+So the first play finds no device, or a stale one, and fails. The manual Re-attach worked because
+it launches the Spotify app, and the kiosk isn't pinned yet at the summary/admin stage
+(`isSetupComplete` is still false).
+Secondary: `getActiveDevice()` falls back to the *first* unrestricted device when none is active,
+which can be a different device on the account (e.g. a laptop). The wizard's "Spotify is ready"
+check uses the same fallback, so it can pass on the wrong device.
+
+**Unconfirmed.** Next time, run `adb logcat -s PlaybackCoordinator SpotifyApiClient` during
+startup to see whether it's no device at all, the wrong device, or a 404/202 from `playTrack`.
+
+**Proposed fix (not implemented):** before the first `play()` in `startQueue()`, do the same
+Spotify wake `reconnectSpotify()` does (launch Spotify when not pinned, or Web API
+`transferPlayback` when pinned, wait ~2 s), and/or have the first startup failure fall back to
+that wake instead of counting toward `consecutiveSpotifyFailures`. Optionally, prefer this
+phone's own device (type `Smartphone`) over "first in list" in `getActiveDevice()`.
+
+## 2026-12-03 — Android: wizard forgot the Manual/Auto "stop accepting requests" setting (fixed)
+
+User: "the wizard does not seem to remember the last chosen option on manual/auto stop accepting
+request setting.."
+
+**Cause.** `BarDetails.autoManageRequests`/`autoManageMax`/`autoManageRestart` (added 2026-08-28)
+were never added to Android's SharedPreferences persistence. `MainActivity.savePartialState()` and
+`persistSetupState()` wrote every other bar field but not these three, and the restore block didn't
+read them. Every app restart or End Session → wizard pre-fill therefore fell back to the
+`BarDetails` defaults (Manual, 10, 5). In-memory changes worked until the next restart. iOS was
+unaffected: its saved config is Codable, and `SetupView.swift` already pre-fills from
+`saved.autoManageRequests`/`autoManageMax`/`autoManageRestart`.
+
+**Fix (Android `MainActivity.kt`, compile-verified, not yet device-tested).** Write
+`bar_auto_manage_requests` (Boolean), `bar_auto_manage_max` and `bar_auto_manage_restart` (Int) in
+both save functions, and read them back with the same defaults (false/10/5) in restore. Every
+change path (wizard step, kiosk admin, LAN `/api/admin/settings`, relay `desired_settings`)
+already calls `savePartialState()`, so all of them now persist. Existing installs pick up defaults
+once and then remember from the next change. `acceptingRequests` itself is still not persisted
+(unchanged; each launch starts accepting).
