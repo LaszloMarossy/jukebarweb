@@ -523,12 +523,12 @@ see the IP-collision step below).
   - [ ] render bartender reachable, functional
   - [ ] kiosk admin/customer still fully functional locally while on internet transport
 
-- [X] **(regression, 2026-10-11, Android)** Session leftovers don't cross sessions: run a
+- [ ] **(regression, 2026-10-11, Android)** Session leftovers don't cross sessions: run a
       WiFi/Hotspot session, leave at least one request **pending** and one **approved** (not yet
       played), End Session, then start a new session on **Internet** transport. Confirm render
       admin's Requests and Up Next are empty, no bartender from the old session is still listed,
       and the old admin login no longer works. Repeat internet → internet.
-      _2026-11-26, Android host: **internet → internet ✓** (render showed none of the old requests). Re-run 2026-12-03, Android host: **internet → internet ✓** again (1 pending request and 2 Up Next songs left in the old session; the new session showed none of them). 2026-12-03, Android host: **internet → wifi ✓** (old session's pending requests and Up Next items did not carry over to the new WiFi session). 2026-12-03, Android host: **wifi → internet ✓** (same: no old requests or Up Next items on render). All directions passed._
+      _2026-11-26, Android host: **internet → internet ✓** (render showed none of the old requests). Re-run 2026-12-03, Android host: **internet → internet ✓** again (1 pending request and 2 Up Next songs left in the old session; the new session showed none of them). 2026-12-03, Android host: **internet → wifi ✓** (old session's pending requests and Up Next items did not carry over to the new WiFi session). 2026-12-03, Android host: **wifi → internet ✓** (same: no old requests or Up Next items on render). All directions passed on an Android host. **iOS host still to run** (all three directions)._
 
 - [ ] **(new 2026-10-11) `[Both]` End Session destroys the session everywhere, immediately**: with
       requests pending and in Up Next, a bartender paired and an admin logged in, End Session.
@@ -537,6 +537,7 @@ see the IP-collision step below).
       **different** transport and kiosk mode: Requests, Up Next and Bartender Sessions start empty,
       and the old admin/bartender logins are rejected. The ended session's report lists the
       requests that were still pending/approved.
+      _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). **iOS host still to run.**_
 - [ ] **(regression, 2026-10-11, Android)** Played requests don't come back: with a short playlist,
       get a few requests played, let the queue run past its end (reshuffle), and confirm those
       songs do not reappear in Up Next and "Currently N" stays at 0.
