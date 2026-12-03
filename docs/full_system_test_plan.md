@@ -1737,6 +1737,17 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
 - [ ] Confirm the wizard step only renders the controls for whichever mode is selected (it never
       had a plain Accepting-requests toggle to fade in the first place, unlike the live Admin
       screen's version of this card).
+- [ ] **Wizard remembers the last choice (new 2026-12-03)**: set Auto with non-default numbers
+      (e.g. 7 / 3), End Session — the wizard's auto-manage step must show Auto, 7, 3, not
+      Manual 10 / 5. Repeat after force-quitting and relaunching the app. Also change the mode
+      from the LAN or render admin page during a session, then End Session, and confirm the wizard
+      shows that change.
+      **Android**: was a real bug (the three values were never saved to device storage), fixed
+      2026-12-03 in `MainActivity.kt`, needs a device test. The first launch after updating still
+      shows the defaults; it remembers from the next change on.
+      **iOS**: the code already restores all three (`SetupView.swift` pre-fills from the saved
+      config), but this has never been checked on a device.
+      iOS [ ]   Android [ ]
 
 **UI mechanics — the "knob," all 7 places (render, 2× LAN admin.html, iOS live + iOS wizard,
 Android live + Android wizard)**
