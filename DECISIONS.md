@@ -3528,3 +3528,18 @@ Device-tested 2026-12-03 after deploy: an old admin link now shows "Session ende
 session a wrong PIN still says "Incorrect PIN" ✓, the right PIN logs in ✓, and logging in via the new
 QR code works ✓. The old bartender page already showed "session expired" on its own (before this fix
 too), since a page left open polls the relay and gets told the session is gone.
+
+## 2026-12-03 — iOS lost the bartender PIN after End Session (fixed)
+
+User: "when on IOS I started up the app, I gave a pin for bartender access; the QR code appeared
+upon saving. However, after restarting the session, the bartender option was not there - have to
+set it again.. I believe session restart shoujld save the preferences.."
+
+**Cause:** `AppState.beginSetup()` (run by the setup wizard at every session start) builds a fresh
+`BarConfig` from the wizard's fields and saves it over `config.json`. The bartender PIN is set from
+the Admin panel, not the wizard, so `bartenderPinHash` was left out and became nil, which turns
+bartender access off. Android was already correct: its wizard keeps the stored
+`bar_bartender_pin_hash`.
+**Fix (iOS `274e8ff`, build-verified, needs a device test):** `beginSetup()` carries
+`bartenderPinHash` over from the saved config. `acceptingRequests` is still reset to on at a new
+session on purpose, matching Android (neither platform keeps it).
