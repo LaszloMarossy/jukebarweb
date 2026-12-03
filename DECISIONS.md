@@ -3522,3 +3522,5 @@ ended or bar offline". Wrong-session attempts also no longer count toward the pe
 `s` → 404, new `s` + wrong PIN → 403, new `s` + right PIN → 200. Other endpoints'
 `_validate_session()` 403 left unchanged (their clients already treat 403 as "session
 expired"). LAN surfaces have no `?s=` session code in the link, so they aren't affected.
+Device-tested 2026-12-03 after deploy: an old admin link now shows "Session ended" ✓ (bartender link
+not yet tried).
