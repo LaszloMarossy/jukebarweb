@@ -528,7 +528,7 @@ see the IP-collision step below).
       played), End Session, then start a new session on **Internet** transport. Confirm render
       admin's Requests and Up Next are empty, no bartender from the old session is still listed,
       and the old admin login no longer works. Repeat internet → internet.
-      _2026-11-26, Android host: **internet → internet ✓** (render showed none of the old requests). Re-run 2026-12-03, Android host: **internet → internet ✓** again (1 pending request and 2 Up Next songs left in the old session; the new session showed none of them). Still to run: wifi/hotspot → internet, and internet → wifi/hotspot (old requests must not show on the LAN pages either)._
+      _2026-11-26, Android host: **internet → internet ✓** (render showed none of the old requests). Re-run 2026-12-03, Android host: **internet → internet ✓** again (1 pending request and 2 Up Next songs left in the old session; the new session showed none of them). 2026-12-03, Android host: **internet → wifi ✓** (old session's pending requests and Up Next items did not carry over to the new WiFi session). Still to run: wifi/hotspot → internet._
 
 - [ ] **(new 2026-10-11) `[Both]` End Session destroys the session everywhere, immediately**: with
       requests pending and in Up Next, a bartender paired and an admin logged in, End Session.
