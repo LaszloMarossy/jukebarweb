@@ -675,9 +675,11 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): Stripe, Pay to bartender and Accepting requests switches on the tablet admin, each off and on → relay showed it in 2.9–5.2 s ✓._
 - [ ] While a toggle is in-flight, the control shows **dimmed/locked** on every surface (`settings_pending`)
       _Relay side automated 2026-12-04 (`tests/test_settings.py`, passing): a render toggle only parks the wanted value, stays in `settings_pending` until the host's echo matches, latest write wins, and an out-of-date echo doesn't clear a newer wish. LAN pages and the real apps still to check by hand._
-      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): relay side: every toggle sat in `settings_pending` until the host's echo matched ✓. Not looked at on screen: Claude won't type the admin PIN into the production jukebars.com page — left for a manual look._
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): relay side: every toggle sat in `settings_pending` until the host's echo matched ✓._
+      _2026-12-04, Android host, Internet, render admin in Chrome (user logged in, Claude drove the page): each of the three toggles, off and on — flips at once, then dimmed (opacity .5), "…updating" by the label and clicks blocked (a 2nd click 1.5 s in was ignored) until the tablet's echo, 8–14.5 s; same "…updating" under the Manual/Automatic knob ✓. Render surface done; LAN pages and kiosk admins not looked at for the lock._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
+      _2026-12-04, Android host, Internet (render admin in Chrome + adb): Accepting requests off from render → render unlocked showing off, relay off at 9.6 s, tablet admin switch off, kiosk Request button gone ✓ (iPhone kiosk too, set from the relay). Bartender page and LAN admin not looked at (Internet transport). **Question for the user:** both kiosk admins' caption says "Request/Pay buttons and QR codes are hidden on every customer screen", but both kiosks keep showing the SCAN TO REQUEST QR (by design per CLAUDE.md) — caption or behaviour?_
 
 ## 6. Request Lifecycle (origin × surface × payment mode)
 
@@ -1651,6 +1653,7 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       trigger) — confirm no file is written and "No report created — no unreported requests yet"
       shows on the button that triggered it
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): fresh session, Generate from the relay → no file on either host ✓ (the button's "No report created…" text not looked at on screen)._
+      _2026-12-04, render admin in Chrome (Android host): render only ever alerted "Requested — …" and never said a no-op happened. Changed (jukebarweb `44c3bfa`): the button shows "Asking the kiosk…", then "Report created ✓" (new file listed, 2.4 s) or "No report created — no unreported requests yet" after ~16 s; no alert boxes. Both seen working in the page ✓. LAN admin pages still use an alert for the same message._
 - [X] **No-op, pending-only**: submit a request, approve it, don't let it play yet — generate a
       report — confirm this is ALSO a no-op (no file, not even a snapshot-only file) — the gate is
       specifically "any played+denied requests," not "any requests at all"
@@ -1873,6 +1876,7 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       (e.g. 1 → 10 the next day) reopens. The "Last call: …" hint shows under the numbers on every
       place with these controls, following the typed values before Save.
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 2 songs queued, Auto 1/3 → closed at once, new request refused; Up Next played down to 0 → still closed for 12 s; 2/2 → closed, no flapping (before: closed/open every ~5 s); 0/0 → closed; 10/5 → open at once, request 200 ✓ (Android only after B16). Hint seen on the Android kiosk admin; the three web pages' scripts parse; other places by code review — screen check of all 7 left for the look-and-feel pass._
+      _2026-12-04, hint seen on screen in 4 of the 7 places: Android kiosk admin, Android wizard step, iPhone wizard step (appears/updates while typing), render admin (shows for 1/3, disappears as soon as 10 is typed, before Save; saving 10/3 reopened the tablet in 8.7 s) ✓. Still to see: iPhone kiosk admin and both LAN admin.html pages._
       _Earlier the same day, before the redesign: 0/0 from an open bar stayed open (inert), and 0/0 left an auto-closed bar closed; the user then chose this rule._
 - [ ] Confirm `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart` ride the same
       self-healing echo as `stripe_enabled`/`bartender_enabled`/`accepting_requests`: change a
