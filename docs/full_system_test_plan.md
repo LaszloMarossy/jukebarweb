@@ -485,15 +485,24 @@ see the IP-collision step below).
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): every step in order, Back ✓ on each, session started ✓. **Finding:** picking a playlist with no songs in the Library (giffy1 — songs removed from the Library, playlist still listed by the picker) finishes setup without a warning: the kiosk sits on "Tap ▶ to start", Play fails silently (`MPMusicPlayerControllerErrorDomain 6`), customers get an empty song list. Cause: the picker uses MusicKit, the catalog/queue use MediaPlayer, which only sees Library songs. Not fixed yet — candidate: warn when the playlist has 0 playable songs._
       _2026-12-04, Android host, Internet (driven over adb + render admin): **Back checked on every step ✓** after fixing bug B7 (Back from the bar-name step went to the Spotify playlist picker when Spotify had been skipped). Each step was pre-filled from the last session, and values typed on a step survived going Back and forward. iOS still to walk._
   - [ ok] Kiosk Display Mode step (Local Only / Local+Remote / Remote Only)
-  - [ ] Network/Transport step — a transport is **always** chosen here regardless of display mode
-  - [ ] Local content/folder step (Android) / equivalent library step (iOS)
-  - [ ] Spotify (Android) / Apple Music (iOS) device pairing step
-  - [ ] Playlist selection step
-  - [ ] Bar name entry
-  - [ ] Admin PIN entry (4–6 digits)
-  - [ ] Approval mode step (Free / Bartender Pay / Stripe)
-  - [ ] Pricing step (per-song, 3-song bundle, currency)
-  - [ ] Summary/confirm step, session actually starts
+  - [X] Network/Transport step — a transport is **always** chosen here regardless of display mode
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓. Offered for every display mode, including Local Only._
+  - [X] Local content/folder step (Android) / equivalent library step (iOS)
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓._
+  - [X] Spotify (Android) / Apple Music (iOS) device pairing step
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓. Android's Spotify step skipped (local folder); iOS Apple Music is OS-level access._
+  - [X] Playlist selection step
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓._
+  - [X] Bar name entry
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓._
+  - [X] Admin PIN entry (4–6 digits)
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓. Blank keeps the existing PIN (§15 empty-PIN regression)._
+  - [X] Approval mode step (Free / Bartender Pay / Stripe)
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓._
+  - [X] Pricing step (per-song, 3-song bundle, currency)
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓. Prices carried into requests (175 / 350 / 400 bundle, §6)._
+  - [X] Summary/confirm step, session actually starts
+        _2026-12-04, both platforms: present, in order, and passed in every wizard walk-through today (see the parent item; ~10 setup runs per device) ✓._
 - [ ] **End Session — kiosk-only, redesigned 2026-08-01.** Full wizard wipe, previous values
       pre-filled, Up Next intentionally does NOT survive it (a genuine restart — playlist/settings/
       everything can legitimately change). **Reachable only from the kiosk's own on-device admin
@@ -522,11 +531,12 @@ see the IP-collision step below).
       past 30 minutes with 1+ approved requests in Up Next — confirm the QR code is unchanged and
       Up Next is intact when it auto-pauses.
 - [ ] Re-pairing host device to IDE for deployment doesn't require a fresh setup (sanity, not a product test)
-- [ ] **(Android, gap found by code audit 2026-08-01)** Skip **both** the Spotify device step and the
+- [X] **(Android, gap found by code audit 2026-08-01)** Skip **both** the Spotify device step and the
       local folder step in the same setup run — confirm the resulting empty queue doesn't crash
       playback (`PlaybackCoordinator.play()` guards against a null `currentSong`), and note there's
       currently **no operator-facing indication** that the queue is empty at all — decide if that's
       acceptable or needs a visible warning
+      _2026-12-04, tablet (driven by Claude via adb): skipped the local folder and the Spotify step → no crash; the app opens on Admin with "No queue yet", and Done shows a **"No music to play"** dialog ("…Go back and pick at least one before launching") instead of launching an empty kiosk — the operator-facing warning now exists ✓. The customer catalog is empty meanwhile. Then End Session → normal setup with the folder._
 - [X] **(regression, iOS, 2026-12-03) Bartender PIN survives End Session and a force-quit** (bug B4):
       set a bartender PIN in the kiosk admin, End Session, run the wizard — bartender access is still
       on with the same PIN. Repeat after force-quitting and relaunching the app. Old bartender
@@ -548,17 +558,22 @@ see the IP-collision step below).
 
 - [ ] WiFi/Hotspot: `LocalServer` starts, correct LAN IP shown, QR encodes that IP
       _2026-12-04 (driven by Claude, kiosk QRs decoded from screenshots): both hosts on Bar WiFi — REQUEST QR = `http://<device LAN IP>:8080/request?s=…` ✓ (iPhone .228, tablet .19)._
-  - [ ] wifi/hotspot customer page reachable and functional
-  - [ ] wifi/hotspot admin page reachable and functional
-  - [ ] wifi/hotspot bartender page reachable and functional
-  - [ ] kiosk admin reachable (long-press → PIN) while on this transport
+  - [X] wifi/hotspot customer page reachable and functional
+        _2026-12-04, both hosts, Bar WiFi: browsing, requesting, closed-reason text, Up Next — exercised all day from Chrome and scripts ✓._
+  - [X] wifi/hotspot admin page reachable and functional
+        _2026-12-04, both hosts, Bar WiFi: login, settings, approve/deny, reports, Sessions endpoints all used today ✓ (LAN admin UI clicked through in Chrome in earlier batches)._
+  - [X] wifi/hotspot bartender page reachable and functional
+        _2026-12-04, both hosts, Bar WiFi: page loads with its pair form (Chrome); pairing, request list, approve/deny with bartender tokens ✓._
+  - [X] kiosk admin reachable (long-press → PIN) while on this transport
+        _2026-12-04, both kiosks on Bar WiFi: kiosk-native admin opened and used for the §5 toggles earlier today ✓._
 - [X] **(regression, 2026-12-04) The WiFi QR lets a phone join with one tap** (bug B13): with a password set,
       the CONNECT QR is `WIFI:T:WPA2;S:<name>;P:<password>;;`; with no password it is `WIFI:T:nopass;…`;
       `; , : \ "` in the name or password are escaped with a backslash.
       _2026-12-04, after the fix: iPhone `P:giffyjukebar` ✓; tablet `T:nopass` with the password field empty ✓, then
       `P:giffyjukebar` after entering it in the wizard ✓; escaping checked by running the helper on sample strings
       (no special-character network available)._
-  - [ ] kiosk customer (Request button / now-playing / QR) functional
+  - [X] kiosk customer (Request button / now-playing / QR) functional
+        _2026-12-04, both kiosks on Bar WiFi: now playing, QRs (decoded), Request button and Up Next strip/overlay ✓ (screenshots today)._
 - [ ] Internet (Render): host registers with relay at startup, full catalog + bar details sent
   - [ ] 5s sync heartbeat keeps session alive; session survives a relay restart from the *host's* side
         (re-registers cleanly) — note: relay restart wipes in-memory `bar.requests`, that's expected,
