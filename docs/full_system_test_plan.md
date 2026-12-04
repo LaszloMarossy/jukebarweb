@@ -711,12 +711,14 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
   - [ ] customer-facing Up Next — kiosk strip, wifi/hotspot customer, render customer
 - [ ] Approve action from admin — every surface, every origin
 - [ ] Deny action from admin — every surface, every origin
-- [ ] Approve/Deny from bartender — wifi/hotspot and render
+- [X] Approve/Deny from bartender — wifi/hotspot and render
+      _2026-12-04, WiFi, both hosts (driven by Claude, real bartender tokens from LAN pairing): the bartender's list shows both new requests pending; approve → `approved`, `payment_method` bartender, `paid` true, and in the customer Up Next; deny → `denied` (Android ✓ iOS ✓). Render: relay tests `test_bartender_approve_reaches_the_host_and_comes_back_approved` + `test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host` ✓; render bartender.html on screen not run here._
 - [ ] **Cancel (free requests only)**
   - [X] Free request cancellable both pre- and post-approval
         _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): pre-approval (pending, bartender mode — still "free") deny ✓; post-approval (free mode, auto-approved 2-song) cancel ✓ and Up Next dropped by 2. iOS still to run._
         _2026-12-04, iOS host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): same both ways ✓ (Up Next 5 → 3). Found bug B10 here (cancel also took another request's copy of the same song), fixed on both._
-  - [ ] Stripe-paid request: Cancel blocked (403) even in the brief pre-confirmation `pending` window
+  - [X] Stripe-paid request: Cancel blocked (403) even in the brief pre-confirmation `pending` window
+        _2026-12-04, relay test `test_stripe_request_cannot_be_cancelled_even_before_the_host_saw_it` (Stripe check stubbed): a card-paid request still `pending` before any host sync → admin Cancel 403 ✓. A real card payment not run._
   - [X] Bartender-paid request: Cancel blocked (403) once `payment_method` flips to `"bartender"` at approval
         _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): approved → `payment_method` "bartender", cancel → 403 "Paid requests cannot be denied or cancelled" ✓. iOS still to run._
         _2026-12-04, iOS host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): refused, but with 400; changed to 403 like the relay and Android (JukeBar `4ddd96c`), re-checked → 403 ✓._

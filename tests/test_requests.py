@@ -172,9 +172,8 @@ def test_customer_pages_get_the_reason_requests_are_closed(client, host):
     assert view() == (False, "last_call")
 
 
-def test_stripe_is_exempt_from_the_throttle(client, host, monkeypatch):
-    # Master plan A10 "Stripe is exempt": a blocked requester can still pay by card, and a Stripe
-    # request never counts toward anyone's pending-song total.
+def fake_stripe(monkeypatch, host):
+    """Stripe's payment-intent check always answers "succeeded"."""
     import httpx
 
     class FakeStripe:
@@ -186,6 +185,12 @@ def test_stripe_is_exempt_from_the_throttle(client, host, monkeypatch):
 
     monkeypatch.setattr(httpx, "AsyncClient", FakeStripe)
     main._bars[host.jukebar_id].stripe_secret_key = "sk_test_dummy"
+
+
+def test_stripe_is_exempt_from_the_throttle(client, host, monkeypatch):
+    # Master plan A10 "Stripe is exempt": a blocked requester can still pay by card, and a Stripe
+    # request never counts toward anyone's pending-song total.
+    fake_stripe(monkeypatch, host)
     for sid in ("song1", "song2", "song3"):
         customer_request(client, host, [sid])
     assert customer_request(client, host, ["song4"]).status_code == 429
@@ -208,3 +213,15 @@ def test_closed_by_auto_manage_is_a_403_not_the_throttle_429(client, host):
     host.sync()
     r = customer_request(client, host, ["song1"])
     assert r.status_code == 403 and "Not accepting" in r.json()["detail"]
+
+
+def test_stripe_request_cannot_be_cancelled_even_before_the_host_saw_it(client, host, monkeypatch):
+    # Master plan §6: Cancel is blocked for a card-paid request in its brief pre-sync "pending" window.
+    fake_stripe(monkeypatch, host)
+    r = client.post(f"/api/bar/{host.jukebar_id}/payment-confirmed", params={"s": host.session},
+                    json={"payment_intent_id": "pi_x", "song_ids": ["song1"], "customer_id": "c", "requester_name": "Card"})
+    rid = r.json()["request_id"]
+    assert main._bars[host.jukebar_id].requests[rid].status == "pending"
+    admin = token(client, host)
+    assert client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": admin},
+                       json={"request_id": rid}).status_code == 403
