@@ -3733,3 +3733,11 @@ could send any field to LAN `/api/admin/settings` — including a new bartender 
 every other bartender out, and the auto-manage numbers. The relay already answered 403 for those.
 Both hosts now answer 403 when a non-admin token sends anything beyond those three fields;
 bartender.html only ever sends one of the three, so nothing on screen changes.
+
+## 2026-12-04 — Per-guest request limit holds under parallel submissions (bug B22)
+Found by the master plan §14 concurrency check: 12 simultaneous LAN submissions from one IP got 9
+accepted on Android and 4 on iOS, past the 3-pending-songs limit, because the handler counted
+pending songs and stored the new request as separate steps while serving connections in
+parallel. Both now do the count and the save under one lock (Android `requestThrottleLock`,
+iOS `LocalServer.requestThrottleLock`). The relay needs nothing: its handler has no `await`
+between the two and runs on a single event loop.

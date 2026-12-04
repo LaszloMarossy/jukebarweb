@@ -929,7 +929,8 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       auto-recoverable); host re-registers and resumes broadcasting its own state normally
 - [ ] App backgrounded then foregrounded: `onForeground()`-style reconnect kicks in, playback resumes
       without manual intervention for ordinary (non-outage) blips
-- [ ] Multiple customer devices submitting concurrently — no request lost, no duplicate processing
+- [X] Multiple customer devices submitting concurrently — no request lost, no duplicate processing
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude: 12 parallel LAN submissions from 12 customer ids): every accepted request stored exactly once, none lost or doubled ✓. **Found:** all 12 shared the Mac's IP, and Android accepted 9 (iOS 4) despite the 3-pending-songs-per-guest limit → bug B22, fixed: now exactly 3 of 12, twice in a row, on both ✓. Relay: no `await` between its count and insert on one event loop, so no race there._
 - [ ] Wireless debugging pairing expires mid-session — does **not** affect the running app/session,
       purely a dev-tooling concern
 
@@ -2210,3 +2211,12 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   iPhone + tablet 2026-12-04 (PIN and auto-manage → 403, the three toggles → 200, admin token
   unaffected)
 - **Regression test:** "**Server-side enforcement, not just UI convention**: using a bartender token (not an admin"
+
+### B22 · 2026-12-04 · iOS + Android · A burst of parallel requests got past the per-guest limit
+- **Found during:** "Multiple customer devices submitting concurrently — no request lost, no duplicate processing"
+- **Cause:** the LAN request handler counted the guest's pending songs and then stored the new
+  request as two separate steps, with requests served in parallel — 12 simultaneous submissions
+  from one IP all passed the count (Android accepted 9, iOS 4; the limit is 3 songs).
+- **Fix:** `74af1e2` (JukeBar) + `4a6f4f2` (spotonjukebar) — count and save under one lock · **Verified:**
+  iPhone + tablet 2026-12-04 (12 parallel → exactly 3 accepted, two rounds each)
+- **Regression test:** "Multiple customer devices submitting concurrently — no request lost, no duplicate processing"
