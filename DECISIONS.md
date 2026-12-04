@@ -3597,3 +3597,19 @@ ones sat on "Waiting for admin approval…" forever because nothing calls `/api/
 **Fix (d1e5ffa):** approve on the right PIN, matching Android and the relay; the PIN is the only
 gate, as CLAUDE.md describes. Not changed: the unused, unauthenticated iOS `/api/bartender/approve`
 and `/deny` endpoints are still there (a cleanup candidate).
+
+## 2026-12-04 — Cancel vs shared songs; cancelled songs re-requestable; unknown song ids (bugs B10–B12)
+**User:** "yes; automatically proceed to test what is left" (found by Claude driving both devices
+during the §6 Cancel tests).
+**B10 (both):** cancelling a request removed songs by id, so another live request for the same song
+(possibly paid) lost it too. iOS `MusicService.cancelRequest` now removes one copy per cancelled
+song (pending copy first, then one already handed to the player → skipped, else skip if playing);
+Android cancel paths (LAN deny, relay deny action) leave ids another approved request still owns
+(`LocalRequestManager.liveApprovedSongIds()`), since `injectSongs` keeps one slot per song id.
+**B11 (Android):** LAN auto-accept/approve/Stripe paths looked songs up in the live queue, which a
+cancel physically shrinks, so a later request for a cancelled song queued nothing while showing
+approved; now `coordinator.fullCatalog` (as the relay path already did).
+**B12 (both LAN):** `/api/request` accepted ids not in the catalog; now 400 "Unknown song". The relay
+still accepts them — left for a relay push when nobody is live-testing. iOS paid-cancel now 403
+(was 400) to match the relay/Android. Commits: JukeBar 4ddd96c, spotonjukebar 7663786. Verified on
+both devices.

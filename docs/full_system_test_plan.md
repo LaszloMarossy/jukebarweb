@@ -679,17 +679,31 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Deny action from admin — every surface, every origin
 - [ ] Approve/Deny from bartender — wifi/hotspot and render
 - [ ] **Cancel (free requests only)**
-  - [ ] Free request cancellable both pre- and post-approval
+  - [X] Free request cancellable both pre- and post-approval
         _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): pre-approval (pending, bartender mode — still "free") deny ✓; post-approval (free mode, auto-approved 2-song) cancel ✓ and Up Next dropped by 2. iOS still to run._
+        _2026-12-04, iOS host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): same both ways ✓ (Up Next 5 → 3). Found bug B10 here (cancel also took another request's copy of the same song), fixed on both._
   - [ ] Stripe-paid request: Cancel blocked (403) even in the brief pre-confirmation `pending` window
-  - [ ] Bartender-paid request: Cancel blocked (403) once `payment_method` flips to `"bartender"` at approval
+  - [X] Bartender-paid request: Cancel blocked (403) once `payment_method` flips to `"bartender"` at approval
         _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): approved → `payment_method` "bartender", cancel → 403 "Paid requests cannot be denied or cancelled" ✓. iOS still to run._
+        _2026-12-04, iOS host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): refused, but with 400; changed to 403 like the relay and Android (JukeBar `4ddd96c`), re-checked → 403 ✓._
   - [X] **(regression)** Cancel on a **kiosk-originated** free request actually removes the song from the
         *live* playback queue on Android, not just from the stored request list — this was broken
         (silently no-op'd) and fixed 2026-07; re-verify after any `RelayService`/`injectSongs` changes
         _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): free-mode kiosk request ("Your songs are in the queue"), cancelled from the LAN admin → gone from Up Next count and from the kiosk's Up Next strip ✓._
-- [ ] Multi-song request / 3-song bundle pricing computed and charged correctly
+        _2026-12-04, iOS host: same with a kiosk request ✓ (it took a second song with it → bug B10, fixed; see below)._
+  - [X] **(regression, 2026-12-04) Cancelling a request leaves other requests' copies of the same song** (bug B10):
+        paid request for songs A+B approved, then a free request for B; cancel the free one → Up Next still
+        has the paid A and B.
+        _2026-12-04, after the fix, both hosts over LAN ✓ (iOS: Bundle Bea's 3 songs kept; Android: Paid Pete's 321 kept)._
+  - [X] **(regression, Android, 2026-12-04) A cancelled song can be requested again** (bug B11): request
+        song X (free), cancel it, then request X+Y → both queue.
+        _2026-12-04, after the fix, Android LAN ✓ (Fred Again's 326+325 both in Up Next)._
+  - [X] **(regression, 2026-12-04) LAN request with a song id that isn't in the catalog is refused** (bug B12):
+        `POST /api/request` with `song_ids: ["123"]` → 400 "Unknown song".
+        _2026-12-04, after the fix, both hosts ✓. Relay not changed yet (it still accepts unknown ids)._
+- [X] Multi-song request / 3-song bundle pricing computed and charged correctly
       _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): 1 song 175, 2 songs 350, 3 songs 400 (bundle) ✓. Render side: covered earlier (2-song 350) on both hosts. iOS LAN still to run._
+      _2026-12-04, iOS host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): 175 / 350 / 400 ✓; kiosk-native 1 song HUF175 ✓._
 - [ ] `SongRequest.price` frozen at creation — change the bar's live pricing *after* a request exists,
       confirm the request's Reports-tab price is unchanged (reflects what was actually charged)
 - [ ] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
@@ -1982,3 +1996,33 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** `d1e5ffa` (JukeBar): every bartender with the right PIN is approved · **Verified:** on
   device 2026-12-04
 - **Regression test:** §15 "A second bartender is approved straight away"
+
+### B10 · 2026-12-04 · iOS + Android · Cancelling a request also removes another request's copy of the same song
+- **Found during:** §6 "Cancel on a kiosk-originated free request" (iOS): cancelling a free kiosk
+  request for a song that a paid request also had dropped Up Next by two, taking the paid copy too.
+- **Cause:** both hosts remove songs by song id. iOS `MusicService.cancelRequest` removed every
+  queued copy and marked the id to be skipped; Android `injectSongs` keeps one queue slot per song
+  id (shared by every request for it) and the cancel took that slot regardless of other owners.
+- **Fix:** iOS `4ddd96c` removes one copy per cancelled song (the request's own); Android `7663786`
+  leaves ids another approved request still owns (`LocalRequestManager.liveApprovedSongIds()`, LAN
+  and relay cancel paths) · **Verified:** on both devices 2026-12-04
+- **Regression test:** §6 "Cancelling a request leaves other requests' copies of the same song"
+
+### B11 · 2026-12-04 · Android · A song from a cancelled request can't be queued again
+- **Found during:** checking B10 on Android: paid requests for 2 songs queued only 1 — the missing
+  one had been in an earlier cancelled request. The request still showed "approved" (and paid).
+- **Cause:** the three LAN paths (auto-accept, approve, Stripe confirm) looked songs up in the live
+  playback queue, and a cancel deletes the song from that queue, so the lookup found nothing.
+  The relay path already used the full catalog.
+- **Fix:** `7663786` (spotonjukebar): look songs up in `coordinator.fullCatalog` · **Verified:** on
+  the tablet 2026-12-04
+- **Regression test:** §6 "A cancelled song can be requested again"
+
+### B12 · 2026-12-04 · iOS + Android (LAN) · Request with an unknown song id is accepted
+- **Found during:** B11: a request with ids not in the catalog was stored, priced and "approved",
+  but queued nothing.
+- **Cause:** LAN `/api/request` never checked ids against the catalog.
+- **Fix:** iOS `4ddd96c`, Android `7663786`: 400 "Unknown song" · **Verified:** both hosts
+  2026-12-04. **Open:** the relay's `/api/bar/{id}/request` still accepts unknown ids (left for a
+  relay push when nobody is live-testing).
+- **Regression test:** §6 "LAN request with a song id that isn't in the catalog is refused"
