@@ -465,6 +465,7 @@ see the IP-collision step below).
 
 - [ ] Fresh setup wizard, start to finish, all steps in order
       _2026-12-04, Android host (driven over adb): every step appeared in order and the session started ✓ — display mode, transport (Internet), local folder (8-track folder), Spotify (skipped), bar name, admin PIN (kept), Device Protection (skipped), approval mode (both off), auto-manage, pricing. Not yet: Back on each step, and the iOS walk-through._
+      _2026-12-04, Android host, Internet (driven over adb + render admin): **Back checked on every step ✓** after fixing bug B7 (Back from the bar-name step went to the Spotify playlist picker when Spotify had been skipped). Each step was pre-filled from the last session, and values typed on a step survived going Back and forward. iOS still to walk._
   - [ ok] Kiosk Display Mode step (Local Only / Local+Remote / Remote Only)
   - [ ] Network/Transport step — a transport is **always** chosen here regardless of display mode
   - [ ] Local content/folder step (Android) / equivalent library step (iOS)
@@ -487,7 +488,9 @@ see the IP-collision step below).
       session the moment the kiosk's QR/session rotates anyway, since it can't retrieve the new one.
   - [ ] Confirm the button/control is genuinely gone from wifi/hotspot admin AND render admin on both
         platforms — not just hidden, actually unreachable (no working endpoint left to call directly)
+        _2026-12-04, Android host, Internet (driven over adb + render admin): render's old `/api/bar/{id}/stop` answers 404; no End Session control in render, Android LAN or iOS LAN `admin.html` (only the "Start/Stop on the Admin screens" note); neither LAN server has an `/api/admin/stop` route ✓ (source + render check; LAN endpoints not called on a live LAN session)._
   - [ ] Confirm kiosk admin's End Session still works normally, full wizard wipe, on both platforms
+        _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — confirm prompt, then render's display/catalog/admin endpoints went 404 at once and the wizard opened with every previous value filled in. iOS still to check._
   - [ ] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
         true before the redesign, `restartSession()`'s existing behavior, unchanged
   - [ ] iOS: Apple Music access is an OS-level authorization, not an app-managed token — there is
@@ -628,6 +631,7 @@ see the IP-collision step below).
 For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `accepting_requests` — repeat:
 
 - [ ] Toggle from render admin → host picks it up within one sync cycle, applies locally
+      _2026-12-04, Android host, Internet (driven over adb + render admin): `bartender_enabled` and auto-manage (7 / 3) from render: in `settings_pending` for ~9 s, then applied and the pending list cleared ✓; the kiosk admin then showed the render values ✓. `stripe_enabled` and `accepting_requests` not run; iOS not run._
 - [ ] Toggle from wifi/hotspot admin (iOS) → applies
 - [ ] Toggle from wifi/hotspot admin (Android) → applies
 - [ ] Toggle from kiosk-native admin (iOS) → applies
@@ -747,6 +751,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 ## 11. Reports & History
 
 - [ ] Report generation produces correct played counts
+      _2026-12-04, Android host, Internet (driven over adb + render admin): report triggered from render listed the 2 played songs of the earlier request ✓._
 - [ ] Past Requests overlay (admin, on-demand fetch) shows played/denied history with correct badges,
       correct status text (not hardcoded "In queue" for historical rows)
 - [ ] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
@@ -757,11 +762,13 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
   - [ ] Tap "Generate Report Now" **mid-session**, while pending/approved (not yet played/denied)
         requests exist — confirm the report includes those rows with their current non-final status,
         not just finalized history.
+        _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — snapshot section listed one pending and one approved 2-song request with their status._
   - [ ] Tap "Generate Report Now" **twice** in the same session — confirm two independent timestamped
         files are produced with overlapping data, no de-dup or cutoff marker between the two runs.
   - [ ] For a multi-song request's CSV row: confirm price is populated **only on the first song's row**,
         blank on subsequent songs (`idx == 0` check) — correct design intent, but a real gotcha if you
         validate report totals by naively summing the price column per row.
+        _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** price on the first song's row only, for all three requests._
 
 ## 12. Bar Configuration Details
 
@@ -1574,10 +1581,12 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       section — confirm it takes effect on the kiosk (up to ~5s) and becomes visible/downloadable
       on render (up to another ~5s, so ~10s worst case) — same latency shape as approve/deny/control,
       nothing special-cased
+      _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — the new file was listed on render within 15 s._
 - [ ] **Render list/download/cleanup**: with reports waiting, confirm render's Kiosk Reports
       section lists them (name, relative time, size) — download one — confirm it disappears from
       render's list AND from the kiosk's own local report list/storage (both sides cleaned up by
       one action, no separate delete button on render)
+      _2026-12-04, Android host, Internet (driven over adb + render admin): downloading it from render removed it from render's list ✓ (kiosk-side list not looked at)._
 - [ ] **Kiosk-side delete still propagates**: with a report showing on both kiosk and render, delete
       it directly from the kiosk's own admin screen (not via render) — confirm it disappears from
       render's list on the next sync too (via `report_filenames` reconciliation, not a
@@ -1789,6 +1798,7 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       iOS [ ]   Android [X]
       _Android tested 2026-12-03: the setting was kept after restarting the session ✓ (relaunch and
       admin-page-change variants not separately reported)._
+      _2026-12-04, Android host: **change from render admin also survives ✓** — set Auto 7 / 3 from render, End Session on the kiosk, the wizard showed Automatically, 7, 3._
 
 **UI mechanics — the "knob," all 7 places (render, 2× LAN admin.html, iOS live + iOS wizard,
 Android live + Android wizard)**
@@ -1893,3 +1903,12 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** `52d4d5d` (JukeBar; Android page hardened too, `7986417`) · **Verified:** on device
   2026-12-04
 - **Regression test:** §15 "Wrong PIN shows"
+
+### B7 · 2026-12-04 · Android · Wizard Back from the bar-name step skipped past the Spotify step
+- **Found during:** Fresh setup wizard, start to finish (driven over adb)
+- **Cause:** after skipping Spotify the wizard jumps straight to the bar-name step, but that step's
+  Back always went to the Spotify playlist picker — a screen never shown on the way forward, and
+  its own Back then went to the folder step.
+- **Fix:** `9adba6a` (spotonjukebar, `SetupWizardScreen.kt`): Back goes to the playlist picker only
+  if a playlist is chosen, otherwise to the Spotify step · **Verified:** on device 2026-12-04
+- **Regression test:** §1 "Fresh setup wizard, start to finish" (Back on every step)
