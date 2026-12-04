@@ -3543,3 +3543,17 @@ bartender access off. Android was already correct: its wizard keeps the stored
 **Fix (iOS `274e8ff`, build-verified, needs a device test):** `beginSetup()` carries
 `bartenderPinHash` over from the saved config. `acceptingRequests` is still reset to on at a new
 session on purpose, matching Android (neither platform keeps it).
+
+## 2026-12-04 — iOS setup wizard had no Back from the playlist picker (fixed)
+
+User: "on ios host admin wizard, there is no back button on the picking playlist page; later back
+buttons only go back to this page"
+
+**Cause:** iOS runs the wizard as three views: `DisplayModeGateView` (kiosk mode) →
+`NetworkGateView` (transport, has Back) → `SetupView`. `SetupView.previousStep` returned nil
+for its first screen (Apple Music access / playlist picker), and `SetupView` had no way to
+hand control back to the transport picker. Android's single wizard already has Back on every step.
+**Fix (iOS `530dc04`, build-verified, needs a device test):** `SetupView` takes an `onBack`
+closure. Its first screen shows Back, which returns to `NetworkGateView`.
+Also recorded 2026-12-04, iOS host: internet → wifi session reset ✓, and the bartender PIN is kept
+after End Session ✓ (fix `274e8ff` confirmed on device).
