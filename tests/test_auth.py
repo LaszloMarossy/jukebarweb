@@ -1,5 +1,6 @@
 """Admin/bartender PINs, lockouts and tokens (master plan §15)."""
-from conftest import login, sha, token
+import main
+from conftest import customer_request, login, sha, token
 
 
 def test_wrong_pin_then_lockout_after_three(client, host):
@@ -43,10 +44,24 @@ def test_bartender_name_required_and_unique(client, host):
 
 
 def test_action_endpoints_need_a_token(client, host):
+    # Master plan §15 "core regression test": the customer link's session token alone must never
+    # reach a bartender/admin action — missing token → 422 (FastAPI: required param), garbage → 401.
     jid, s = host.jukebar_id, host.session
-    assert client.get(f"/api/bar/{jid}/requests", params={"s": s, "token": "nope"}).status_code == 401
-    assert client.post(f"/api/bar/{jid}/control", params={"s": s, "token": "nope"},
-                       json={"action": "pause"}).status_code == 401
+    rid = customer_request(client, host, ["song1"]).json()["request_id"]
+    calls = [
+        ("post", "approve", {"request_id": rid}), ("post", "deny", {"request_id": rid}),
+        ("post", "control", {"action": "pause"}), ("post", "settings", {"accepting_requests": False}),
+        ("get", "requests", None), ("get", "history", None),
+        ("get", "reports", None), ("post", "reports/generate", {}),
+    ]
+    for method, path, body in calls:
+        for params in ({"s": s}, {"s": s, "token": "nope"}):
+            kw = {"params": params} if body is None else {"params": params, "json": body}
+            code = getattr(client, method)(f"/api/bar/{jid}/{path}", **kw).status_code
+            assert code in (401, 422) if "token" not in params else code == 401, (path, params, code)
+    # and nothing changed
+    bar = main._bars[jid]
+    assert bar.requests[rid].status == "pending" and bar.accepting_requests and not bar.desired_settings
 
 
 def test_bartender_token_cannot_do_admin_only_actions(client, host):

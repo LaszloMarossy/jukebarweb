@@ -3709,3 +3709,12 @@ requests reopen once it's down to X songs (now N). Try again in a few minutes." 
 "SCAN TO REQUEST" stays. **Also fixed:** relay `bar_display()` (customer.html's live poll) sent
 the raw `accepting_requests`, so the internet Request button came back while paused and the submit
 then 403'd — now effective, like `bar_catalog()`.
+
+## 2026-12-04 — iOS LAN bartender list no longer leaks login tokens (bug B19)
+Found running the master plan §15 token regression on the iPhone: `GET /api/bartender/list` needed
+no PIN or token and returned every paired bartender's `bartender_id`, which is that bartender's
+login token (the first one of a session is admin-capable) — anyone on the bar WiFi could take over
+a bartender session. `POST /api/bartender/approve`/`deny` were unauthenticated too. None of the
+three was called by any page (B9 made every correct-PIN pairing approved at once). Fix: `list`
+returns `{"bartenders": []}` exactly like Android's stub; approve/deny removed (404). Verified on
+the iPhone; pairing, `/api/bartender/status` and the admin-only Sessions tab are unaffected.

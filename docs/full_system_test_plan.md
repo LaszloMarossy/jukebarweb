@@ -987,28 +987,32 @@ the same session token the public customer QR code also carries. Anyone who'd se
 link could call these directly, no PIN needed at all. This is the most severe gap found this
 session; test it like a real security fix, not a UI nicety.
 
-- [ ] **The core regression test**: with a valid `s`/session token but **no** auth token (or a
+- [X] **The core regression test**: with a valid `s`/session token but **no** auth token (or a
       garbage one), directly call each of these and confirm a 401/`Unauthorized` — not a 200:
-  - [ ] Render: `POST /api/bar/{id}/approve`, `/deny`, `/control`, `/settings`; `GET /requests`,
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: LAN approve/deny/admin settings/GET requests (+ player/next, reports, reports/generate, bartender/sessions) → 401 with no token and with a garbage one on both hosts ✓; relay: approve/deny/control/settings/requests/history/reports/reports-generate → 401 (422 when the token is missing entirely) and nothing changed — `tests/test_auth.py::test_action_endpoints_need_a_token` ✓. **Found:** iOS `GET /api/bartender/list` handed out every bartender's login token with no auth — bug B19, fixed._
+  - [X] Render: `POST /api/bar/{id}/approve`, `/deny`, `/control`, `/settings`; `GET /requests`,
         `/history`
-  - [ ] Android LAN: `POST /api/request/approve`, `/deny`, `/api/admin/settings`; `GET /api/requests`
-  - [ ] iOS LAN: same three POST + GET as Android
-- [ ] Entering the correct PIN still gets you a real, working token — confirm every one of the
+  - [X] Android LAN: `POST /api/request/approve`, `/deny`, `/api/admin/settings`; `GET /api/requests`
+  - [X] iOS LAN: same three POST + GET as Android
+- [X] Entering the correct PIN still gets you a real, working token — confirm every one of the
       above **succeeds** once the token from a successful `/authenticate` (render) or
       `/api/admin/auth`/`/api/bartender/pair` (LAN) is included
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: the admin token gets 200 on every one of the LAN endpoints above (deny re-checked on a fresh request) ✓._
 - [ ] **The "first bartender becomes admin" nuance** — both platforms' LAN: pair as the *first*
       bartender (no admin PIN ever entered), confirm you can still toggle Stripe/Bartender-pay/
       Accepting-requests from bartender.html using only your `bartenderId` — this must keep working,
       it's a legitimate flow, not a bug to close
-  - [ ] A *second* (non-first, non-admin) paired bartender should be **rejected** (401) attempting
+  - [X] A *second* (non-first, non-admin) paired bartender should be **rejected** (401) attempting
         the same settings toggle — only the first/admin bartender or a real admin token should work
+        _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: iOS fresh session: first bartender `is_admin` → settings 200; second → settings 401 (GET requests still 200) ✓. Android: later bartenders → settings 401 ✓ (its first of the session had paired earlier, `is_admin: true`)._
 - [ ] Token survives a page refresh (sessionStorage on render; re-derived from cached PIN on LAN) —
       confirm you're not silently kicked back to the PIN screen or losing action capability on reload
 - [ ] Render admin.html: confirm the 429 lockout message now displays correctly (it was previously
       missing here — bartender.html had it, admin.html didn't, both share the same backend endpoint)
-- [ ] **Known, deliberate gap — not yet fixed**: `/api/player/*` (play/pause/next/prev) and
+- [X] **Known, deliberate gap — not yet fixed**: `/api/player/*` (play/pause/next/prev) and
       `/api/reports/generate` on LAN (both platforms) still accept any request with no token check.
       Lower priority than money/settings, but worth closing in a follow-up pass.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: **already closed** — `/api/player/next` and `/api/reports/generate` return 401 with no or a garbage token on both hosts ✓._
 
 ### Bartender pairing lockout (new 2026-08-01)
 
@@ -2139,3 +2143,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** both hosts send `created_at` = the report file's own time — `d74a0c1` (spotonjukebar),
   `71a7c3d` (JukeBar) · **Verified:** both devices 2026-12-04 (new-session backfill listed newest first)
 - **Regression test:** "**New session backfill**: end the kiosk session and start a genuinely new one (new session"
+
+### B19 · 2026-12-04 · iOS · Anyone on the bar WiFi could read every bartender's login token
+- **Found during:** "**The core regression test**: with a valid `s`/session token but **no** auth token (or a"
+- **Cause:** LAN `GET /api/bartender/list` needed no PIN or token and returned each paired
+  bartender's `bartender_id` — which **is** that bartender's login token (and the first bartender
+  of a session is admin-capable). Also unauthenticated: `POST /api/bartender/approve`/`deny`.
+  Nothing used any of the three. Android's `list` was already an empty stub and it never had the
+  other two.
+- **Fix:** `588092b` (JukeBar) — `list` returns an empty list like Android;
+  approve/deny removed · **Verified:** iPhone 2026-12-04 (list `[]`, approve/deny 404; pairing,
+  status and the admin Sessions tab endpoint still work)
+- **Regression test:** "**The core regression test**: with a valid `s`/session token but **no** auth token (or a"
