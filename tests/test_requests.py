@@ -170,3 +170,41 @@ def test_customer_pages_get_the_reason_requests_are_closed(client, host):
     assert (d["closed_reason"], d["resume_at"], d["up_next_count"]) == ("auto", 3, 11)
     bar.auto_manage_max = 3
     assert view() == (False, "last_call")
+
+
+def test_stripe_is_exempt_from_the_throttle(client, host, monkeypatch):
+    # Master plan A10 "Stripe is exempt": a blocked requester can still pay by card, and a Stripe
+    # request never counts toward anyone's pending-song total.
+    import httpx
+
+    class FakeStripe:
+        def __init__(self, *a, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def get(self, url, **k):
+            return httpx.Response(200, json={"status": "succeeded", "id": url.rsplit("/", 1)[-1]})
+
+    monkeypatch.setattr(httpx, "AsyncClient", FakeStripe)
+    main._bars[host.jukebar_id].stripe_secret_key = "sk_test_dummy"
+    for sid in ("song1", "song2", "song3"):
+        customer_request(client, host, [sid])
+    assert customer_request(client, host, ["song4"]).status_code == 429
+    r = client.post(f"/api/bar/{host.jukebar_id}/payment-confirmed", params={"s": host.session},
+                    json={"payment_intent_id": "pi_test_1", "song_ids": ["song4"], "customer_id": "cust-1",
+                          "requester_name": "Guest"}, headers={"X-Test-IP": "10.0.0.50"})
+    assert r.status_code == 200, r.text
+    # Three pending card requests alone never block their payer.
+    for n in (1, 2, 3):
+        client.post(f"/api/bar/{host.jukebar_id}/payment-confirmed", params={"s": host.session},
+                    json={"payment_intent_id": f"pi_c2_{n}", "song_ids": ["song1"], "customer_id": "cust-2",
+                          "requester_name": "Card"}, headers={"X-Test-IP": "10.0.0.60"})
+    assert customer_request(client, host, ["song2"], customer_id="cust-2", ip="10.0.0.60").status_code == 200
+
+
+def test_closed_by_auto_manage_is_a_403_not_the_throttle_429(client, host):
+    # Master plan A10: while the watermark has closed requests, a new one gets the plain
+    # "not accepting" refusal, not the per-requester 429.
+    host.settings.update(auto_manage_requests=True, auto_manage_max=1, auto_manage_restart=0, accepting_requests=False)
+    host.sync()
+    r = customer_request(client, host, ["song1"])
+    assert r.status_code == 403 and "Not accepting" in r.json()["detail"]

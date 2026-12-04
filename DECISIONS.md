@@ -3725,3 +3725,11 @@ back shuffled, because `pairedAt` is stored to the whole second and the bartende
 from an unordered directory listing. `LocalStorage.loadBartenders()` now returns files
 oldest-created first (file times have sub-second precision); the Sessions endpoint keeps that order
 for `pairedAt` ties. Android (append-ordered list) and the relay were already right.
+
+## 2026-12-04 — First WiFi bartender limited to the three toggles (bug B21)
+Found running master plan A10's "server-side enforcement" check on WiFi: the first-paired bartender
+(`is_admin`, allowed to flip Stripe / Pay-to-bartender / Accepting requests from bartender.html)
+could send any field to LAN `/api/admin/settings` — including a new bartender PIN, which would lock
+every other bartender out, and the auto-manage numbers. The relay already answered 403 for those.
+Both hosts now answer 403 when a non-admin token sends anything beyond those three fields;
+bartender.html only ever sends one of the three, so nothing on screen changes.

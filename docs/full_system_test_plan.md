@@ -396,9 +396,10 @@ see the IP-collision step below).
       disappears/disables, the kiosk's own local Request button disables, and (if you have a
       second browser open on it) the LAN customer page too, if that transport is reachable.
       _Tested 2026-10-11, both hosts: **iOS host ✓** (LAN + render) · **Android host ✓** (Local + Remote mode, hotspot + render clients)._
-- [ ] Confirm a **new** request attempt during this window gets the normal "not accepting
+- [X] Confirm a **new** request attempt during this window gets the normal "not accepting
       requests" rejection (403) — not the per-requester 429 from Part 2; don't let the two error
       paths get confused.
+      _2026-12-04, both hosts, Bar WiFi (LAN calls from the Mac): Auto closed (last call 0/0) → a new request gets "Not accepting requests right now" (Android 403, iOS 400), never the throttle's 429 ✓; relay: 403 with "Not accepting" (`test_closed_by_auto_manage_is_a_403_not_the_throttle_429`) ✓._
 - [X] Let 2 of the 3 Up Next songs actually play through to "played" — outstanding drops from 3 to
       1, at or below Restart. Within one evaluation tick, confirm `accepting_requests` flips back
       **ON** automatically, and the Request button reappears on every surface from the previous
@@ -414,17 +415,19 @@ see the IP-collision step below).
 - [ ] **New (2026-10-11): "Currently N" matches everywhere.** While songs are waiting, confirm the
       "Currently N" caption reads the same song count on kiosk admin, wifi/hotspot admin and
       render admin, and that it equals the kiosk's Up Next badge.
+      _2026-12-04, both hosts, Bar WiFi: the admin `GET /api/requests` `up_next_count`, `/api/nowplaying` `up_next_count` and the Up Next list length all read 2 ✓. Kiosk/render captions on screen not compared._
 - [ ] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
       stale snapshot — toggle Auto back OFF (to Manual) at this point and confirm the plain
       Start/Stop control re-enables, showing whatever the current true value is, with the
       auto-mode number fields fading out (not disappearing from the DOM entirely on native, but
       visually de-emphasized — confirm the actual visibility rule per platform matches what's in
       `CLAUDE.md`).
-- [ ] **Server-side enforcement, not just UI convention**: using a bartender token (not an admin
+- [X] **Server-side enforcement, not just UI convention**: using a bartender token (not an admin
       token), attempt `POST /api/bar/{id}/settings` with `auto_manage_requests`/`auto_manage_max`/
       `auto_manage_restart` directly (curl/Postman, bypassing bartender.html which never exposes
       this UI at all) — confirm a 403, same as attempting `bartender_pin_hash` with a bartender
       token. The three existing toggle fields should still succeed with that same bartender token.
+      _2026-12-04, relay: a bartender token gets 403 on each of `auto_manage_requests`/`_max`/`_restart` and `bartender_pin_hash`, the plain toggles 200 (`test_bartender_token_cannot_do_admin_only_actions`) ✓. WiFi hosts: a plain bartender → 401 on everything ✓, but the **first** (is_admin) bartender could change the auto-manage numbers **and the bartender PIN** on both hosts → bug B21, fixed: now 403 for those, the three toggles still 200 ✓ (Android + iOS)._
 
 **Part 2 — the per-requester throttle, same session, independently of Part 1:**
 - [X] With Auto-manage still active from Part 1 (or switch back to Manual + accepting_requests ON
@@ -448,11 +451,12 @@ see the IP-collision step below).
       shared IP — confirms the match is IP **or** customer_id, not just customer_id, so clearing
       browser storage alone doesn't reset the abuser's throttle.
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): customer A at 3 pending songs; customer B (new `customer_id`, same IP) → 429 ✓; after A's request was denied B got through ✓._
-- [ ] **Stripe is exempt**: while the abuser is currently blocked (3+ pending non-Stripe songs),
+- [X] **Stripe is exempt**: while the abuser is currently blocked (3+ pending non-Stripe songs),
       have them complete a Stripe test-card payment for a new song — confirm it succeeds (not
       blocked), since `create-payment-intent`/`payment-confirmed` deliberately never check this
       throttle, and a request whose `payment_method == "stripe"` doesn't count toward anyone's
       pending-song total even once it exists.
+      _2026-12-04, relay test `test_stripe_is_exempt_from_the_throttle` (Stripe's verify call stubbed): a requester blocked at 3 pending songs still gets a card-paid request created (200), and 3 pending card requests never block their payer ✓. A real Stripe test-card payment on render not run._
 - [X] **Kiosk-native is exempt**: walk up to the kiosk itself and submit 5+ local requests back to
       back as the same operator — confirm none of them ever 429, since the throttle is only wired
       into the 3 anonymous network-request entry points (`bar_request()` and the two LAN/relay
@@ -2194,3 +2198,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   first (sub-second file times), and the Sessions sort keeps that order for ties · **Verified:**
   iPhone 2026-12-04 (3 runs in sign-in order)
 - **Regression test:** "**New (2026-08-17): session list order is chronological, earliest sign-in first, latest**"
+
+### B21 · 2026-12-04 · iOS + Android · The first WiFi bartender could change the bartender PIN
+- **Found during:** "**Server-side enforcement, not just UI convention**: using a bartender token (not an admin"
+- **Cause:** the LAN `/api/admin/settings` let the first-paired (`is_admin`) bartender through for
+  every field, not just the three toggles bartender.html has. That bartender could set a new
+  bartender PIN (locking every other bartender out) and change auto-manage. The relay already
+  refused those for any bartender (403).
+- **Fix:** `042c69f` (JukeBar) + `4ef8b66` (spotonjukebar) — a token that isn't a real admin token gets 403
+  for anything beyond `bartender_enabled`/`stripe_enabled`/`accepting_requests` · **Verified:**
+  iPhone + tablet 2026-12-04 (PIN and auto-manage → 403, the three toggles → 200, admin token
+  unaffected)
+- **Regression test:** "**Server-side enforcement, not just UI convention**: using a bartender token (not an admin"

@@ -73,6 +73,9 @@ def test_bartender_token_cannot_do_admin_only_actions(client, host):
                        json={"bartender_pin_hash": sha("9999")}).status_code == 403
     assert client.post(f"/api/bar/{jid}/settings", params={"s": s, "token": bt},
                        json={"auto_manage_requests": True}).status_code == 403
+    for field, v in (("auto_manage_max", 3), ("auto_manage_restart", 1)):
+        assert client.post(f"/api/bar/{jid}/settings", params={"s": s, "token": bt},
+                           json={field: v}).status_code == 403
     # Plain toggles are allowed for bartenders.
     assert client.post(f"/api/bar/{jid}/settings", params={"s": s, "token": bt},
                        json={"accepting_requests": False}).status_code == 200
