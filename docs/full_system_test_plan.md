@@ -788,9 +788,10 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       *do* reappear in Up Next as you step back (this is an accepted design tradeoff, not a bug — see
       2026-07 discussion; only flag if behavior has changed)
       _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): unchanged: after a 2-song request finished, Prev went back to song 1 and song 2 reappeared in Up Next ✓._
-- [ ] "Requests" vs "Up Next" computed display status: a Stripe-paid or pure-auto-accept-mode request
+- [X] "Requests" vs "Up Next" computed display status: a Stripe-paid or pure-auto-accept-mode request
       never shows in the pending/needs-review section, appears straight in Up Next
       _2026-12-04, both hosts, LAN: auto-accept (both payment methods off) requests are `approved` straight away and appear in Up Next ✓ (Stripe part not run)._
+      _2026-12-04, relay tests: free/auto-accept request reads `approved` (Up Next, not review) — `test_free_mode_request_shows_as_up_next_not_needing_review` ✓; a card-paid request is never left needing review (`bartender_requests()` display status; pending card request covered by the Stripe tests) ✓. WiFi, both hosts: with both payment modes off a new request is `approved` at once and goes straight to Up Next (A9) ✓. Render screens not looked at._
 - [ ] **(new 2026-08-08, item 13)** Approve a request, let the queue exhaust and reshuffle while that
       request is still sitting unplayed in Up Next — confirm the request stays exactly where it was
       (not moved/delayed), while everything else around it gets freshly shuffled. With 2+ pending
