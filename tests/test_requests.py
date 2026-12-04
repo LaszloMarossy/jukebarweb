@@ -223,5 +223,7 @@ def test_stripe_request_cannot_be_cancelled_even_before_the_host_saw_it(client, 
     rid = r.json()["request_id"]
     assert main._bars[host.jukebar_id].requests[rid].status == "pending"
     admin = token(client, host)
+    # Master plan §7: it never shows as needing review — the admin/bartender view reads it as approved.
+    assert by_id(admin_view(client, host, admin), rid)["status"] == "approved"
     assert client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": admin},
                        json={"request_id": rid}).status_code == 403
