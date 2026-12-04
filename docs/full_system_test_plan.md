@@ -505,6 +505,16 @@ see the IP-collision step below).
       playback (`PlaybackCoordinator.play()` guards against a null `currentSong`), and note there's
       currently **no operator-facing indication** that the queue is empty at all — decide if that's
       acceptable or needs a visible warning
+- [X] **(regression, iOS, 2026-12-03) Bartender PIN survives End Session and a force-quit** (bug B4):
+      set a bartender PIN in the kiosk admin, End Session, run the wizard — bartender access is still
+      on with the same PIN. Repeat after force-quitting and relaunching the app. Old bartender
+      sessions are still wiped (they sign in again via the new QR code).
+      _2026-12-04, iOS host: **kept after End Session ✓** (internet and WiFi) · **kept after force-quit ✓**._
+- [ ] **(regression, iOS, 2026-12-04) Wizard Back from the playlist picker** (bug B5): the playlist
+      picker has a Back button that returns to the WiFi/Hotspot/Internet screen; change the
+      transport there, continue, and Back from later steps still walks back one step at a time.
+      _2026-12-04, iOS host: **Back shown and returns to the transport screen ✓**. Still to run:
+      change transport and walk Back through the later steps._
 
 ## 2. Transport Modes (WiFi and Hotspot = one test case each)
 
@@ -538,6 +548,11 @@ see the IP-collision step below).
       and the old admin/bartender logins are rejected. The ended session's report lists the
       requests that were still pending/approved.
       _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). 2026-12-04, iOS host (WiFi and internet sessions): admin and bartender pages, LAN and render, go away after End Session and an old link refreshed says the session is invalid ✓; old logins refused ✓; new session's Requests and Up Next empty ✓. iOS still to check: customer pages, the new session's Bartender Sessions list, the ended session's report._
+- [X] **(regression, render, 2026-12-03) Old session's admin link reports "session ended", not a
+      wrong PIN** (bug B3): keep the old session's render admin login open, End Session, start a new
+      session, enter the correct PIN on the old page — it says "Session ended or bar offline". The
+      new QR code logs in normally, and a wrong PIN there still says "Incorrect PIN".
+      _2026-12-03: **all ✓** (the old bartender page already showed "session expired" on its own)._
 - [ ] **(regression, 2026-10-11, Android)** Played requests don't come back: with a short playlist,
       get a few requests played, let the queue run past its end (reshuffle), and confirm those
       songs do not reappear in Up Next and "Currently N" stays at 0.
@@ -697,6 +712,14 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       an Apple Music playback failure (e.g. revoke access mid-session) and confirm what actually happens
       today — likely just silent failure with no recovery path — then decide whether iOS needs equivalent
       treatment or whether Apple Music's playback has proven reliable enough in practice not to need it.
+
+- [ ] **(regression, Android, 2026-12-03) Spotify works after End Session** (bug B2): run a session
+      for 10+ minutes (so the Spotify token refreshes once), End Session, go through the wizard —
+      Spotify is found and the first song starts on its own, no Re-attach needed. Also: leave the
+      wizard open past an hour before finishing; and a fresh app launch more than an hour after the
+      last use goes straight through Spotify with no login.
+      _2026-12-03, Android host: **after End Session ✓** (first song auto-started). Still to run: the
+      two past-an-hour cases._
 
 ## 9. Cross-Platform Kiosk-Native Parity (iOS vs Android)
 
@@ -901,6 +924,11 @@ minutes on that specific IP only.
 - [ ] While that IP is locked out, **other already-paired bartenders' sessions are unaffected** — they
       can keep approving/denying requests normally
 - [ ] After the 15 minutes elapse, the same IP can attempt again (no permanent lockout)
+- [ ] **(regression, iOS LAN, 2026-12-04) Wrong PIN shows "Incorrect PIN.", not a JSON error** (bug
+      B6): on WiFi/Hotspot, pair on the bartender page with a wrong PIN several times — "Incorrect
+      PIN." every time, then "Too many attempts" after the 3rd; the right PIN pairs once the lockout ends.
+      _2026-12-04, iOS host: **Incorrect PIN ✓** · **lockout message ✓**. Still to run: the right PIN
+      after the lockout ends._
 
 ### Admin/bartender PIN split (new 2026-08-01) — all three surfaces
 
@@ -1743,8 +1771,8 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       Manual 10 / 5. Repeat after force-quitting and relaunching the app. Also change the mode
       from the LAN or render admin page during a session, then End Session, and confirm the wizard
       shows that change.
-      **Android**: was a real bug (the three values were never saved to device storage), fixed
-      2026-12-03 in `MainActivity.kt`, needs a device test. The first launch after updating still
+      **Android**: was a real bug (bug B1; the three values were never saved to device storage),
+      fixed 2026-12-03 in `MainActivity.kt` — **passed on device 2026-12-03** after a session restart. The first launch after updating still
       shows the defaults; it remembers from the next change on.
       **iOS**: the code already restores all three (`SetupView.swift` pre-fills from the saved
       config), but this has never been checked on a device.
@@ -1801,3 +1829,57 @@ Android live + Android wizard)**
       the host, not just "eventually within the next periodic tick" — flip to Auto with thresholds
       already exceeded by current outstanding count, confirm `accepting_requests` flips off right
       away rather than waiting a full tick.
+
+---
+
+## Appendix B — Bugs found during testing
+
+One entry per bug found while working through this plan. **Found during** names the test that was
+being run when it turned up (the test tracker page lists the bug under that test); **Regression
+test** names the item added so it stays covered. Newest last. Full diagnosis for each is in
+`DECISIONS.md` under the same date.
+
+### B1 · 2026-12-03 · Android · Wizard forgot the Manual/Auto "stop accepting requests" setting
+- **Found during:** Session leftovers don't cross sessions
+- **Cause:** the three auto-manage values were never saved to device storage, so End Session or a
+  restart brought back Manual 10 / 5.
+- **Fix:** `8d94012` (spotonjukebar) · **Verified:** on device 2026-12-03
+- **Regression test:** §16 "Wizard remembers the last choice"
+
+### B2 · 2026-12-03 · Android · Spotify not found after End Session, first song didn't start
+- **Found during:** Session leftovers don't cross sessions
+- **Cause:** the wizard kept an expired Spotify access token; Re-attach worked because it fetched a
+  fresh one.
+- **Fix:** `a66b5e6` (spotonjukebar) · **Verified:** after End Session on device 2026-12-03 (the
+  past-an-hour cases still to run)
+- **Regression test:** §8 "Spotify works after End Session"
+
+### B3 · 2026-12-03 · Render · Old session's admin link said "Incorrect PIN" with the right PIN
+- **Found during:** End Session destroys the session everywhere, immediately
+- **Cause:** after End Session the old link's session code no longer matched; `bar_authenticate()`
+  answered 403, which the login pages show as a wrong PIN.
+- **Fix:** `32a6751` (jukebarweb, `main.py` now answers 404 "session ended") · **Verified:** on
+  render 2026-12-03
+- **Regression test:** §2 "Old session's admin link reports"
+
+### B4 · 2026-12-03 · iOS · Bartender PIN lost after End Session
+- **Found during:** Session leftovers don't cross sessions
+- **Cause:** `AppState.beginSetup()` rebuilt the saved config from the wizard's fields only; the
+  bartender PIN is set from the Admin panel, so it was dropped and bartender access turned off.
+- **Fix:** `274e8ff` (JukeBar) · **Verified:** on device 2026-12-04 (End Session and force-quit)
+- **Regression test:** §1 "Bartender PIN survives End Session and a force-quit"
+
+### B5 · 2026-12-04 · iOS · Setup wizard had no Back from the playlist picker
+- **Found during:** Session leftovers don't cross sessions
+- **Cause:** the wizard's first screen had no previous step and no way back to the separate
+  transport picker screen.
+- **Fix:** `530dc04` (JukeBar) · **Verified:** Back shown and works, on device 2026-12-04
+- **Regression test:** §1 "Wizard Back from the playlist picker"
+
+### B6 · 2026-12-04 · iOS · LAN bartender page: "Unexpected end of JSON input" on a wrong PIN
+- **Found during:** End Session destroys the session everywhere, immediately
+- **Cause:** iOS `/api/bartender/pair` answered a wrong PIN with an empty-bodied 403, and the page
+  read the reply as JSON before checking the status.
+- **Fix:** `52d4d5d` (JukeBar; Android page hardened too, `7986417`) · **Verified:** on device
+  2026-12-04
+- **Regression test:** §15 "Wrong PIN shows"
