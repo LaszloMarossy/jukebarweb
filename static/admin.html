@@ -464,7 +464,7 @@
         live view (that's what Requests/Reports above are for).
       </div>
       <div class="report-actions">
-        <button class="btn-report" onclick="generateKioskReport()">Generate Report Now</button>
+        <button class="btn-report" id="kiosk-gen-btn" onclick="generateKioskReport()">Generate Report Now</button>
       </div>
       <div id="kiosk-reports-list"><div class="empty-state">Loading…</div></div>
     </div>
@@ -1417,6 +1417,7 @@ async function loadKioskReports() {
     if (!res.ok) { if (el) el.innerHTML = '<div class="empty-state">Could not load — try again.</div>'; return; }
     const d = await res.json();
     renderKioskReports(d.reports || []);
+    return (d.reports || []).map(r => r.filename);
   } catch {
     if (el) el.innerHTML = '<div class="empty-state">Connection error.</div>';
   }
@@ -1455,14 +1456,27 @@ function downloadKioskReport(filename) {
 }
 
 async function generateKioskReport() {
+  // The relay only queues the request; the kiosk decides (no-op if nothing was played/denied
+  // since the last report). So watch the list: a new file → it's listed; none within ~15 s →
+  // say so on the button, matching the kiosk/LAN "No report created" wording (2026-12-04 —
+  // this page used to just alert "Requested" and never told you when nothing was written).
+  const btn = $('kiosk-gen-btn'), label = 'Generate Report Now';
+  const done = (msg) => { btn.textContent = msg; setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 4000); };
+  btn.disabled = true; btn.textContent = 'Asking the kiosk…';
   try {
+    const before = new Set((await loadKioskReports()) || []);
     const res = await fetch(`/api/bar/${S.jukebarId}/reports/generate?s=${enc(S.session)}&token=${enc(S.token)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
     });
     if (!res.ok) throw new Error('generate failed');
-    alert('Requested — the kiosk will generate it shortly (up to ~10s), then it\'ll appear here.');
+    for (let i = 0; i < 8; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const now = (await loadKioskReports()) || [];
+      if (now.some(f => !before.has(f))) return done('Report created ✓');
+    }
+    done('No report created — no unreported requests yet');
   } catch {
-    alert('Could not request report generation — try again.');
+    done('Could not request a report — try again');
   }
 }
 
