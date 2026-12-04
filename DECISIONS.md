@@ -3588,3 +3588,12 @@ the report's no-op gate (nothing played/denied since the last report) also appli
 sessionEnd)` 3eb271e — End Session, setup reset, swipe-away, finishing Activity). Manual and remote
 Generate Report keep the no-op gate. iOS reports now also use Android's labelled Snapshot section.
 Verified on both devices.
+
+## 2026-12-04 — iOS LAN: every bartender with the right PIN is approved (bug B9)
+**Found by:** Claude, in the lockout-expiry test (user: "automatically proceed to test what is
+left"): the right PIN after the lockout paired as `"status":"pending"`, while Android answered
+`approved`. iOS approved only the first bartender of a session (code from the initial commit); later
+ones sat on "Waiting for admin approval…" forever because nothing calls `/api/bartender/approve`.
+**Fix (d1e5ffa):** approve on the right PIN, matching Android and the relay; the PIN is the only
+gate, as CLAUDE.md describes. Not changed: the unused, unauthenticated iOS `/api/bartender/approve`
+and `/deny` endpoints are still there (a cleanup candidate).

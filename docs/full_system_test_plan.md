@@ -642,10 +642,14 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
 - [ ] Toggle from render admin → host picks it up within one sync cycle, applies locally
       _2026-12-04, Android host, Internet (driven over adb + render admin): `bartender_enabled` and auto-manage (7 / 3) from render: in `settings_pending` for ~9 s, then applied and the pending list cleared ✓; the kiosk admin then showed the render values ✓. `stripe_enabled` and `accepting_requests` not run; iOS not run._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): auto-manage 8 / 4 from render applied by the iPhone within one sync, pending list cleared ✓._
-- [ ] Toggle from wifi/hotspot admin (iOS) → applies
-- [ ] Toggle from wifi/hotspot admin (Android) → applies
+- [X] Toggle from wifi/hotspot admin (iOS) → applies
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): iOS Bar WiFi session: `accepting_requests`, `bartender_enabled`, `stripe_enabled` each changed via `/api/admin/settings` → the LAN customer page (`/api/catalog`, `/api/nowplaying`) showed the new value within 2–3 s ✓; kiosk Request button hid/returned with accepting ✓._
+- [X] Toggle from wifi/hotspot admin (Android) → applies
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Android Bar WiFi session: same three toggles ✓, kiosk Request button followed ✓ (hidden with Stripe as the only payment method — by design, the kiosk can't take online payment)._
 - [ ] Toggle from kiosk-native admin (iOS) → applies
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): `accepting_requests` switch on the iPhone's admin screen, off and on → LAN customer page followed each time ✓. Other two toggles not run._
 - [ ] Toggle from kiosk-native admin (Android) → applies
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Pay to bartender switch on the tablet's admin screen, off and on → LAN customer page followed each time ✓. Other two toggles not run._
 - [ ] While a toggle is in-flight, the control shows **dimmed/locked** on every surface (`settings_pending`)
       _Relay side automated 2026-12-04 (`tests/test_settings.py`, passing): a render toggle only parks the wanted value, stays in `settings_pending` until the host's echo matches, latest write wins, and an out-of-date echo doesn't clear a newer wish. LAN pages and the real apps still to check by hand._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
@@ -746,7 +750,8 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 ## 9. Cross-Platform Kiosk-Native Parity (iOS vs Android)
 
-- [ ] `accepting_requests` gates the local Request button on **both** platforms (not just the web pages)
+- [X] `accepting_requests` gates the local Request button on **both** platforms (not just the web pages)
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): accepting off → kiosk Request button gone, on → back, on iOS ✓ and Android ✓._
 - [ ] `requesterName` is the field used by both platforms' local request flow (not a legacy `customerName`)
 - [ ] Up Next preview strip (row count driven by screen height) present on both
 - [ ] Tap-to-expand full-queue overlay present on both, **self-dismisses after 15s** of no interaction
@@ -946,19 +951,27 @@ Per-**(bar, source IP)**, not global, on all three surfaces: LAN `/api/bartender
 platforms) and the relay's `/api/bar/{id}/authenticate` (render). 3 wrong attempts → locked 15
 minutes on that specific IP only.
 
-- [ ] Fail bartender PIN 3 times from one device/IP — 4th attempt (even with the correct PIN) is
+- [X] Fail bartender PIN 3 times from one device/IP — 4th attempt (even with the correct PIN) is
       rejected with a "too many attempts, try again in Ns" message, not a plain "incorrect PIN"
       _Relay side automated 2026-12-04 (`tests/test_auth.py`, passing): 3 wrong PINs lock that IP even for the right PIN, another IP still pairs, the admin PIN is unaffected, and an admin can clear the lockout. LAN pages and the real apps still to check by hand._
-- [ ] While that IP is locked out, a **different** device/IP can still pair successfully with the
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): LAN pairing on iOS ✓ and Android ✓: 3 × "Incorrect PIN" (403), then the right PIN → 429 "Too many attempts", `retry_after_sec` 899. Both hosts' Bartender Sessions list showed the IP under Waiting to Retry (3 attempts, last name tried) ✓; Android's Clear lockout let the right PIN pair at once ✓._
+- [X] While that IP is locked out, a **different** device/IP can still pair successfully with the
       correct PIN — confirm the lockout is genuinely per-IP, not global
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): second device = the same host reached over USB (`iproxy` / `adb forward`, a different source address): paired straight away while the WiFi address was locked, iOS ✓ Android ✓._
 - [ ] While that IP is locked out, **other already-paired bartenders' sessions are unaffected** — they
       can keep approving/denying requests normally
-- [ ] After the 15 minutes elapse, the same IP can attempt again (no permanent lockout)
-- [ ] **(regression, iOS LAN, 2026-12-04) Wrong PIN shows "Incorrect PIN.", not a JSON error** (bug
+- [X] After the 15 minutes elapse, the same IP can attempt again (no permanent lockout)
+      _2026-12-04 (driven by Claude, LAN calls from the Mac): iOS LAN: locked at 12:49, the right PIN from the same address paired at 13:04:20 ✓ (it came back "pending" → bug B9). Android LAN: lockout cleared by the admin instead ✓._
+- [X] **(regression, iOS LAN, 2026-12-04) Wrong PIN shows "Incorrect PIN.", not a JSON error** (bug
       B6): on WiFi/Hotspot, pair on the bartender page with a wrong PIN several times — "Incorrect
       PIN." every time, then "Too many attempts" after the 3rd; the right PIN pairs once the lockout ends.
       _2026-12-04, iOS host: **Incorrect PIN ✓** · **lockout message ✓**. Still to run: the right PIN
       after the lockout ends._
+      _2026-12-04 (driven by Claude, LAN calls from the Mac): right PIN pairs once the lockout ends ✓._
+- [X] **(regression, iOS LAN, 2026-12-04) A second bartender is approved straight away** (bug B9):
+      on WiFi/Hotspot, pair one bartender, then a second from another phone with the right PIN —
+      the second goes straight to the request list, not "Waiting for admin approval…".
+      _2026-12-04 (driven by Claude, LAN calls from the Mac): after the fix both pair as `approved` and the second loads the request list ✓._
 
 ### Admin/bartender PIN split (new 2026-08-01) — all three surfaces
 
@@ -1208,6 +1221,7 @@ wait, not a defense mechanism itself.
       on iOS specifically (unordered filesystem directory listing), fixed same day as this checkbox
       was added; Android was already correct by construction.
 
+      _2026-12-04, Android LAN (driven by Claude): two bartenders signed in one after the other were listed in sign-in order ✓; a same-name (different case) third was refused (409), as designed._
 - [X] Pair 2+ bartenders (different names/devices if possible), open the Sessions tab on each of
       the 3 admin surfaces — each shows every currently-paired bartender for **that surface's own**
       transport (LAN sessions and render sessions are separate pools — a bartender paired via LAN
@@ -1749,6 +1763,7 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       value>` or `/api/bartender/pair`'s approve/deny flow and confirm it's rejected (401), unlike
       the bartender's actual `bartenderId`
 - [ ] **Kill still works end-to-end**: from the Sessions tab, Kill a paired bartender — confirm
+      _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Android LAN: Kill via the opaque `session_id` removed the session from the list ✓ (its next call's 401 not checked)._
       their *next* poll/approve/deny call gets 401 and they're bounced to the pair/PIN screen with
       the explanatory message (unchanged existing behavior), even though Kill's request body now
       carries `session_id` instead of the real id
@@ -1940,3 +1955,14 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   reports also gained Android's labelled Snapshot section. · **Verified:** on both devices
   2026-12-04
 - **Regression test:** §2 "End Session report keeps unplayed requests"
+
+
+### B9 · 2026-12-04 · iOS · Second LAN bartender stuck on "Waiting for admin approval…"
+- **Found during:** After the 15 minutes elapse, the same IP can attempt again (no permanent lockout)
+- **Cause:** iOS `LocalServer` `/api/bartender/pair` approved only the first bartender of a session
+  (code from the first commit); later ones were saved as pending, and no screen ever calls
+  `/api/bartender/approve`, so their bartender page waited forever. Android and the relay approve
+  everyone with the right PIN.
+- **Fix:** `d1e5ffa` (JukeBar): every bartender with the right PIN is approved · **Verified:** on
+  device 2026-12-04
+- **Regression test:** §15 "A second bartender is approved straight away"
