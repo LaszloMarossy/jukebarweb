@@ -3639,3 +3639,8 @@ playlist grew to 10). Fix 29e7999: filler is `distinctBy { it.id }` before shuff
 overlap between kept Up Next requests and the new filler (CLAUDE.md) is unchanged. Also confirmed:
 §7 item 13 (request still waiting when the queue runs out) cannot happen on Android — requests are
 inserted after the current song and always play first.
+
+## 2026-12-04 — Decision: cancelling a multi-song request part-way stays as is
+**User:** "on cancelling midway, it is OK as it is today: mark all songs as cancelled, and immediately
+stop playing the song". Both platforms already do this (whole request denied, every CSV row denied,
+the playing song skipped) — no change.

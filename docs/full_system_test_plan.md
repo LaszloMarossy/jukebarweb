@@ -719,7 +719,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       confirm the request's Reports-tab price is unchanged (reflects what was actually charged)
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): prices can only be set in the setup wizard, which needs End Session (clears all requests), so a live price change can't meet an existing request. Tested the live equivalent instead — switching payment mode: a request made under pay-to-bartender kept 175 through free mode and back, a free-mode one kept 0, and approving the first then set "bartender" at 175 ✓._
 - [ ] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
-- [ ] **(gap found by code audit 2026-08-01)** Multi-song request (2–3 songs): deny or Cancel it
+- [X] **(gap found by code audit 2026-08-01)** Multi-song request (2–3 songs): deny or Cancel it
       **after** song 1 has already played but before the remaining song(s) have. `markPlayed()` only
       flips the request's overall status once the *last* song plays (both platforms), so at this point
       it's still `APPROVED` — confirm current behavior: the whole request flips to `DENIED`, and the
@@ -727,7 +727,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       the customer already received 1+ songs. Decide whether this mislabeling (no "partially fulfilled"
       status exists) is acceptable as-is or needs a fix — currently it's just how the code behaves, not
       something anyone decided was correct.
-      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): confirmed on both: 2-song free request, song 1 playing, cancel → whole request `denied`, both CSV rows `denied` (song 1 included). Also seen: the cancel **skips the song that's playing** (both platforms, by design in the code). **Decision pending (user).**_
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): confirmed on both: 2-song free request, song 1 playing, cancel → whole request `denied`, both CSV rows `denied` (song 1 included). Also seen: the cancel **skips the song that's playing** (both platforms, by design in the code). **Decided 2026-12-04 (user): keep as is** — "mark all songs as cancelled, and immediately stop playing the song"._
 
 ## 7. Up Next / Playback Queue Correctness (Android — regression tests from 2026-07)
 
