@@ -958,8 +958,9 @@ minutes on that specific IP only.
 - [X] While that IP is locked out, a **different** device/IP can still pair successfully with the
       correct PIN — confirm the lockout is genuinely per-IP, not global
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): second device = the same host reached over USB (`iproxy` / `adb forward`, a different source address): paired straight away while the WiFi address was locked, iOS ✓ Android ✓._
-- [ ] While that IP is locked out, **other already-paired bartenders' sessions are unaffected** — they
+- [X] While that IP is locked out, **other already-paired bartenders' sessions are unaffected** — they
       can keep approving/denying requests normally
+      _2026-12-04 (driven by Claude, LAN calls from the Mac): iOS ✓ and Android ✓: a bartender paired earlier **from the same address** kept loading requests (200) while that address was locked out (429). Relay side covered by `tests/test_auth.py`._
 - [X] After the 15 minutes elapse, the same IP can attempt again (no permanent lockout)
       _2026-12-04 (driven by Claude, LAN calls from the Mac): iOS LAN: locked at 12:49, the right PIN from the same address paired at 13:04:20 ✓ (it came back "pending" → bug B9). Android LAN: lockout cleared by the admin instead ✓._
 - [X] **(regression, iOS LAN, 2026-12-04) Wrong PIN shows "Incorrect PIN.", not a JSON error** (bug
@@ -1177,6 +1178,7 @@ wait, not a defense mechanism itself.
       lists that session at all (not just greyed out — actually gone); (3) reloading/reopening the
       bartender URL now shows a small styled "Bartender access unavailable" page, not a raw JSON
       or blank 404. Test on render, then repeat on LAN (both platforms).
+      _2026-12-04 (driven by Claude, LAN calls from the Mac): LAN iOS ✓ and Android ✓ — after `bartender_pin: ""` from the LAN admin: the paired bartender's next calls 401/404 (what the page turns into the "ended" message — the message itself not looked at), Sessions list empty, `/bartender` serves the styled "Bartender access unavailable" page (404). Turning access back on, pairing works again. Render not run._
 - [ ] **New (2026-08-18): a genuine app-swipe-off restart actually kills the LAN admin session,**
       **Android only — the real regression test for this whole saga** — log into LAN admin, leave
       the tab open (don't reload). Swipe the Android app fully off from Recents, reopen it, walk
@@ -1764,6 +1766,7 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       the bartender's actual `bartenderId`
 - [ ] **Kill still works end-to-end**: from the Sessions tab, Kill a paired bartender — confirm
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Android LAN: Kill via the opaque `session_id` removed the session from the list ✓ (its next call's 401 not checked)._
+      _2026-12-04 (driven by Claude, LAN calls from the Mac): iOS LAN ✓ and Android LAN ✓: the killed bartender's next call → 401, the other bartender unaffected (200). The page's "bounced to the PIN screen" message not looked at; render not run._
       their *next* poll/approve/deny call gets 401 and they're bounced to the pair/PIN screen with
       the explanatory message (unchanged existing behavior), even though Kill's request body now
       carries `session_id` instead of the real id
