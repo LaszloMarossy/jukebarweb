@@ -3543,6 +3543,9 @@ bartender access off. Android was already correct: its wizard keeps the stored
 **Fix (iOS `274e8ff`, build-verified, needs a device test):** `beginSetup()` carries
 `bartenderPinHash` over from the saved config. `acceptingRequests` is still reset to on at a new
 session on purpose, matching Android (neither platform keeps it).
+Device-tested 2026-12-04: the PIN is kept after End Session (internet and WiFi) ✓ and after a
+force-quit and relaunch ✓. The old bartender session is wiped in both cases, as intended; the
+bartender logs in again with the kept PIN via the new QR code.
 
 ## 2026-12-04 — iOS setup wizard had no Back from the playlist picker (fixed)
 
