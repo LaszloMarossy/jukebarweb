@@ -391,7 +391,7 @@ see the IP-collision step below).
 - [ ] Set Max = **3**, Restart = **1**, Save. Confirm the Save button is disabled until you've
       actually changed a value (`autoManageNumsChanged()`), and that tapping into either field
       auto-selects its current digits (`onfocus="this.select()"`) rather than just placing a cursor.
-      _2026-12-04, **Android host**: Save disabled until a value changed ✓, a click selects the digits (typing 3 gave 3, not 103) ✓. **Found:** after Save the fields showed the old 10/5 for ~5 s, then 3/1 → bug B23, fixed (verified in the live page; deploy re-check below). iOS not run._
+      _2026-12-04, **Android host**: Save disabled until a value changed ✓, a click selects the digits (typing 3 gave 3, not 103) ✓. **Found:** after Save the fields showed the old 10/5 for ~5 s, then 3/1 → bug B23, fixed (verified by loading the fix into the live page; an on-screen check of the deployed build waits for the next admin login). iOS not run._
 - [ ] On the **host's own kiosk-native Admin screen**, confirm it already shows Auto mode with
       Max=3/Restart=1 — this came from the host's own `host_sync()` echo of its *applied* state,
       not a direct copy of what render sent, even though in practice they'll match almost
@@ -964,13 +964,15 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
         one cache refresh cycle, not instantly and not indefinitely stale
 - [ ] Lat/lng location data persists across a re-registration that omits it (falls back to existing
       stored value rather than nulling it out)
-- [ ] Map entries persist across a Render restart (written to disk immediately on register/unregister,
+- [X] Map entries persist across a Render restart (written to disk immediately on register/unregister,
       not just kept in memory)
+      _2026-12-04, a deploy (push `f87b843`) restarted the relay: `/api/map` listed the same 3 bars before and after, "andy lan" live ✓._
 
 ## 14. Resilience / Edge Cases
 
 - [ ] Relay restart mid-session: in-memory `bar.requests` is wiped (expected/accepted — not
       auto-recoverable); host re-registers and resumes broadcasting its own state normally
+      _2026-12-04, **Android host ✓**, better than written: the bar was back 2 s after the deploy, under the same session id, and the host's full-list echo put every request back on the relay, including a pending one made just before the restart. Not "wiped" any more — the echo design restores it within one sync. iOS host not run._
 - [ ] App backgrounded then foregrounded: `onForeground()`-style reconnect kicks in, playback resumes
       without manual intervention for ordinary (non-outage) blips
 - [X] Multiple customer devices submitting concurrently — no request lost, no duplicate processing
@@ -1210,8 +1212,9 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       three separate implementations (Android's `LocalRequestManager`, iOS's `LocalServer.swift`,
       the relay's `main.py`), not one shared code path
       _2026-12-04, the lockout, per-IP, counter-reset and PIN-off checks above were each run against LAN Android, LAN iOS and the relay separately ✓._
-- [ ] Relay restart clears all render-side lockouts (in-memory only, same accepted tradeoff as
+- [X] Relay restart clears all render-side lockouts (in-memory only, same accepted tradeoff as
       `bar.requests`) — not a bug, matches existing relay-restart behavior elsewhere
+      _2026-12-04, relay ✓: an IPv4 address locked by 3 wrong bartender PINs (right PIN → 429, "try again in 899s") paired fine right after the deploy. **Noted, not changed:** over IPv6 the per-IP count is easy to get around — this Mac's attempts came from two privacy addresses and were counted separately, so 3 wrong PINs locked nothing. Counting per /64 would close that, but would also group everyone on one bar network, like IPv4 NAT already does — left for the user to decide._
 
 ### iOS session-survives-app-kill — REVERTED 2026-08-18, see below for why
 
@@ -1244,10 +1247,12 @@ just start a clean new session rather than the system trying to preserve continu
 - [ ] Confirm: pushing a new commit to jukebarweb's `main` branch while a bar has an active session
       (bartender paired, customer QR in use) causes exactly this symptom — remote clients get
       "invalid session"/"session expired" on their next request after the relay restarts.
+      _2026-12-04, **Android host**: after the deploy the render admin tab stopped on "Session ended or bar offline" and an old bartender token got 401 ✓; the open customer tab did **not** break — the host re-registered the same session, so it kept working. iOS not run._
 - [ ] Confirm this self-heals for the *host* automatically within one register/sync cycle (a few
       seconds) — Now Playing/Up Next reappear once the host's next call repopulates `_bars` — but
       does **not** self-heal for already-connected bartender/customer browser tabs, which need a
       fresh QR scan or re-pair, matching the "no resilience" design decision above.
+      _2026-12-04, **Android host ✓**: display 404 at the deploy, 200 two seconds later with now playing and Up Next back. Admin and bartender need a fresh login ✓; the customer tab self-healed (same session), unlike this item's wording. iOS not run._
 - [ ] If doing live user-facing testing against jukebarweb again in the future, avoid pushing to
       `main` mid-session, or expect this — not a regression to chase if it happens.
 
@@ -1447,6 +1452,7 @@ wait, not a defense mechanism itself.
       Sessions tab's network traffic at all
 - [ ] Relay restart / LAN session reset (End Session) clears all sessions and lockout state for
       that surface — same in-memory-only tradeoff as everywhere else in this system
+      _2026-12-04, relay part ✓ (paired bartender's token 401 after the deploy, lockout gone). LAN End Session part not run on this pass._
 
 ### Kiosk lock-to-app (new 2026-08-02, item 14) — iOS + Android, deliberately platform-asymmetric
 
