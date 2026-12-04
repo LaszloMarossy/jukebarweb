@@ -73,3 +73,44 @@ def test_bartender_pin_change_round_trip(client, host):
     r = client.post(f"/api/bar/{host.jukebar_id}/authenticate", params={"s": host.session},
                     json={"pin_hash": sha("2468"), "role": "bartender", "name": "Barbara"})
     assert r.status_code == 200
+
+
+def test_auto_manage_defaults_on_a_bar_that_never_sent_them(client, host):
+    # Master plan §16: a bar that has never touched auto-manage reads Manual with 10/5.
+    for k in ("auto_manage_requests", "auto_manage_max", "auto_manage_restart"):
+        host.settings.pop(k)
+    main._bars.clear()
+    host.register()
+    view = admin_view(client, host, token(client, host))
+    assert (view["auto_manage_requests"], view["auto_manage_max"], view["auto_manage_restart"]) == (False, 10, 5)
+
+
+def test_auto_manage_rides_the_self_healing_echo(client, host):
+    # Master plan §16: if the host never applies the wish, its own values stay the truth on every
+    # tick and the wish stays pending; once it applies, the echo clears it.
+    admin = token(client, host)
+    post_settings(client, host, admin, auto_manage_requests=True, auto_manage_max=3, auto_manage_restart=1)
+    for _ in range(3):  # host "drops" the wish: echoes its old values
+        body = {"jukebar_id": host.jukebar_id, "session": host.session, "settings": dict(host.settings)}
+        client.post("/api/host/sync", json=body)
+        view = admin_view(client, host, admin)
+        assert (view["auto_manage_requests"], view["auto_manage_max"], view["auto_manage_restart"]) == (False, 10, 5)
+        assert sorted(view["settings_pending"]) == ["auto_manage_max", "auto_manage_requests", "auto_manage_restart"]
+    host.sync(); host.sync()
+    view = admin_view(client, host, admin)
+    assert (view["auto_manage_requests"], view["auto_manage_max"], view["auto_manage_restart"]) == (True, 3, 1)
+    assert view["settings_pending"] == []
+
+
+def test_relay_never_flips_accepting_on_its_own(client, host):
+    # Master plan §16 "host is bible": the relay only echoes the host's accepting_requests, even
+    # when Up Next is past the auto-manage max (evaluation is entirely host-side).
+    admin = token(client, host)
+    host.settings.update(auto_manage_requests=True, auto_manage_max=2, auto_manage_restart=1, accepting_requests=True)
+    body = {"jukebar_id": host.jukebar_id, "session": host.session, "settings": dict(host.settings), "up_next_count": 9}
+    client.post("/api/host/sync", json=body)
+    assert admin_view(client, host, admin)["accepting_requests"] is True
+    host.settings["accepting_requests"] = False
+    body["settings"] = dict(host.settings); body["up_next_count"] = 0
+    client.post("/api/host/sync", json=body)
+    assert admin_view(client, host, admin)["accepting_requests"] is False

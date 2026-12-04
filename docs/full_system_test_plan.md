@@ -1291,6 +1291,7 @@ wait, not a defense mechanism itself.
       real flows are unaffected: pair successfully and confirm requests still load/refresh on the
       15s interval as before; get an actual admin Kill while paired and confirm the "ended by the
       admin" message still correctly appears in that genuine case.
+      _2026-12-04, both hosts, Bar WiFi (Claude in Chrome, storage cleared): fresh `/bartender` load, 18 s untouched → only the pair form, no error message, on iOS ✓ and Android ✓. Pairing and a real Kill on screen not run (needs the PIN typed on the page); the API side of Kill → 401 is covered above._
 - [X] **New (2026-08-17): session list order is chronological, earliest sign-in first, latest**
       **last** — sign in 2+ bartenders in sequence, confirm the Sessions list shows them in the
       order they signed in, not reverse. Sign in a *duplicate* (same name again, or a different
@@ -1334,9 +1335,10 @@ wait, not a defense mechanism itself.
       (can't even attempt it), and confirm a direct API call bypassing the UI still gets rejected
       with a 400 server-side (defense in depth). 2+ characters succeeds normally. **Verified
       2026-08-18 on render (short name correctly rejected).** LAN both platforms not yet tested.
-  - [ ] Confirm the two LAN pages' Pair button, which previously had **no gating of any kind** (was
+  - [X] Confirm the two LAN pages' Pair button, which previously had **no gating of any kind** (was
         always clickable even with both fields empty), now correctly starts disabled and only
         enables once the name is long enough.
+        _2026-12-04, both hosts (Claude in Chrome): Pair is disabled with an empty name and with 1 letter, enabled at 2 letters, on iOS ✓ and Android ✓._
   - [X] Confirm PIN validity is still checked before name-length/uniqueness — a wrong PIN with also
         a too-short/duplicate name should show the PIN error, not the name error (checked in that
         order server-side on all three backends).
@@ -1893,6 +1895,7 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       `auto_manage_restart` defaults `5` on a bar that's never touched this feature — confirm a
       freshly-registered bar's render admin shows "Manually" with 10/5 pre-filled in the (faded,
       inactive) number fields, not blank/zero.
+      _2026-12-04, relay test `test_auto_manage_defaults_on_a_bar_that_never_sent_them`: a bar registered without the fields reads Manual, 10/5 in the admin view ✓. Render admin screen itself not looked at (needs a login on jukebars.com)._
 - [X] **Last call (redesigned 2026-12-04, replaces the old "both zero = inert" valve)**: in Auto, a
       Stop at ≤ Resume at pair (equal and 0/0 included) stops new requests at once and keeps the bar
       closed while Up Next plays out — the same as Manual + off. Raising Stop at above Resume at
@@ -1901,10 +1904,11 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 2 songs queued, Auto 1/3 → closed at once, new request refused; Up Next played down to 0 → still closed for 12 s; 2/2 → closed, no flapping (before: closed/open every ~5 s); 0/0 → closed; 10/5 → open at once, request 200 ✓ (Android only after B16). Hint seen on the Android kiosk admin; the three web pages' scripts parse; other places by code review — screen check of all 7 left for the look-and-feel pass._
       _2026-12-04, hint seen on screen in 4 of the 7 places: Android kiosk admin, Android wizard step, iPhone wizard step (appears/updates while typing), render admin (shows for 1/3, disappears as soon as 10 is typed, before Save; saving 10/3 reopened the tablet in 8.7 s) ✓. Still to see: iPhone kiosk admin and both LAN admin.html pages._
       _Earlier the same day, before the redesign: 0/0 from an open bar stayed open (inert), and 0/0 left an auto-closed bar closed; the user then chose this rule._
-- [ ] Confirm `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart` ride the same
+- [X] Confirm `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart` ride the same
       self-healing echo as `stripe_enabled`/`bartender_enabled`/`accepting_requests`: change a
       value, kill the relay connection (or just wait), confirm the host's next unconditional sync
       re-asserts its own truth regardless of whether the admin's POST actually landed.
+      _2026-12-04, relay test `test_auto_manage_rides_the_self_healing_echo`: a host that keeps echoing its old values stays the truth for 3 ticks with all three fields still pending; once applied, the echo shows 3/1 Auto and clears pending ✓. Live host side seen earlier in §5 (both hosts) ✓._
 
 **Setup wizard, both platforms**
 - [ ] New wizard step appears right after the payment/approval-mode step (iOS: between the
@@ -1969,10 +1973,11 @@ Android live + Android wizard)**
       nothing to flicker there; don't expect or require the identical fix shape on LAN.
 
 **Evaluation mechanics (host-side, "host is bible")**
-- [ ] Confirm the relay **never** independently flips `accepting_requests` — it only ever echoes
+- [X] Confirm the relay **never** independently flips `accepting_requests` — it only ever echoes
       whatever value the host's own sync sent. If you want to prove this, you'd need to watch raw
       request/response traffic; absent that, the live cross-surface propagation in A10 is the
       practical proof.
+      _2026-12-04, relay test `test_relay_never_flips_accepting_on_its_own`: host in Auto 2/1 with 9 songs in Up Next but sending accepting=true → relay shows true; host sends false with 0 songs → relay shows false ✓._
 - [X] Confirm auto-manage evaluation runs regardless of transport — repeat a short version of A10's
       Part 1 on WiFi/Hotspot transport (not just internet) and confirm the watermark still flips
       `accepting_requests` with no relay involved at all (LAN admin/customer/bartender surfaces
