@@ -13,6 +13,11 @@ All product specs live in `docs/` in this repo:
   API route, or changes what talks to what, update the diagram, the affected table row, and that
   node's info-panel entry in the same change — don't let it silently drift.
 
+- `docs/full_system_test_plan.md` — master test plan; its Appendix B logs every bug found while
+  testing. `docs/aatesting.txt` (untracked) is the user's short current-batch checklist. The
+  **test tracker** artifact is generated from the master plan — after logging results, rebuild and
+  republish it per `docs/test_tracker/README.md`.
+
 Architecture decisions belong in this CLAUDE.md, not in the spec files.
 
 ---

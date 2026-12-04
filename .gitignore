@@ -5,3 +5,6 @@ __pycache__/
 .env
 .idea/
 gcs-key.json
+
+# generated test tracker page (see docs/test_tracker/README.md)
+docs/test_tracker/index.html

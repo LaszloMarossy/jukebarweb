@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JukeBar Test Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a QA tracker read mid-test, dense and calm
+   IDEA the jukebox's own track card: each plan section is a side, each test a numbered track
+   PICTURE a selector panel of section meters: one bar per section, passed / in progress / open
+   COLOUR JukeBar night ground, grapefruit gold for passed, coral for in progress, raspberry for bugs
+   TYPE Rubik for display, Figtree for text
+   LAYOUT title and totals on top, meter panel full width, bugs band, then filters and the track list */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121219);--panel:light-dark(#f7f3f0,#1c1b26);--line:light-dark(#e6ded8,#2c2a38);
+--ink:light-dark(#1b1622,#f3eee9);--mute:light-dark(#655d6c,#a9a2b0);
+--done:light-dark(#c98500,#ffc24a);--prog:light-dark(#c4532f,#fda185);--bug:light-dark(#c41f43,#e8406a);
+--open:light-dark(#d9d0ca,#3a3748);--band:light-dark(#1b1622,#0b0b10);--bandink:#f3eee9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Rubik,Figtree,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:26px;font-weight:800}
+h3{font-size:19px;font-weight:600}
+.top{background:var(--band);color:var(--bandink)}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+.sub{color:#bdb5c4;margin:10px 0 0;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px}
+.fig b{display:block;font:800 clamp(30px,4vw,44px)/1 Rubik,sans-serif;white-space:nowrap}
+.fig span{color:#bdb5c4;font-size:14px}
+.fig.d b{color:#ffc24a}.fig.p b{color:#fda185}.fig.g b{color:#e8406a}
+.meters{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));column-gap:36px;row-gap:4px}
+.m{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;padding:6px 0;color:inherit;text-decoration:none;border-radius:6px}
+.m:hover .mn,.m:focus-visible .mn{text-decoration:underline}
+.m:focus-visible{outline:2px solid #ffc24a;outline-offset:2px}
+.mn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#3a3748}
+.mb i{display:block;height:100%}
+.mb .d{background:#ffc24a}.mb .p{background:#fda185}
+.mc{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:#bdb5c4;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:14px;color:#bdb5c4}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bugs{border-bottom:1px solid var(--line)}
+.bugs h2{margin-bottom:6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.bug{border:1px solid var(--line);border-left:4px solid var(--bug);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.bug h4{margin:2px 0 8px;font:700 16px/1.3 Figtree,sans-serif}
+.bug p{margin:4px 0;font-size:14.5px}
+.bug .k{color:var(--mute)}
+.bid{font:800 14px Rubik,sans-serif;color:var(--bug)}
+.pill{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:6px;white-space:nowrap}
+.bug a,.item a{color:inherit;text-decoration-color:var(--bug);text-underline-offset:3px}
+.ctl{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.ctl .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#q{flex:1 1 220px;font:16px Figtree,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+#q:focus-visible,.chip:focus-visible,summary:focus-visible{outline:2px solid var(--done);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 14px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#count{font-size:14px;color:var(--mute);white-space:nowrap}
+.list{padding-top:8px}
+.grp{margin-top:34px}
+.grp>h2{padding-bottom:8px;border-bottom:2px solid var(--ink)}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:14px 0}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";color:var(--mute);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+.sc{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.st{width:20px;height:20px;border-radius:50%;border:2px solid var(--open);margin-top:3px}
+.st.d{background:var(--done);border-color:var(--done)}
+.st.p{border-color:var(--prog);background:linear-gradient(90deg,var(--prog) 50%,transparent 50%)}
+.it{font-weight:700}
+.tag{font-size:13px;color:var(--mute);margin-left:8px;white-space:nowrap}
+.body{color:var(--mute);font-size:15px;margin:4px 0 0}
+.body summary{cursor:pointer;color:var(--ink);font-size:14px;width:max-content}
+.note{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--panel);font-size:14.5px}
+.note .ok{color:var(--done);font-weight:700}
+.subs{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.subs li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:3px 0}
+.subs .st{width:13px;height:13px;border-width:2px;margin-top:5px}
+.found{margin-top:10px;border-left:4px solid var(--bug);padding:8px 12px;background:color-mix(in srgb,var(--bug) 9%,transparent);border-radius:0 8px 8px 0;font-size:14.5px}
+.reg{display:inline-block;margin-top:8px;font-size:13px;color:var(--bug);font-weight:700}
+code{font:13.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--panel);padding:0 4px;border-radius:4px}
+.empty{padding:40px 0;color:var(--mute)}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.head{grid-template-columns:minmax(0,1fr)}.m{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="head">
+    <div>
+      <h1>JukeBar test tracker</h1>
+      <p class="sub" id="src">Built from docs/full_system_test_plan.md</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <nav class="meters" id="meters" aria-label="Progress by section"></nav>
+  <div class="key"><span><i style="background:#ffc24a"></i>Passed</span><span><i style="background:#fda185"></i>In progress (some results logged)</span><span><i style="background:#3a3748;outline:1px solid #5a566a"></i>Not run yet</span></div>
+</div></header>
+
+<section class="band bugs" id="bugs"><div class="wrap">
+  <h2>Bugs found while testing</h2>
+  <p class="lede">Each bug also appears under the test that uncovered it, below. Full diagnosis for each is in DECISIONS.md under the same date.</p>
+  <div class="bgrid" id="bgrid"></div>
+</div></section>
+
+<div class="ctl"><div class="wrap" style="padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw)">
+  <input id="q" type="search" placeholder="Search tests, e.g. bartender, End Session, iOS" aria-label="Search tests">
+  <div class="chips" role="group" aria-label="Filter">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="open">Not run</button>
+    <button class="chip" data-f="prog">In progress</button>
+    <button class="chip" data-f="done">Passed</button>
+    <button class="chip" data-f="bugs">With bugs</button>
+  </div>
+  <span id="count"></span>
+</div></div>
+
+<main class="band list"><div class="wrap" id="list"></div></main>
+<footer class="band foot"><div class="wrap" id="foot"></div></footer>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s)
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/✓/g, '<span class="ok">✓</span>');
+const state = it => it.done ? 'd' : ((it.notes.some(n => n.includes('✓')) || it.subs.some(s => s.done || s.notes.length)) ? 'p' : 'o');
+
+// group ### sections under their ## parent
+const groups = [];
+for (const s of D.sections) {
+  if (s.level === 2 || !groups.length) groups.push({title: s.title, id: s.id, secs: [s]});
+  else groups[groups.length - 1].secs.push(s);
+}
+for (const g of groups) g.secs = g.secs.filter(s => s.items.length);
+groups.splice(0, groups.length, ...groups.filter(g => g.secs.length));
+const all = D.sections.flatMap(s => s.items);
+for (const it of all) it.st = state(it);
+const bugById = Object.fromEntries(D.bugs.map(b => [b.id, b]));
+const itemById = Object.fromEntries(all.map(i => [i.id, i]));
+const tally = items => ({n: items.length, d: items.filter(i => i.st === 'd').length, p: items.filter(i => i.st === 'p').length});
+const short = t => t.replace(/`/g, '').replace(/\s*\(.*$/, '').replace(/^(\w+\.|[0-9]+\.)\s*/, '$1 ').slice(0, 60);
+
+const T = tally(all);
+const verified = D.bugs.filter(b => (b.fields.Verified || '').trim()).length;
+document.getElementById('figs').innerHTML = [
+  ['d', `${T.d}<small style="font-size:.5em;color:#bdb5c4"> / ${T.n}</small>`, 'tests passed'],
+  ['p', T.p, 'in progress'],
+  ['g', D.bugs.length, `bugs found · ${verified} verified fixed`],
+].map(([c, v, l]) => `<div class="fig ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+document.getElementById('src').textContent =
+  `Built from docs/full_system_test_plan.md${D.plan_rev ? ' (plan commit ' + D.plan_rev + ')' : ''} · page built ${D.built}`;
+
+document.getElementById('meters').innerHTML = groups.map(g => {
+  const t = tally(g.secs.flatMap(s => s.items));
+  const w = x => (100 * x / t.n).toFixed(2);
+  return `<a class="m" href="#${g.id}"><span class="mn" title="${esc(g.title)}">${esc(short(g.title))}</span>
+    <span class="mb"><i class="d" style="width:${w(t.d)}%"></i><i class="p" style="width:${w(t.p)}%"></i></span>
+    <span class="mc">${t.d}/${t.n}</span></a>`;
+}).join('');
+
+const fieldsHtml = b => ['Cause', 'Fix', 'Verified'].filter(k => b.fields[k])
+  .map(k => `<p><span class="k">${k}:</span> ${md(b.fields[k])}</p>`).join('');
+document.getElementById('bgrid').innerHTML = D.bugs.map(b => {
+  const f = itemById[b.found_in], r = itemById[b.regression];
+  return `<article class="bug" id="${esc(b.id.toLowerCase())}">
+    <span class="bid">${esc(b.id)}</span><span class="pill">${esc(b.platform)}</span><span class="pill">${esc(b.date)}</span>
+    <h4>${md(b.title)}</h4>${fieldsHtml(b)}
+    ${f ? `<p><span class="k">Found during:</span> <a href="#${f.id}">${md(f.title)}</a></p>` : ''}
+    ${r ? `<p><span class="k">Regression test:</span> <a href="#${r.id}">${md(r.title)}</a></p>` : ''}
+  </article>`;
+}).join('');
+
+const itemHtml = it => {
+  const tags = it.tags.length ? `<span class="tag">${it.tags.map(esc).join(' · ')}</span>` : '';
+  const body = it.body ? (it.body.length > 220
+    ? `<details class="body"><summary>Details</summary>${md(it.body)}</details>`
+    : `<p class="body">${md(it.body)}</p>`) : '';
+  const notes = it.notes.map(n => `<p class="note">${md(n)}</p>`).join('');
+  const subs = it.subs.length ? `<ul class="subs">${it.subs.map(s =>
+    `<li><span class="st ${s.done ? 'd' : (s.notes.length ? 'p' : '')}"></span><span>${md(s.text)}${s.notes.map(n => `<span class="note" style="display:block">${md(n)}</span>`).join('')}</span></li>`).join('')}</ul>` : '';
+  const found = (it.bugs || []).map(id => bugById[id]).map(b =>
+    `<div class="found"><a href="#${b.id.toLowerCase()}"><b>${esc(b.id)}</b></a> found during this test · ${esc(b.platform)} · ${md(b.title)}</div>`).join('');
+  const reg = (it.regression_for || []).map(id => `<a class="reg" href="#${id.toLowerCase()}">Regression test for ${esc(id)}</a>`).join(' ');
+  return `<div class="item" id="${it.id}" data-st="${it.st}" data-b="${it.bugs ? 1 : 0}"><span class="st ${it.st === 'o' ? '' : it.st}" title="${{d: 'Passed', p: 'In progress', o: 'Not run yet'}[it.st]}"></span>
+    <div><span class="it">${md(it.title)}</span>${tags}${body}${subs}${notes}${found}${reg ? '<div>' + reg + '</div>' : ''}</div></div>`;
+};
+
+const list = document.getElementById('list');
+list.innerHTML = groups.map(g => `<section class="grp" id="${g.id}"><h2>${md(g.title)}</h2>${
+  g.secs.map(s => {
+    const t = tally(s.items), active = t.d + t.p > 0 || s.items.some(i => i.bugs);
+    const head = s.level === 3 ? `<h3>${md(s.title)}</h3>` : `<h3 style="color:var(--mute)">Tests in this section</h3>`;
+    return `<details class="sec" ${active ? 'open' : ''} data-open="${active ? 1 : 0}"><summary>${head}<span class="sc">${t.d}/${t.n} passed${t.p ? ' · ' + t.p + ' in progress' : ''}</span></summary>${s.items.map(itemHtml).join('')}</details>`;
+  }).join('')}</section>`).join('');
+
+let filt = 'all';
+const q = document.getElementById('q');
+const apply = () => {
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  for (const el of list.querySelectorAll('.item')) {
+    const okF = filt === 'all' || (filt === 'bugs' ? el.dataset.b === '1' : el.dataset.st === {open: 'o', prog: 'p', done: 'd'}[filt]);
+    const ok = okF && (!term || el.textContent.toLowerCase().includes(term));
+    el.hidden = !ok; if (ok) shown++;
+  }
+  for (const d of list.querySelectorAll('details.sec')) {
+    const any = [...d.querySelectorAll('.item')].some(e => !e.hidden);
+    d.hidden = !any;
+    d.open = (term || filt !== 'all') ? any : d.dataset.open === '1' || d.open;
+  }
+  for (const g of list.querySelectorAll('.grp')) g.hidden = ![...g.querySelectorAll('details.sec')].some(d => !d.hidden);
+  document.getElementById('count').textContent = `${shown} of ${all.length} tests`;
+  list.querySelector('.empty')?.remove();
+  if (!shown) list.insertAdjacentHTML('beforeend', '<p class="empty">No tests match. Clear the search or pick another filter.</p>');
+};
+for (const c of document.querySelectorAll('.chip')) c.addEventListener('click', () => {
+  filt = c.dataset.f;
+  for (const x of document.querySelectorAll('.chip')) x.setAttribute('aria-pressed', x === c);
+  apply();
+});
+q.addEventListener('input', apply);
+const reveal = () => {
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if (!el) return;
+  const d = el.closest('details'); if (d) d.open = true;
+  if (el.hidden || d?.hidden) { filt = 'all'; q.value = ''; document.querySelector('.chip[data-f=all]').click(); }
+  el.scrollIntoView();
+};
+window.addEventListener('hashchange', reveal);
+apply(); reveal();
+document.getElementById('foot').innerHTML = `This page is generated: change the master plan (docs/full_system_test_plan.md, results in its italic notes, bugs in Appendix B), then run <code>python3 docs/test_tracker/build.py</code> and republish.`;
+}
+</script>
+</body>
+</html>
