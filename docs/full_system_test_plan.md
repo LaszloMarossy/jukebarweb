@@ -680,12 +680,16 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Approve/Deny from bartender — wifi/hotspot and render
 - [ ] **Cancel (free requests only)**
   - [ ] Free request cancellable both pre- and post-approval
+        _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): pre-approval (pending, bartender mode — still "free") deny ✓; post-approval (free mode, auto-approved 2-song) cancel ✓ and Up Next dropped by 2. iOS still to run._
   - [ ] Stripe-paid request: Cancel blocked (403) even in the brief pre-confirmation `pending` window
   - [ ] Bartender-paid request: Cancel blocked (403) once `payment_method` flips to `"bartender"` at approval
-  - [ ] **(regression)** Cancel on a **kiosk-originated** free request actually removes the song from the
+        _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): approved → `payment_method` "bartender", cancel → 403 "Paid requests cannot be denied or cancelled" ✓. iOS still to run._
+  - [X] **(regression)** Cancel on a **kiosk-originated** free request actually removes the song from the
         *live* playback queue on Android, not just from the stored request list — this was broken
         (silently no-op'd) and fixed 2026-07; re-verify after any `RelayService`/`injectSongs` changes
+        _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): free-mode kiosk request ("Your songs are in the queue"), cancelled from the LAN admin → gone from Up Next count and from the kiosk's Up Next strip ✓._
 - [ ] Multi-song request / 3-song bundle pricing computed and charged correctly
+      _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): 1 song 175, 2 songs 350, 3 songs 400 (bundle) ✓. Render side: covered earlier (2-song 350) on both hosts. iOS LAN still to run._
 - [ ] `SongRequest.price` frozen at creation — change the bar's live pricing *after* a request exists,
       confirm the request's Reports-tab price is unchanged (reflects what was actually charged)
 - [ ] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
