@@ -943,9 +943,10 @@ described, then decide whether it needs fixing" — not "confirm this is secure.
 - [x] ~~Kiosk-native admin PIN has no lockout at all~~ — **fixed 2026-08-01**: progressive backoff on
       both platforms (first 3 wrong tries free, then 20s/40s/80s/160s... escalating delay before the
       field re-enables). See §A-adjacent scenario below for the "Forgot PIN?" flow this pairs with.
-- [ ] **Contrast/confirm**: LAN admin auth on *both* platforms genuinely does lock out after 5 wrong
+- [X] **Contrast/confirm**: LAN admin auth on *both* platforms genuinely does lock out after 5 wrong
       attempts for 300s (Android `LocalRequestManager.checkAdminPin`, iOS `LocalServer.swift`'s
       equivalent) — confirm this actually triggers and actually clears after the cooldown.
+      _2026-12-04, both hosts, Bar WiFi (LAN calls from the Mac): 5 wrong PINs → `locked: true`; the right PIN straight after → still locked; 30 s later still locked; accepted again ~300 s after the lock (Android ✓ iOS ✓). An admin session opened before the lockout kept working throughout ✓._
 - [x] ~~LAN bartender pairing has NO brute-force protection~~ — **fixed 2026-08-01, all three
       surfaces**: LAN `/api/bartender/pair` on both platforms, and the relay's
       `/api/bar/{id}/authenticate` (render bartender) — all independently apply a 3-attempt/15-min
@@ -958,6 +959,7 @@ described, then decide whether it needs fixing" — not "confirm this is secure.
       whether kiosk admin PIN entry then accepts **any** input as valid (`adminPin.isEmpty() || entered
       == adminPin` in `KioskView.kt`) — if this state is ever reachable in normal operation (not just a
       theoretical default), that's a real bypass, not just a defensive guard clause with no live path.
+      _2026-12-04, source read (`KioskView.kt` `verify()`): there is no `isEmpty()` bypass any more — an empty stored hash can never match a SHA-256 of any entry, so it fails closed. Not forced at runtime (would need writing app-private storage)._
 - [ ] **Bartender pairing never expires.** Once paired, a bartender device stays authorized for the rest
       of the session (potentially many hours) with no re-auth prompt — unlike the customer-facing
       session token, which does rotate mid-session. Confirm this is an accepted intentional tradeoff
@@ -1550,13 +1552,15 @@ reassert it:
 
 ### Android: empty admin PIN bypass (new 2026-08-02, item 3) — was a real reachable bug, now fixed
 
-- [ ] **Regression, the core bug**: on an existing bar (has a saved PIN), re-run the setup wizard
+- [X] **Regression, the core bug**: on an existing bar (has a saved PIN), re-run the setup wizard
       (End Session → wizard), reach the Admin PIN step, **clear the pre-filled PIN field
       completely** and leave both fields blank, tap Next — confirm the OLD PIN is still what's
       required at the kiosk admin lock screen afterward, not a blank/bypassable one
-- [ ] Same scenario, but confirm the wizard's own footer text ("Leave blank to keep your current
+      _2026-12-04, tablet (driven by Claude via adb): app restarted into the wizard; the Admin PIN step now opens with both fields empty (no pre-fill to clear); Next with them blank, finished setup → blank PIN refused (`attempts_left` 4), 2222 accepted on the LAN admin login, which checks the same stored hash as the kiosk lock screen ✓._
+- [X] Same scenario, but confirm the wizard's own footer text ("Leave blank to keep your current
       PIN, or enter a new one to change it") is now actually true — previously the field left blank
       silently wiped the stored PIN to empty instead of doing what the text promised
+      _2026-12-04, tablet: caption reads "Leave blank to keep your current PIN, or enter a new one to change it." and blank kept 2222 ✓._
 - [ ] **Defense-in-depth check**: even if some other future bug ever left the stored PIN empty
       again, confirm typing an arbitrary PIN at the kiosk admin lock screen is now **rejected**, not
       accepted — the `adminPin.isEmpty()` bypass is gone; only the exact stored PIN unlocks admin,
