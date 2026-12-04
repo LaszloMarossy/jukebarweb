@@ -464,6 +464,7 @@ see the IP-collision step below).
 ## 1. Setup & Onboarding `[Both]`
 
 - [ ] Fresh setup wizard, start to finish, all steps in order
+      _2026-12-04, Android host (driven over adb): every step appeared in order and the session started ✓ — display mode, transport (Internet), local folder (8-track folder), Spotify (skipped), bar name, admin PIN (kept), Device Protection (skipped), approval mode (both off), auto-manage, pricing. Not yet: Back on each step, and the iOS walk-through._
   - [ ok] Kiosk Display Mode step (Local Only / Local+Remote / Remote Only)
   - [ ] Network/Transport step — a transport is **always** chosen here regardless of display mode
   - [ ] Local content/folder step (Android) / equivalent library step (iOS)
@@ -515,6 +516,11 @@ see the IP-collision step below).
       transport there, continue, and Back from later steps still walks back one step at a time.
       _2026-12-04, iOS host: **Back shown and returns to the transport screen ✓**. Still to run:
       change transport and walk Back through the later steps._
+- [X] **(Android, 2026-12-03) Screen Pinning wording** (`40c5cce`): the Display Mode step's Local
+      Only and Local + Remote cards, the Device Protection wizard step, and the admin screen's
+      Device Protection card all say JukeBar pins itself automatically in the Local modes and that
+      this is separate from Device Protection.
+      _2026-12-04, Android host (driven from the Mac over adb): **all three ✓**; starting a Local + Remote session showed Android's "App is pinned" prompt, and the app was pinned after accepting it._
 
 ## 2. Transport Modes (WiFi and Hotspot = one test case each)
 
@@ -548,14 +554,16 @@ see the IP-collision step below).
       and the old admin/bartender logins are rejected. The ended session's report lists the
       requests that were still pending/approved.
       _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). 2026-12-04, iOS host (WiFi and internet sessions): admin and bartender pages, LAN and render, go away after End Session and an old link refreshed says the session is invalid ✓; old logins refused ✓; new session's Requests and Up Next empty ✓. iOS still to check: customer pages, the new session's Bartender Sessions list, the ended session's report._
+      _Relay side automated 2026-12-04 (`tests/test_session_lifecycle.py`, passing): End Session takes every render page down, old links and tokens refused, new session starts with no requests, Up Next or bartender sessions, even if the unregister call was lost. LAN pages and the real apps still to check by hand._
 - [X] **(regression, render, 2026-12-03) Old session's admin link reports "session ended", not a
       wrong PIN** (bug B3): keep the old session's render admin login open, End Session, start a new
       session, enter the correct PIN on the old page — it says "Session ended or bar offline". The
       new QR code logs in normally, and a wrong PIN there still says "Incorrect PIN".
       _2026-12-03: **all ✓** (the old bartender page already showed "session expired" on its own)._
-- [ ] **(regression, 2026-10-11, Android)** Played requests don't come back: with a short playlist,
+- [X] **(regression, 2026-10-11, Android)** Played requests don't come back: with a short playlist,
       get a few requests played, let the queue run past its end (reshuffle), and confirm those
       songs do not reappear in Up Next and "Currently N" stays at 0.
+      _2026-12-04, Android host, Internet, Local + Remote, free mode, 8-track local folder (driven over adb + render admin): a 2-song kiosk request played first; skipping on, the queue ran out and the log showed "Shuffle exhausted — kept 0 pending request(s) in place, reshuffled 8 filler tracks". Through the next shuffle both songs came back only as ordinary filler, Up Next stayed empty, "Currently N" stayed 0, request status "played" ✓._
 
 - [X] **(regression, 2026-10-11) `[Both]` LAN customer Up Next tracks the kiosk per song**: on
       WiFi/Hotspot, while a non-requested song plays, get **one 2-song request** approved — kiosk
@@ -625,6 +633,7 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
 - [ ] Toggle from kiosk-native admin (iOS) → applies
 - [ ] Toggle from kiosk-native admin (Android) → applies
 - [ ] While a toggle is in-flight, the control shows **dimmed/locked** on every surface (`settings_pending`)
+      _Relay side automated 2026-12-04 (`tests/test_settings.py`, passing): a render toggle only parks the wanted value, stays in `settings_pending` until the host's echo matches, latest write wins, and an out-of-date echo doesn't clear a newer wish. LAN pages and the real apps still to check by hand._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
 
@@ -919,6 +928,7 @@ minutes on that specific IP only.
 
 - [ ] Fail bartender PIN 3 times from one device/IP — 4th attempt (even with the correct PIN) is
       rejected with a "too many attempts, try again in Ns" message, not a plain "incorrect PIN"
+      _Relay side automated 2026-12-04 (`tests/test_auth.py`, passing): 3 wrong PINs lock that IP even for the right PIN, another IP still pairs, the admin PIN is unaffected, and an admin can clear the lockout. LAN pages and the real apps still to check by hand._
 - [ ] While that IP is locked out, a **different** device/IP can still pair successfully with the
       correct PIN — confirm the lockout is genuinely per-IP, not global
 - [ ] While that IP is locked out, **other already-paired bartenders' sessions are unaffected** — they
