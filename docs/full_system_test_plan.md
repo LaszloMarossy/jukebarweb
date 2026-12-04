@@ -681,6 +681,9 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
       _2026-12-04, Android host, Internet (render admin in Chrome + adb): Accepting requests off from render → render unlocked showing off, relay off at 9.6 s, tablet admin switch off, kiosk Request button gone ✓ (iPhone kiosk too, set from the relay). Bartender page and LAN admin not looked at (Internet transport). Both kiosk admins' caption said "…and QR codes are hidden on every customer screen" while both kiosks keep the SCAN TO REQUEST QR — the user confirmed the QR stays on purpose (see what's playing, browse), so the caption was fixed on both (spotonjukebar + JukeBar, 2026-12-04); new caption not yet seen on screen._
 
+- [ ] **Customers are told why requests are closed** (new 2026-12-04, user's request; all customer surfaces): paused / manual off / auto (with "reopens once it's down to X songs (now N)") / last call — on render + both LAN customer.html and both kiosks where the Request button would be.
+      _2026-12-04, both hosts, Internet (driven by Claude): all four reasons seen on both kiosks ✓; render customer page shows the text, switches live (manual → last call) and while paused keeps the Request button hidden across polls (before: the live poll brought it back) ✓. Still to see: both LAN customer.html pages (needs Bar WiFi transport)._
+
 ## 6. Request Lifecycle (origin × surface × payment mode)
 
 Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render customer**, **Stripe**
