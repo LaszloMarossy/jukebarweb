@@ -825,10 +825,13 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 - [X] `accepting_requests` gates the local Request button on **both** platforms (not just the web pages)
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): accepting off → kiosk Request button gone, on → back, on iOS ✓ and Android ✓._
-- [ ] `requesterName` is the field used by both platforms' local request flow (not a legacy `customerName`)
-- [ ] Up Next preview strip (row count driven by screen height) present on both
-- [ ] Tap-to-expand full-queue overlay present on both, **self-dismisses after 15s** of no interaction
+- [X] `requesterName` is the field used by both platforms' local request flow (not a legacy `customerName`)
+      _2026-12-04, source read: `requesterName` in iOS `CatalogBrowseView.swift` and Android `LocalRequestSheet.kt`; no `customerName` left anywhere in either app's source ✓. Kiosk requests made earlier today showed the typed name in the admin lists on both ✓._
+- [X] Up Next preview strip (row count driven by screen height) present on both
+      _2026-12-04, both kiosks (driven by Claude: adb / WebDriverAgent screenshots), 3 approved songs queued: tablet strip shows 3 rows, iPhone 13 mini shows 2 rows (its badge reading 2 once one began playing) — row count follows screen height ✓._
+- [X] Tap-to-expand full-queue overlay present on both, **self-dismisses after 15s** of no interaction
       on both
+      _2026-12-04, both kiosks: tapping the Up Next badge opens "Approved requests up next" with each song's requester; still open at 12–14 s, gone by 17 s untouched (Android ✓ iOS ✓). Note: on both only the badge opens it, not the song rows beside it._
 
 ## 10. UI Look-and-Feel Consistency (13-surface matrix)
 
@@ -871,7 +874,8 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Single currency field drives **both** bartender cash display and Stripe processing — no separate
       display-vs-processing currency drift
 - [ ] Genre coloring: artist bubbles colored by genre; long-press shows raw Last.fm tags — both platforms
-- [ ] QR code encodes the correct URL for the current transport + session, scans successfully
+- [X] QR code encodes the correct URL for the current transport + session, scans successfully
+      _2026-12-04, both kiosks, Bar WiFi (driven by Claude: screenshot + zbarimg): QR decodes to `http://<host LAN IP>:8080/request?s=<current session>` (tablet 192.168.28.19, iPhone 192.168.28.228); the page loads and the session works ✓. An earlier session's `s` (and none/junk) is refused for submitting (403, both) — read-only catalog browsing doesn't check `s` on LAN, which matches the browse-without-requesting intent. Internet transport: QRs decoded earlier today were `https://jukebars.com/bar/{id}?s={session}` on both ✓._
 
 ## 13. Community / Discover Map (`jukebars.com` — second product surface, separate from the relay)
 
