@@ -2128,6 +2128,6 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Found during:** "**Relay restart recovery**: with reports on the kiosk and mirrored to render, restart the"
 - **Cause:** backfill uploads didn't send the file's time, so the relay stamped every report with
   the upload moment and its newest-first sort was meaningless.
-- **Fix:** both hosts send `created_at` = the report file's own time (see DECISIONS, 2026-12-04
-  report order) · **Verified:** both devices 2026-12-04 (new-session backfill listed newest first)
+- **Fix:** both hosts send `created_at` = the report file's own time — `d74a0c1` (spotonjukebar),
+  `71a7c3d` (JukeBar) · **Verified:** both devices 2026-12-04 (new-session backfill listed newest first)
 - **Regression test:** "**New session backfill**: end the kiosk session and start a genuinely new one (new session"
