@@ -127,3 +127,21 @@ def test_unknown_song_id_is_refused(client, host):
     pi = client.post(f"/api/bar/{host.jukebar_id}/create-payment-intent", params={"s": host.session},
                      json={"song_ids": ["not-in-catalog"], "customer_id": "c"})
     assert pi.status_code == 400 and pi.json()["detail"] == "Unknown song"
+
+
+def test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host(client, host):
+    # Bug B17 (2026-12-04): a bartender denied an internet request inside the 5 s gap before the
+    # host's next sync. The relay stopped offering it (only "pending" rides new_requests) and the
+    # host ignored a deny for an id it didn't know, so the denial never reached the host's own
+    # request list — and was missing from the kiosk's report.
+    rid = customer_request(client, host, ["song1"]).json()["request_id"]
+    bt = token(client, host, role="bartender")
+    r = client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": bt},
+                    json={"request_id": rid})
+    assert r.status_code == 200
+    host.sync()
+    assert host.requests[rid]["status"] == "denied"
+    host.sync()   # once the host's echo has it, the relay stops re-offering it
+    data = host.sync()
+    assert rid not in [nr["id"] for nr in data["requests"]]
+    assert main._bars[host.jukebar_id].requests[rid].status == "denied"

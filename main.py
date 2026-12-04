@@ -154,6 +154,12 @@ class BarSession:
     last_seen: float = field(default_factory=time.time)
     requests: dict[str, SongRequest] = field(default_factory=dict)
     pending_actions: list[dict] = field(default_factory=list)
+    # Relay-born requests denied here that the host's echo hasn't shown yet (bug B17, 2026-12-04).
+    # A deny inside the 5 s before the host first adopts a request used to be lost: new_requests
+    # only carries "pending", and a deny for an unknown id is a no-op on the host — so the denial
+    # never reached host state (or the kiosk's report). These keep riding new_requests until the
+    # echo has them; both hosts adopt before applying actions, so the deny lands in the same pass.
+    unconfirmed_denies: set[str] = field(default_factory=set)
     up_next_queue: list[dict] = field(default_factory=list)  # authoritative host queue, pushed every sync
     # Songs still waiting in Up Next, as counted by the host (2026-10-11) — the exact number its
     # auto-manage evaluator compares against auto_manage_max/restart (which count songs, not
@@ -917,6 +923,7 @@ async def host_sync(body: dict[str, Any]):
                 resolved_at=r.get("resolved_at") or 0.0,
             )
 
+    bar.unconfirmed_denies -= {r.get("id") for r in body.get("requests", [])}
     new_requests = [
         {
             "id": r.id,
@@ -929,7 +936,7 @@ async def host_sync(body: dict[str, Any]):
             "price": r.price,
         }
         for r in bar.requests.values()
-        if r.status == "pending"
+        if r.status == "pending" or r.id in bar.unconfirmed_denies
     ]
 
     actions = list(bar.pending_actions)
@@ -1602,6 +1609,7 @@ async def bartender_deny(jukebar_id: str, s: str = Query(..., alias="s"), token:
         raise HTTPException(403, "Paid requests cannot be denied or cancelled")
     req.status = "denied"
     req.resolved_at = time.time()
+    bar.unconfirmed_denies.add(rid)   # see BarSession.unconfirmed_denies (bug B17)
     bar.pending_actions.append({
         "type": "deny",
         "request_id": rid,
