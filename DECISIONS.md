@@ -3555,6 +3555,7 @@ for its first screen (Apple Music access / playlist picker), and `SetupView` had
 hand control back to the transport picker. Android's single wizard already has Back on every step.
 **Fix (iOS `530dc04`, build-verified, needs a device test):** `SetupView` takes an `onBack`
 closure. Its first screen shows Back, which returns to `NetworkGateView`.
+Device-tested 2026-12-04: the playlist picker shows Back and it returns to the transport picker ✓.
 Also recorded 2026-12-04, iOS host: internet → wifi session reset ✓, and the bartender PIN is kept
 after End Session ✓ (fix `274e8ff` confirmed on device).
 
