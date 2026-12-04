@@ -430,26 +430,30 @@ see the IP-collision step below).
       _Tested 2026-10-11, both hosts: **Android host ✓** (hotspot + render clients — blocked while
       a request was pending, unblocked as soon as it was approved) · **iOS host ✓** (WiFi + render
       clients). Still open: a second device on a different connection via render._
-- [ ] Have the bartender **approve** one of the abuser's 3 pending requests — pending-song count
+- [X] Have the bartender **approve** one of the abuser's 3 pending requests — pending-song count
       for that requester drops to 2. Confirm the abuser can now submit again successfully.
-- [ ] **IP-vs-customer_id union match**: from a *different* browser profile (different
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 3 pending 1-song requests → 4th 429; approve one → next submission 200 ✓ (deny unblocks too)._
+- [X] **IP-vs-customer_id union match**: from a *different* browser profile (different
       `customer_id`, localStorage is per-origin-per-profile) but the **same machine/network** (same
       source IP as the abuser), submit requests until that profile also gets 429'd purely off the
       shared IP — confirms the match is IP **or** customer_id, not just customer_id, so clearing
       browser storage alone doesn't reset the abuser's throttle.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): customer A at 3 pending songs; customer B (new `customer_id`, same IP) → 429 ✓; after A's request was denied B got through ✓._
 - [ ] **Stripe is exempt**: while the abuser is currently blocked (3+ pending non-Stripe songs),
       have them complete a Stripe test-card payment for a new song — confirm it succeeds (not
       blocked), since `create-payment-intent`/`payment-confirmed` deliberately never check this
       throttle, and a request whose `payment_method == "stripe"` doesn't count toward anyone's
       pending-song total even once it exists.
-- [ ] **Kiosk-native is exempt**: walk up to the kiosk itself and submit 5+ local requests back to
+- [X] **Kiosk-native is exempt**: walk up to the kiosk itself and submit 5+ local requests back to
       back as the same operator — confirm none of them ever 429, since the throttle is only wired
       into the 3 anonymous network-request entry points (`bar_request()` and the two LAN/relay
       equivalents of it), never the kiosk's own local-request path.
-- [ ] **(regression, 2026-08-28)** Confirm the threshold is counted in **songs**, not request
+      _2026-12-04, both kiosks (driven by Claude, pay-to-bartender mode): 5 kiosk requests in a row under one name, all "Request submitted!", 5 pending ✓._
+- [X] **(regression, 2026-08-28)** Confirm the threshold is counted in **songs**, not request
       objects — have the abuser submit one single 3-song bundle request (via the `price_for_three`
       pricing path) and confirm that alone is enough to push them over the limit on the very next
       attempt, the same as 3 separate 1-song requests would.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): one 3-song bundle → next request 429 ✓._
 - [ ] **(timing subtlety, relay-mode only, not a bug)** If running internet transport: approve a
       bundle via the bartender, then *immediately* (within the same second) have that requester
       submit again. If the host's next 5s sync hasn't landed yet, the relay's own `bar.requests[rid]
@@ -1839,10 +1843,11 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       `auto_manage_restart` defaults `5` on a bar that's never touched this feature — confirm a
       freshly-registered bar's render admin shows "Manually" with 10/5 pre-filled in the (faded,
       inactive) number fields, not blank/zero.
-- [ ] **Both-zero safety valve**: switch to Auto, set both Max and Restart to 0, Save. Submit and
+- [X] **Both-zero safety valve**: switch to Auto, set both Max and Restart to 0, Save. Submit and
       approve requests well past any reasonable count — confirm `accepting_requests` never flips
       off (the feature is inert at 0/0, by design, so an operator who hasn't filled in real numbers
       yet doesn't accidentally freeze their own bar).
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): Auto 0/0 from an open bar, then 6–7 songs in Up Next → still accepting, requests still 200 ✓. Seen too: switching to 0/0 while auto-manage had already closed the bar leaves it **closed** (0/0 just stops evaluating; it doesn't reopen) — the operator has to switch to Manual. Flagged for the user._
 - [ ] Confirm `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart` ride the same
       self-healing echo as `stripe_enabled`/`bartender_enabled`/`accepting_requests`: change a
       value, kill the relay connection (or just wait), confirm the host's next unconditional sync
@@ -1920,10 +1925,11 @@ Android live + Android wizard)**
       `accepting_requests` with no relay involved at all (LAN admin/customer/bartender surfaces
       only).
       _Tested 2026-10-11, both hosts: **iOS host ✓** (LAN + render) · **Android host ✓** (Local + Remote mode, hotspot + render clients)._
-- [ ] Confirm switching modes or editing the thresholds triggers an **immediate** evaluation pass on
+- [X] Confirm switching modes or editing the thresholds triggers an **immediate** evaluation pass on
       the host, not just "eventually within the next periodic tick" — flip to Auto with thresholds
       already exceeded by current outstanding count, confirm `accepting_requests` flips off right
       away rather than waiting a full tick.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 3–4 songs in Up Next, switched to Auto 2/1 → `accepting_requests` false 0.6 s later, next customer request refused ✓. (Refusal code differs: iOS 400, Android 403 — the pages show the message either way.)_
 
 ---
 
