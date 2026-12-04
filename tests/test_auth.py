@@ -102,3 +102,21 @@ def test_turning_bartender_access_off_purges_bartender_tokens_only(client, host)
     jid, s = host.jukebar_id, host.session
     assert client.get(f"/api/bar/{jid}/requests", params={"s": s, "token": bt}).status_code == 401
     assert client.get(f"/api/bar/{jid}/requests", params={"s": s, "token": admin}).status_code == 200
+
+
+def test_a_successful_pairing_resets_the_failure_count(client, host):
+    # Master plan §15: a right PIN before the 3rd miss clears that IP's counter.
+    for _ in range(2):
+        assert login(client, host, role="bartender", pin="0000", name="Ted", ip="10.0.0.9").status_code == 403
+    assert login(client, host, role="bartender", name="Ted", ip="10.0.0.9").status_code == 200
+    for _ in range(2):
+        assert login(client, host, role="bartender", pin="0000", name="Tom", ip="10.0.0.9").status_code == 403
+    assert login(client, host, role="bartender", name="Tom", ip="10.0.0.9").status_code == 200
+
+
+def test_bartender_page_is_a_real_404_with_no_bartender_pin(client, host):
+    # Master plan §15: with the PIN unset, /bartender/{id} is a 404 (friendly page), not the shell.
+    assert client.get(f"/bartender/{host.jukebar_id}").status_code == 200
+    host.settings["bartender_pin_hash"] = ""
+    host.register()
+    assert client.get(f"/bartender/{host.jukebar_id}").status_code == 404

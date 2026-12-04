@@ -1060,10 +1060,11 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       (iOS host) — with no PIN set, the status text correctly read "off." Kiosk-native (iOS/Android
       — these are the only two surfaces with a real bartender QR image) and LAN admin.html not yet
       tested; wizard-never-prompts not yet tested either.
-- [ ] With bartender PIN unset: `GET /bartender/{id}` (render) returns a real 404, not the bartender
+- [X] With bartender PIN unset: `GET /bartender/{id}` (render) returns a real 404, not the bartender
       page shell. LAN `/bartender` (both platforms) also 404s. `POST /api/bartender/pair` (LAN, both
       platforms) and the relay's `/api/bar/{id}/authenticate` with `role: "bartender"` both reject
       (503/404) without attempting a PIN compare at all — confirm via direct call, not just UI.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN admin calls from the Mac): PIN cleared → LAN `/bartender` 404, `/api/bartender/pair` refused before any PIN compare — the right and a wrong PIN get the same answer (Android 503, iOS 404) ✓. Relay: `/authenticate` role bartender → 404 and `/bartender/{id}` → 404 (`tests/test_auth.py`) ✓._
 - [ ] Admin sets a bartender PIN from each of the 5 admin surfaces in turn (kiosk-native ×2, LAN
       admin.html ×2, render admin.html): status flips to "on," the bartender QR/URL appears, and
       `/bartender/{id}` (or LAN `/bartender`) becomes reachable and accepts that PIN. **Correction
@@ -1122,10 +1123,12 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       blocks *new* pairing, it doesn't revoke `bartender_tokens`/`LocalBartender` records that already
       exist (confirm this is the accepted behavior, not a bug — killing active sessions was never
       part of this PIN-split work, only "Kill session" on the still-unbuilt Bartender Sessions tab).
+      _2026-12-04, both hosts, Bar WiFi: a bartender paired, then the PIN cleared from the LAN admin → `/bartender` 404, pairing refused, and that bartender's token now 401s — i.e. (d) has **changed by design** since this item was written: turning access off now purges paired sessions on all 3 backends (CLAUDE.md, 2026-08-18). (a) confirmation prompt and (b) the QR disappearing not looked at on screen._
 - [ ] **Independence from "Pay to bartender"**: toggle the `bartender_enabled` payment-mode setting
       on/off with the bartender PIN unset the whole time — confirm this toggle still works exactly as
       before (it governs whether customers see a "pay at bar" option, unrelated to whether a
       bartender-role login exists) and doesn't itself gate or get gated by the PIN.
+      _2026-12-04, both hosts, Bar WiFi: with the bartender PIN unset, `bartender_enabled` off and on from the LAN admin → applied each time (`/api/nowplaying`), while `/bartender` stayed 404 throughout ✓. Relay not run._
 - [ ] **Comparison is hash-based everywhere for this field** — matching Android's admin-PIN
       comparison (`BarDetails.pinHash`, itself hashed as of 2026-08-08; see the new section near
       the end of this file), the bartender field is also SHA-256-hashed on all three surfaces.
@@ -1138,11 +1141,14 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
 - [ ] Admin PIN's own wizard-only-change behavior and its progressive-backoff lockout are completely
       unaffected by any of the above — regression-check a normal admin PIN entry still works
       identically to before this change.
-- [ ] A successful pairing before hitting 3 failures clears that IP's attempt counter (doesn't carry
+      _2026-12-04, both hosts: admin PIN 2222 still authenticates on LAN (`/api/admin/auth`) and on the relay after all the bartender-PIN changes ✓ (backoff not re-run here)._
+- [X] A successful pairing before hitting 3 failures clears that IP's attempt counter (doesn't carry
       over to some future unrelated lockout)
-- [ ] Test independently on all three surfaces — LAN Android, LAN iOS, and render — since these are
+      _2026-12-04, both hosts, Bar WiFi: wrong, wrong, right, wrong, wrong, right → 403 403 200 403 403 200 (no lockout) on Android and iOS ✓; relay: same sequence in `tests/test_auth.py::test_a_successful_pairing_resets_the_failure_count` ✓._
+- [X] Test independently on all three surfaces — LAN Android, LAN iOS, and render — since these are
       three separate implementations (Android's `LocalRequestManager`, iOS's `LocalServer.swift`,
       the relay's `main.py`), not one shared code path
+      _2026-12-04, the lockout, per-IP, counter-reset and PIN-off checks above were each run against LAN Android, LAN iOS and the relay separately ✓._
 - [ ] Relay restart clears all render-side lockouts (in-memory only, same accepted tradeoff as
       `bar.requests`) — not a bug, matches existing relay-restart behavior elsewhere
 
