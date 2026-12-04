@@ -257,6 +257,22 @@ class BarSession:
         # already succeeded must still be honored even if playback paused in the meantime.
         return self.accepting_requests and self.is_playing
 
+    def closed_info(self) -> dict:
+        """Why new requests are closed, for the customer pages' explanation (2026-12-04, user:
+        "requesting is temporarily off, try later or ask bartender … in case of auto option, we can
+        even tell: once the outstanding songs drop below X, requesting should resume"). Same rule
+        on both LAN hosts (LocalServer) and both kiosks: "" (open) | "paused" | "last_call" (Auto
+        with Stop at <= Resume at) | "auto" (closed by the watermarks; reopens at up_next_count <=
+        resume_at) | "manual"."""
+        if self.accepting_requests:
+            reason = "" if self.is_playing else "paused"
+        elif self.auto_manage_requests:
+            reason = "last_call" if self.auto_manage_max <= self.auto_manage_restart else "auto"
+        else:
+            reason = "manual"
+        return {"closed_reason": reason, "resume_at": self.auto_manage_restart,
+                "up_next_count": self.up_next_count}
+
 
 _map_entries: dict[str, MapEntry] = {}   # persisted to disk
 _bars: dict[str, BarSession] = {}        # in-memory only
@@ -1075,6 +1091,7 @@ async def bar_catalog(jukebar_id: str, s: str = Query(..., alias="s")):
             # Effective, not raw: customer.html should hide/disable its own Request button while
             # paused, not just get a 403 after tapping it — see BarSession.effective_accepting_requests.
             "accepting_requests":     bar.effective_accepting_requests,
+            **bar.closed_info(),
             "kiosk_mode":             bar.kiosk_mode,
             "settings_pending":       list(bar.desired_settings.keys()),
         },
@@ -1238,7 +1255,10 @@ async def bar_display(jukebar_id: str, s: str = Query(None)):
         "bartender_enabled":      bar.bartender_enabled,
         "stripe_enabled":         bar.stripe_enabled,
         "stripe_publishable_key": bar.stripe_publishable_key if bar.stripe_enabled else "",
-        "accepting_requests":     bar.accepting_requests,
+        # Effective, like bar_catalog() (2026-12-04): this is customer.html's live poll, and the
+        # raw value used to bring the Request button back while paused (submit then 403'd).
+        "accepting_requests":     bar.effective_accepting_requests,
+        **bar.closed_info(),
     }
 
 

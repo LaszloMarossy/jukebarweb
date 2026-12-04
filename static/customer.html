@@ -726,7 +726,7 @@ async function boot() {
     S.bartenderEnabled  = d.bartender_enabled !== false;
     S.stripeEnabled     = !!d.stripe_enabled;
     S.requireApproval   = S.stripeEnabled || S.bartenderEnabled;
-    S.acceptingRequests = d.accepting_requests !== false;
+    S.acceptingRequests = d.accepting_requests !== false; applyClosedReason(d);
     const reqBtn0 = $('play-req-btn'), reqMsg0 = $('play-req-closed-msg');
     if (reqBtn0) reqBtn0.style.display = S.acceptingRequests ? '' : 'none';
     if (reqMsg0) reqMsg0.style.display = S.acceptingRequests ? 'none' : '';
@@ -937,7 +937,7 @@ async function fetchDisplay() {
     // Closing time: hides Request/Pay buttons everywhere: home screen entry
     // point and, in case a customer's basket was already open when the flag
     // flipped, the Pay/Submit buttons directly too.
-    S.acceptingRequests = d.accepting_requests !== false;
+    S.acceptingRequests = d.accepting_requests !== false; applyClosedReason(d);
     const reqBtn = $('play-req-btn'), reqMsg = $('play-req-closed-msg');
     if (reqBtn) reqBtn.style.display = S.acceptingRequests ? '' : 'none';
     if (reqMsg) reqMsg.style.display = S.acceptingRequests ? 'none' : '';
@@ -1555,6 +1555,35 @@ document.addEventListener('DOMContentLoaded', () => {
   handleStripeReturn();
   boot();
 });
+
+// Why requests are closed (2026-12-04, user: "requesting is temporarily off, try later or ask
+// bartender when it will be back (or in case of auto option, we can even tell: once the outstanding
+// songs drop below X, requesting should resume"). The server sends closed_reason / resume_at /
+// up_next_count next to accepting_requests; the same wording is used on all three customer pages
+// and both kiosks. Hosts reopen auto mode at up_next_count <= resume_at.
+function closedReasonText(d) {
+  const x = d.resume_at, n = d.up_next_count;
+  switch (d.closed_reason) {
+    case 'paused':
+      return 'The music is paused — requests open again once it\'s playing.';
+    case 'last_call':
+      return 'Last call — no new requests for now. The songs already in Up Next will play out.';
+    case 'auto':
+      return (x > 0
+        ? `Up Next is full — requests reopen once it's down to ${x} song${x === 1 ? '' : 's'}` +
+          (typeof n === 'number' ? ` (now ${n})` : '') + '.'
+        : 'Up Next is full — requests reopen once it has played out.') + ' Try again in a few minutes.';
+    case 'manual':
+      return 'Requests are off for now — try again later, or ask the bartender when they\'ll be back.';
+    default:
+      return 'Not accepting requests right now';
+  }
+}
+function applyClosedReason(d) {
+  if (!d || !('closed_reason' in d)) return;   // older host build: keep the plain message
+  const text = closedReasonText(d);
+  document.querySelectorAll('.not-accepting-msg').forEach(el => { el.textContent = text; });
+}
 </script>
 </body>
 </html>

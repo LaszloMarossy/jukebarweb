@@ -145,3 +145,28 @@ def test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host(client
     data = host.sync()
     assert rid not in [nr["id"] for nr in data["requests"]]
     assert main._bars[host.jukebar_id].requests[rid].status == "denied"
+
+
+def test_customer_pages_get_the_reason_requests_are_closed(client, host):
+    # 2026-12-04: customer.html explains why it can't take requests (paused / manual off / auto
+    # watermark with when it reopens / last call). bar_display() is the live poll and must use
+    # the effective value — it used to send the raw one, so the Request button came back while
+    # paused and the submit then 403'd.
+    bar = main._bars[host.jukebar_id]
+
+    def view():
+        d = client.get(f"/api/bar/{host.jukebar_id}/display", params={"s": host.session}).json()
+        c = client.get(f"/api/bar/{host.jukebar_id}/catalog", params={"s": host.session}).json()
+        assert (c["accepting_requests"], c["closed_reason"]) == (d["accepting_requests"], d["closed_reason"])
+        return d["accepting_requests"], d["closed_reason"]
+
+    assert view() == (True, "")
+    bar.is_playing = False
+    assert view() == (False, "paused")
+    bar.is_playing, bar.accepting_requests = True, False
+    assert view() == (False, "manual")
+    bar.auto_manage_requests, bar.auto_manage_max, bar.auto_manage_restart, bar.up_next_count = True, 10, 3, 11
+    d = client.get(f"/api/bar/{host.jukebar_id}/display", params={"s": host.session}).json()
+    assert (d["closed_reason"], d["resume_at"], d["up_next_count"]) == ("auto", 3, 11)
+    bar.auto_manage_max = 3
+    assert view() == (False, "last_call")

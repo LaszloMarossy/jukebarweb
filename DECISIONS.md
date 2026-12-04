@@ -3688,3 +3688,24 @@ captions wrongly said "…and QR codes are hidden on every customer screen"; now
 buttons are hidden on every customer screen. The QR code stays up so people can still see what's
 playing and browse the playlist. Admin and bartender keep working." (iOS `AdminView.swift`,
 Android `AdminScreen.kt`; the caption exists nowhere else.)
+
+## 2026-12-04 — Customers are told why requests are closed (all 5 customer surfaces)
+**User:** "Scan to request can stay; next page we can explain, requesting is temporarily off, try
+later or ask bartender when it will be back (or in case of auto option, we can even tell: once the
+outstanding songs drop below X, requesting should resume" — then "all surfaces please".
+**Design:** one rule everywhere — `closed_reason` = "" (open) | "paused" | "last_call" (Auto with
+Stop at ≤ Resume at) | "auto" (closed by the watermarks) | "manual" — sent with `resume_at`
+(= auto_manage_restart; hosts reopen at Up Next ≤ it) and `up_next_count` next to every
+customer-facing `accepting_requests` (relay `bar_catalog()`/`bar_display()` via
+`BarSession.closed_info()`; Android LAN `/api/nowplaying` + `/api/init`; iOS LAN
+`/api/nowplaying` only — its `/api/init` bytes are cached, and the page polls nowplaying at once).
+Same wording in all three customer.html (`closedReasonText()`, replacing the plain "Not accepting
+requests right now" when the fields are present) and on both kiosks where the Request button
+would be (Android `model/RequestsClosed.kt`, iOS `Models.swift`):
+paused "The music is paused — requests open again once it's playing." · last call "Last call — no
+new requests for now. The songs already in Up Next will play out." · auto "Up Next is full —
+requests reopen once it's down to X songs (now N). Try again in a few minutes." · manual
+"Requests are off for now — try again later, or ask the bartender when they'll be back."
+"SCAN TO REQUEST" stays. **Also fixed:** relay `bar_display()` (customer.html's live poll) sent
+the raw `accepting_requests`, so the internet Request button came back while paused and the submit
+then 403'd — now effective, like `bar_catalog()`.
