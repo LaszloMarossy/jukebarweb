@@ -530,10 +530,17 @@ see the IP-collision step below).
 ## 2. Transport Modes (WiFi and Hotspot = one test case each)
 
 - [ ] WiFi/Hotspot: `LocalServer` starts, correct LAN IP shown, QR encodes that IP
+      _2026-12-04 (driven by Claude, kiosk QRs decoded from screenshots): both hosts on Bar WiFi — REQUEST QR = `http://<device LAN IP>:8080/request?s=…` ✓ (iPhone .228, tablet .19)._
   - [ ] wifi/hotspot customer page reachable and functional
   - [ ] wifi/hotspot admin page reachable and functional
   - [ ] wifi/hotspot bartender page reachable and functional
   - [ ] kiosk admin reachable (long-press → PIN) while on this transport
+- [X] **(regression, 2026-12-04) The WiFi QR lets a phone join with one tap** (bug B13): with a password set,
+      the CONNECT QR is `WIFI:T:WPA2;S:<name>;P:<password>;;`; with no password it is `WIFI:T:nopass;…`;
+      `; , : \ "` in the name or password are escaped with a backslash.
+      _2026-12-04, after the fix: iPhone `P:giffyjukebar` ✓; tablet `T:nopass` with the password field empty ✓, then
+      `P:giffyjukebar` after entering it in the wizard ✓; escaping checked by running the helper on sample strings
+      (no special-character network available)._
   - [ ] kiosk customer (Request button / now-playing / QR) functional
 - [ ] Internet (Render): host registers with relay at startup, full catalog + bar details sent
   - [ ] 5s sync heartbeat keeps session alive; session survives a relay restart from the *host's* side
@@ -2026,3 +2033,13 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   2026-12-04. **Open:** the relay's `/api/bar/{id}/request` still accepts unknown ids (left for a
   relay push when nobody is live-testing).
 - **Regression test:** §6 "LAN request with a song id that isn't in the catalog is refused"
+
+### B13 · 2026-12-04 · iOS + Android · WiFi QR: special characters not escaped; open network marked WPA2
+- **Found during:** §2 "WiFi/Hotspot: `LocalServer` starts, correct LAN IP shown, QR encodes that IP"
+- **Cause:** (noticed because the tablet's WiFi QR had an empty password — its wizard field was simply
+  empty; the user asked for it to be filled in.) Both kiosks built `WIFI:T:WPA2;S:…;P:…;;` by plain string
+  insertion: `; , : \ "` weren't escaped (a password like `beer;123` makes phones read the wrong
+  password), and an open network was still marked WPA2 with an empty password.
+- **Fix:** Android `5092965` (`wifiQrContent()` in `KioskView.kt`), iOS `edf2bc3`
+  (`AppState.wifiQR`) · **Verified:** on both devices 2026-12-04
+- **Regression test:** §2 "The WiFi QR lets a phone join with one tap"

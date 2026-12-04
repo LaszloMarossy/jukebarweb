@@ -3613,3 +3613,11 @@ approved; now `coordinator.fullCatalog` (as the relay path already did).
 still accepts them — left for a relay push when nobody is live-testing. iOS paid-cancel now 403
 (was 400) to match the relay/Android. Commits: JukeBar 4ddd96c, spotonjukebar 7663786. Verified on
 both devices.
+
+## 2026-12-04 — WiFi QR escaping and open networks (bug B13)
+**User:** "wifi QR code shojld also carry the password - does this mean that this will be pre-filled on
+the scanning device?" then "yes fix both, and fill in the tablet password".
+**Fix:** the kiosk CONNECT QR now backslash-escapes `; , : \ "` in network name/password and uses
+`T:nopass` when there is no password (was always `T:WPA2`, empty `P:`). Android `wifiQrContent()`
+(KioskView.kt, 5092965), iOS `AppState.wifiQR` (edf2bc3). The tablet's empty password was its own
+wizard field being blank — filled in on the device. Verified on both devices.
