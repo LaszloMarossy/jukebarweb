@@ -731,17 +731,26 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 ## 7. Up Next / Playback Queue Correctness (Android — regression tests from 2026-07)
 
-- [ ] A request's song is pruned from Up Next **immediately** when it starts playing — not just on a
+- [X] A request's song is pruned from Up Next **immediately** when it starts playing — not just on a
       full queue rebuild or explicit Cancel
+      _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): 2-song request; skip → song 1 playing and gone from Up Next at once (admin count, customer list and kiosk strip all down to song 2) ✓._
 - [ ] After a song plays, admin (Requests/Reports), kiosk's own Up Next strip, and render customer page
       **all agree** — no surface lags behind showing it as still-upcoming
-- [ ] Force a queue reshuffle (let the shuffle exhaust and wrap) — confirm an already-played request does
+      _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): admin count, LAN customer Up Next and kiosk strip agreed at every step ✓. Render customer page not part of this run (WiFi transport)._
+- [X] Force a queue reshuffle (let the shuffle exhaust and wrap) — confirm an already-played request does
       **not** get resurrected into Up Next by the reshuffle
-- [ ] Hitting Prev repeatedly — confirm current accepted behavior: previously-played request songs
+      _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): played request, then skipped to the end → "Shuffle exhausted — kept 0 pending request(s)", Up Next empty ✓. Found bug B15 here (each re-request of an already-played song left an extra copy that came back at every reshuffle; 8-song playlist grew to 10)._
+- [X] **(regression, Android, 2026-12-04) The playback queue doesn't grow at a reshuffle** (bug B15): request a
+      song, let it play, request it again, then let the queue run out → after the reshuffle the queue
+      holds each playlist song once (next "Injected … queue=N" in logcat = playlist size).
+      _2026-12-04, after the fix, tablet ✓ (queue 9 before, 8 after)._
+- [X] Hitting Prev repeatedly — confirm current accepted behavior: previously-played request songs
       *do* reappear in Up Next as you step back (this is an accepted design tradeoff, not a bug — see
       2026-07 discussion; only flag if behavior has changed)
+      _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): unchanged: after a 2-song request finished, Prev went back to song 1 and song 2 reappeared in Up Next ✓._
 - [ ] "Requests" vs "Up Next" computed display status: a Stripe-paid or pure-auto-accept-mode request
       never shows in the pending/needs-review section, appears straight in Up Next
+      _2026-12-04, both hosts, LAN: auto-accept (both payment methods off) requests are `approved` straight away and appear in Up Next ✓ (Stripe part not run)._
 - [ ] **(new 2026-08-08, item 13)** Approve a request, let the queue exhaust and reshuffle while that
       request is still sitting unplayed in Up Next — confirm the request stays exactly where it was
       (not moved/delayed), while everything else around it gets freshly shuffled. With 2+ pending
@@ -752,6 +761,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       portion — that near-term-duplicate case was deliberately left unhandled (considered and rejected
       as not worth the complexity/edge-case risk); only flag it if it looks like more than occasional
       shuffle luck.
+      _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): the scenario can't happen on Android: requests are always inserted right after the current song, so they play before the queue can run out — even one approved while the last song plays is added after it and plays first (checked: "kept 0" at the next reshuffle). Covered by reading `PlaybackCoordinator.advance()`/`injectSongs()`, not reachable on the device._
 
 ## 8. Spotify Connectivity & Outage Recovery (Android, new 2026-07)
 
@@ -2064,3 +2074,13 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   (no "nothing to report" message, list not refreshed from the response).
 - **Fix:** `f140ae3` (spotonjukebar) · **Verified:** on the tablet 2026-12-04 (200, newest file first)
 - **Regression test:** §11 "LAN Generate Report answers 200"
+
+### B15 · 2026-12-04 · Android · Playback queue grew with every re-request of an already-played song
+- **Found during:** §7 "Force a queue reshuffle (let the shuffle exhaust and wrap)"
+- **Cause:** `injectSongs()` removes only *upcoming* copies of a requested song; the copy that had
+  already played stayed in the queue's history, and at each reshuffle every copy went back in as
+  filler (8-song playlist → 10 tracks after two requests), so often-requested songs came round more
+  and more often.
+- **Fix:** `29e7999` (spotonjukebar): `PlaybackCoordinator.advance()` de-duplicates the filler when
+  reshuffling · **Verified:** on the tablet 2026-12-04 (9 → 8 after the reshuffle)
+- **Regression test:** §7 "The playback queue doesn't grow at a reshuffle"

@@ -3630,3 +3630,12 @@ on both hosts now sort newest-first by file time instead of filename (a report f
 name sorted above today's): Android `ReportManager.listReportFiles`, iOS `LocalStorage.listReports`
 (JukeBar 85c936d). Also recorded, not changed: cancelling a multi-song request mid-way labels every
 song denied (incl. the one already playing) and skips the playing song — left for the user to decide.
+
+## 2026-12-04 — Android playback queue grew at every reshuffle (bug B15)
+**User:** "go" (automated run). **Found by:** Claude in §7 "Force a queue reshuffle": `injectSongs()`
+strips only upcoming copies of a requested song, so re-requesting an already-played song left its
+played copy in the queue history, and `advance()` put every copy back as filler at each wrap (8-song
+playlist grew to 10). Fix 29e7999: filler is `distinctBy { it.id }` before shuffling. The accepted
+overlap between kept Up Next requests and the new filler (CLAUDE.md) is unchanged. Also confirmed:
+§7 item 13 (request still waiting when the queue runs out) cannot happen on Android — requests are
+inserted after the current song and always play first.
