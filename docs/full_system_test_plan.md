@@ -537,7 +537,7 @@ see the IP-collision step below).
       **different** transport and kiosk mode: Requests, Up Next and Bartender Sessions start empty,
       and the old admin/bartender logins are rejected. The ended session's report lists the
       requests that were still pending/approved.
-      _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). 2026-12-04, iOS host on internet: End Session took the render admin page down ✓. iOS still to check: bartender/customer pages, LAN pages, old logins refused, the ended session's report._
+      _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). 2026-12-04, iOS host (WiFi and internet sessions): admin and bartender pages, LAN and render, go away after End Session and an old link refreshed says the session is invalid ✓; old logins refused ✓; new session's Requests and Up Next empty ✓. iOS still to check: customer pages, the new session's Bartender Sessions list, the ended session's report._
 - [ ] **(regression, 2026-10-11, Android)** Played requests don't come back: with a short playlist,
       get a few requests played, let the queue run past its end (reshuffle), and confirm those
       songs do not reappear in Up Next and "Currently N" stays at 0.
