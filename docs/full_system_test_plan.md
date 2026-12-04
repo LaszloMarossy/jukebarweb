@@ -465,6 +465,7 @@ see the IP-collision step below).
 
 - [ ] Fresh setup wizard, start to finish, all steps in order
       _2026-12-04, Android host (driven over adb): every step appeared in order and the session started ✓ — display mode, transport (Internet), local folder (8-track folder), Spotify (skipped), bar name, admin PIN (kept), Device Protection (skipped), approval mode (both off), auto-manage, pricing. Not yet: Back on each step, and the iOS walk-through._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): every step in order, Back ✓ on each, session started ✓. **Finding:** picking a playlist with no songs in the Library (giffy1 — songs removed from the Library, playlist still listed by the picker) finishes setup without a warning: the kiosk sits on "Tap ▶ to start", Play fails silently (`MPMusicPlayerControllerErrorDomain 6`), customers get an empty song list. Cause: the picker uses MusicKit, the catalog/queue use MediaPlayer, which only sees Library songs. Not fixed yet — candidate: warn when the playlist has 0 playable songs._
       _2026-12-04, Android host, Internet (driven over adb + render admin): **Back checked on every step ✓** after fixing bug B7 (Back from the bar-name step went to the Spotify playlist picker when Spotify had been skipped). Each step was pre-filled from the last session, and values typed on a step survived going Back and forward. iOS still to walk._
   - [ ok] Kiosk Display Mode step (Local Only / Local+Remote / Remote Only)
   - [ ] Network/Transport step — a transport is **always** chosen here regardless of display mode
@@ -519,6 +520,7 @@ see the IP-collision step below).
       transport there, continue, and Back from later steps still walks back one step at a time.
       _2026-12-04, iOS host: **Back shown and returns to the transport screen ✓**. Still to run:
       change transport and walk Back through the later steps._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): **Back ✓ on every step** (display mode ← transport ← Apple Music ← playlist picker ← bar name ← admin PIN ← payments ← auto-manage ← Guided Access ← pricing). Known, accepted: the bartender-PIN page has no Back once a PIN is set (user: "which is fine")._
 - [X] **(Android, 2026-12-03) Screen Pinning wording** (`40c5cce`): the Display Mode step's Local
       Only and Local + Remote cards, the Device Protection wizard step, and the admin screen's
       Device Protection card all say JukeBar pins itself automatically in the Local modes and that
@@ -557,6 +559,7 @@ see the IP-collision step below).
       and the old admin/bartender logins are rejected. The ended session's report lists the
       requests that were still pending/approved.
       _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). 2026-12-04, iOS host (WiFi and internet sessions): admin and bartender pages, LAN and render, go away after End Session and an old link refreshed says the session is invalid ✓; old logins refused ✓; new session's Requests and Up Next empty ✓. iOS still to check: customer pages, the new session's Bartender Sessions list, the ended session's report._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): with one approved request in Up Next (approved by a bartender signed in over the internet) and admin + bartender logged in: End Session → render catalog/now playing/admin/bartender data all 404 at once ✓; the old customer link shows "Bar offline — This JukeBar is not reachable right now" ✓. New session's Bartender Sessions list and the ended session's report: in progress._
       _Relay side automated 2026-12-04 (`tests/test_session_lifecycle.py`, passing): End Session takes every render page down, old links and tokens refused, new session starts with no requests, Up Next or bartender sessions, even if the unregister call was lost. LAN pages and the real apps still to check by hand._
 - [X] **(regression, render, 2026-12-03) Old session's admin link reports "session ended", not a
       wrong PIN** (bug B3): keep the old session's render admin login open, End Session, start a new
@@ -632,6 +635,7 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
 
 - [ ] Toggle from render admin → host picks it up within one sync cycle, applies locally
       _2026-12-04, Android host, Internet (driven over adb + render admin): `bartender_enabled` and auto-manage (7 / 3) from render: in `settings_pending` for ~9 s, then applied and the pending list cleared ✓; the kiosk admin then showed the render values ✓. `stripe_enabled` and `accepting_requests` not run; iOS not run._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): auto-manage 8 / 4 from render applied by the iPhone within one sync, pending list cleared ✓._
 - [ ] Toggle from wifi/hotspot admin (iOS) → applies
 - [ ] Toggle from wifi/hotspot admin (Android) → applies
 - [ ] Toggle from kiosk-native admin (iOS) → applies
@@ -752,6 +756,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 - [ ] Report generation produces correct played counts
       _2026-12-04, Android host, Internet (driven over adb + render admin): report triggered from render listed the 2 played songs of the earlier request ✓._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): ✓ played request listed. With nothing played yet the report is skipped (no file), as designed. **Difference from Android:** iOS wrote pending/approved rows straight after the played ones, no "Snapshot" section — fixed in `LocalStorage.swift` to match Android (not yet installed/verified). **Finding:** `device_id_prefix` for internet requests is the requester's name on iOS and "internet" on Android — the relay's `new_requests` never sends `customer_id`, so neither host has it. Not fixed._
 - [ ] Past Requests overlay (admin, on-demand fetch) shows played/denied history with correct badges,
       correct status text (not hardcoded "In queue" for historical rows)
 - [ ] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
@@ -763,12 +768,14 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
         requests exist — confirm the report includes those rows with their current non-final status,
         not just finalized history.
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — snapshot section listed one pending and one approved 2-song request with their status._
+        _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): pending request included with its status ✓ (no separate snapshot section yet, see above)._
   - [ ] Tap "Generate Report Now" **twice** in the same session — confirm two independent timestamped
         files are produced with overlapping data, no de-dup or cutoff marker between the two runs.
   - [ ] For a multi-song request's CSV row: confirm price is populated **only on the first song's row**,
         blank on subsequent songs (`idx == 0` check) — correct design intent, but a real gotcha if you
         validate report totals by naively summing the price column per row.
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** price on the first song's row only, for all three requests._
+        _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): **✓** same._
 
 ## 12. Bar Configuration Details
 
@@ -1582,11 +1589,13 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       on render (up to another ~5s, so ~10s worst case) — same latency shape as approve/deny/control,
       nothing special-cased
       _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — the new file was listed on render within 15 s._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): **✓** listed on render within 15 s._
 - [ ] **Render list/download/cleanup**: with reports waiting, confirm render's Kiosk Reports
       section lists them (name, relative time, size) — download one — confirm it disappears from
       render's list AND from the kiosk's own local report list/storage (both sides cleaned up by
       one action, no separate delete button on render)
       _2026-12-04, Android host, Internet (driven over adb + render admin): downloading it from render removed it from render's list ✓ (kiosk-side list not looked at)._
+      _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): download removed it from render's list ✓._
 - [ ] **Kiosk-side delete still propagates**: with a report showing on both kiosk and render, delete
       it directly from the kiosk's own admin screen (not via render) — confirm it disappears from
       render's list on the next sync too (via `report_filenames` reconciliation, not a
