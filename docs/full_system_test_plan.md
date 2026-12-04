@@ -1211,8 +1211,9 @@ wait, not a defense mechanism itself.
   - [ ] Rotate the PIN while access stays on — confirm the QR still displays (its encoded URL
         doesn't change on rotation, only the PIN does) and still scans/logs in successfully with
         the new PIN.
-  - [ ] Confirm the QR endpoint itself is admin-token-gated on all 3 surfaces — a request with no
+  - [X] Confirm the QR endpoint itself is admin-token-gated on all 3 surfaces — a request with no
         token or a bartender (non-admin) token gets rejected, not just hidden client-side.
+        _2026-12-04, both hosts, Bar WiFi (LAN calls from the Mac) + relay test: `bartender_qr.png` with no token / junk / the first (is_admin) bartender / a second bartender → 401 on Android and iOS; admin token → 200 and a real PNG ✓. Relay: unknown token 401, bartender token 403, admin 200 PNG (`test_bartender_sessions_tab`) ✓._
 - [ ] **New (2026-08-18): LAN admin.html's "System" tab merged into "Sessions," both platforms** —
       user found the extra 5th tab confusing (render only has 4) and initially concluded the QR/
       session content was missing entirely because it landed on the unfamiliar System tab first.
@@ -1290,13 +1291,14 @@ wait, not a defense mechanism itself.
       real flows are unaffected: pair successfully and confirm requests still load/refresh on the
       15s interval as before; get an actual admin Kill while paired and confirm the "ended by the
       admin" message still correctly appears in that genuine case.
-- [ ] **New (2026-08-17): session list order is chronological, earliest sign-in first, latest**
+- [X] **New (2026-08-17): session list order is chronological, earliest sign-in first, latest**
       **last** — sign in 2+ bartenders in sequence, confirm the Sessions list shows them in the
       order they signed in, not reverse. Sign in a *duplicate* (same name again, or a different
       device) — confirm it appears at the bottom, below the original, not jumping to the top. Test
       on all 3 surfaces (render, LAN both platforms) — this was a real, previously-undiscovered bug
       on iOS specifically (unordered filesystem directory listing), fixed same day as this checkbox
       was added; Android was already correct by construction.
+      _2026-12-04, Android ✓ and relay ✓ (`test_bartender_sessions_tab`): 5 sign-ins (4 within one second) listed in sign-in order. **iOS failed** — same-second sign-ins came back shuffled (e.g. Bob, Ann, Di, Cy, Ed) → bug B20, fixed; after the fix 3 runs in a row in sign-in order ✓._
 
       _2026-12-04, Android LAN (driven by Claude): two bartenders signed in one after the other were listed in sign-in order ✓; a same-name (different case) third was refused (409), as designed._
 - [X] Pair 2+ bartenders (different names/devices if possible), open the Sessions tab on each of
@@ -1315,14 +1317,16 @@ wait, not a defense mechanism itself.
       silently creating a duplicate. Found broken on Android LAN specifically (user's own test);
       fixed on all three pairing backends (render, LAN both platforms) — test all three. **Verified
       2026-08-18 on render.** LAN both platforms not yet tested.
-  - [ ] Case-insensitivity: "ted" / "TED" / "Ted" are all treated as the same name for this check.
+  - [X] Case-insensitivity: "ted" / "TED" / "Ted" are all treated as the same name for this check.
+        _2026-12-04, both hosts: `annNNN` and `ANNNNN` refused (409) while `AnnNNN` was signed in ✓; relay `test_bartender_name_required_and_unique` ✓._
   - [X] **Freed name becomes available again**: Kill the first "Ted" (or have it fail its own PIN
         lockout/deny on iOS's pending-approval path), then confirm a *new* pairing attempt with the
         same name "Ted" now succeeds — the check is against active sessions only, not permanent.
         **Verified 2026-08-18 on render** — killed a session and re-registered under the same name
         successfully. LAN both platforms not yet tested.
-  - [ ] Confirm this doesn't affect admin logins (`role: "admin"` on render, or the LAN admin-auth
+  - [X] Confirm this doesn't affect admin logins (`role: "admin"` on render, or the LAN admin-auth
         path) — the uniqueness check is bartender-specific.
+        _2026-12-04, both hosts: admin PIN login still works while several bartenders are signed in ✓._
 - [X] **New (2026-08-18): bartender name is required, minimum 2 characters, all 3 backends + all 3**
       **bartender.html pages.** Found the same round: render "allowed me to log in without giving a
       name," silently defaulting to the literal "Bartender." Try to log in/pair with the name field
@@ -1333,14 +1337,17 @@ wait, not a defense mechanism itself.
   - [ ] Confirm the two LAN pages' Pair button, which previously had **no gating of any kind** (was
         always clickable even with both fields empty), now correctly starts disabled and only
         enables once the name is long enough.
-  - [ ] Confirm PIN validity is still checked before name-length/uniqueness — a wrong PIN with also
+  - [X] Confirm PIN validity is still checked before name-length/uniqueness — a wrong PIN with also
         a too-short/duplicate name should show the PIN error, not the name error (checked in that
         order server-side on all three backends).
-- [ ] Fail a bartender PIN 1-2 times (not enough to lock out) from one IP — that IP appears in
+        _2026-12-04, both hosts: wrong PIN + 1-letter name → 403 "Incorrect PIN", not the name error ✓._
+- [X] Fail a bartender PIN 1-2 times (not enough to lock out) from one IP — that IP appears in
       Waiting to Retry with the correct attempt count and "not waiting yet" status, plus the name
       that was typed on the last failed attempt
-- [ ] Fail 3 times to trigger the wait — same row now shows "waiting" with a counting-down
+      _2026-12-04, both hosts (Sessions endpoint the tab reads): after 1 miss the Mac's IP is listed with attempts 1, not locked, last typed name ✓; relay ✓ (`test_bartender_sessions_tab`). On-screen wording not looked at._
+- [X] Fail 3 times to trigger the wait — same row now shows "waiting" with a counting-down
       remaining time
+      _2026-12-04, both hosts: after 3 misses the row shows attempts 3, locked, with a `locked_until` 15 min ahead; the right PIN is then refused (429) ✓. Countdown display not looked at on screen._
 - [X] **Kill a session**: confirm dialog fires, declining the "also change PIN" follow-up prompt
       still kills the session — that bartender's next poll gets logged out (session/pair screen
       reappears with an explanatory message, not a frozen stale UI) within one poll interval.
@@ -1353,16 +1360,18 @@ wait, not a defense mechanism itself.
       pairing attempt (new PIN required). **Verified 2026-08-17** — user confirmed both prompts
       appeared (Kill confirm, then "also change PIN?"), accepted, and the old PIN correctly failed
       while the new one succeeded. Render surface only; LAN not yet tested.
-- [ ] **Let Retry Now**: confirm the target IP can immediately retry the PIN (not waiting out the
+- [X] **Let Retry Now**: confirm the target IP can immediately retry the PIN (not waiting out the
       remaining time), and that this does NOT change the PIN itself — the same PIN that was
       failing before still works once entered correctly
-- [ ] **Admin-only enforcement, all three surfaces**: pair as the *first* bartender (LAN only — gets
+      _2026-12-04, both hosts + relay: Retry Now (`clear_lockout`) → the same PIN 3333 pairs at once and the row disappears ✓._
+- [X] **Admin-only enforcement, all three surfaces**: pair as the *first* bartender (LAN only — gets
       auto-promoted to `isAdmin`/settings-capable) and confirm that bartender's own token/id gets
       401 on `GET .../bartender_sessions` (or render's equivalent) — the isAdmin-promoted-bartender
       shortcut that already exists for the 3 payment toggles must NOT extend to viewing/killing
       sessions or clearing lockouts. This is the single most important regression to verify — it's
       an easy shortcut to accidentally take (reusing `isValidSettingsToken` instead of
       `isValidAdminToken`) since the two checks look similar everywhere else in this codebase.
+      _2026-12-04, both hosts: the first (is_admin) bartender's token → 401 on the sessions list, Kill and the QR ✓ (a second bartender too); relay: bartender token → 403 ✓._
 - [ ] Kiosk-native admin (iOS `AdminView.swift`, Android `AdminScreen.kt`) has **no** Sessions tab —
       confirm this is still true (deliberately out of scope, not an oversight)
 - [ ] **Closed 2026-08-09 — LAN now matches render's opaque-id split, see the new section near the**
@@ -2161,3 +2170,13 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   approve/deny removed · **Verified:** iPhone 2026-12-04 (list `[]`, approve/deny 404; pairing,
   status and the admin Sessions tab endpoint still work)
 - **Regression test:** "**The core regression test**: with a valid `s`/session token but **no** auth token (or a"
+
+### B20 · 2026-12-04 · iOS · Bartenders signed in within the same second were listed out of order
+- **Found during:** "**New (2026-08-17): session list order is chronological, earliest sign-in first, latest**"
+- **Cause:** the Sessions list sorted by `pairedAt`, which is stored as whole-second ISO-8601, so
+  same-second sign-ins tied and kept the directory listing's arbitrary order (Ann, Bob, Cy, Di
+  came back as Bob, Ann, Di, Cy).
+- **Fix:** `0aec0a8` (JukeBar) — `loadBartenders()` reads files oldest-created
+  first (sub-second file times), and the Sessions sort keeps that order for ties · **Verified:**
+  iPhone 2026-12-04 (3 runs in sign-in order)
+- **Regression test:** "**New (2026-08-17): session list order is chronological, earliest sign-in first, latest**"

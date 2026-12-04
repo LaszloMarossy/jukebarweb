@@ -120,3 +120,33 @@ def test_bartender_page_is_a_real_404_with_no_bartender_pin(client, host):
     host.settings["bartender_pin_hash"] = ""
     host.register()
     assert client.get(f"/bartender/{host.jukebar_id}").status_code == 404
+
+
+def test_bartender_sessions_tab(client, host):
+    # Master plan §15 Bartender Sessions tab: admin-only (QR included), sign-in order even within
+    # one second, Waiting-to-Retry rows, and Retry Now.
+    jid, s = host.jukebar_id, host.session
+    admin = token(client, host)
+    bts = [token(client, host, "bartender", name=n, ip=f"10.0.0.{20 + i}") for i, n in enumerate(["Ann", "Bob", "Cy", "Di"])]
+    for t in ("nope", bts[0]):
+        # unknown token → 401, a real bartender token → 403
+        assert client.get(f"/api/bar/{jid}/bartender_sessions", params={"s": s, "token": t}).status_code in (401, 403)
+        assert client.get(f"/api/bar/{jid}/bartender_qr.png", params={"s": s, "token": t}).status_code in (401, 403)
+    qr = client.get(f"/api/bar/{jid}/bartender_qr.png", params={"s": s, "token": admin})
+    assert qr.status_code == 200 and qr.content[:4] == b"\x89PNG"
+
+    def tab():
+        return client.get(f"/api/bar/{jid}/bartender_sessions", params={"s": s, "token": admin}).json()
+
+    assert [x["name"] for x in tab()["sessions"]] == ["Ann", "Bob", "Cy", "Di"]
+    login(client, host, "bartender", pin="0000", name="Typo", ip="10.0.0.9")
+    [row] = tab()["lockouts"]
+    assert (row["ip"], row["attempts"], row["last_name"], row["locked"]) == ("10.0.0.9", 1, "Typo", False)
+    for _ in range(2):
+        login(client, host, "bartender", pin="0000", name="Typo2", ip="10.0.0.9")
+    [row] = tab()["lockouts"]
+    assert row["locked"] and row["attempts"] == 3
+    assert login(client, host, "bartender", name="Eve", ip="10.0.0.9").status_code == 429
+    client.post(f"/api/bar/{jid}/bartender_sessions/clear_lockout", params={"s": s, "token": admin}, json={"ip": "10.0.0.9"})
+    assert login(client, host, "bartender", name="Eve", ip="10.0.0.9").status_code == 200
+    assert tab()["lockouts"] == [] and [x["name"] for x in tab()["sessions"]][-1] == "Eve"

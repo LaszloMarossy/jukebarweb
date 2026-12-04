@@ -3718,3 +3718,10 @@ a bartender session. `POST /api/bartender/approve`/`deny` were unauthenticated t
 three was called by any page (B9 made every correct-PIN pairing approved at once). Fix: `list`
 returns `{"bartenders": []}` exactly like Android's stub; approve/deny removed (404). Verified on
 the iPhone; pairing, `/api/bartender/status` and the admin-only Sessions tab are unaffected.
+
+## 2026-12-04 — iOS Bartender Sessions list keeps sign-in order within one second (bug B20)
+Found by the master plan §15 order check: bartenders who signed in within the same second came
+back shuffled, because `pairedAt` is stored to the whole second and the bartender files are read
+from an unordered directory listing. `LocalStorage.loadBartenders()` now returns files
+oldest-created first (file times have sub-second precision); the Sessions endpoint keeps that order
+for `pairedAt` ties. Android (append-ordered list) and the relay were already right.
