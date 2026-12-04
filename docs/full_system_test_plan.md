@@ -711,8 +711,9 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [X] Multi-song request / 3-song bundle pricing computed and charged correctly
       _2026-12-04, Android host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): 1 song 175, 2 songs 350, 3 songs 400 (bundle) ✓. Render side: covered earlier (2-song 350) on both hosts. iOS LAN still to run._
       _2026-12-04, iOS host, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac, session token decoded from the kiosk QR): 175 / 350 / 400 ✓; kiosk-native 1 song HUF175 ✓._
-- [ ] `SongRequest.price` frozen at creation — change the bar's live pricing *after* a request exists,
+- [X] `SongRequest.price` frozen at creation — change the bar's live pricing *after* a request exists,
       confirm the request's Reports-tab price is unchanged (reflects what was actually charged)
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): prices can only be set in the setup wizard, which needs End Session (clears all requests), so a live price change can't meet an existing request. Tested the live equivalent instead — switching payment mode: a request made under pay-to-bartender kept 175 through free mode and back, a free-mode one kept 0, and approving the first then set "bartender" at 175 ✓._
 - [ ] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
 - [ ] **(gap found by code audit 2026-08-01)** Multi-song request (2–3 songs): deny or Cancel it
       **after** song 1 has already played but before the remaining song(s) have. `markPlayed()` only
@@ -722,6 +723,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       the customer already received 1+ songs. Decide whether this mislabeling (no "partially fulfilled"
       status exists) is acceptable as-is or needs a fix — currently it's just how the code behaves, not
       something anyone decided was correct.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): confirmed on both: 2-song free request, song 1 playing, cancel → whole request `denied`, both CSV rows `denied` (song 1 included). Also seen: the cancel **skips the song that's playing** (both platforms, by design in the code). **Decision pending (user).**_
 
 ## 7. Up Next / Playback Queue Correctness (Android — regression tests from 2026-07)
 
@@ -805,17 +807,22 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Past Requests overlay (admin, on-demand fetch) shows played/denied history with correct badges,
       correct status text (not hardcoded "In queue" for historical rows)
 - [ ] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
+- [X] **(regression, Android, 2026-12-04) LAN Generate Report answers 200** (bug B14): `POST /api/reports/generate`
+      on the WiFi admin returns 200 with `created` and the report list (newest first).
+      _2026-12-04, after the fix, tablet ✓._
 - [ ] **(gaps found by code audit 2026-08-01, Android `LocalServer.generateReport()`)**
   - [ ] Tap "Generate Report Now" with **zero requests** in the session — confirm current behavior:
         silently no-ops (`if (requests.isEmpty()) return`), no file written, **no visible feedback** to
         the operator that nothing happened. Decide if that's acceptable or needs a shown message.
+        _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): superseded: since B8 the gate is "nothing new played/denied", and kiosk admin (both), iOS LAN and Android LAN all show "No report created — no unreported requests yet." ✓ (Android LAN only after B14 — it answered 500 before). Gap: render admin only says "Requested — the kiosk will generate it shortly", so a no-op there shows nothing._
   - [X] Tap "Generate Report Now" **mid-session**, while pending/approved (not yet played/denied)
         requests exist — confirm the report includes those rows with their current non-final status,
         not just finalized history.
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — snapshot section listed one pending and one approved 2-song request with their status._
         _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): pending request included with its status ✓ (no separate snapshot section yet, see above)._
-  - [ ] Tap "Generate Report Now" **twice** in the same session — confirm two independent timestamped
+  - [X] Tap "Generate Report Now" **twice** in the same session — confirm two independent timestamped
         files are produced with overlapping data, no de-dup or cutoff marker between the two runs.
+        _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): current design differs from this wording: reported played/denied rows are removed after the report, so a 2nd report has no overlap. iOS: 2nd call with nothing new → not written ✓. Android: 2nd written only because a song finished in between, and it held just that row ✓. Found B14 (Android LAN Generate Report answered 500) here; report lists now newest-first by time on both (was by filename, so older bar names sorted above today's)._
   - [X] For a multi-song request's CSV row: confirm price is populated **only on the first song's row**,
         blank on subsequent songs (`idx == 0` check) — correct design intent, but a real gotcha if you
         validate report totals by naively summing the price column per row.
@@ -2043,3 +2050,11 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** Android `5092965` (`wifiQrContent()` in `KioskView.kt`), iOS `edf2bc3`
   (`AppState.wifiQR`) · **Verified:** on both devices 2026-12-04
 - **Regression test:** §2 "The WiFi QR lets a phone join with one tap"
+
+### B14 · 2026-12-04 · Android · LAN "Generate Report" always answers 500
+- **Found during:** §11 "gaps found by code audit 2026-08-01, Android `LocalServer.generateReport()`"
+- **Cause:** `LocalServer.handleGenerateReport()` wrapped the report list in `JSONArray(<JSONArray>)`,
+  which throws "Not a primitive array". The file was written, but the LAN admin page got a 500
+  (no "nothing to report" message, list not refreshed from the response).
+- **Fix:** `f140ae3` (spotonjukebar) · **Verified:** on the tablet 2026-12-04 (200, newest file first)
+- **Regression test:** §11 "LAN Generate Report answers 200"

@@ -3621,3 +3621,12 @@ the scanning device?" then "yes fix both, and fill in the tablet password".
 `T:nopass` when there is no password (was always `T:WPA2`, empty `P:`). Android `wifiQrContent()`
 (KioskView.kt, 5092965), iOS `AppState.wifiQR` (edf2bc3). The tablet's empty password was its own
 wizard field being blank — filled in on the device. Verified on both devices.
+
+## 2026-12-04 — LAN Generate Report 500 on Android (bug B14); report lists by time
+**User:** "go" (continuing the automated test run). **Found by:** Claude in §11 "Generate twice":
+Android `LocalServer.handleGenerateReport()` built `JSONArray(<JSONArray>)`, which throws, so every
+LAN Generate Report answered 500 although the file was written (spotonjukebar f140ae3). Report lists
+on both hosts now sort newest-first by file time instead of filename (a report from an earlier bar
+name sorted above today's): Android `ReportManager.listReportFiles`, iOS `LocalStorage.listReports`
+(JukeBar 85c936d). Also recorded, not changed: cancelling a multi-song request mid-way labels every
+song denied (incl. the one already playing) and skips the playing song — left for the user to decide.
