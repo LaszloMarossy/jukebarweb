@@ -3741,3 +3741,9 @@ pending songs and stored the new request as separate steps while serving connect
 parallel. Both now do the count and the save under one lock (Android `requestThrottleLock`,
 iOS `LocalServer.requestThrottleLock`). The relay needs nothing: its handler has no `await`
 between the two and runs on a single event loop.
+
+## 2026-12-04 — Admin pages show which bar you are logged into
+User: "the admin should actually also display the name of the bar logged into". The three admin
+web pages (render, iOS LAN, Android LAN) only said "JukeBar Admin Dashboard"; the header is now
+"JukeBar Admin · <bar name>" (bar name in the accent colour), mirroring bartender.html, which
+already showed it. Kiosk-native Admin already shows the bar name in its top bar on both platforms.

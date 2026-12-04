@@ -330,7 +330,8 @@
       gap: 16px; background: var(--bg);
     }
     .load-text { color: var(--muted); font-size: 14px; }
-  </style>
+    .title-bar { color: #fda185; }
+</style>
 </head>
 <body>
 
@@ -665,7 +666,14 @@ async function startMain() {
   showScreen('s-main');
   const titleEl = $('bar-name');
   colorize(titleEl, 'JukeBar');
-  titleEl.appendChild(document.createTextNode(' Admin Dashboard'));
+  titleEl.appendChild(document.createTextNode(' Admin'));
+  // The bar this admin is logged into (2026-12-04, user request), like the bartender page.
+  if (S.barName) {
+    const sp = document.createElement('span');
+    sp.className = 'title-bar';
+    sp.textContent = ' · ' + S.barName;
+    titleEl.appendChild(sp);
+  }
   S.pollTimer = setInterval(poll, 5000);
   setInterval(fetchNowPlaying, 5000);
   acquireWakeLock();
