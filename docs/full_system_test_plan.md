@@ -240,8 +240,10 @@ not just a nice-to-have, since the whole point of the scenario is confirming tho
       restart needed.
 
 **Branch 2 — wifi/hotspot transport (repeat independently, separate session):**
-- [ ] During host setup, choose **"Bar WiFi"** or **"Android Hotspot"** instead.
-- [ ] Same sequence, substituting wifi/hotspot admin/customer for the render surfaces.
+- [X] During host setup, choose **"Bar WiFi"** or **"Android Hotspot"** instead.
+      _2026-12-04, both hosts on Bar WiFi ✓._
+- [X] Same sequence, substituting wifi/hotspot admin/customer for the render surfaces.
+      _2026-12-04, both hosts, Bar WiFi (LAN admin + customer calls from the Mac): with one pending and one approved request, accepting off → `/api/nowplaying` accepting false (reason manual); a new customer request refused "Not accepting requests right now" (Android 403, iOS 400 — same message on the page); the earlier pending one still approved by admin, the approved one untouched; back on → a new request accepted at once ✓. Kiosk Request button replaced by the closed message and the LAN customer page's closed text: seen on both devices earlier today (closed-reasons item, §5) ✓._
 
 ### A6. `effective_stripe` — Local Only + Stripe ON + Bartender OFF behaves as free, without losing the raw preference
 
@@ -324,16 +326,23 @@ either alone) that flips the mode.
 Remote kiosk mode (not Local Only, or Stripe would already read as inert regardless of its raw
 toggle — that's A6's scenario, don't conflate them) — any catalog, actively playing.
 
-- [ ] Start with Stripe **ON** and Bartender Pay **ON** (approval required either way).
-- [ ] From any admin surface, turn Stripe **OFF** alone.
-- [ ] Confirm approval is **still required** — Bartender Pay alone still gates it; a new request still
+- [X] Start with Stripe **ON** and Bartender Pay **ON** (approval required either way).
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN admin + customer calls from the Mac): Android ✓ iOS ✓ — both on → new request pending._
+- [X] From any admin surface, turn Stripe **OFF** alone.
+      _2026-12-04, both hosts: from the LAN admin ✓._
+- [X] Confirm approval is **still required** — Bartender Pay alone still gates it; a new request still
       needs a bartender tap, doesn't auto-approve.
-- [ ] Now also turn Bartender Pay **OFF** (both off).
-- [ ] Submit a **new** request after this point — confirm it auto-approves with no approval step and no
+      _2026-12-04, both hosts: Stripe off, Bartender Pay on → new request pending ✓._
+- [X] Now also turn Bartender Pay **OFF** (both off).
+      _2026-12-04, both hosts ✓._
+- [X] Submit a **new** request after this point — confirm it auto-approves with no approval step and no
       payment step, behaving as pure free/auto-accept.
-- [ ] Confirm this took effect **live**, mid-session, without End Session or any restart.
-- [ ] Turn either one back ON — confirm the *next* new request goes back to requiring approval/payment;
+      _2026-12-04, both hosts: new request → approved at once ✓._
+- [X] Confirm this took effect **live**, mid-session, without End Session or any restart.
+      _2026-12-04, both hosts: all within one running session, no restart ✓._
+- [X] Turn either one back ON — confirm the *next* new request goes back to requiring approval/payment;
       requests already auto-approved during the free window are unaffected retroactively.
+      _2026-12-04, both hosts: Bartender Pay back on → next request pending; the request approved in the free window stayed approved ✓._
 
 ### A10. Auto-manage watermarks take over `accepting_requests` with no human tap, propagate everywhere — and the per-requester throttle independently blocks a flooding guest without ever tripping the watermark
 
