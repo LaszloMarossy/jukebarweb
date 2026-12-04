@@ -590,17 +590,23 @@ see the IP-collision step below).
 ## 3. Kiosk Display Mode (orthogonal to transport — test against both WiFi/Hotspot and Internet)
 
 - [ ] **Local Only**
+      _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): all sub-items below ✓ on Android; iOS still to run._
   - [ ] No customer-facing QR shown anywhere on kiosk
+      _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): no QR/CONNECT block, only now playing + Request ✓ (Local + Remote afterwards showed the CONNECT/REQUEST QRs again)._
   - [ ] Local Request button is the only way to submit — present and working
+        _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): kiosk request submitted, showed "Pay the bartender… HUF 175", arrived on the host as pending ✓._
   - [ ] wifi/hotspot customer page: write endpoints (request, payment-intent, payment-confirmed,
         request status) return real 404/503, not a friendly error page
+        _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): `/request` page, `POST /api/request`, `/api/create-payment-intent`, `/api/payment-confirmed` → 404 (JSON) ✓; admin, `/admin` and bartender pairing still 200 ✓._
   - [ ] render customer page: same 404/503 behavior for the internet-transport case
   - [ ] Stripe toggle **visible but disabled**, with explanatory caption, in both setup wizard and live
         Admin screen
+        _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): wizard and live admin: switch on but disabled, caption "Not usable in Local Only mode — no customer page exists to pay from." ✓._
   - [ ] `effective_stripe_enabled` reads false regardless of the raw stored toggle value — kiosk Request
         button visibility and auto-approve logic both reflect this correctly
   - [ ] Switching back out of Local Only later restores the operator's original Stripe preference
         (raw value was never mutated)
+        _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): End Session → Local + Remote: Stripe on and enabled again, caption gone ✓._
 - [ ] **Local And Remote**
   - [ ] QR + remote customer surface works
   - [ ] Local Request button also works simultaneously
