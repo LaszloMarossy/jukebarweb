@@ -3678,3 +3678,13 @@ both hosts backfilled every report, but without `created_at`, so the relay stamp
 the upload moment and render's newest-first Reports list came back in random order. Both hosts
 now send `created_at` = the report file's time (Android `lastModified`, iOS `creationDate`) on
 every upload. Verified on both devices (new-session backfill listed newest first).
+
+## 2026-12-04 — Accepting requests off: the kiosk QR stays up on purpose; caption fixed
+**User:** "the QR code is displayed I believe so people can follow what is playing remotely, and
+browse the playlist - but not request, if requesting is turned off - I believe this was the
+motivation". Confirmed against the code: with accepting off, customer.html hides Request/Pay and
+shows "Not accepting requests right now"; now playing + browsing keep working. Both kiosk admin
+captions wrongly said "…and QR codes are hidden on every customer screen"; now: "Request/Pay
+buttons are hidden on every customer screen. The QR code stays up so people can still see what's
+playing and browse the playlist. Admin and bartender keep working." (iOS `AdminView.swift`,
+Android `AdminScreen.kt`; the caption exists nowhere else.)

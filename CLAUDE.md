@@ -126,7 +126,8 @@ shared codepath — see the matrix above. Three behaviors that are easy to assum
 1. **`accepting_requests` gates local request submission, not just the web pages.** iOS:
    `allowsLocalRequest` in `KioskView.swift` checks `cfg?.acceptingRequests`. Android:
    `showLocalRequestButton` in `KioskView.kt` checks `barDetails?.acceptingRequests`. When off, the
-   kiosk still shows now-playing/QR (people can still see what's playing) but hides/disables the
+   kiosk still shows now-playing/QR (people can still see what's playing and browse the playlist
+   from their phone — confirmed as the intent by the user 2026-12-04) but hides/disables the
    Request button — it does not silently keep accepting local requests.
 2. **`requesterName` is the field name kiosk-native uses too**, not a legacy `customerName`. iOS:
    `CatalogBrowseView.swift`'s local-request sheet (`requesterName` state var, passed through to both
