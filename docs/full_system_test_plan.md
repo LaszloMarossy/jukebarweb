@@ -1905,7 +1905,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Regression test:** §15 "Wrong PIN shows"
 
 ### B7 · 2026-12-04 · Android · Wizard Back from the bar-name step skipped past the Spotify step
-- **Found during:** Fresh setup wizard, start to finish (driven over adb)
+- **Found during:** Fresh setup wizard, start to finish, all steps in order
 - **Cause:** after skipping Spotify the wizard jumps straight to the bar-name step, but that step's
   Back always went to the Spotify playlist picker — a screen never shown on the way forward, and
   its own Back then went to the folder step.
