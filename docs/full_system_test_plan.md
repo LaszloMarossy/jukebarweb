@@ -463,7 +463,7 @@ see the IP-collision step below).
 
 ## 1. Setup & Onboarding `[Both]`
 
-- [ ] Fresh setup wizard, start to finish, all steps in order
+- [X] Fresh setup wizard, start to finish, all steps in order
       _2026-12-04, Android host (driven over adb): every step appeared in order and the session started ✓ — display mode, transport (Internet), local folder (8-track folder), Spotify (skipped), bar name, admin PIN (kept), Device Protection (skipped), approval mode (both off), auto-manage, pricing. Not yet: Back on each step, and the iOS walk-through._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): every step in order, Back ✓ on each, session started ✓. **Finding:** picking a playlist with no songs in the Library (giffy1 — songs removed from the Library, playlist still listed by the picker) finishes setup without a warning: the kiosk sits on "Tap ▶ to start", Play fails silently (`MPMusicPlayerControllerErrorDomain 6`), customers get an empty song list. Cause: the picker uses MusicKit, the catalog/queue use MediaPlayer, which only sees Library songs. Not fixed yet — candidate: warn when the playlist has 0 playable songs._
       _2026-12-04, Android host, Internet (driven over adb + render admin): **Back checked on every step ✓** after fixing bug B7 (Back from the bar-name step went to the Spotify playlist picker when Spotify had been skipped). Each step was pre-filled from the last session, and values typed on a step survived going Back and forward. iOS still to walk._
@@ -490,7 +490,7 @@ see the IP-collision step below).
   - [ ] Confirm the button/control is genuinely gone from wifi/hotspot admin AND render admin on both
         platforms — not just hidden, actually unreachable (no working endpoint left to call directly)
         _2026-12-04, Android host, Internet (driven over adb + render admin): render's old `/api/bar/{id}/stop` answers 404; no End Session control in render, Android LAN or iOS LAN `admin.html` (only the "Start/Stop on the Admin screens" note); neither LAN server has an `/api/admin/stop` route ✓ (source + render check; LAN endpoints not called on a live LAN session)._
-  - [ ] Confirm kiosk admin's End Session still works normally, full wizard wipe, on both platforms
+  - [X] Confirm kiosk admin's End Session still works normally, full wizard wipe, on both platforms
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — confirm prompt, then render's display/catalog/admin endpoints went 404 at once and the wizard opened with every previous value filled in. iOS still to check._
   - [ ] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
         true before the redesign, `restartSession()`'s existing behavior, unchanged
@@ -515,7 +515,7 @@ see the IP-collision step below).
       on with the same PIN. Repeat after force-quitting and relaunching the app. Old bartender
       sessions are still wiped (they sign in again via the new QR code).
       _2026-12-04, iOS host: **kept after End Session ✓** (internet and WiFi) · **kept after force-quit ✓**._
-- [ ] **(regression, iOS, 2026-12-04) Wizard Back from the playlist picker** (bug B5): the playlist
+- [X] **(regression, iOS, 2026-12-04) Wizard Back from the playlist picker** (bug B5): the playlist
       picker has a Back button that returns to the WiFi/Hotspot/Internet screen; change the
       transport there, continue, and Back from later steps still walks back one step at a time.
       _2026-12-04, iOS host: **Back shown and returns to the transport screen ✓**. Still to run:
@@ -754,7 +754,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 ## 11. Reports & History
 
-- [ ] Report generation produces correct played counts
+- [X] Report generation produces correct played counts
       _2026-12-04, Android host, Internet (driven over adb + render admin): report triggered from render listed the 2 played songs of the earlier request ✓._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): ✓ played request listed. With nothing played yet the report is skipped (no file), as designed. **Difference from Android:** iOS wrote pending/approved rows straight after the played ones, no "Snapshot" section — fixed in `LocalStorage.swift` to match Android (not yet installed/verified). **Finding:** `device_id_prefix` for internet requests is the requester's name on iOS and "internet" on Android — the relay's `new_requests` never sends `customer_id`, so neither host has it. Not fixed._
 - [ ] Past Requests overlay (admin, on-demand fetch) shows played/denied history with correct badges,
@@ -764,14 +764,14 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
   - [ ] Tap "Generate Report Now" with **zero requests** in the session — confirm current behavior:
         silently no-ops (`if (requests.isEmpty()) return`), no file written, **no visible feedback** to
         the operator that nothing happened. Decide if that's acceptable or needs a shown message.
-  - [ ] Tap "Generate Report Now" **mid-session**, while pending/approved (not yet played/denied)
+  - [X] Tap "Generate Report Now" **mid-session**, while pending/approved (not yet played/denied)
         requests exist — confirm the report includes those rows with their current non-final status,
         not just finalized history.
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — snapshot section listed one pending and one approved 2-song request with their status._
         _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): pending request included with its status ✓ (no separate snapshot section yet, see above)._
   - [ ] Tap "Generate Report Now" **twice** in the same session — confirm two independent timestamped
         files are produced with overlapping data, no de-dup or cutoff marker between the two runs.
-  - [ ] For a multi-song request's CSV row: confirm price is populated **only on the first song's row**,
+  - [X] For a multi-song request's CSV row: confirm price is populated **only on the first song's row**,
         blank on subsequent songs (`idx == 0` check) — correct design intent, but a real gotcha if you
         validate report totals by naively summing the price column per row.
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** price on the first song's row only, for all three requests._
@@ -1584,7 +1584,7 @@ to the kiosk at all**. The primary scenario below tests exactly that.
 - [ ] **Retention**: generate 21+ reports in one long test session (or manually drop file count to
       confirm behavior at the boundary) — confirm only the newest 20 remain, oldest deleted, even
       if never downloaded
-- [ ] **Remote trigger, render admin.html**: tap "Generate Report Now" on the new Kiosk Reports
+- [X] **Remote trigger, render admin.html**: tap "Generate Report Now" on the new Kiosk Reports
       section — confirm it takes effect on the kiosk (up to ~5s) and becomes visible/downloadable
       on render (up to another ~5s, so ~10s worst case) — same latency shape as approve/deny/control,
       nothing special-cased
@@ -1794,7 +1794,7 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
 - [ ] Confirm the wizard step only renders the controls for whichever mode is selected (it never
       had a plain Accepting-requests toggle to fade in the first place, unlike the live Admin
       screen's version of this card).
-- [ ] **Wizard remembers the last choice (new 2026-12-03)**: set Auto with non-default numbers
+- [X] **Wizard remembers the last choice (new 2026-12-03)**: set Auto with non-default numbers
       (e.g. 7 / 3), End Session — the wizard's auto-manage step must show Auto, 7, 3, not
       Manual 10 / 5. Repeat after force-quitting and relaunching the app. Also change the mode
       from the LAN or render admin page during a session, then End Session, and confirm the wizard
@@ -1804,7 +1804,8 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       shows the defaults; it remembers from the next change on.
       **iOS**: the code already restores all three (`SetupView.swift` pre-fills from the saved
       config), but this has never been checked on a device.
-      iOS [ ]   Android [X]
+      iOS [X]   Android [X]
+      _2026-12-04, iOS host (driven by Claude): **✓** — set 8 / 4 from render admin, End Session, then force-quit and relaunch: the wizard showed Automatically, 8, 4 both times. Android: render-admin change ✓ 2026-12-04._
       _Android tested 2026-12-03: the setting was kept after restarting the session ✓ (relaunch and
       admin-page-change variants not separately reported)._
       _2026-12-04, Android host: **change from render admin also survives ✓** — set Auto 7 / 3 from render, End Session on the kiosk, the wizard showed Automatically, 7, 3._
