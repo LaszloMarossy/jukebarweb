@@ -276,7 +276,8 @@ assume the short form captures every edge case the original entry reasoned throu
 - Unified generation logic (`ReportManager`/`archiveSession`) used by every trigger (kiosk button,
   LAN admin button, session-end, remote relay-queued trigger). Played+denied+unfulfilled requests
   are written to the CSV **and deleted from live memory**; pending+approved get a snapshot, never
-  deleted. No-op gate: nothing written if there's nothing played/denied to report. Retention:
+  deleted. No-op gate: nothing written if there's nothing played/denied to report — except at
+  session end, where pending/approved alone still produce a report (bug B8, 2026-12-04). Retention:
   newest 20 files kept locally (by mtime).
 - Relay mirrors report files (`BarSession.reports`) purely so an internet-transport admin can pull
   a report without LAN/physical kiosk access — not a durability/backup mechanism. Downloading a
@@ -294,7 +295,9 @@ assume the short form captures every edge case the original entry reasoned throu
 - **End Session destroys everything session-scoped, immediately, on every transport**
   (2026-10-11): requests, Up Next/requested-song bookkeeping, bartender sessions, admin tokens,
   plus the relay's whole `BarSession` (unregister, retried up to 4x). The session-end report is
-  written first and is the only surviving record of anything still pending/approved. Kept on
+  written first and is the only surviving record of anything still pending/approved — so at
+  session end it is written even if nothing played/denied (the no-op gate applies only to the
+  manual/remote Generate Report buttons; bug B8, 2026-12-04). Kept on
   purpose: report files, bar config (wizard pre-fill), the map entry, Android's Spotify refresh
   token on a kiosk End Session. iOS `LocalStorage.endCurrentSession()`, Android
   `MainActivity.clearSessionState()` (+ `LocalRequestManager.reset()` again at every session

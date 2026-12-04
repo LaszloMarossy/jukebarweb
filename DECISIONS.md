@@ -3576,3 +3576,15 @@ The iOS admin login (`/api/admin/auth`) already replies with JSON and was fine.
 **Fix (iOS `52d4d5d`, build-verified, needs a device test):** the wrong-PIN reply is a JSON 403
 like Android's. Both LAN `bartender.html` pages (iOS `52d4d5d`, Android `7986417`) now treat an
 unreadable body as empty, so a reply without JSON shows the proper message.
+
+## 2026-12-04 — End Session report keeps unplayed requests (bug B8)
+**User:** "I agree: end session should write up into the reports the current state, so that
+pendings, paid, etc is reflected (so bartender can act upon that and return money)".
+**Found by:** Claude driving the iPhone (WebDriverAgent) in the "End Session destroys the session
+everywhere" test: an approved, bartender-paid, unplayed request vanished with no report, because
+the report's no-op gate (nothing played/denied since the last report) also applied at End Session.
+**Decision/fix:** at session end the report is written whenever anything is left to record
+(iOS `LocalStorage.archiveSession(sessionEnd:)` 3ae206d; Android `ReportManager.generateReport(
+sessionEnd)` 3eb271e — End Session, setup reset, swipe-away, finishing Activity). Manual and remote
+Generate Report keep the no-op gate. iOS reports now also use Android's labelled Snapshot section.
+Verified on both devices.

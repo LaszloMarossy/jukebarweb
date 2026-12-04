@@ -560,7 +560,13 @@ see the IP-collision step below).
       requests that were still pending/approved.
       _2026-12-03, Android host: **all of the above ✓** (observed during the session-leftovers runs). 2026-12-04, iOS host (WiFi and internet sessions): admin and bartender pages, LAN and render, go away after End Session and an old link refreshed says the session is invalid ✓; old logins refused ✓; new session's Requests and Up Next empty ✓. iOS still to check: customer pages, the new session's Bartender Sessions list, the ended session's report._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): with one approved request in Up Next (approved by a bartender signed in over the internet) and admin + bartender logged in: End Session → render catalog/now playing/admin/bartender data all 404 at once ✓; the old customer link shows "Bar offline — This JukeBar is not reachable right now" ✓. New session's Bartender Sessions list and the ended session's report: in progress._
+      _2026-12-04, iOS host (continued): new session's Bartender Sessions list empty ✓, old bartender token refused (401) ✓. **The ended session's report was never written** — the approved, bartender-paid request vanished with no record → **bug B8**, fixed on both platforms. After the fix: End Session with one pending and one approved-unplayed request writes a report listing both, on iOS ✓ and Android ✓._
       _Relay side automated 2026-12-04 (`tests/test_session_lifecycle.py`, passing): End Session takes every render page down, old links and tokens refused, new session starts with no requests, Up Next or bartender sessions, even if the unregister call was lost. LAN pages and the real apps still to check by hand._
+- [X] **(regression, 2026-12-04, both) End Session report keeps unplayed requests** (bug B8): with
+      nothing played or denied since the last report, leave one request pending and one approved
+      (paid to the bartender) but not played, then End Session. A report is written anyway, and its
+      Snapshot section lists both requests with their price, so staff can refund.
+      _2026-12-04, iOS ✓ and Android ✓ (driven by Claude; reports read from render after the next session started)._
 - [X] **(regression, render, 2026-12-03) Old session's admin link reports "session ended", not a
       wrong PIN** (bug B3): keep the old session's render admin login open, End Session, start a new
       session, enter the correct PIN on the old page — it says "Session ended or bar offline". The
@@ -1922,3 +1928,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** `9adba6a` (spotonjukebar, `SetupWizardScreen.kt`): Back goes to the playlist picker only
   if a playlist is chosen, otherwise to the Spotify step · **Verified:** on device 2026-12-04
 - **Regression test:** §1 "Fresh setup wizard, start to finish" (Back on every step)
+
+### B8 · 2026-12-04 · Both · End Session lost unplayed paid requests: no report written
+- **Found during:** End Session destroys the session everywhere, immediately
+- **Cause:** the report skips itself unless something played or was denied since the last report
+  (iOS `LocalStorage.archiveSession`, Android `ReportManager.generateReport`). With the played
+  request already in a mid-session report, End Session wrote nothing and then deleted every
+  request, so an approved, bartender-paid request left no record anywhere.
+- **Fix:** iOS `3ae206d`, Android `3eb271e`: at session end the report is written whenever
+  anything is left to record; the manual/remote Generate Report buttons keep the old rule. iOS
+  reports also gained Android's labelled Snapshot section. · **Verified:** on both devices
+  2026-12-04
+- **Regression test:** §2 "End Session report keeps unplayed requests"
