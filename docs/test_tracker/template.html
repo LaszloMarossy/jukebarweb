@@ -11,13 +11,13 @@
 /* VOICE work: a QA tracker read mid-test, dense and calm
    IDEA the jukebox's own track card: each plan section is a side, each test a numbered track
    PICTURE a selector panel of section meters: one bar per section, passed / in progress / open
-   COLOUR JukeBar night ground, grapefruit gold for passed, coral for in progress, raspberry for bugs
+   COLOUR JukeBar night ground, green for passed, coral for in progress, raspberry for bugs
    TYPE Rubik for display, Figtree for text
    LAYOUT title and totals on top, meter panel full width, bugs band, then filters and the track list */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121219);--panel:light-dark(#f7f3f0,#1c1b26);--line:light-dark(#e6ded8,#2c2a38);
 --ink:light-dark(#1b1622,#f3eee9);--mute:light-dark(#655d6c,#a9a2b0);
---done:light-dark(#c98500,#ffc24a);--prog:light-dark(#c4532f,#fda185);--bug:light-dark(#c41f43,#e8406a);
+--done:light-dark(#1f8a4c,#4cd07d);--prog:light-dark(#c4532f,#fda185);--bug:light-dark(#c41f43,#e8406a);
 --open:light-dark(#d9d0ca,#3a3748);--band:light-dark(#1b1622,#0b0b10);--bandink:#f3eee9}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -35,7 +35,7 @@ h3{font-size:19px;font-weight:600}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:14px}
 .fig b{display:block;font:800 clamp(30px,4vw,44px)/1 Rubik,sans-serif;white-space:nowrap}
 .fig span{color:#bdb5c4;font-size:14px}
-.fig.d b{color:#ffc24a}.fig.p b{color:#fda185}.fig.g b{color:#e8406a}
+.fig.d b{color:#4cd07d}.fig.p b{color:#fda185}.fig.g b{color:#e8406a}
 .meters{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));column-gap:36px;row-gap:4px}
 .m{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;padding:6px 0;color:inherit;text-decoration:none;border-radius:6px}
 .m:hover .mn,.m:focus-visible .mn{text-decoration:underline}
@@ -43,7 +43,7 @@ h3{font-size:19px;font-weight:600}
 .mn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#3a3748}
 .mb i{display:block;height:100%}
-.mb .d{background:#ffc24a}.mb .p{background:#fda185}
+.mb .d{background:#4cd07d}.mb .p{background:#fda185}
 .mc{font-size:14px;text-align:right;font-variant-numeric:tabular-nums;color:#bdb5c4;white-space:nowrap}
 .key{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:14px;color:#bdb5c4}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -107,7 +107,7 @@ code{font:13.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:
     <div class="figs" id="figs"></div>
   </div>
   <nav class="meters" id="meters" aria-label="Progress by section"></nav>
-  <div class="key"><span><i style="background:#ffc24a"></i>Passed</span><span><i style="background:#fda185"></i>In progress (some results logged)</span><span><i style="background:#3a3748;outline:1px solid #5a566a"></i>Not run yet</span></div>
+  <div class="key"><span><i style="background:#4cd07d"></i>Passed</span><span><i style="background:#fda185"></i>In progress (some results logged)</span><span><i style="background:#3a3748;outline:1px solid #5a566a"></i>Not run yet</span></div>
 </div></header>
 
 <section class="band bugs" id="bugs"><div class="wrap">
