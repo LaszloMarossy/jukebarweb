@@ -206,8 +206,13 @@ assume the short form captures every edge case the original entry reasoned throu
   configured preference). No refund-reconciliation mechanism exists anywhere (matches every other
   manual/cash-by-staff refund path in this system).
 - **Auto-manage mode for `accepting_requests`** (2026-08-28, all 13 surfaces): Manual (existing
-  toggle) or Auto (two watermarks, default max=10/restart=5, both-zero=inert), mutually exclusive
-  and applied immediately on any change. Wire contract: `auto_manage_requests`/`auto_manage_max`/
+  toggle) or Auto (two watermarks, default max=10/restart=5), mutually exclusive
+  and applied immediately on any change (mode *or* thresholds). **Last call** (2026-12-04, user's
+  design): Stop at ≤ Resume at — equal and 0/0 included, one rule — means stop taking new requests
+  and stay closed while Up Next plays out, i.e. the same as Manual + off; raising Stop at above
+  Resume at (e.g. back to 10 the next day) reopens. Every place with the controls (7) shows a
+  "Last call…" hint saying so. Replaced the old "both zero = inert" valve, and removes the
+  close/reopen flapping an equal or inverted pair used to cause. Wire contract: `auto_manage_requests`/`auto_manage_max`/
   `auto_manage_restart`, same self-healing echo pattern as other settings. Evaluation is entirely
   host-side. The watermarks count **songs still waiting in Up Next, not requests** (2026-10-11 —
   a request holds up to 3 songs, so the old request count let "stop at 5" reach 7+ songs), read

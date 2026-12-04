@@ -3644,3 +3644,22 @@ inserted after the current song and always play first.
 **User:** "on cancelling midway, it is OK as it is today: mark all songs as cancelled, and immediately
 stop playing the song". Both platforms already do this (whole request denied, every CSV row denied,
 the playing song skipped) — no change.
+
+## 2026-12-04 — Auto-manage "last call": Stop at ≤ Resume at stops requests and stays closed
+**User:** "a 3-10 means take up to 10 song requests, then stop until there are 3 songs in the queue
+… what would happen if I set the 10 value to 0 or 1 (basically, less than the restart value)? This
+could mean, play out whatever requests you have so far … but stop taking any new requests" — then
+"yes include equal too; 0/0 is just one case of the same rule; yes, this practically equals Manual
+and Off - document it next to the setting!" and "next day, just reset the 1 to 10".
+**Why:** an equal or inverted pair made the host close and reopen every 5 s (seen on the tablet with
+1/1), and 0/0 ("inert") left an auto-closed bar closed with no way back but Manual.
+**Decision/fix:** host evaluation (Android `MainActivity.evaluateAutoManage`, iOS
+`AppState.evaluateAutoManageRequests`): if max ≤ restart → stop accepting and return, never
+reopen. All 7 places with the controls (render + both LAN admin.html, both kiosk admins, both
+wizard steps) show "Last call: no new requests until "Stop accepting at" is raised above "Resume
+at". Up Next plays out — the same as Manual with accepting requests turned off." following the
+typed values. **B16 (Android):** a numbers-only change (LAN or relay path) only applied on the next
+5 s tick — now evaluated immediately like a mode change. Relay ships the render hint plus the B12
+relay part (unknown song ids refused in `bar_request()`/`bar_create_payment_intent()`).
+Verified on both devices (1/3 closes, stays closed after Up Next drains, 2/2 no flapping, 0/0
+closed, 10/5 reopens at once).

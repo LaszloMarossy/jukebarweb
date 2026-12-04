@@ -196,11 +196,10 @@ class BarSession:
     # from the host's own local request store, never by the relay - this comment just documents
     # the semantics the host is expected to apply, not something enforced here.
     auto_manage_max: int = 10
-    # Outstanding-request count at or below which the host resumes accepting. Default 5. Must
-    # stay <= auto_manage_max for the hysteresis band to make sense; the host is responsible for
-    # applying that ordering, the relay just stores and forwards whatever it's told. Both fields
-    # at 0 means the feature is inert even if auto_manage_requests is true (e.g. before an
-    # operator has filled in real numbers yet) — the host skips evaluation entirely in that case.
+    # Songs-in-Up-Next count at or below which the host resumes accepting. Default 5. If
+    # auto_manage_max <= auto_manage_restart (0/0 included) the host treats it as "last call":
+    # stop taking new requests and stay closed until Stop at is raised above Resume at again
+    # (2026-12-04). The relay just stores and forwards whatever it's told.
     auto_manage_restart: int = 5
     # "localOnly" | "localAndRemote" | "remoteOnly" (2026-07-22+) — governs CUSTOMERS only, set at
     # register time from the host's own wizard choice. "localOnly" is a hard lockout enforced here
@@ -1255,6 +1254,15 @@ def _requester_pending_song_count(bar: "BarSession", ip: str, customer_id: str) 
     return count
 
 
+def _require_known_songs(bar: "BarSession", song_ids: list[str]) -> None:
+    """400 for a song id that isn't in the host's registered catalog (bug B12, 2026-12-04) - it
+    would be stored and priced but the host could never queue it. Checked before any payment,
+    never in bar_payment_confirmed() (the customer has already paid by then)."""
+    known = {str(song.get("id")) for song in bar.catalog}
+    if any(str(sid) not in known for sid in song_ids):
+        raise HTTPException(400, "Unknown song")
+
+
 @app.post("/api/bar/{jukebar_id}/request")
 async def bar_request(jukebar_id: str, request: Request, s: str = Query(..., alias="s"), body: dict[str, Any] = ...):
     bar = _customer_bar(jukebar_id, s)
@@ -1266,6 +1274,7 @@ async def bar_request(jukebar_id: str, request: Request, s: str = Query(..., ali
     song_ids: list[str] = body.get("song_ids", [])
     if not song_ids:
         raise HTTPException(400, "song_ids required")
+    _require_known_songs(bar, song_ids)
 
     client_ip = request.client.host if request.client else ""
     customer_id = body.get("customer_id", "")
@@ -1333,6 +1342,7 @@ async def bar_create_payment_intent(
     song_ids: list[str] = body.get("song_ids", [])
     if not song_ids:
         raise HTTPException(400, "song_ids required")
+    _require_known_songs(bar, song_ids)
     price = _compute_price(bar, song_ids)
     if price <= 0:
         raise HTTPException(400, "No price configured")

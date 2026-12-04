@@ -114,3 +114,16 @@ def test_kiosk_request_appears_on_render(client, host):
     host.sync()
     r = by_id(admin_view(client, host, token(client, host)), rid)
     assert r["requester_name"] == "Kiosk Kate" and r["customer_id"] == "HOST"
+
+
+def test_unknown_song_id_is_refused(client, host):
+    # Bug B12 (2026-12-04): an id the host never registered would be stored and priced but could
+    # never be queued. Refused before anything is recorded or charged.
+    r = customer_request(client, host, ["not-in-catalog"])
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Unknown song"
+    # Same check in create-payment-intent, before any Stripe call (needs a key to get that far).
+    main._bars[host.jukebar_id].stripe_secret_key = "sk_test_dummy"
+    pi = client.post(f"/api/bar/{host.jukebar_id}/create-payment-intent", params={"s": host.session},
+                     json={"song_ids": ["not-in-catalog"], "customer_id": "c"})
+    assert pi.status_code == 400 and pi.json()["detail"] == "Unknown song"

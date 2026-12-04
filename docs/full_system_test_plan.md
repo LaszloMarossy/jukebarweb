@@ -1853,11 +1853,13 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       `auto_manage_restart` defaults `5` on a bar that's never touched this feature — confirm a
       freshly-registered bar's render admin shows "Manually" with 10/5 pre-filled in the (faded,
       inactive) number fields, not blank/zero.
-- [X] **Both-zero safety valve**: switch to Auto, set both Max and Restart to 0, Save. Submit and
-      approve requests well past any reasonable count — confirm `accepting_requests` never flips
-      off (the feature is inert at 0/0, by design, so an operator who hasn't filled in real numbers
-      yet doesn't accidentally freeze their own bar).
-      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): Auto 0/0 from an open bar, then 6–7 songs in Up Next → still accepting, requests still 200 ✓. Seen too: switching to 0/0 while auto-manage had already closed the bar leaves it **closed** (0/0 just stops evaluating; it doesn't reopen) — the operator has to switch to Manual. Flagged for the user._
+- [X] **Last call (redesigned 2026-12-04, replaces the old "both zero = inert" valve)**: in Auto, a
+      Stop at ≤ Resume at pair (equal and 0/0 included) stops new requests at once and keeps the bar
+      closed while Up Next plays out — the same as Manual + off. Raising Stop at above Resume at
+      (e.g. 1 → 10 the next day) reopens. The "Last call: …" hint shows under the numbers on every
+      place with these controls, following the typed values before Save.
+      _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 2 songs queued, Auto 1/3 → closed at once, new request refused; Up Next played down to 0 → still closed for 12 s; 2/2 → closed, no flapping (before: closed/open every ~5 s); 0/0 → closed; 10/5 → open at once, request 200 ✓ (Android only after B16). Hint seen on the Android kiosk admin; the three web pages' scripts parse; other places by code review — screen check of all 7 left for the look-and-feel pass._
+      _Earlier the same day, before the redesign: 0/0 from an open bar stayed open (inert), and 0/0 left an auto-closed bar closed; the user then chose this rule._
 - [ ] Confirm `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart` ride the same
       self-healing echo as `stripe_enabled`/`bartender_enabled`/`accepting_requests`: change a
       value, kill the relay connection (or just wait), confirm the host's next unconditional sync
@@ -1939,6 +1941,7 @@ Android live + Android wizard)**
       the host, not just "eventually within the next periodic tick" — flip to Auto with thresholds
       already exceeded by current outstanding count, confirm `accepting_requests` flips off right
       away rather than waiting a full tick.
+      _2026-12-04, both hosts: also editing **only the numbers** must apply at once — Android didn't (bug B16, fixed); after the fix 1/3 → 10/5 reopened at once on both ✓._
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 3–4 songs in Up Next, switched to Auto 2/1 → `accepting_requests` false 0.6 s later, next customer request refused ✓. (Refusal code differs: iOS 400, Android 403 — the pages show the message either way.)_
 
 ---
@@ -2053,8 +2056,9 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Cause:** (seen alongside B11: a request with ids not in the catalog was stored, priced and
   "approved", but queued nothing.) LAN `/api/request` never checked ids against the catalog.
 - **Fix:** iOS `4ddd96c`, Android `7663786`: 400 "Unknown song" · **Verified:** both hosts
-  2026-12-04. **Open:** the relay's `/api/bar/{id}/request` still accepts unknown ids (left for a
-  relay push when nobody is live-testing).
+  2026-12-04. Relay: `bar_request()` and `bar_create_payment_intent()` now refuse unknown ids
+  too (jukebarweb, test `test_unknown_song_id_is_refused`); `bar_payment_confirmed()` deliberately
+  doesn't (the customer has already paid).
 - **Regression test:** §6 "LAN request with a song id that isn't in the catalog is refused"
 
 ### B13 · 2026-12-04 · iOS + Android · WiFi QR: special characters not escaped; open network marked WPA2
@@ -2084,3 +2088,12 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** `29e7999` (spotonjukebar): `PlaybackCoordinator.advance()` de-duplicates the filler when
   reshuffling · **Verified:** on the tablet 2026-12-04 (9 → 8 after the reshuffle)
 - **Regression test:** §7 "The playback queue doesn't grow at a reshuffle"
+
+### B16 · 2026-12-04 · Android · Changing only the auto-manage numbers waited up to 5 s to apply
+- **Found during:** §16 "Confirm switching modes or editing the thresholds triggers an **immediate** evaluation pass"
+- **Cause:** `MainActivity` re-evaluated straight away only when the Manual/Auto *mode* changed (LAN
+  settings and relay-queued paths); a numbers-only change waited for the 5-second loop. Showed up
+  with last call: setting 10/5 the next day left the bar closed for a few seconds.
+- **Fix:** `7979bff` (spotonjukebar) · **Verified:** on the tablet
+  2026-12-04 (10/5 → open at once)
+- **Regression test:** §16 "Confirm switching modes or editing the thresholds triggers an **immediate** evaluation pass"
