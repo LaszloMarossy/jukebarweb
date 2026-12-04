@@ -3663,3 +3663,18 @@ typed values. **B16 (Android):** a numbers-only change (LAN or relay path) only 
 relay part (unknown song ids refused in `bar_request()`/`bar_create_payment_intent()`).
 Verified on both devices (1/3 closes, stays closed after Up Next drains, 2/2 no flapping, 0/0
 closed, 10/5 reopens at once).
+
+## 2026-12-04 — A deny within ~5 s of an internet request now reaches the host (bug B17)
+Found during automated report testing on both hosts: a request denied on the relay before the
+host's next sync was missing from the kiosk report — `new_requests` only carries pending
+requests and a deny for an unknown id is a host no-op. Relay-only fix (`BarSession.unconfirmed_denies`):
+a relay-denied request keeps riding `new_requests` until the host's echo contains it; both hosts
+adopt before applying actions, so the deny applies in the same pass. No host change needed.
+Verified on both devices; relay test added.
+
+## 2026-12-04 — Report uploads carry the file's own time (bug B18)
+Found during automated Internet-transport testing: after a real relay restart (and a new session)
+both hosts backfilled every report, but without `created_at`, so the relay stamped them all with
+the upload moment and render's newest-first Reports list came back in random order. Both hosts
+now send `created_at` = the report file's time (Android `lastModified`, iOS `creationDate`) on
+every upload. Verified on both devices (new-session backfill listed newest first).

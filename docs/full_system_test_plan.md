@@ -659,19 +659,23 @@ see the IP-collision step below).
 
 For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `accepting_requests` — repeat:
 
-- [ ] Toggle from render admin → host picks it up within one sync cycle, applies locally
+- [X] Toggle from render admin → host picks it up within one sync cycle, applies locally
       _2026-12-04, Android host, Internet (driven over adb + render admin): `bartender_enabled` and auto-manage (7 / 3) from render: in `settings_pending` for ~9 s, then applied and the pending list cleared ✓; the kiosk admin then showed the render values ✓. `stripe_enabled` and `accepting_requests` not run; iOS not run._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): auto-manage 8 / 4 from render applied by the iPhone within one sync, pending list cleared ✓._
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): all three toggles off and back on from the relay → applied by the host and out of `settings_pending` in 4–11 s each, on both hosts ✓; tablet kiosk Request button hid/showed with `accepting_requests` ✓._
 - [X] Toggle from wifi/hotspot admin (iOS) → applies
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): iOS Bar WiFi session: `accepting_requests`, `bartender_enabled`, `stripe_enabled` each changed via `/api/admin/settings` → the LAN customer page (`/api/catalog`, `/api/nowplaying`) showed the new value within 2–3 s ✓; kiosk Request button hid/returned with accepting ✓._
 - [X] Toggle from wifi/hotspot admin (Android) → applies
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Android Bar WiFi session: same three toggles ✓, kiosk Request button followed ✓ (hidden with Stripe as the only payment method — by design, the kiosk can't take online payment)._
-- [ ] Toggle from kiosk-native admin (iOS) → applies
+- [X] Toggle from kiosk-native admin (iOS) → applies
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): `accepting_requests` switch on the iPhone's admin screen, off and on → LAN customer page followed each time ✓. Other two toggles not run._
-- [ ] Toggle from kiosk-native admin (Android) → applies
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): Stripe, Pay to bartender and Accepting requests switches on the iPhone admin, each off and on → relay showed the new value in 4.6–5.9 s ✓._
+- [X] Toggle from kiosk-native admin (Android) → applies
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Pay to bartender switch on the tablet's admin screen, off and on → LAN customer page followed each time ✓. Other two toggles not run._
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): Stripe, Pay to bartender and Accepting requests switches on the tablet admin, each off and on → relay showed it in 2.9–5.2 s ✓._
 - [ ] While a toggle is in-flight, the control shows **dimmed/locked** on every surface (`settings_pending`)
       _Relay side automated 2026-12-04 (`tests/test_settings.py`, passing): a render toggle only parks the wanted value, stays in `settings_pending` until the host's echo matches, latest write wins, and an out-of-date echo doesn't clear a newer wish. LAN pages and the real apps still to check by hand._
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): relay side: every toggle sat in `settings_pending` until the host's echo matched ✓. Not looked at on screen: Claude won't type the admin PIN into the production jukebars.com page — left for a manual look._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
 
@@ -1642,22 +1646,28 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       open render admin.html, generate and/or download a report. Confirm this works end-to-end with
       zero physical/LAN proximity to the kiosk required at any point — this is the actual reason the
       feature exists, not just "list some files"
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): generate + download over the relay works end to end on both hosts (below), but the Mac was on the same WiFi as the kiosks, so "from a different network" itself is still for a manual check (e.g. a phone on cellular)._
 - [ ] **No-op, empty session**: fresh session, no requests at all — generate a report (any
       trigger) — confirm no file is written and "No report created — no unreported requests yet"
       shows on the button that triggered it
-- [ ] **No-op, pending-only**: submit a request, approve it, don't let it play yet — generate a
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): fresh session, Generate from the relay → no file on either host ✓ (the button's "No report created…" text not looked at on screen)._
+- [X] **No-op, pending-only**: submit a request, approve it, don't let it play yet — generate a
       report — confirm this is ALSO a no-op (no file, not even a snapshot-only file) — the gate is
       specifically "any played+denied requests," not "any requests at all"
-- [ ] **Core split**: get a mix — some requests played, some denied, some still pending/approved —
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): one request approved but not yet played → Generate → no file on either host ✓._
+- [X] **Core split**: get a mix — some requests played, some denied, some still pending/approved —
       generate a report. Confirm the resulting CSV contains all of them (played+denied AND the
       pending/approved snapshot), but only played+denied are gone from the LIVE admin view
       afterward (LAN admin.html's own Played/Denied history sections, and the kiosk's own report
       list source) — pending/approved still show normally, unaffected
-- [ ] **Repeatability**: generate a report, then immediately generate again with nothing new having
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): played P + denied B + approved-waiting C → one CSV with P and C, and afterwards the live view still had C but not P ✓. B was **missing** on both — bug B17 (a deny within ~5 s of the request never reached the host), fixed on the relay; re-checked on both hosts: a request denied at once shows as `denied` in the next report ✓._
+- [X] **Repeatability**: generate a report, then immediately generate again with nothing new having
       played/denied in between — confirm the second call is a no-op (the first call already wiped
       what would have been reported) — no duplicate/overlapping file
-- [ ] **Then generate a third time after something new plays** — confirm the new report contains
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): immediate second Generate → no file on either host ✓._
+- [X] **Then generate a third time after something new plays** — confirm the new report contains
       ONLY the newly-played/denied request(s), not a re-dump of what was already reported and wiped
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): after C played → new report with C only (not P or B) on both hosts ✓._
 - [ ] **Retention**: generate 21+ reports in one long test session (or manually drop file count to
       confirm behavior at the boundary) — confirm only the newest 20 remain, oldest deleted, even
       if never downloaded
@@ -1673,23 +1683,27 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       one action, no separate delete button on render)
       _2026-12-04, Android host, Internet (driven over adb + render admin): downloading it from render removed it from render's list ✓ (kiosk-side list not looked at)._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): download removed it from render's list ✓._
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): downloading from the relay removed it from the relay's list on both ✓ (kiosk's own list still not checked)._
 - [ ] **Kiosk-side delete still propagates**: with a report showing on both kiosk and render, delete
       it directly from the kiosk's own admin screen (not via render) — confirm it disappears from
       render's list on the next sync too (via `report_filenames` reconciliation, not a
       `delete_report` action — this direction is a passive full-reassert, not an explicit command)
-- [ ] **Relay restart recovery**: with reports on the kiosk and mirrored to render, restart the
+- [X] **Relay restart recovery**: with reports on the kiosk and mirrored to render, restart the
       relay process (or simulate by clearing render's session) — confirm the next kiosk sync
       re-populates render's list from scratch, including reports that existed *before* the restart,
       not just newly-generated ones (`reports_needed` backfill)
-- [ ] **New session backfill**: end the kiosk session and start a genuinely new one (new session
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): a real Render redeploy (jukebarweb push) — both hosts re-registered by themselves and all reports came back (tablet 15, iPhone 7) ✓, but in random order: bug B18, fixed (hosts now send each file's own time)._
+- [X] **New session backfill**: end the kiosk session and start a genuinely new one (new session
       token) while old undownloaded reports still exist locally — confirm those old reports still
       show up on render once the new session registers (same backfill mechanism as the restart
       case, since a new session also replaces the relay's `BarSession` object outright)
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): app reinstall → wizard → new Internet session: old reports listed on the relay again (15 / 7), newest first after the B18 fix ✓._
 - [ ] Confirm render's pre-existing "↓ Download CSV" button (the live history export, in the
       Reports tab above the new Kiosk Reports section) is **completely unaffected** by any of the
       above — it's a different, always-live mechanism, not reading from the file mirror at all
-- [ ] Confirm the new report endpoints reject a non-admin bartender token (403) — these are
+- [X] Confirm the new report endpoints reject a non-admin bartender token (403) — these are
       admin-only, stricter than the three payment toggles a bartender token can already touch
+      _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): bartender token → list 403, generate 403, download 403 on both hosts ✓._
 
 ### Spotify never silently skips a song (new 2026-08-08, item 12) — Android only, unified 2-strike design
 
@@ -2097,3 +2111,23 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** `7979bff` (spotonjukebar) · **Verified:** on the tablet
   2026-12-04 (10/5 → open at once)
 - **Regression test:** §16 "Confirm switching modes or editing the thresholds triggers an **immediate** evaluation pass"
+
+### B17 · 2026-12-04 · Relay · A deny within ~5 s of an internet request was lost from the host (and the report)
+- **Found during:** "Core split"
+- **Cause:** the relay marked the request `denied` straight away, and `new_requests` only carries
+  `pending` requests — so if the host hadn't adopted it yet, it never would; the `deny` action that
+  followed named an id the host didn't know and was dropped. The denial existed only on the relay
+  and never reached the kiosk's report. Same on both hosts.
+- **Fix:** `c2e451d` (jukebarweb) — a relay-denied request keeps riding `new_requests` until the
+  host's echo contains it; both hosts adopt before applying actions, so the deny lands in the same
+  pass. Test `test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host`.
+  · **Verified:** both devices 2026-12-04 (request denied at once → `denied` in the next report)
+- **Regression test:** "Core split"
+
+### B18 · 2026-12-04 · iOS + Android · After a relay restart, render's report list came back in random order
+- **Found during:** "**Relay restart recovery**: with reports on the kiosk and mirrored to render, restart the"
+- **Cause:** backfill uploads didn't send the file's time, so the relay stamped every report with
+  the upload moment and its newest-first sort was meaningless.
+- **Fix:** both hosts send `created_at` = the report file's own time (see DECISIONS, 2026-12-04
+  report order) · **Verified:** both devices 2026-12-04 (new-session backfill listed newest first)
+- **Regression test:** "**New session backfill**: end the kiosk session and start a genuinely new one (new session"
