@@ -3557,3 +3557,18 @@ hand control back to the transport picker. Android's single wizard already has B
 closure. Its first screen shows Back, which returns to `NetworkGateView`.
 Also recorded 2026-12-04, iOS host: internet → wifi session reset ✓, and the bartender PIN is kept
 after End Session ✓ (fix `274e8ff` confirmed on device).
+
+## 2026-12-04 — iOS LAN bartender page: "Unexpected end of JSON input" on a wrong PIN (fixed)
+
+User: "on the ios host wifi mode bartender page when I enter - intentionally the wrong - pin for a
+bartender, I got an "unexpected end of json input" error' on second try , also 'failed to execute
+json on Response', plus the previous error; when entering right pin, it works"
+
+**Cause:** iOS `LocalServer.swift`'s `/api/bartender/pair` answered a wrong PIN with a bare
+`.forbidden` (403, empty body). `bartender.html` calls `r.json()` before checking the status, so the
+parse failed and its message replaced "Incorrect PIN.". Android already replies
+`{"error":"Incorrect PIN"}`, and render's page checks the status first, so only iOS was affected.
+The iOS admin login (`/api/admin/auth`) already replies with JSON and was fine.
+**Fix (iOS `52d4d5d`, build-verified, needs a device test):** the wrong-PIN reply is a JSON 403
+like Android's. Both LAN `bartender.html` pages (iOS `52d4d5d`, Android `7986417`) now treat an
+unreadable body as empty, so a reply without JSON shows the proper message.
