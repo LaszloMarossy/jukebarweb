@@ -475,6 +475,7 @@ async function startMain() {
 // ── Poll (requests + approval queue) ────────────────────────────────────────
 async function poll() {
   try {
+    const pollSentAt = Date.now();
     const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}`);
     if (res.status === 401) return sessionKicked();
     if (res.status === 403) return showError('Session expired', 'The session has expired — ask the host to rescan the QR code.');
@@ -492,10 +493,17 @@ async function poll() {
     S.pricePerSong     = d.price_per_song   || 0;
     S.priceForThree    = d.price_for_three  || 0;
     S.currency         = d.currency         || '';
+    // Bug B23 (2026-12-04): a poll sent before this page's own settings POST finished can't
+    // know about it yet — keep that field locked instead of briefly unlocking it.
+    const pendingNow = [...(d.settings_pending || [])];
+    Object.keys(btLocalPending).forEach(f => {
+      if (btLocalPending[f] >= pollSentAt) { if (!pendingNow.includes(f)) pendingNow.push(f); }
+      else delete btLocalPending[f];
+    });
     btStripeEnabled     = !!d.stripe_enabled;
     btBartenderEnabled  = d.bartender_enabled !== false;
     btAcceptingRequests = d.accepting_requests !== false;
-    btSettingsPending   = d.settings_pending || [];
+    btSettingsPending   = pendingNow;
     btKioskMode         = d.kiosk_mode || 'localAndRemote';
     updatePaymentToggleUI();
     renderRequests(d.requests || []);
@@ -661,6 +669,8 @@ function updatePaymentToggleUI() {
   if (acceptWarn) acceptWarn.style.display = btAcceptingRequests ? 'none' : '';
 }
 
+const btLocalPending = {};   // field -> time its POST returned (Infinity while in flight)
+
 async function toggleBtPayment(which) {
   if (which === 'stripe' && btKioskMode === 'localOnly') return;  // disabled, not just visually
   const field = which === 'stripe' ? 'stripe_enabled' : which === 'bartender' ? 'bartender_enabled' : 'accepting_requests';
@@ -670,6 +680,7 @@ async function toggleBtPayment(which) {
   const newOn = !togEl.classList.contains('on');
   const body  = { [field]: newOn };
   btSettingsPending = [...btSettingsPending, field];
+  btLocalPending[field] = Infinity;
   updatePaymentToggleUI();
   try {
     const res = await fetch(`/api/bar/${S.jukebarId}/settings?s=${enc(S.session)}&token=${enc(S.token)}`, {
@@ -677,7 +688,9 @@ async function toggleBtPayment(which) {
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error('post failed');
+    btLocalPending[field] = Date.now();
   } catch {
+    delete btLocalPending[field];
     // Nothing was actually queued server-side - unlock so the bartender can retry.
     btSettingsPending = btSettingsPending.filter(f => f !== field);
     updatePaymentToggleUI();

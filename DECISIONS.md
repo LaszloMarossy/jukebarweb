@@ -3747,3 +3747,13 @@ User: "the admin should actually also display the name of the bar logged into". 
 web pages (render, iOS LAN, Android LAN) only said "JukeBar Admin Dashboard"; the header is now
 "JukeBar Admin · <bar name>" (bar name in the accent colour), mirroring bartender.html, which
 already showed it. Kiosk-native Admin already shows the bar name in its top bar on both platforms.
+
+## 2026-12-04 — render settings controls ignore polls that predate their own POST (bug B23)
+Found running master plan A10 on render admin: after Save on Max/Restart 3/1 the fields showed
+the old 10/5 for ~5 s before 3/1. A poll sent just before the settings POST reached the relay came
+back with the old values and an empty `settings_pending`; the page trusted it, then the next poll
+locked the fields on the old values. render admin.html's `postSetting()` (used by every settings
+control there) and bartender.html's toggle now record when each settings POST returns; a poll sent
+before then keeps that field pending and leaves its value alone. The relay and host protocol are
+unchanged. The WiFi admin pages don't use the pending lock (the host applies settings directly),
+so they don't have this lock-on-old-value problem.

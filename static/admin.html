@@ -949,12 +949,36 @@ async function clearBartenderPin() {
   }
 }
 
+// Fields with a settings POST in flight, or one that finished after the poll now in flight was
+// sent (field -> time the POST returned; Infinity while in flight). Bug B23 (2026-12-04): a poll
+// sent just before the POST reached the relay came back with the old value and an empty
+// settings_pending, and overwrote the optimistic value; the next poll then locked the control
+// on the OLD value until the host confirmed — Save on 3/1 showed 10/5 for ~5 s, then 3/1.
+const localPending = {};
+
 async function postSetting(body) {
-  const res = await fetch(`/api/bar/${S.jukebarId}/settings?s=${enc(S.session)}&token=${enc(S.token)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return res.ok;
+  const fields = Object.keys(body);
+  fields.forEach(f => { localPending[f] = Infinity; });
+  let ok = false;
+  try {
+    const res = await fetch(`/api/bar/${S.jukebarId}/settings?s=${enc(S.session)}&token=${enc(S.token)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    ok = res.ok;
+    return ok;
+  } finally {
+    const t = Date.now();
+    fields.forEach(f => { if (ok) localPending[f] = t; else delete localPending[f]; });
+  }
+}
+
+// True while a poll sent at pollSentAt can't know about this field's latest POST yet.
+function stillLocallyPending(f, pollSentAt) {
+  if (!(f in localPending)) return false;
+  if (localPending[f] >= pollSentAt) return true;
+  delete localPending[f];
+  return false;
 }
 
 async function togglePayment(which) {
@@ -1097,6 +1121,7 @@ async function clearBartenderLockout(ip) {
 // ── Poll (requests) ──────────────────────────────────────────────────────────
 async function poll() {
   try {
+    const pollSentAt = Date.now();
     const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}`);
     if (res.status === 403) return showError('Session expired', 'The session has expired — ask the host to rescan the QR code.');
     if (res.status === 404) return showError('Session ended or bar offline', 'This session is no longer active, or the JukeBar is temporarily unreachable. Ask the host to start a new session and/or scan the fresh QR code.');
@@ -1121,7 +1146,10 @@ async function poll() {
     // staying put. Skipping the field entirely while the server still calls it pending leaves the
     // already-correct optimistic value alone; the field is applied exactly once, on the first
     // poll where the server agrees it's confirmed.
-    const pendingNow = d.settings_pending || [];
+    const pendingNow = [...(d.settings_pending || [])];
+    Object.keys(localPending).forEach(f => {
+      if (stillLocallyPending(f, pollSentAt) && !pendingNow.includes(f)) pendingNow.push(f);
+    });
     if (!pendingNow.includes('stripe_enabled'))      S.stripeEnabled      = !!d.stripe_enabled;
     if (!pendingNow.includes('bartender_enabled'))   S.bartenderEnabled   = d.bartender_enabled !== false;
     if (!pendingNow.includes('accepting_requests'))  S.acceptingRequests  = d.accepting_requests !== false;
