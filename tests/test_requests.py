@@ -1,0 +1,116 @@
+"""Request lifecycle through the relay (master plan §4, §6, §16 throttle)."""
+import main
+from conftest import customer_request, token
+
+
+def admin_view(client, host, tok):
+    return client.get(f"/api/bar/{host.jukebar_id}/requests",
+                      params={"s": host.session, "token": tok}).json()
+
+
+def by_id(view, rid):
+    return next(r for r in view["requests"] if r["id"] == rid)
+
+
+def test_bartender_approve_reaches_the_host_and_comes_back_approved(client, host):
+    rid = customer_request(client, host, ["song1"]).json()["request_id"]
+    host.sync()                                  # host adopts it as pending
+    assert host.requests[rid]["status"] == "pending"
+    bt = token(client, host, role="bartender")
+    client.post(f"/api/bar/{host.jukebar_id}/approve", params={"s": host.session, "token": bt},
+                json={"request_id": rid})
+    host.sync()                                  # host applies the approve action
+    assert host.requests[rid]["status"] == "approved"
+    host.sync()                                  # host echoes it back
+    r = by_id(admin_view(client, host, bt), rid)
+    assert r["status"] == "approved"
+    assert r["paid"] is True and r["payment_method"] == "bartender"
+    assert r["price"] == 2.0
+
+
+def test_three_songs_use_the_bundle_price_and_free_mode_charges_nothing(client, host):
+    rid = customer_request(client, host, ["song1", "song2", "song3"]).json()["request_id"]
+    assert main._bars[host.jukebar_id].requests[rid].price == 5.0
+    host.settings["bartender_enabled"] = False
+    host.sync()
+    rid2 = customer_request(client, host, ["song4"], customer_id="cust-2", ip="10.0.0.51").json()["request_id"]
+    assert main._bars[host.jukebar_id].requests[rid2].price == 0.0
+
+
+def test_free_mode_request_shows_as_up_next_not_needing_review(client, host):
+    host.settings["bartender_enabled"] = False
+    host.sync()
+    rid = customer_request(client, host, ["song1"]).json()["request_id"]
+    assert by_id(admin_view(client, host, token(client, host)), rid)["status"] == "approved"
+
+
+def test_host_echo_cannot_rewrite_what_the_relay_recorded(client, host):
+    rid = customer_request(client, host, ["song1"], name="Alice").json()["request_id"]
+    host.sync()
+    host.requests[rid].update(price=99.0, requester_name="Mallory", status="approved")
+    host.sync()
+    req = main._bars[host.jukebar_id].requests[rid]
+    assert (req.price, req.requester_name, req.status) == (2.0, "Alice", "approved")
+
+
+def test_cancel_only_free_requests(client, host):
+    host.settings["bartender_enabled"] = False
+    host.sync()
+    admin = token(client, host)
+    free = customer_request(client, host, ["song1"]).json()["request_id"]
+    assert client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": admin},
+                       json={"request_id": free}).status_code == 200
+    paid = host.add_local_request(["song2"], status="approved")
+    host.requests[paid].update(paid=True, payment_method="stripe")
+    host.sync()
+    assert client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": admin},
+                       json={"request_id": paid}).status_code == 403
+
+
+def test_requests_blocked_when_not_accepting_or_paused(client, host):
+    host.settings["accepting_requests"] = False
+    host.sync()
+    assert customer_request(client, host, ["song1"]).status_code == 403
+    host.settings["accepting_requests"] = True
+    host.sync()
+    client.post("/api/host/nowplaying", json={"jukebar_id": host.jukebar_id, "session": host.session,
+                                             "now_playing": None, "is_playing": False})
+    assert customer_request(client, host, ["song1"]).status_code == 403
+    # The admin toggle still shows the operator's real preference while paused.
+    assert admin_view(client, host, token(client, host))["accepting_requests"] is True
+
+
+def test_local_only_kiosk_has_no_internet_customer_path(client):
+    from conftest import FakeHost
+    h = FakeHost(client, kiosk_mode="localOnly")
+    h.start_session()
+    assert customer_request(client, h, ["song1"]).status_code == 404
+    assert token(client, h)  # admin still reachable
+
+
+def test_per_requester_throttle(client, host):
+    assert customer_request(client, host, ["song1", "song2"]).status_code == 200   # 0 pending before
+    assert customer_request(client, host, ["song3"]).status_code == 200            # 2 pending: not over
+    assert customer_request(client, host, ["song4"]).status_code == 429            # 3 pending: blocked
+    # Same person on another network (same customer_id) is still blocked; someone else isn't.
+    assert customer_request(client, host, ["song4"], ip="10.9.9.9").status_code == 429
+    assert customer_request(client, host, ["song4"], customer_id="cust-2", ip="10.0.0.77").status_code == 200
+
+
+def test_throttle_frees_up_once_a_bartender_approves(client, host):
+    ids = [customer_request(client, host, [s]).json()["request_id"] for s in ("song1", "song2", "song3")]
+    assert customer_request(client, host, ["song4"]).status_code == 429
+    host.sync()
+    bt = token(client, host, role="bartender")
+    client.post(f"/api/bar/{host.jukebar_id}/approve", params={"s": host.session, "token": bt},
+                json={"request_id": ids[0]})
+    host.sync()
+    host.sync()
+    assert customer_request(client, host, ["song4"]).status_code == 200
+
+
+def test_kiosk_request_appears_on_render(client, host):
+    rid = host.add_local_request(["song5"], name="Kiosk Kate")
+    host.sync()
+    r = by_id(admin_view(client, host, token(client, host)), rid)
+    assert r["requester_name"] == "Kiosk Kate" and r["customer_id"] == "HOST"

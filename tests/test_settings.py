@@ -1,0 +1,75 @@
+"""Settings propagation: the single-slot desired_settings design (master plan §5, CLAUDE.md).
+
+A toggle never writes the live field directly: it parks the wanted value in desired_settings, the
+host applies it on its next sync, and the host's own echo is what changes the live field and
+clears the pending entry.
+"""
+import main
+from conftest import sha, token
+
+
+def post_settings(client, host, tok, **body):
+    return client.post(f"/api/bar/{host.jukebar_id}/settings",
+                       params={"s": host.session, "token": tok}, json=body)
+
+
+def admin_view(client, host, tok):
+    return client.get(f"/api/bar/{host.jukebar_id}/requests",
+                      params={"s": host.session, "token": tok}).json()
+
+
+def test_toggle_waits_for_the_host_echo(client, host):
+    admin = token(client, host)
+    assert post_settings(client, host, admin, accepting_requests=False).status_code == 200
+
+    view = admin_view(client, host, admin)
+    assert view["accepting_requests"] is True            # live field untouched
+    assert view["settings_pending"] == ["accepting_requests"]  # client toggle stays locked
+
+    host.sync()   # host picks up the desired value and applies it locally...
+    assert host.settings["accepting_requests"] is False
+    host.sync()   # ...and its next echo updates the live field and clears the pending entry
+    view = admin_view(client, host, admin)
+    assert view["accepting_requests"] is False
+    assert view["settings_pending"] == []
+
+
+def test_latest_write_wins(client, host):
+    admin = token(client, host)
+    post_settings(client, host, admin, stripe_enabled=True)
+    post_settings(client, host, admin, stripe_enabled=False)
+    assert main._bars[host.jukebar_id].desired_settings == {"stripe_enabled": False}
+    host.sync()
+    host.sync()
+    assert admin_view(client, host, admin)["stripe_enabled"] is False
+    assert admin_view(client, host, admin)["settings_pending"] == []
+
+
+def test_stale_echo_does_not_clear_a_newer_wish(client, host):
+    """The host echoes its old value before applying: the pending entry must stay."""
+    admin = token(client, host)
+    post_settings(client, host, admin, bartender_enabled=False)
+    host.settings["bartender_enabled"] = True  # host hasn't applied it yet
+    body = {"jukebar_id": host.jukebar_id, "session": host.session, "settings": dict(host.settings)}
+    data = client.post("/api/host/sync", json=body).json()
+    assert data["desired_settings"] == {"bartender_enabled": False}
+    assert admin_view(client, host, admin)["settings_pending"] == ["bartender_enabled"]
+
+
+def test_host_echo_is_truth_even_without_a_request(client, host):
+    """A change made on the kiosk itself reaches render on the next tick."""
+    admin = token(client, host)
+    host.settings.update(auto_manage_requests=True, auto_manage_max=7, auto_manage_restart=3)
+    host.sync()
+    view = admin_view(client, host, admin)
+    assert (view["auto_manage_requests"], view["auto_manage_max"], view["auto_manage_restart"]) == (True, 7, 3)
+
+
+def test_bartender_pin_change_round_trip(client, host):
+    admin = token(client, host)
+    post_settings(client, host, admin, bartender_pin_hash=sha("2468"))
+    host.sync()
+    host.sync()
+    r = client.post(f"/api/bar/{host.jukebar_id}/authenticate", params={"s": host.session},
+                    json={"pin_hash": sha("2468"), "role": "bartender", "name": "Barbara"})
+    assert r.status_code == 200

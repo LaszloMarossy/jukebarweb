@@ -17,6 +17,9 @@ All product specs live in `docs/` in this repo:
   testing. `docs/aatesting.txt` (untracked) is the user's short current-batch checklist. The
   **test tracker** artifact is generated from the master plan — after logging results, rebuild and
   republish it per `docs/test_tracker/README.md`.
+- `tests/` — relay test suite (`.venv/bin/python -m pytest`, see `tests/README.md`). Run it after
+  any `main.py` change; `FakeHost` in `tests/conftest.py` models the host protocol, so update it
+  whenever register/sync/unregister change.
 
 Architecture decisions belong in this CLAUDE.md, not in the spec files.
 
