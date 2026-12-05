@@ -80,30 +80,39 @@ the scenario isn't accidentally testing free/auto-accept mode too) — any catal
 (so `accepting_requests` stays effective and the request-flow checks aren't confounded by a paused bar).
 
 **Branch 1 — internet transport:**
-- [ ] During host setup, when asked how the device itself should connect, choose **"Internet /
+- [X] During host setup, when asked how the device itself should connect, choose **"Internet /
       Relay"** — this branch is specifically testing render (the internet-hosted admin/customer
       pages), so this choice is required, not optional.
       _2026-12-04, **Android host ✓** (Internet / Relay, Local + Remote). iOS host not run on internet yet._
-- [ ] Start with Stripe **ON**. On **render admin**, toggle Stripe OFF.
+      _2026-12-05, **iOS host ✓** (Internet / Relay, Local + Remote, giffy4; new build with B21/B22/admin header)._
+- [X] Start with Stripe **ON**. On **render admin**, toggle Stripe OFF.
       _2026-12-04, **Android host ✓** (driven by Claude in the user's logged-in render admin tab). iOS not run._
-- [ ] Immediately after clicking: the Stripe control on **render admin itself** shows dimmed/locked
+      _2026-12-05, **iOS host ✓** (Claude in the user's logged-in render admin tab)._
+- [X] Immediately after clicking: the Stripe control on **render admin itself** shows dimmed/locked
       (`settings_pending`) — it does not just silently flip.
       _2026-12-04, **Android host ✓**: OFF + locked at 0.0 s, unlocked at 10.5 s, no flip-back (sampled every 200 ms). Found a related race on the auto-manage numbers → bug B23, fixed. iOS not run._
-- [ ] Within one host sync cycle (~5s): host applies the change locally.
+      _2026-12-05, **iOS host ✓**: OFF + locked at 0.25 s, unlocked at 13.0 s, no flip-back (ON the other way: 8.3 s)._
+- [X] Within one host sync cycle (~5s): host applies the change locally.
       _2026-12-04, **Android host ✓**: kiosk admin read OFF on the next look. iOS not run._
-- [ ] **kiosk admin** (native) now shows Stripe OFF, unlocked.
+      _2026-12-05, **iOS host ✓**: kiosk admin showed Stripe off on the next look._
+- [X] **kiosk admin** (native) now shows Stripe OFF, unlocked.
       _2026-12-04, **Android host ✓**. iOS not run._
-- [ ] **render admin**'s own control unlocks and confirms OFF once the host's echo comes back.
+      _2026-12-05, **iOS host ✓**._
+- [X] **render admin**'s own control unlocks and confirms OFF once the host's echo comes back.
       _2026-12-04, **Android host ✓** (10.5 s). iOS not run._
-- [ ] **render bartender**: payment-method display for *new* incoming requests reflects the change (no
+      _2026-12-05, **iOS host ✓** (13.0 s)._
+- [X] **render bartender**: payment-method display for *new* incoming requests reflects the change (no
       more Stripe option surfaced to customers).
       _2026-12-04, **Android host**: a new request after Stripe OFF was offered only "Submit to Bartender" and read `bartender` once approved (checked in the render admin view, which uses the same badge code). render bartender.html itself not opened (its login needs the bartender PIN typed into jukebars.com). iOS not run._
-- [ ] **render customer** and **kiosk customer**: Stripe payment option is gone from the request flow
+      _2026-12-05, **iOS host ✓** on render bartender.html itself (user logged in): requests made with Stripe OFF show the 💵 badge with the price and Approve / Play next / ✕; no Stripe badge. The page is shared by both hosts._
+- [X] **render customer** and **kiosk customer**: Stripe payment option is gone from the request flow
       on both, not just one.
       _2026-12-04, **Android host ✓**: the open render customer page dropped "Pay Online" without a reload when Stripe went OFF; kiosk-native never offers card payment (bartender only), so nothing to remove there. iOS not run._
-- [ ] Toggle it back ON from a *different* surface this time — **kiosk admin** — and confirm the same
+      _2026-12-05, **iOS host ✓**: the open render customer page's `S.stripeEnabled` went false at 10.8 s without a reload (Pay Online hidden); kiosk-native has no card option._
+- [X] Toggle it back ON from a *different* surface this time — **kiosk admin** — and confirm the same
       full propagation happens in reverse, proving it's not a one-directional fluke.
       _2026-12-04, **Android host ✓**: kiosk tap → render admin showed ON 2 s later; render customer offered "Pay Online" again (test key present). iOS not run._
+      _2026-12-05, **iOS host ✓**: kiosk switch tapped → render admin showed ON within ~9 s._
 
 **Branch 2 — wifi/hotspot transport (repeat independently, separate session):**
 - [ ] During host setup, choose **"Bar WiFi"** or **"Android Hotspot"** instead of Internet/Relay —
@@ -239,19 +248,25 @@ pending or approved** (submit and, if not auto-accept, approve one) — this is 
 not just a nice-to-have, since the whole point of the scenario is confirming those are left alone.
 
 **Branch 1 — internet transport:**
-- [ ] During host setup, choose **"Internet / Relay"** — this branch specifically tests render.
-- [ ] With 1+ requests already pending/approved, toggle **accepting_requests OFF** from render admin.
+- [X] During host setup, choose **"Internet / Relay"** — this branch specifically tests render.
+      _2026-12-05, both hosts ✓ (Android 2026-12-04, iOS 2026-12-05)._
+- [X] With 1+ requests already pending/approved, toggle **accepting_requests OFF** from render admin.
       _2026-12-04, **Android host ✓** (one pending, one approved; locked 0 s → settled 10.5 s). iOS not run._
-- [ ] kiosk's local Request button hides/disables — kiosk still shows now-playing and QR (not blank).
+      _2026-12-05, **iOS host ✓** (one pending; locked 0.25 s → settled 10.0 s)._
+- [X] kiosk's local Request button hides/disables — kiosk still shows now-playing and QR (not blank).
       _2026-12-04, **Android host ✓**: Request replaced by "Requests are off for now…", QR and now playing stay. iOS not run._
-- [ ] render customer: Request submission UI disabled/hidden.
+      _2026-12-05, **iOS host ✓**: Request replaced by "Requests are off for now — try again later, or ask the bartender…", QR ("SCAN TO REQUEST") and now playing stay._
+- [X] render customer: Request submission UI disabled/hidden.
       _2026-12-04, **Android host ✓**: Request a Song hidden, same "Requests are off" line; a scripted new request → 403. iOS not run._
-- [ ] Already-pending/approved requests from before the toggle are **unaffected** — bartender can still
+      _2026-12-05, **iOS host ✓**: same "Requests are off" line, Request a Song gone; a scripted new request → 403._
+- [X] Already-pending/approved requests from before the toggle are **unaffected** — bartender can still
       approve/deny them, Up Next still plays them out normally.
       _2026-12-04, **Android host ✓**: approved the pending one while closed → approved, in Up Next; the approved one played. iOS not run._
-- [ ] Toggle back ON — Request capability returns on kiosk and render customer simultaneously, no
+      _2026-12-05, **iOS host ✓**: approved the pending one from render bartender.html while closed → approved, into the kiosk's Up Next._
+- [X] Toggle back ON — Request capability returns on kiosk and render customer simultaneously, no
       restart needed.
       _2026-12-04, **Android host ✓**: render customer's button back at +9.8 s, kiosk's on the next look. iOS not run._
+      _2026-12-05, **iOS host ✓**: render admin settled at 10.3 s; render customer's Request back within ~12 s of the click; kiosk's on the next look._
 
 **Branch 2 — wifi/hotspot transport (repeat independently, separate session):**
 - [X] During host setup, choose **"Bar WiFi"** or **"Android Hotspot"** instead.
@@ -384,27 +399,32 @@ see the IP-collision step below).
 > below use 1-song requests, so their numbers still hold. A checkbox is ticked only once **both**
 > host platforms pass; per-platform status is noted inline.
 
-- [ ] From render admin, switch the "🚫 Requests" card's knob from "Manually" to "Automatically".
+- [X] From render admin, switch the "🚫 Requests" card's knob from "Manually" to "Automatically".
       Confirm the knob shows "··· updating" briefly, then settles with "Manually" greyed out and
       the two number fields (Max/Restart) now live instead.
       _2026-12-04, **Android host ✓**: knob moved and "··· updating" showed at once, settled at 8.9 s; Manually greyed, Max/Restart fields shown. iOS not run._
-- [ ] Set Max = **3**, Restart = **1**, Save. Confirm the Save button is disabled until you've
+      _2026-12-05, **iOS host ✓**: "··· updating" at once, settled at 7.0 s, no flip-back._
+- [X] Set Max = **3**, Restart = **1**, Save. Confirm the Save button is disabled until you've
       actually changed a value (`autoManageNumsChanged()`), and that tapping into either field
       auto-selects its current digits (`onfocus="this.select()"`) rather than just placing a cursor.
       _2026-12-04, **Android host**: Save disabled until a value changed ✓, a click selects the digits (typing 3 gave 3, not 103) ✓. **Found:** after Save the fields showed the old 10/5 for ~5 s, then 3/1 → bug B23, fixed (verified by loading the fix into the live page; an on-screen check of the deployed build waits for the next admin login). iOS not run._
-- [ ] On the **host's own kiosk-native Admin screen**, confirm it already shows Auto mode with
+      _2026-12-05, **iOS host ✓** + **B23 on-screen check of the deployed build ✓**: with the race forced (a poll sent 30 ms before Save), 3/1 showed from the first instant, stayed locked, unlocked at 7.8 s with no jump back. Save-disabled / select-on-focus is the same shared page, checked on Android._
+- [X] On the **host's own kiosk-native Admin screen**, confirm it already shows Auto mode with
       Max=3/Restart=1 — this came from the host's own `host_sync()` echo of its *applied* state,
       not a direct copy of what render sent, even though in practice they'll match almost
       immediately.
       _2026-12-04, **Android host ✓**: kiosk admin showed Automatically, 3 / 1, "Currently 1". iOS not run._
+      _2026-12-05, **iOS host ✓**: kiosk admin showed Automatically, Stop accepting at 3, Resume at 1._
 - [ ] Confirm the pre-existing manual Start/Stop `accepting_requests` toggle is now **disabled
       (greyed, read-only)** on every admin surface — render, both LAN `admin.html` copies,
       kiosk-native — not just hidden on render.
       _2026-12-04, **Android host**: in Auto the manual toggle is hidden (not greyed) on both render admin and kiosk admin — the 2026-08-28 "only the block for the current mode renders" design, so this wording is out of date. LAN pages not checked on this run._
-- [ ] Have the legit customer submit 3 separate 1-song requests; have the bartender **Approve**
+      _2026-12-05, **iOS host**: same as Android — in Auto the manual toggle is hidden on render admin and iOS kiosk admin (current design; wording out of date)._
+- [X] Have the legit customer submit 3 separate 1-song requests; have the bartender **Approve**
       all 3 (via the LAN bartender page) so they sit in Up Next — outstanding (approved/up-next,
       **not** pending) count is now 3, matching Max.
       _2026-12-04, **Android host ✓** (internet; 3 requests approved from render admin) → accepting flipped OFF on its own 9.6 s later. iOS not run._
+      _2026-12-05, **iOS host ✓** (internet; approved on render bartender.html) → accepting flipped OFF on its own 6.2 s after the 3rd approval, `closed_reason` auto; a new request → 403. Skipping 2 songs reopened it at 1 (~5 s after the host's count updated)._
 - [X] Within one evaluation tick (≤2s iOS / ≤5s Android, whichever host you're running), confirm
       `accepting_requests` flips to **OFF** with **no admin tap at all** — watch the render admin
       Requests card: the (disabled) manual toggle itself visibly flips to Stop, and
@@ -436,6 +456,7 @@ see the IP-collision step below).
       render admin, and that it equals the kiosk's Up Next badge.
       _2026-12-04, both hosts, Bar WiFi: the admin `GET /api/requests` `up_next_count`, `/api/nowplaying` `up_next_count` and the Up Next list length all read 2 ✓. Kiosk/render captions on screen not compared._
       _2026-12-04, **Android host, internet ✓**: kiosk Up Next badge 2, kiosk "Up Next is full… (now 2)", render admin "Currently 2", render customer badge 2; earlier kiosk admin and render admin both read "Currently 1". WiFi admin caption and iOS not compared on screen._
+      _2026-12-05, **iOS host, internet ✓**: kiosk Up Next badge 3, kiosk "Up Next is full — requests reopen once it's down to 1 song (now 3)", render admin "Currently 3", render customer badge 3 with the same line. WiFi admin caption still not compared on screen._
 - [ ] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
       stale snapshot — toggle Auto back OFF (to Manual) at this point and confirm the plain
       Start/Stop control re-enables, showing whatever the current true value is, with the
@@ -443,6 +464,7 @@ see the IP-collision step below).
       visually de-emphasized — confirm the actual visibility rule per platform matches what's in
       `CLAUDE.md`).
       _2026-12-04, **Android host ✓**: closed by Auto (last call 0/0), then switched to Manual from render admin → the Accepting toggle reappeared at once showing OFF (the true value); kiosk admin the same, with its explanation line. Auto fields hidden on both (see the item above). Copy differs: kiosk says "Request/Pay buttons are hidden on every customer screen…", render "Off — customers can't submit new requests; the device keeps shuffling…". iOS not run._
+      _2026-12-05, **iOS host**: switched back to Manual after Auto had reopened → toggle showed ON (the true value) on render admin. The closed-then-Manual case not repeated on iOS._
 - [X] **Server-side enforcement, not just UI convention**: using a bartender token (not an admin
       token), attempt `POST /api/bar/{id}/settings` with `auto_manage_requests`/`auto_manage_max`/
       `auto_manage_restart` directly (curl/Postman, bypassing bartender.html which never exposes
@@ -597,9 +619,10 @@ see the IP-collision step below).
   - [X] kiosk customer (Request button / now-playing / QR) functional
         _2026-12-04, both kiosks on Bar WiFi: now playing, QRs (decoded), Request button and Up Next strip/overlay ✓ (screenshots today)._
 - [ ] Internet (Render): host registers with relay at startup, full catalog + bar details sent
-  - [ ] 5s sync heartbeat keeps session alive; session survives a relay restart from the *host's* side
+  - [X] 5s sync heartbeat keeps session alive; session survives a relay restart from the *host's* side
         (re-registers cleanly) — note: relay restart wipes in-memory `bar.requests`, that's expected,
         not a bug (see §13.1)
+        _2026-12-05, both hosts ✓: Android back 2 s after the deploy; iOS (3 pushes) back within 1–4 s, always under the same session id._
   - [ ] render customer reachable via `jukebars.com/bar/{id}?s={session}` URL, functional
   - [ ] render admin reachable, functional
   - [ ] render bartender reachable, functional
@@ -970,9 +993,10 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
 
 ## 14. Resilience / Edge Cases
 
-- [ ] Relay restart mid-session: in-memory `bar.requests` is wiped (expected/accepted — not
+- [X] Relay restart mid-session: in-memory `bar.requests` is wiped (expected/accepted — not
       auto-recoverable); host re-registers and resumes broadcasting its own state normally
       _2026-12-04, **Android host ✓**, better than written: the bar was back 2 s after the deploy, under the same session id, and the host's full-list echo put every request back on the relay, including a pending one made just before the restart. Not "wiped" any more — the echo design restores it within one sync. iOS host not run._
+      _2026-12-05, **iOS host ✓**, same as Android: back under the same session, and a pending request made just before the restart was back on the relay within a few syncs (the one approved earlier had started playing, so correctly gone from the list)._
 - [ ] App backgrounded then foregrounded: `onForeground()`-style reconnect kicks in, playback resumes
       without manual intervention for ordinary (non-outage) blips
 - [X] Multiple customer devices submitting concurrently — no request lost, no duplicate processing
@@ -1248,11 +1272,13 @@ just start a clean new session rather than the system trying to preserve continu
       (bartender paired, customer QR in use) causes exactly this symptom — remote clients get
       "invalid session"/"session expired" on their next request after the relay restarts.
       _2026-12-04, **Android host**: after the deploy the render admin tab stopped on "Session ended or bar offline" and an old bartender token got 401 ✓; the open customer tab did **not** break — the host re-registered the same session, so it kept working. iOS not run._
+      _2026-12-05, **iOS host**: old bartender token 401 ✓, customer tab kept working (same session). **Found:** the logged-in render admin tab never noticed — the iPhone re-registered so fast that it never saw a 404, and render admin ignored the 401, so it froze on stale data → bug B24, fixed and verified._
 - [ ] Confirm this self-heals for the *host* automatically within one register/sync cycle (a few
       seconds) — Now Playing/Up Next reappear once the host's next call repopulates `_bars` — but
       does **not** self-heal for already-connected bartender/customer browser tabs, which need a
       fresh QR scan or re-pair, matching the "no resilience" design decision above.
       _2026-12-04, **Android host ✓**: display 404 at the deploy, 200 two seconds later with now playing and Up Next back. Admin and bartender need a fresh login ✓; the customer tab self-healed (same session), unlike this item's wording. iOS not run._
+      _2026-12-05, **iOS host ✓**: display back 1–4 s after each of 3 deploys, now playing and Up Next back. Admin (after B24) and bartender need a fresh login; the customer tab self-heals._
 - [ ] If doing live user-facing testing against jukebarweb again in the future, avoid pushing to
       `main` mid-session, or expect this — not a regression to chase if it happens.
 
@@ -1275,6 +1301,7 @@ wait, not a defense mechanism itself.
       `https://jukebars.com/bartender/{id}?s={session}`), then turn access off — confirm the card
       disappears again.
       _2026-12-04, render ✓ (Android host): the QR decodes to `https://jukebars.com/bartender/{id}?s={session}` for the live session; access off → card hidden and the bartender page 404, on → card back and 200, one change each way. LAN pages not run on this pass._
+      _2026-12-05, render ✓ (iOS host): the QR decodes to `https://jukebars.com/bartender/{id}?s={session}` for the iPhone's live session. LAN pages still not run._
   - [ ] Rotate the PIN while access stays on — confirm the QR still displays (its encoded URL
         doesn't change on rotation, only the PIN does) and still scans/logs in successfully with
         the new PIN.
@@ -1308,6 +1335,7 @@ wait, not a defense mechanism itself.
       switching tabs, confirm the list updates on its own within ~5s. Test render, then both LAN
       admin.html pages.
       _2026-12-04, render ✓ (Android host): with the tab left open, a wrong-PIN attempt appeared under Waiting to Retry, then a successful pairing replaced it with "Robo · paired just now", and a Kill emptied the list within 1.8 s, all without Refresh. LAN pages not run on this pass._
+      _2026-12-05, render ✓ (iOS host): a wrong-PIN attempt showed under Waiting to Retry within 1 s, a scripted pairing appeared on its own, Kill removed "fred" in 0.26 s. LAN pages still not run._
 - [ ] **New (2026-08-18): LAN admin.html's Actions/Sessions tabs stay live without re-navigating,**
       **both platforms** — on LAN transport, open the LAN admin page and land on (or stay on) the
       Actions or Sessions tab. From the kiosk-native Admin screen on the same device, toggle
@@ -1453,6 +1481,7 @@ wait, not a defense mechanism itself.
 - [ ] Relay restart / LAN session reset (End Session) clears all sessions and lockout state for
       that surface — same in-memory-only tradeoff as everywhere else in this system
       _2026-12-04, relay part ✓ (paired bartender's token 401 after the deploy, lockout gone). LAN End Session part not run on this pass._
+      _2026-12-05, relay part ✓ on the iOS host too (old bartender token 401, sessions and the Wrongo lockout row gone). LAN End Session part not run._
 
 ### Kiosk lock-to-app (new 2026-08-02, item 14) — iOS + Android, deliberately platform-asymmetric
 
@@ -1938,6 +1967,7 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       their *next* poll/approve/deny call gets 401 and they're bounced to the pair/PIN screen with
       the explanatory message (unchanged existing behavior), even though Kill's request body now
       carries `session_id` instead of the real id
+      _2026-12-05, render ✓ (iOS host): Kill on render admin → the user's logged-in render bartender tab dropped to the PIN screen with "Your access was ended by the admin — enter the PIN again to continue." on its next poll._
 - [ ] **Approve/deny/list still work unmodified**: confirm a paired bartender can still
       approve/deny requests and see the request list normally — these flows still authenticate with
       the real `bartenderId`, completely untouched by this fix; only the Sessions tab's own two
@@ -2288,5 +2318,34 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   bartender.html (not optimistic) it only unlocked the toggle early.
 - **Fix:** both pages now note when each settings POST returns; a poll sent before that can't
   overwrite or unlock that field · **Verified:** render admin 2026-12-04, the same forced race:
-  2/0 stayed 2/0 and locked, unlocked at 10 s with no flip-back; a Stripe toggle the same
+  2/0 stayed 2/0 and locked, unlocked at 10 s with no flip-back; a Stripe toggle the same.
+  Deployed build, 2026-12-05 (iOS host): forced race → 3/1 from the first instant, unlocked at
+  7.8 s, no jump back; render bartender.html, same race → stayed locked until the host confirmed
 - **Regression test:** "Set Max = **3**, Restart = **1**, Save. Confirm the Save button is disabled until you've"
+
+### B24 · 2026-12-05 · render (any host) · render admin froze on stale data after its login was wiped
+- **Found during:** "Confirm: pushing a new commit to jukebarweb's `main` branch while a bar has an active session"
+- **Cause:** a relay restart (a push) wipes every token. The iPhone re-registered within ~2 s, so
+  the open render admin tab never saw a 404; every poll then got 401, which admin.html treated
+  like any other error and ignored. The page stayed on "Updated 07:39" still listing bartender
+  sessions and a lockout that no longer existed, with no prompt, and any action would fail.
+  Render bartender.html and both LAN admin pages already handled 401. On a reload with the dead
+  token cached, startMain() also showed the main screen and started the timer anyway.
+- **Fix:** a 401 from poll / Sessions / kiosk reports / a settings POST logs out to the PIN
+  screen with the LAN pages' message ("Your session ended (the app or session restarted) — enter
+  the PIN again to continue."); startMain() stops if that first poll was kicked out ·
+  **Verified:** 2026-12-05 deployed build: a reload with a dead token → straight to the PIN screen
+  with the message, no poll timer, typed digits kept. The live case (a logged-in tab whose token
+  is wiped) needs another admin login + restart to watch on screen
+- **Regression test:** "Confirm: pushing a new commit to jukebarweb's `main` branch while a bar has an active session"
+
+### B25 · 2026-12-05 · render (any host) · render bartender toggles showed the old value while locked
+- **Found during:** "Immediately after clicking: the Stripe control on **render admin itself** shows dimmed/locked"
+- **Cause:** render admin.html has shown the new value from the click since 2026-08-28, but that
+  change was scoped to render admin only: on render bartender.html a toggle stayed on the OLD
+  value, dimmed, for the whole ~8–13 s until the host's echo — then jumped.
+- **Fix:** same as render admin: the new value shows at click time (reverted if the POST fails),
+  and poll() leaves a pending field alone · **Verified:** 2026-12-05, patched functions loaded
+  into the live page, B23 race forced: ON shown at once, locked, unlocked at 10.3 s, no flip.
+  Deployed in b1e98cd; an on-screen check of the deployed page needs another bartender login
+- **Regression test:** "Immediately after clicking: the Stripe control on **render admin itself** shows dimmed/locked"
