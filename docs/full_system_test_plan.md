@@ -321,11 +321,12 @@ step below establishes, not a precondition on its own.
       failure now just marks+skips instead of escalating) — kiosk drops to the blocked "ask staff"
       screen; confirm **all** customer interaction is blocked, only the Staff button is live.
       _2026-12-05, ✓ `am force-stop com.spotify.music` mid-song: 1st failure (no device, ~9 s) skipped, the next song's start failed → "Temporarily Unavailable / Please ask staff" with the cause ("Spotify isn't running…") and how to unpin; only Staff is live. Render admin showed "⚠ Spotify disconnected…"._
-- [ ] While the kiosk is blocked: from **render admin/bartender**, confirm approve/deny/Cancel actions on
+- [X] While the kiosk is blocked: from **render admin/bartender**, confirm approve/deny/Cancel actions on
       *other* requests still work — the host's relay sync loop is not paused by the outage, only local
       playback is. (If this fails, that's a real gap: admin should not lose control just because
       Spotify did.)
       _2026-12-05, Partly: new requests are refused during the outage (403 "Not accepting" — paused means closed, by design), so there was nothing pending to approve/deny. The host's sync is alive: Stripe on/off from render was confirmed by the host in 6.1 s / 10.5 s. Approving a request that was already pending before the outage not tried._
+      _2026-12-05, ✓ re-run: 2 requests pending before the outage; during it, render bartender approve → host applied in 9.5 s (PendingPolly into Up Next), deny → PendingPaul denied; both held after recovery._
 - [X] Enter the correct PIN on the kiosk's blocked screen (or use "Re-attach to Spotify" on AdminScreen
       as the alternate manual path).
       _2026-12-05, ✓ (user, after unpinning and restarting Spotify as the screen says). PIN while Spotify was still stopped → one retry, back to the outage screen with "Reconnecting didn't fix it." (pinned kiosk can't launch Spotify). The tablet doesn't re-pin by itself on return — it needs the Android "Pin this app?" confirmation because this test tablet has no Device Protection granted._
@@ -575,8 +576,9 @@ see the IP-collision step below).
         _2026-12-04, Android host, Internet (driven over adb + render admin): render's old `/api/bar/{id}/stop` answers 404; no End Session control in render, Android LAN or iOS LAN `admin.html` (only the "Start/Stop on the Admin screens" note); neither LAN server has an `/api/admin/stop` route ✓ (source + render check; LAN endpoints not called on a live LAN session)._
   - [X] Confirm kiosk admin's End Session still works normally, full wizard wipe, on both platforms
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — confirm prompt, then render's display/catalog/admin endpoints went 404 at once and the wizard opened with every previous value filled in. iOS still to check._
-  - [ ] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
+  - [X] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
         true before the redesign, `restartSession()`'s existing behavior, unchanged
+        _2026-12-05, ✓ 2026-12-05: End Session → setup (plus two reinstalls → setup) on the tablet today: never asked to log in to Spotify; the playlists loaded each time (Spotify just had to be woken once, a device-presence thing, not a login)._
   - [ ] iOS: Apple Music access is an OS-level authorization, not an app-managed token — there is
         nothing to "keep or clear" here at all; confirm no re-auth prompt appears after End Session
         (should already hold true, structurally, with no code change needed for this specifically)
@@ -881,9 +883,12 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
   - [X] Settings and Up Next are **fully intact** after recovery — nothing routes through the setup
         wizard or `LocalRequestManager.reset()`
         _2026-12-05, ✓ no wizard, Up Next kept (after B27 fix also the paid request statuses)._
-- [ ] Manual "Re-attach to Spotify" button on AdminScreen
-  - [ ] Works at any time, not just after a breaker trip
-  - [ ] Resumes whatever's currently selected if no specific song was pending retry
+- [X] Manual "Re-attach to Spotify" button on AdminScreen
+      _2026-12-05, ✓ tapped on the kiosk admin while playing normally (pinned) → current song replayed through Spotify at once (restarts it), kiosk stayed pinned._
+  - [X] Works at any time, not just after a breaker trip
+        _2026-12-05, ✓ (see above)._
+  - [X] Resumes whatever's currently selected if no specific song was pending retry
+        _2026-12-05, ✓ replayed the current song (from the start)._
 - [ ] Long pause (multiple hours) then resume — confirm Spotify device lookup can fail on resume
       (same class of issue as backgrounding); "Re-attach to Spotify" resolves it
 - [ ] **iOS: confirmed gap, not just unverified (code audit 2026-08-01).** Full read of `MusicService.swift`
@@ -1915,9 +1920,10 @@ status. Any successful Spotify play resets the counter to 0.
       Confirm the **second** one trips the full outage-recovery screen instead of skipping again —
       this is the core of the unified design, don't test the two paths in isolation only
       _2026-12-05, ✓ mixed: mid-song UNREACHABLE/no-device then a startup NO_DEVICE on the next song → outage on the 2nd._
-- [ ] **Counter resets on success**: one failure, then a Spotify song plays successfully, then
+- [X] **Counter resets on success**: one failure, then a Spotify song plays successfully, then
       another isolated failure — confirm the second failure does NOT trip the outage screen (i.e.
       it's correctly treated as a fresh 1st strike, not a continuation of the earlier one)
+      _2026-12-05, ✓ MultiMia failure → filler played OK → FreeFiona failure treated as a fresh 1st strike (no outage)._
 - [X] **Reconnect does not pre-arm the counter**: trigger the outage screen (2 consecutive
       failures), reconnect via the existing PIN-gated flow, then immediately force one more
       failure — confirm this single post-reconnect failure trips the outage screen again right
@@ -1930,20 +1936,22 @@ status. Any successful Spotify play resets the counter to 0.
       (confirm via the "two consecutive failures" test above using filler songs specifically, since
       the counter must count these too, not just paid-request failures)
       _2026-12-05, ✓ first failure was on a filler song: nothing marked, Up Next untouched, and it counted toward the 2-strike trip._
-- [ ] **Free request, any failure type**: same as filler — no marking, no Up Next removal, but
+- [X] **Free request, any failure type**: same as filler — no marking, no Up Next removal, but
       still counts toward the escalation counter
+      _2026-12-05, ✓ free auto-accepted FreeFiona (bartender pay off), her song stalled → skipped, not marked (stays played), no outage._
 - [X] **Paid request, 1st-strike failure**: approve a paid request for a Spotify song, let it
       become current, force a failure (either path). Confirm: (a) it's marked with an "⚠ Couldn't
       play" badge (not Played, not Denied, not stuck "In queue") on LAN admin.html and render
       admin.html (if on internet transport) — with requester name and price visible — (b) the
       kiosk moves on to the next song rather than stopping, since this was only the 1st strike
       _2026-12-05, First run ✗ → bug B28: a paid song failing mid-way stayed "played". Fixed; re-run ✓: "⚠ Couldn't play" with name + HUF 175 on render admin, kiosk moved on (1st strike). LAN admin not looked at (Internet session)._
-- [ ] **Multi-song paid request, middle song fails**: a 2-3 song paid request where the *first*
+- [X] **Multi-song paid request, middle song fails**: a 2-3 song paid request where the *first*
       song already played successfully and the *second* hits a failure — confirm: (a) the whole
       request gets marked unfulfilled (not silently ignored for not being the last song — this is
       `markUnfulfilled()`'s any-song matching, unlike `markPlayed()`'s last-song-only matching),
       (b) the *third*, not-yet-played song is pulled off Up Next too (`cancelRequestedSongs()`),
       not left sitting there to be attempted later
+      _2026-12-05, ✓ (B28 build): 3-song paid MultiMia, song 1 started, song 2 stalled → whole request unfulfilled, song 3 pulled off Up Next (log "Cancelled songs=[…] removed=true", up_next 1 → 0), kiosk moved on._
 - [X] **Report generation picks it up**: with an unfulfilled request sitting on the kiosk, generate
       a report (any trigger) — confirm it's included in the CSV and gets wiped from live memory
       afterward, same as played/denied — and that a *second* immediate report generation is a
