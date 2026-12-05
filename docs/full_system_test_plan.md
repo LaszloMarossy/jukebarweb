@@ -147,20 +147,25 @@ Local Only kiosk mode (either works, since the request originates from the kiosk
 either way, not a web surface) — **internet transport** (structural requirement, not a choice — this
 is the one bug that only existed in the relay-mediated path) — any catalog, actively playing.
 
-- [ ] Submit a request via the **kiosk's own local Request button** (not a web surface).
+- [X] Submit a request via the **kiosk's own local Request button** (not a web surface).
       _2026-12-05, **Android ✓** (Local+Remote, Internet, Stripe + bartender pay off): CancelCleo via the kiosk Request button. iOS not run._
-- [ ] Confirm it auto-approves and appears in Up Next on: **kiosk itself**, **render customer**,
+      _2026-12-05, 2026-12-05, **iOS ✓**: CancelIvy, Boredoms – Acid Police, via the kiosk Request button. Both platforms ✓._
+- [X] Confirm it auto-approves and appears in Up Next on: **kiosk itself**, **render customer**,
       **render admin**.
       _2026-12-05, **Android ✓**: kiosk strip, render customer `display` Up Next, render admin (approved, free). iOS not run._
-- [ ] From **render admin** (over the internet, physically nowhere near the kiosk), click Cancel on
+      _2026-12-05, 2026-12-05, **iOS ✓**: render admin approved/free, render customer `display` listed it. Both platforms ✓._
+- [X] From **render admin** (over the internet, physically nowhere near the kiosk), click Cancel on
       that request.
       _2026-12-05, **Android ✓**: Cancel (`/deny`) with an admin token → 200. iOS not run._
-- [ ] Confirm the song is actually pulled out of the *live playback queue* — it does not play when its
+      _2026-12-05, 2026-12-05, **iOS ✓**: Cancel → 200. Both platforms ✓._
+- [X] Confirm the song is actually pulled out of the *live playback queue* — it does not play when its
       turn comes, not just marked denied in a list somewhere.
       _2026-12-05, **Android ✓**: two Next taps from render admin played "Subjected to a Beating" then "The Blood of Power" — the cancelled "Override Of The Overture" never played. iOS not run._
-- [ ] Confirm it disappears from Up Next on **every** surface simultaneously within one sync cycle:
+      _2026-12-05, 2026-12-05, **iOS ✓**: the catalog plays A–Z here and Acid Police was next after Aburrido — two Next taps played Aburrido then Acid Tongue, skipping it. Both platforms ✓._
+- [X] Confirm it disappears from Up Next on **every** surface simultaneously within one sync cycle:
       kiosk and render customer — not just render admin's own view.
       _2026-12-05, **Android ✓**: render admin up_next 0, render customer Up Next empty and kiosk strip empty within 7.4 s. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: render admin Up Next 0 and render customer list clear 11.1 s after Cancel (just over two 5 s syncs); kiosk strip empty. Both platforms ✓._
 
 ### A3. Stripe payment on Render customer reaches the kiosk queue and plays, then shows correctly everywhere as played
 
@@ -257,13 +262,16 @@ through setup, unlike most others which assume a bar is already live.
 
 *Branch 1 — wifi/hotspot transport:* redo setup (still Local Only display mode) choosing **"Bar
 WiFi"** or **"Android Hotspot"** this time.
-- [ ] **wifi/hotspot customer** page: write endpoints (request, payment-intent, payment-confirmed,
+- [X] **wifi/hotspot customer** page: write endpoints (request, payment-intent, payment-confirmed,
       request status) return real 404/503 — not a friendly error page.
       _2026-12-05, **Android ✓** (Bar WiFi): request, create-payment-intent, payment-confirmed, request status all 404; the customer page `/` 404; /admin and /bartender 200. iOS WiFi branch not run._
-- [ ] **wifi/hotspot admin** can still list pending requests, approve, deny — full functionality.
+      _2026-12-05, 2026-12-05, **iOS ✓** (Bar WiFi): request, create-payment-intent, payment-confirmed, request status and the customer page all 404; /admin and /bartender 200. Both platforms ✓._
+- [X] **wifi/hotspot admin** can still list pending requests, approve, deny — full functionality.
       _2026-12-05, **Android ✓**: admin login, a settings change (bartender pay on/off) applied, lists requests, pause/play accepted. iOS not run._
-- [ ] **wifi/hotspot bartender** can still pair, list, approve, deny — full functionality.
+      _2026-12-05, 2026-12-05, **iOS ✓**: admin listed kiosk requests, approved AdmAnn, denied AdmDan, settings changes applied, pause/play worked. Found **bug B36** on the way (kiosk stuck on "Starting up…" after a Remote Only session), fixed. Both platforms ✓._
+- [X] **wifi/hotspot bartender** can still pair, list, approve, deny — full functionality.
       _2026-12-05, **Android ✓**: paired, listed 2 pending kiosk requests, approved one (→ approved, paid, bartender), denied the other. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: LanBarb paired, listed 2 pending kiosk requests, approved LanLea (→ approved, paid, bartender), denied LanTom. Both platforms ✓._
 
 *Branch 2 — internet transport:* redo setup (still Local Only display mode) choosing **"Internet /
 Relay"** this time.
@@ -274,9 +282,10 @@ Relay"** this time.
       _2026-12-05, **iOS host ✓** (partial): both log in and list requests; bartender Cancel on a free kiosk request → Up Next 1 → 0 in 10.5 s, kiosk strip cleared; admin pause/play accepted (200), the playing state not checked. Android not run._
       _2026-12-05, **Android host ✓**: bartender Cancel on a 3-song kiosk request → Up Next 3 → 0 in 7.9 s; admin pause → kiosk shows "The music is paused…", play → Request back. Both platforms pass._
 
-- [ ] In both branches: only the kiosk's own local Request button can create new requests; everything
+- [X] In both branches: only the kiosk's own local Request button can create new requests; everything
       else about admin/bartender operation is completely unaffected by the customer lockout.
       _2026-12-05, **Android ✓** both branches (Internet and Bar WiFi). iOS: Internet branch only._
+      _2026-12-05, 2026-12-05, iOS Bar WiFi branch ✓ too. Both platforms, both branches ✓._
 
 ### A5. `accepting_requests` OFF hides the ask everywhere, without touching in-flight requests
 
@@ -341,9 +350,11 @@ playing.
       dimmed/disabled with the "no customer page exists to pay from" caption, not silently flipped off.
       _2026-12-05: raw value confirmed ON on both hosts (render admin/bartender API and Android LAN `/api/catalog` report stripe_enabled true while in Local Only). The dimmed toggle + caption on the live kiosk admin / remote admin pages not looked at yet._
       _2026-12-05, 2026-12-05, **Android kiosk admin ✓** (Local Only WiFi, Stripe set ON over the LAN admin API): Stripe switch shows ON, greyed and not tappable, caption "Not usable in Local Only mode — no customer page exists to pay from." The LAN admin page itself not looked at (needs a PIN login); its code sets the same disabled state. iOS not run._
-- [ ] Switch kiosk mode to Local+Remote — Stripe becomes live again automatically, still ON, no
+      _2026-12-05, 2026-12-05, **iOS kiosk admin ✓**: Stripe ON, greyed, "Not usable in Local Only mode … Switch kiosk mode (End Session) to enable it." Kiosk admin ✓ on both; the remote admin page itself still not looked at (needs a PIN login)._
+- [X] Switch kiosk mode to Local+Remote — Stripe becomes live again automatically, still ON, no
       re-toggling needed; confirms the raw value was preserved, not lost, while it was inert.
       _2026-12-05, **Android ✓**: End Session → Local+Remote, wizard's Stripe switch checked and enabled, no re-toggling; render `display` stripe_enabled true, customer page 200, create-payment-intent answers (400 "song_ids required" to an empty probe, not 404). iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: End Session → Local + Remote Internet, wizard Stripe switch on; render `display` stripe_enabled true with the key, customer page 200, create-payment-intent answers (400 to an empty probe). Both platforms ✓._
 
 ### A7. Spotify outage mid-session (Android) — kiosk locks out customers, but admin/bartender keep working, and paid state survives
 
@@ -762,14 +773,18 @@ see the IP-collision step below).
 - [ ] **Local And Remote**
   - [ ] QR + remote customer surface works
   - [ ] Local Request button also works simultaneously
-- [ ] **Remote Only**
+- [X] **Remote Only**
       _2026-12-05, **Android ✓** (Internet, Fun): see below. iOS not run._
-  - [ ] No local Request button on kiosk
+      _2026-12-05, 2026-12-05, **iOS ✓** too. Both platforms ✓._
+  - [X] No local Request button on kiosk
         _2026-12-05, **Android ✓**. iOS not run._
-  - [ ] QR/remote customer is the only entry point
+        _2026-12-05, 2026-12-05, **iOS ✓** (no Request button). Both platforms ✓._
+  - [X] QR/remote customer is the only entry point
         _2026-12-05, **Android ✓**: customer page 200; a scripted QR request (Stripe briefly off) → approved, into Up Next and onto the kiosk strip. iOS not run._
-  - [ ] Kiosk still shows now-playing/QR (not blank)
+        _2026-12-05, 2026-12-05, **iOS ✓**: customer page 200, QR request RemoteRita → approved, Up Next 1, shown on the kiosk strip. Both platforms ✓._
+  - [X] Kiosk still shows now-playing/QR (not blank)
         _2026-12-05, **Android ✓** (NOW PLAYING + "SCAN TO REQUEST" QR). iOS not run._
+        _2026-12-05, 2026-12-05, **iOS ✓**. Both platforms ✓._
 
 ## 4. Payment / Approval Modes
 
@@ -1048,11 +1063,13 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
         internet uplink) — both platforms, confirming the runtime-not-coded behavior actually holds
   - [ ] On wifi/hotspot with **no** internet uplink at all: registration call simply fails silently,
         rest of the bar's function (LAN customer/admin/bartender) is completely unaffected
-  - [ ] Turning it **on** → `POST /api/map/register` fires, bar appears on `/discover`
+  - [X] Turning it **on** → `POST /api/map/register` fires, bar appears on `/discover`
         _2026-12-05, **Android ✓**: switch on → listed again with name, location, lat/lng, Fun, live, genre data. iOS not run._
-  - [ ] Turning it **off** → `POST /api/map/unregister` fires, bar's entry (and all its playlist data)
+        _2026-12-05, 2026-12-05, **iOS ✓**: switch on → Iosbp listed again (giffy4, live). Both platforms ✓._
+  - [X] Turning it **off** → `POST /api/map/unregister` fires, bar's entry (and all its playlist data)
         is fully wiped from the map, not just hidden
         _2026-12-05, Android: **bug B33** — the bar stayed listed; `unregisterMap()` was never called anywhere. Fixed: unregister at session start while the switch is off (as iOS does); re-verified (log "Map unregistration → true", bar gone from `/api/map`). iOS not run._
+        _2026-12-05, 2026-12-05, **iOS ✓**: switch off → Iosbp gone from `/api/map`. Both platforms ✓ (Android after the B33 fix)._
   - [ ] Genre pie-chart data (`/discover`) populates only for internet-transport bars — expected,
         not a bug (see dependency note above); a wifi/hotspot-only bar can still appear on the map
         (name/location/playlist) just without genre coloring
@@ -1091,9 +1108,10 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       auto-recoverable); host re-registers and resumes broadcasting its own state normally
       _2026-12-04, **Android host ✓**, better than written: the bar was back 2 s after the deploy, under the same session id, and the host's full-list echo put every request back on the relay, including a pending one made just before the restart. Not "wiped" any more — the echo design restores it within one sync. iOS host not run._
       _2026-12-05, **iOS host ✓**, same as Android: back under the same session, and a pending request made just before the restart was back on the relay within a few syncs (the one approved earlier had started playing, so correctly gone from the list)._
-- [ ] App backgrounded then foregrounded: `onForeground()`-style reconnect kicks in, playback resumes
+- [X] App backgrounded then foregrounded: `onForeground()`-style reconnect kicks in, playback resumes
       without manual intervention for ordinary (non-outage) blips
       _2026-12-05, 2026-12-05, **Android ✓**: Home for 20 s → Spotify kept playing; back into the app → now-playing + QR, re-pinned on first touch. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: Home for 20 s → still playing (LAN nowplaying), back → kiosk shown, no cover. Both platforms ✓._
 - [X] Multiple customer devices submitting concurrently — no request lost, no duplicate processing
       _2026-12-04, both hosts, Bar WiFi (driven by Claude: 12 parallel LAN submissions from 12 customer ids): every accepted request stored exactly once, none lost or doubled ✓. **Found:** all 12 shared the Mac's IP, and Android accepted 9 (iOS 4) despite the 3-pending-songs-per-guest limit → bug B22, fixed: now exactly 3 of 12, twice in a row, on both ✓. Relay: no `await` between its count and insert on one event loop, so no race there._
 - [ ] Wireless debugging pairing expires mid-session — does **not** affect the running app/session,
@@ -1618,9 +1636,10 @@ Not unbreakable on either platform, and not meant to be — this raises the bar 
 patron poking at the kiosk, not a determined attacker. True forced lockdown on either platform
 requires MDM/device-provisioning, explicitly out of scope this pass (see CLAUDE.md).
 
-- [ ] `remoteOnly` mode: neither platform's lockdown mechanism engages at all — confirm no pinning
+- [X] `remoteOnly` mode: neither platform's lockdown mechanism engages at all — confirm no pinning
       attempt (Android) and no Guided Access warning (iOS) in this mode
       _2026-12-05, **Android ✓**: Remote Only kiosk stayed unpinned (lock task NONE, after touches too). iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: Remote Only kiosk shows no "Enable Guided Access!" warning (Local Only shows it). Both platforms ✓._
 - [ ] **Android, `localOnly` or `localAndRemote`**: launching the kiosk (tapping "Launch Kiosk" at
       the end of setup) triggers `startLockTask()` — first time ever on a fresh device (Screen
       Pinning not pre-enabled in Settings), a one-time OS confirmation dialog appears; if the
@@ -1810,29 +1829,34 @@ each other) is gone on both platforms, not just changed. Do not write regression
 any session rotation, queue wipe, or re-pause action 30 minutes after a pause — none of that
 exists anymore, by design.
 
-- [ ] **Core behavior, both platforms**: pause playback (any method — admin/bartender manual pause
+- [X] **Core behavior, both platforms**: pause playback (any method — admin/bartender manual pause
       tap is the primary path, but this should hold regardless of cause) — confirm the kiosk's own
       local Request button immediately hides/disables (not just after some delay)
       _2026-12-05, 2026-12-05, **Android ✓** (Internet, paused from render admin): the kiosk Request button gave way to "The music is paused — requests open again once it's playing." iOS not run._
-- [ ] **Remote/QR customers, render**: while paused, load `customer.html` (or poll it if already
+      _2026-12-05, 2026-12-05, **iOS ✓** (Internet, paused from render admin): kiosk Request button replaced by "The music is paused — requests open again once it's playing." Both platforms ✓._
+- [X] **Remote/QR customers, render**: while paused, load `customer.html` (or poll it if already
       loaded) — confirm the Request/Pay button similarly hides/disables, not just fails with an
       error after tapping. Confirm catalog browsing itself is completely unaffected — songs still
       list, search/filter still works, only the ability to submit a new request is blocked
       _2026-12-05, 2026-12-05, **Android host ✓**: render customer feed accepting false, reason paused, 0.2 s after the pause; catalog still served (7 songs); a request and create-payment-intent both 403 "Not accepting requests right now". iOS host not run._
-- [ ] **Resume restores it immediately**: un-pause — confirm both the local kiosk button and
+      _2026-12-05, 2026-12-05, **iOS host ✓**: render customer feed closed (paused) 0.2 s after the pause; catalog still served; request and create-payment-intent 403. Both platforms ✓._
+- [X] **Resume restores it immediately**: un-pause — confirm both the local kiosk button and
       remote customer.html's Request button become available again within one poll cycle, with no
       manual re-toggle needed from the admin
       _2026-12-05, 2026-12-05, **Android ✓**: Play → render customer accepting again in 0.2 s, a request then went through (200), kiosk Request button back. iOS not run._
-- [ ] **Admin's actual `accepting_requests` setting is never touched by this** — with the admin
+      _2026-12-05, 2026-12-05, **iOS ✓**: reopened 0.3 s after Play, a request went through, kiosk Request button back. Both platforms ✓._
+- [X] **Admin's actual `accepting_requests` setting is never touched by this** — with the admin
       toggle explicitly ON, pause and confirm: (a) requests are blocked as above, but (b) the
       Actions-tab toggle itself still visually shows ON, not flipped to OFF — this is the
       raw-vs-effective split (mirrors `effectiveStripeEnabled`); pausing must never silently
       change what the toggle displays or what gets restored on resume
       _2026-12-05, 2026-12-05, **Android ✓**: while paused render admin still read accepting_requests true. iOS not run._
-  - [ ] With the admin toggle explicitly OFF (requests already disabled for an unrelated reason),
+      _2026-12-05, 2026-12-05, **iOS ✓**: raw accepting_requests stayed true while paused. Both platforms ✓._
+  - [X] With the admin toggle explicitly OFF (requests already disabled for an unrelated reason),
         pause and resume — confirm it's still OFF afterward, not accidentally turned back on by
         the pause/resume cycle
         _2026-12-05, 2026-12-05, **Android ✓**: Accepting OFF → pause → play → still OFF (customer feed closed, reason manual). iOS not run._
+        _2026-12-05, 2026-12-05, **iOS ✓**: OFF → pause → play → still OFF (reason manual). Both platforms ✓._
 - [ ] **Stripe payments already in flight are unaffected**: start a Stripe payment (create a
       payment intent) while playing, then pause before confirming payment — confirm
       `bar_payment_confirmed()` still succeeds; this endpoint is deliberately NOT gated by the new
@@ -1934,12 +1958,13 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       zero physical/LAN proximity to the kiosk required at any point — this is the actual reason the
       feature exists, not just "list some files"
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): generate + download over the relay works end to end on both hosts (below), but the Mac was on the same WiFi as the kiosks, so "from a different network" itself is still for a manual check (e.g. a phone on cellular)._
-- [ ] **No-op, empty session**: fresh session, no requests at all — generate a report (any
+- [X] **No-op, empty session**: fresh session, no requests at all — generate a report (any
       trigger) — confirm no file is written and "No report created — no unreported requests yet"
       shows on the button that triggered it
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): fresh session, Generate from the relay → no file on either host ✓ (the button's "No report created…" text not looked at on screen)._
       _2026-12-04, render admin in Chrome (Android host): render only ever alerted "Requested — …" and never said a no-op happened. Changed (jukebarweb `44c3bfa`): the button shows "Asking the kiosk…", then "Report created ✓" (new file listed, 2.4 s) or "No report created — no unreported requests yet" after ~16 s; no alert boxes. Both seen working in the page ✓. LAN admin pages still use an alert for the same message._
       _2026-12-05, 2026-12-05, **Android ✓** (kiosk admin button, fresh Internet session): no file written (render list unchanged) and the toast "No report created — no unreported requests yet." iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: LAN generate in a fresh session → created false; kiosk admin button → "No report created — no unreported requests yet." Both platforms ✓._
 - [X] **No-op, pending-only**: submit a request, approve it, don't let it play yet — generate a
       report — confirm this is ALSO a no-op (no file, not even a snapshot-only file) — the gate is
       specifically "any played+denied requests," not "any requests at all"
@@ -1974,11 +1999,12 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       _2026-12-04, Android host, Internet (driven over adb + render admin): downloading it from render removed it from render's list ✓ (kiosk-side list not looked at)._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): download removed it from render's list ✓._
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): downloading from the relay removed it from the relay's list on both ✓ (kiosk's own list still not checked)._
-- [ ] **Kiosk-side delete still propagates**: with a report showing on both kiosk and render, delete
+- [X] **Kiosk-side delete still propagates**: with a report showing on both kiosk and render, delete
       it directly from the kiosk's own admin screen (not via render) — confirm it disappears from
       render's list on the next sync too (via `report_filenames` reconciliation, not a
       `delete_report` action — this direction is a passive full-reassert, not an explicit command)
       _2026-12-05, 2026-12-05, **Android ✓**: ✕ on a report in kiosk admin → gone from render's list 0.2 s later (19 left). iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: Trash on a report in kiosk admin → gone from render 0.2 s later. Both platforms ✓._
 - [X] **Relay restart recovery**: with reports on the kiosk and mirrored to render, restart the
       relay process (or simulate by clearing render's session) — confirm the next kiosk sync
       re-populates render's list from scratch, including reports that existed *before* the restart,
@@ -2083,21 +2109,25 @@ full rationale (why player/reports had no gate, why Android's admin PIN was stil
 the on-device migration/UX-prefill tradeoffs).
 
 **LAN player/reports auth:**
-- [ ] From a browser NOT authenticated to admin.html (no valid `token` in hand), hit
+- [X] From a browser NOT authenticated to admin.html (no valid `token` in hand), hit
       `/api/player/play` (or pause/next/prev) directly with a POST — confirm 401, and confirm the
       kiosk does **not** actually pause/skip
       _2026-12-05, **Android LAN ✓** (Bar WiFi, calls from the Mac): play/pause/next/prev with no token or a bad token → 401, kiosk kept playing the same song. iOS not run._
-- [ ] Same for `GET /api/reports`, `POST /api/reports/generate`, `GET /api/reports/{filename}`,
+      _2026-12-05, 2026-12-05, **iOS LAN ✓**: no token / bad token → 401 on play/pause/next/prev, song kept playing. Both platforms ✓._
+- [X] Same for `GET /api/reports`, `POST /api/reports/generate`, `GET /api/reports/{filename}`,
       `DELETE /api/reports/{filename}` — all four reject with 401 when `token` is missing/invalid
       _2026-12-05, **Android LAN ✓**: all four → 401 without a token or with a bad one. iOS not run._
-- [ ] From a properly authenticated admin.html session (valid PIN entered), confirm all of the
+      _2026-12-05, 2026-12-05, **iOS LAN ✓**: all four 401. Both platforms ✓._
+- [X] From a properly authenticated admin.html session (valid PIN entered), confirm all of the
       above — play/pause/next/prev buttons, the Reports tab's list/download/delete/generate — still
       work exactly as before; this should be purely invisible to a legitimate admin
       _2026-12-05, **Android LAN ✓** (admin token via the API): pause/play/next/prev all took effect on the kiosk; reports list, generate, download work; delete answered 404 for a missing file (auth passed). iOS not run._
-- [ ] Confirm a paired **bartender** token (not admin) is rejected by all of these — bartender.html
+      _2026-12-05, 2026-12-05, **iOS LAN ✓** (admin token + session code): pause/play/next/prev all took effect; reports list (19), generate, download work; delete of a missing file 404. (iOS player calls also need `s=` — without it 403 session_expired, by design.) Both platforms ✓._
+- [X] Confirm a paired **bartender** token (not admin) is rejected by all of these — bartender.html
       never had a player or reports UI to begin with, so this should never come up in normal use,
       but the backend should still reject it explicitly, not just "never get called with one"
       _2026-12-05, **Android LAN ✓**: a paired bartender's token → 401 on all 8 calls. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS LAN ✓**: bartender token → 401 on all 8. Both platforms ✓._
 - [ ] iOS specifically: confirm `/api/player/*`'s pre-existing session-expired check (a stale/
       wrong-network `s` param) still returns its own distinct message, separate from a missing/bad
       `token` returning a plain 401 — the two checks are independent, don't let a fix to one mask
@@ -2132,13 +2162,14 @@ Closes the previously "known, accepted" gap in the Bartender Sessions section ab
 tab now uses an opaque `session_id` for its own list/kill endpoints, same as render already did —
 `bartenderId`/`BartenderRecord.id` (the actual bearer token) is unchanged everywhere else.
 
-- [ ] **The core fix**: with a bartender paired on LAN, open a network inspector (browser dev tools
+- [X] **The core fix**: with a bartender paired on LAN, open a network inspector (browser dev tools
       on the admin device, or a packet capture on the LAN) while loading the Sessions tab — confirm
       the `GET /api/bartender/sessions` response contains a `session_id` field, and that this value
       does **not** work as a bearer token — try it directly against `/api/requests?token=<that
       value>` or `/api/bartender/pair`'s approve/deny flow and confirm it's rejected (401), unlike
       the bartender's actual `bartenderId`
       _2026-12-05, **Android LAN ✓**: `/api/bartender/sessions` rows carry `session_id` (+ name, ip, paired_at), never the real token; that `session_id` as `token` → 401 on `/api/requests` and on approve; the public `/api/bartender/list` is empty. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS LAN ✓**: sessions rows {ip, name, paired_at, session_id}, no real token; session_id as token → 401 on list and approve; public list empty. Both platforms ✓._
 - [ ] **Kill still works end-to-end**: from the Sessions tab, Kill a paired bartender — confirm
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Android LAN: Kill via the opaque `session_id` removed the session from the list ✓ (its next call's 401 not checked)._
       _2026-12-04 (driven by Claude, LAN calls from the Mac): iOS LAN ✓ and Android LAN ✓: the killed bartender's next call → 401, the other bartender unaffected (200). The page's "bounced to the PIN screen" message not looked at; render not run._
@@ -2148,11 +2179,12 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       _2026-12-05, render ✓ (iOS host): Kill on render admin → the user's logged-in render bartender tab dropped to the PIN screen with "Your access was ended by the admin — enter the PIN again to continue." on its next poll._
       _2026-12-05, LAN iOS ✓ on screen (see the "ended by admin" item): Kill from the WiFi admin page → the bartender's open page went to its PIN screen with the message on its next 15 s poll._
       _2026-12-05, LAN Android ✓ on screen (see the "ended by admin" item). Note: Android's Kill then asks "Also change the bartender PIN…?" and opens a PIN prompt if yes._
-- [ ] **Approve/deny/list still work unmodified**: confirm a paired bartender can still
+- [X] **Approve/deny/list still work unmodified**: confirm a paired bartender can still
       approve/deny requests and see the request list normally — these flows still authenticate with
       the real `bartenderId`, completely untouched by this fix; only the Sessions tab's own two
       endpoints changed
       _2026-12-05, **Android LAN ✓** (Local Only run: a paired bartender listed, approved and denied kiosk requests). iOS not run._
+      _2026-12-05, 2026-12-05, **iOS LAN ✓** (LanBarb listed, approved, denied). Both platforms ✓._
 - [ ] **iOS migration — existing paired bartender from before this update**: if you have a
       pre-2026-08-09 build with an already-paired bartender, install the updated build without
       re-pairing, then open the Sessions tab — confirm the bartender still appears (not silently
@@ -2160,14 +2192,16 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       them afterward. Android needs no equivalent test — its bartender list is in-memory only and
       is already cleared by the same app-update process restart, so there's no persisted
       pre-migration state to reconcile
-- [ ] **Multiple paired bartenders**: with 2+ bartenders paired, confirm each gets its own distinct
+- [X] **Multiple paired bartenders**: with 2+ bartenders paired, confirm each gets its own distinct
       `session_id` and Kill only removes the intended one, never a different row
       _2026-12-05, **Android LAN ✓**: SecBar1/SecBar2 got distinct session ids; Kill on SecBar1 → its next call 401, SecBar2 still 200, only SecBar2 left in the list. iOS not run._
-- [ ] Confirm `bartender_id` is still the field name used by the actual pairing/approve/deny/status
+      _2026-12-05, 2026-12-05, **iOS LAN ✓**: distinct session ids; Kill SecBar1 → its token 401, SecBar2 still 200. Both platforms ✓._
+- [X] Confirm `bartender_id` is still the field name used by the actual pairing/approve/deny/status
       flows (`POST /api/bartender/pair`'s response, `GET /api/bartender/status`, etc.) — this fix
       deliberately only touches the two Sessions-tab endpoints, not the wire contract bartenders'
       own devices depend on
       _2026-12-05, **Android LAN ✓**: pair response {bar_name, bartender_id, is_admin, name, status}; `/api/bartender/status?bartender_id=` works. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS LAN ✓**: pair → {bar_name, bartender_id, is_admin, name, status}; status by bartender_id works. Both platforms ✓._
 
 ## 16. Auto-Manage Requests & Per-Requester Throttle (new 2026-08-28, all 13 surfaces + relay)
 
@@ -2195,11 +2229,12 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       _2026-12-04, relay test `test_auto_manage_rides_the_self_healing_echo`: a host that keeps echoing its old values stays the truth for 3 ticks with all three fields still pending; once applied, the echo shows 3/1 Auto and clears pending ✓. Live host side seen earlier in §5 (both hosts) ✓._
 
 **Setup wizard, both platforms**
-- [ ] New wizard step appears right after the payment/approval-mode step (iOS: between the
+- [X] New wizard step appears right after the payment/approval-mode step (iOS: between the
       approval-mode screen and the Guided Access screen; Android: between Approval Mode and
       Pricing) — confirm it's positioned there, not elsewhere, on a fresh setup run on both
       platforms.
       _2026-12-05, 2026-12-05, **Android ✓**: Approval Mode → "Choose how you want to stop accepting more requests" → Pricing. iOS not run._
+      _2026-12-05, 2026-12-05, **iOS ✓**: approval mode → "Manually / Automatically" → Guided Access → Pricing. Both platforms ✓._
 - [ ] Confirm Next is never blocked on this step regardless of what's entered — Manual (default)
       and Auto-with-any-numbers (including 0/0) both let you proceed, matching the non-blocking
       advisory pattern already used for Device Protection/Guided Access.
@@ -2624,7 +2659,8 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   reports by file name, would also never fetch the new content.
 - **Fix:** a taken name gets `_2`, `_3`, … (Android `084cf15` `ReportManager.kt`, iOS `8bc493e`
   `LocalStorage.swift`) · **Verified:** 2026-12-05 tablet: 3 reports in one minute → 3 files, each
-  with its own row. iOS compile-checked only.
+  with its own row. iOS 2026-12-05 on the iPhone: three relay-triggered reports in one minute →
+  `_20-21.csv`, `_20-21_2.csv`, `_20-22.csv`, each with its own denied request.
 - **Regression test:** "**Retention**: generate 21+ reports in one long test session (or manually drop file count to"
 
 ### B33 · 2026-12-05 · Android · Turning "List on JukeBar map" off never took the bar off the map
@@ -2659,3 +2695,14 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   **Verified:** live 2026-12-05 — andy lan: 4 coloured bands, metal/other; Iosbp: giffy4's 7.
 - **Regression test:** "Genre profiling"; relay tests `test_profile_uses_only_the_playlists_listed_now`,
   `test_no_profiling_until_a_listed_playlist_is_profiled`
+
+### B36 · 2026-12-05 · iOS · WiFi kiosk stuck on "Starting up…" after a Remote Only session
+- **Found during:** "**wifi/hotspot admin** can still list pending requests, approve, deny — full functionality."
+- **Cause:** the kiosk's "Starting up… Web server is starting" cover is cleared only by a check
+  that `KioskView` starts when it appears. Remote Only → End Session → a WiFi/Hotspot session: that
+  check never ran for the new session (confirmed with temporary logging), so the cover stayed up
+  for good although the server was running — the kiosk could not be used.
+- **Fix:** `08dc7a1` (JukeBar, `AppState.swift`): setup runs the same ready check itself right
+  after starting the WiFi server · **Verified:** on the iPhone 2026-12-05 (Remote Only → End
+  Session → Local Only on Bar WiFi: kiosk ready, "server confirmed ready").
+- **Regression test:** "**wifi/hotspot admin** can still list pending requests, approve, deny — full functionality."

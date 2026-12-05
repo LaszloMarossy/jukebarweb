@@ -3911,3 +3911,13 @@ User: "Anything else you can run?"
   harmless now — MacLord wasn't reachable from this network to change it).
 - Android: background/foreground, cold launch → wizard, wizard captions, auto-manage step, Device
   Protection skip, empty-session report no-op, kiosk report delete reaching render — all pass.
+
+## 2026-12-05 — iPhone back: iOS halves of today's items; B32 verified on iOS; B36
+
+User: "I connected the iphone back so you can continue".
+- iOS passed: B32 (same-minute reports), A2, pause gate, Remote Only, Local Only on WiFi (A4 WiFi
+  branch: customer lockout, LAN admin + bartender), Local Only Stripe ON-but-locked on kiosk admin,
+  A6 switch to L+R, LAN security, background/foreground, map switch off/on, auto-manage wizard
+  position, report no-op and kiosk delete reaching render.
+- B36 (iOS): after a Remote Only session, a WiFi kiosk stayed behind "Starting up…" for good →
+  setup now runs the server-ready check itself.
