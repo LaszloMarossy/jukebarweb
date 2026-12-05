@@ -125,6 +125,7 @@ the scenario isn't accidentally testing free/auto-accept mode too) — any catal
       internet-transport branch legitimately does.
       _2026-12-05, **iOS host** (WiFi admin page in Chrome, user logged in): Stripe OFF from the WiFi admin → the toggle moved at once with no lock (direct apply ✓); kiosk admin showed OFF; WiFi customer `stripe_enabled` false at once. Kiosk → ON: WiFi customer page `S.stripeEnabled` true on its next poll ✓, but the **WiFi admin toggle stayed OFF** → bug B26, fixed (iOS + Android WiFi admin pages), patched page then followed the kiosk both ways within one 5 s refresh. Android not run._
       _2026-12-05, Android host (user logged in on the WiFi admin): Stripe on/off from a second admin → the open WiFi admin page followed both ways within one refresh (B26 fix on screen ✓); Accepting off/on followed too. Kiosk-side Stripe/Accepting toggles on the tablet not driven this pass._
+      _2026-12-05, Android, from the tablet's kiosk admin (user logged in on the WiFi admin): Stripe on → WiFi admin ON 5 s later, off → OFF 5 s; Accepting off → OFF 5 s, on → ON 4 s; no flicker._
 
 ### A2. A request born on the kiosk is cancelled from Render admin — actually stops playing everywhere
 
@@ -1363,6 +1364,7 @@ wait, not a defense mechanism itself.
       `loadActions()` refresh covers all of them).
       _2026-12-05, iOS: accepting off/on from the kiosk → the WiFi admin toggle followed within ≤5 s both ways ✓; bartender access off/on (from a second admin — the kiosk's PIN field couldn't be driven reliably) → status text and Sessions QR card followed ≤5 s ✓; **Stripe from the kiosk did not follow → bug B26**, fixed and checked by loading the fix into the live page; the installed build has it, an on-screen check of it needs a fresh WiFi admin login. Android not run._
       _2026-12-05, Android: Stripe (B26 fix) ✓, bartender access + QR card ✓, Accepting ✓ in 3 runs (6 changes) — **but in the first run the page never showed Accepting off/on, and once it briefly flashed ON for 0.2 s before settling OFF**. A follow-up with every toggle write traced showed only the normal 5 s refresh writing it and no miss; couldn't reproduce. Not ticked — for the user to decide whether to chase._
+      _2026-12-05, Android re-check from the tablet's own kiosk admin: Stripe on/off and Accepting off/on all showed within ≤5 s, no flicker (the earlier one-off miss still unexplained)._
 - [ ] **New (2026-08-18): turning off bartender access kills existing sessions + shows a friendly**
       **404, all 3 surfaces** — pair a bartender, then turn bartender access off from admin (any
       surface). Confirm: (1) within one poll cycle, the bartender's own open tab shows the
@@ -1760,10 +1762,11 @@ exists anymore, by design.
         client tries to submit anyway
         _2026-12-05, iOS ✓: `/api/request` 400 and `/api/create-payment-intent` 403, both "Not accepting requests right now". Android not run._
         _2026-12-05, Android ✓: `/api/request` 403 and `/api/create-payment-intent` 403, "Not accepting requests right now". Both platforms ✓ (iOS answers 400 for `/api/request`, as the item allows)._
-  - [ ] LAN's `/api/payment-confirmed` remains **ungated** on both platforms, matching the relay's
+  - [X] LAN's `/api/payment-confirmed` remains **ungated** on both platforms, matching the relay's
         `bar_payment_confirmed()` — an already-succeeded Stripe payment must still be honored
         _2026-12-05, iOS ✓: while paused, a (fake) payment-confirmed got past the accepting check and failed only at Stripe's verify (502 "Stripe verify error 404"), never "Not accepting". Android not run._
         _2026-12-05, Android: while paused, a fake payment-confirmed got 400 "Stripe is disabled" (Stripe off on the tablet) — not "Not accepting", so the pause gate isn't applied; the Stripe-on path wasn't reached. Not ticked: re-run with Stripe on to see it reach the verify step like iOS._
+        _2026-12-05, Android ✓ with Stripe on: while paused (accepting false) the fake payment got past the accepting check and failed only at Stripe's verify (500 "Stripe verify error 404"), never "Not accepting". Both platforms ✓._
 
 ### Android: empty-queue setup now blocked (new 2026-08-06, item 8) — Android only, iOS not checked
 
