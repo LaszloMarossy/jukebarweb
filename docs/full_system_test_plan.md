@@ -1218,6 +1218,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       `bartender_pin_hash` on the next register/sync so render admin.html's status also updates.
       _2026-12-05, Android LAN half ✓: kiosk PIN → WiFi pairing worked within 1 s, no relay involved. The relay half (render admin status) not checked — tablet was on Bar WiFi._
       _2026-12-05, iOS LAN half ✓ too: kiosk PIN → WiFi pairing worked right away. Relay half still not checked on either platform._
+      _2026-12-05, Relay half ✓ (Android, tablet on Internet): PIN 3333 saved on the kiosk → a render pairing with it succeeded within ~4 s, render admin showed access On + QR card + the new session ~9 s after Save; cleared on the kiosk → render admin Off/no QR ~6 s later. iOS relay half not run._
 - [X] **Clear/turn off**: with bartender access on and at least one bartender currently paired, turn
       it off from admin. Confirm: (a) the confirmation prompt fires before it takes effect, (b) the
       bartender QR/URL disappears from every admin surface, (c) `/bartender`/`/api/bartender/pair`
@@ -1371,7 +1372,7 @@ wait, not a defense mechanism itself.
       _2026-12-05, iOS: accepting off/on from the kiosk → the WiFi admin toggle followed within ≤5 s both ways ✓; bartender access off/on (from a second admin — the kiosk's PIN field couldn't be driven reliably) → status text and Sessions QR card followed ≤5 s ✓; **Stripe from the kiosk did not follow → bug B26**, fixed and checked by loading the fix into the live page; the installed build has it, an on-screen check of it needs a fresh WiFi admin login. Android not run._
       _2026-12-05, Android: Stripe (B26 fix) ✓, bartender access + QR card ✓, Accepting ✓ in 3 runs (6 changes) — **but in the first run the page never showed Accepting off/on, and once it briefly flashed ON for 0.2 s before settling OFF**. A follow-up with every toggle write traced showed only the normal 5 s refresh writing it and no miss; couldn't reproduce. Not ticked — for the user to decide whether to chase._
       _2026-12-05, Android re-check from the tablet's own kiosk admin: Stripe on/off and Accepting off/on all showed within ≤5 s, no flicker (the earlier one-off miss still unexplained)._
-- [ ] **New (2026-08-18): turning off bartender access kills existing sessions + shows a friendly**
+- [X] **New (2026-08-18): turning off bartender access kills existing sessions + shows a friendly**
       **404, all 3 surfaces** — pair a bartender, then turn bartender access off from admin (any
       surface). Confirm: (1) within one poll cycle, the bartender's own open tab shows the
       "Your access ended (the admin ended it, or the session restarted)" message (2026-12-05 wording; not silently still working); (2) the Sessions tab no longer
@@ -1381,6 +1382,7 @@ wait, not a defense mechanism itself.
       _2026-12-04 (driven by Claude, LAN calls from the Mac): LAN iOS ✓ and Android ✓ — after `bartender_pin: ""` from the LAN admin: the paired bartender's next calls 401/404 (what the page turns into the "ended" message — the message itself not looked at), Sessions list empty, `/bartender` serves the styled "Bartender access unavailable" page (404). Turning access back on, pairing works again. Render not run._
       _2026-12-05, LAN Android on screen ✓: turned off from the tablet's kiosk → (1) your open bartender tab showed the message 4 s later, (2) the WiFi admin Sessions list emptied, (3) `/bartender` serves the styled "Bartender access unavailable" page._
       _2026-12-05, LAN iOS on screen ✓ (kiosk turn-off, item above). LAN both platforms ✓ on screen; render's own on-screen check not re-run today._
+      _2026-12-05, Render on screen ✓ (Android host on Internet, you paired on the render bartender page, access turned off on the tablet's kiosk): (1) your render bartender tab showed "Your access ended…" ~5 s later; (2) render admin Sessions list emptied and QR card gone at the same time; (3) the render bartender URL now serves the styled "Bartender access unavailable" 404. All 3 surfaces ✓ on screen._
 - [ ] **New (2026-08-18): a genuine app-swipe-off restart actually kills the LAN admin session,**
       **Android only — the real regression test for this whole saga** — log into LAN admin, leave
       the tab open (don't reload). Swipe the Android app fully off from Recents, reopen it, walk
