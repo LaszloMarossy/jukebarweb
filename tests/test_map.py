@@ -41,3 +41,56 @@ def test_bar_with_only_an_empty_playlist_still_registers(client):
     bars = client.get("/api/map").json()["bars"]
     assert [b["bar_name"] for b in bars] == ["Map Bar"]
     assert playlists(client) == []
+
+
+def entry(client, jid="bar-map-1"):
+    return next(b for b in client.get("/api/map").json()["bars"] if b["jukebar_id"] == jid)
+
+
+def test_same_name_refreshes_in_place(client):
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    t1 = entry(client)["playlists"][0]["updated_at"]
+    client.post("/api/map/register", json={"jukebar_id": "bar-map-1", "bar_name": "Map Bar",
+                "playlist_name": "Fun", "playlist_note": "Fridays",
+                "artists": [{"name": "Skinless", "song_count": 1}]})
+    pls = entry(client)["playlists"]
+    assert len(pls) == 1
+    assert pls[0]["artists"] == ["Skinless"] and pls[0]["note"] == "Fridays"
+    assert pls[0]["updated_at"] >= t1
+
+
+def test_new_name_appends_and_fourth_evicts_the_oldest(client):
+    for name in ("A", "B", "C"):
+        register(client, name, [{"name": f"Band {name}", "song_count": 1}])
+    assert sorted(playlists(client)) == ["A", "B", "C"]
+    register(client, "D", [{"name": "Band D", "song_count": 1}])
+    assert sorted(playlists(client)) == ["B", "C", "D"]
+
+
+def test_legacy_and_new_artist_formats(client):
+    register(client, "Legacy", ["Zeta", "alpha"])
+    register(client, "New", [{"name": "Beta", "song_count": 3}])
+    pls = {p["name"]: p["artists"] for p in entry(client)["playlists"]}
+    assert pls == {"Legacy": ["alpha", "Zeta"], "New": ["Beta"]}
+
+
+def test_lat_lng_kept_when_a_later_register_omits_them(client):
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    client.post("/api/map/register", json={"jukebar_id": "bar-map-1", "bar_name": "Map Bar",
+                "playlist_name": "Fun", "artists": [{"name": "Dismember", "song_count": 2}]})
+    e = entry(client)
+    assert (e["lat"], e["lng"]) == (47.5, 19.0)
+
+
+def test_is_live_only_for_a_recently_synced_relay_bar(client, host):
+    import main, time
+    # A map-only bar (WiFi/hotspot: no relay session) is never live.
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    assert entry(client)["is_live"] is False
+    # An internet bar with a relay session, synced just now, is live ...
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}], jid=host.jukebar_id)
+    host.sync()
+    assert entry(client, host.jukebar_id)["is_live"] is True
+    # ... and goes stale on its own once it hasn't synced for longer than the timeout.
+    main._map_entries[host.jukebar_id].last_seen = time.time() - main.BAR_TIMEOUT_SECONDS - 5
+    assert entry(client, host.jukebar_id)["is_live"] is False
