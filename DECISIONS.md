@@ -3796,3 +3796,19 @@ User request (after seeing "Too many attempts — try again in 895s" on render a
 says "Too many attempts — try again in N min." (rounded up), the wording both LAN bartender pages
 already used. Render admin and render bartender show the relay's text as-is, so all four lockout
 messages now read the same. `retry_after_sec` on the LAN hosts is unchanged.
+
+## 2026-12-05 — relay PIN lockout also counts per IPv6 /64 (user decision)
+
+Found while testing render lockouts from the Mac: its IPv6 privacy addresses rotate (macOS: a new
+one every 24 h, old ones valid 7 days, several live at once), and Chrome and curl were on
+different ones, so 3 wrong PINs locked nothing. Discussed with the user: a device can switch to a
+fresh address inside its /64 at will, so the per-address count alone can be dodged on purpose;
+on mobile data a phone usually owns its own /64, on bar WiFi all guests share the bar's /64.
+A login token isn't tied to the address, so address changes never log anyone out — only lockout
+counting looks at the address. User chose: keep 3 per address, add 10 per /64 (within a 15-min
+window) on IPv6, leave IPv4 alone. Implemented in bar_authenticate() as _network_lockouts,
+per (bar, /64, role); a correct PIN doesn't reset it (a legitimate login on the same network
+shouldn't wipe an attacker's count), the window does. Sessions tab: a locked /64 is its own
+"Waiting to Retry" row; Let Retry Now on an address also lifts its /64. LAN hosts unchanged
+(per-address only — LAN guests are normally on the bar's own network anyway).
+Tests: test_ipv6_network_lockout_catches_address_rotation and 3 more in tests/test_auth.py.

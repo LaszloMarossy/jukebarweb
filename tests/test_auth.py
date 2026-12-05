@@ -153,3 +153,56 @@ def test_bartender_sessions_tab(client, host):
     client.post(f"/api/bar/{jid}/bartender_sessions/clear_lockout", params={"s": s, "token": admin}, json={"ip": "10.0.0.9"})
     assert login(client, host, "bartender", name="Eve", ip="10.0.0.9").status_code == 200
     assert tab()["lockouts"] == [] and [x["name"] for x in tab()["sessions"]][-1] == "Eve"
+
+
+def _v6(i, net="2001:db8:1:2"):
+    return f"{net}::{i:x}"
+
+
+def test_ipv6_network_lockout_catches_address_rotation(client, host):
+    # 2026-12-05: one /64 can switch addresses at will, so wrong PINs also count per /64 —
+    # 10 within 15 min lock the whole network, even for the right PIN from a fresh address.
+    for i in range(1, 10):   # 9 addresses, 1 wrong PIN each: none reaches the per-address 3
+        assert login(client, host, role="bartender", pin="0000", name="Rot", ip=_v6(i)).status_code == 403
+    assert login(client, host, role="bartender", name="Fresh1", ip=_v6(50)).status_code == 200  # 9 < 10
+    assert login(client, host, role="bartender", pin="0000", name="Rot", ip=_v6(10)).status_code == 403
+    r = login(client, host, role="bartender", name="Fresh2", ip=_v6(99))
+    assert r.status_code == 429 and r.json()["detail"] == "Too many attempts — try again in 15 min."
+    # Another network, IPv4 and the admin role are unaffected.
+    assert login(client, host, role="bartender", name="Other", ip=_v6(1, "2001:db8:1:3")).status_code == 200
+    assert login(client, host, role="bartender", name="Four", ip="10.0.0.44").status_code == 200
+    assert login(client, host, role="admin", ip=_v6(99)).status_code == 200
+
+
+def test_network_count_is_not_reset_by_a_correct_pin_but_expires(client, host, monkeypatch):
+    t = [1_000_000.0]
+    monkeypatch.setattr(main.time, "time", lambda: t[0])
+    for i in range(1, 10):
+        login(client, host, role="bartender", pin="0000", name="Rot", ip=_v6(i))
+    assert login(client, host, role="bartender", name="Legit", ip=_v6(77)).status_code == 200
+    assert login(client, host, role="bartender", pin="0000", name="Rot", ip=_v6(10)).status_code == 403
+    assert login(client, host, role="bartender", name="Legit2", ip=_v6(78)).status_code == 429
+    t[0] += 15 * 60 + 1                          # lock over and window gone
+    assert login(client, host, role="bartender", name="Legit2", ip=_v6(78)).status_code == 200
+
+
+def test_ipv4_and_mapped_addresses_have_no_network_count(client, host):
+    for i in range(1, 12):
+        login(client, host, role="bartender", pin="0000", name="V4", ip=f"10.0.1.{i}")
+    assert login(client, host, role="bartender", name="V4ok", ip="10.0.1.200").status_code == 200
+    assert main._ipv6_network("::ffff:10.0.0.1") is None
+    assert main._ipv6_network("2001:db8:1:2::abcd") == "2001:db8:1:2::/64"
+
+
+def test_locked_network_shows_in_sessions_tab_and_retry_now_lifts_it(client, host):
+    jid, s = host.jukebar_id, host.session
+    admin = token(client, host)
+    for i in range(1, 11):
+        login(client, host, role="bartender", pin="0000", name="Rot", ip=_v6(i))
+    rows = client.get(f"/api/bar/{jid}/bartender_sessions", params={"s": s, "token": admin}).json()["lockouts"]
+    net_row = [r for r in rows if r["ip"] == "2001:db8:1:2::/64"]
+    assert net_row and net_row[0]["locked"] and net_row[0]["attempts"] == 10
+    # Let Retry Now on one address of that network lets that device in.
+    client.post(f"/api/bar/{jid}/bartender_sessions/clear_lockout", params={"s": s, "token": admin},
+                json={"ip": _v6(3)})
+    assert login(client, host, role="bartender", name="Back", ip=_v6(3)).status_code == 200

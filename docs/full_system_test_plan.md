@@ -1243,6 +1243,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
 - [X] Relay restart clears all render-side lockouts (in-memory only, same accepted tradeoff as
       `bar.requests`) — not a bug, matches existing relay-restart behavior elsewhere
       _2026-12-04, relay ✓: an IPv4 address locked by 3 wrong bartender PINs (right PIN → 429, "try again in 899s") paired fine right after the deploy. **Noted, not changed:** over IPv6 the per-IP count is easy to get around — this Mac's attempts came from two privacy addresses and were counted separately, so 3 wrong PINs locked nothing. Counting per /64 would close that, but would also group everyone on one bar network, like IPv4 NAT already does — left for the user to decide._
+      _2026-12-05, **changed (user decision)**: wrong PINs on IPv6 now also count per /64 — 10 within 15 min lock the whole network for 15 min; 3 per address unchanged; IPv4 unchanged. Covered by 4 tests in `tests/test_auth.py`; can't be exercised live from one Mac (it only has 2 IPv6 addresses, so the per-address 3 always trips first)._
 
 ### iOS session-survives-app-kill — REVERTED 2026-08-18, see below for why
 

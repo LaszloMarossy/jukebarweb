@@ -1,6 +1,6 @@
 """Shared fixtures for the relay tests.
 
-The relay keeps all bar state in module-level dicts (`main._bars`, `main._bartender_lockouts`,
+The relay keeps all bar state in module-level dicts (`main._bars`, `main._bartender_lockouts`, `main._network_lockouts`,
 `main._map_entries`), so every test starts from empty ones. The lifespan (GCS/map loading, the
 cleanup loop) is never started: TestClient only runs it inside a `with` block, which we don't use.
 
@@ -52,10 +52,12 @@ async def _ip_from_header(scope, receive, send):
 def fresh_relay_state():
     main._bars.clear()
     main._bartender_lockouts.clear()
+    main._network_lockouts.clear()
     main._map_entries.clear()
     yield
     main._bars.clear()
     main._bartender_lockouts.clear()
+    main._network_lockouts.clear()
     main._map_entries.clear()
 
 

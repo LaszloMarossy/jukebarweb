@@ -26,6 +26,7 @@ KEY METHODS:
 """
 import asyncio
 import io
+import ipaddress
 import json
 import os
 import math
@@ -289,6 +290,30 @@ _profiles_loaded_at: float = 0.0
 _bartender_lockouts: dict[tuple[str, str, str], dict[str, float]] = {}
 BARTENDER_LOCKOUT_MAX_ATTEMPTS = 3
 BARTENDER_LOCKOUT_SECONDS = 15 * 60
+
+# Second, wider limit for IPv6 (2026-12-05, user decision): one network owns a whole /64 and a
+# device can switch to a fresh address in it at will (privacy addresses rotate on their own, and
+# can be added by hand), so the per-address count above can be dodged. Wrong PINs are also counted
+# per (bar, /64, role): NETWORK_LOCKOUT_MAX_ATTEMPTS within NETWORK_LOCKOUT_WINDOW_SECONDS locks
+# the whole /64 for BARTENDER_LOCKOUT_SECONDS. Set higher than the per-address 3 so a few guests
+# mistyping on the same bar WiFi don't lock each other out. A correct PIN does NOT reset it (a
+# legitimate login on the same network shouldn't wipe someone else's count); the window does.
+# On mobile data each phone usually has its own /64, so there it acts per phone. IPv4 is left to
+# the per-address count (a router already shares one IPv4 address among everyone behind it).
+_network_lockouts: dict[tuple[str, str, str], dict[str, float]] = {}
+NETWORK_LOCKOUT_MAX_ATTEMPTS = 10
+NETWORK_LOCKOUT_WINDOW_SECONDS = 15 * 60
+
+
+def _ipv6_network(ip: str) -> str | None:
+    """The /64 an IPv6 client address belongs to ("2a02:ab88:1510:da83::/64"), else None."""
+    try:
+        addr = ipaddress.ip_address(ip.split("%")[0])
+    except ValueError:
+        return None
+    if addr.version != 6 or addr.ipv4_mapped is not None:
+        return None
+    return str(ipaddress.ip_network(f"{addr}/64", strict=False))
 
 # Per-requester pending-song throttle (2026-08-28, refined same day) — an anonymous,
 # unauthenticated guest (free or pay-to-bartender path only; Stripe is self-limiting since it
@@ -1117,7 +1142,8 @@ async def bar_authenticate(jukebar_id: str, request: Request, s: str = Query(...
     offline" messaging fires rather than implying a PIN was just typed wrong.
 
     Locked out per (bar, source IP, role) after BARTENDER_LOCKOUT_MAX_ATTEMPTS wrong guesses, for
-    BARTENDER_LOCKOUT_SECONDS — other IPs/bartenders/the admin PIN are unaffected.
+    BARTENDER_LOCKOUT_SECONDS — other IPs/bartenders/the admin PIN are unaffected. IPv6 clients are
+    also counted per /64 (NETWORK_LOCKOUT_MAX_ATTEMPTS, see _network_lockouts).
     """
     # A link from an ended session (same bar, old ?s=) must read as "session ended", not as a
     # wrong PIN (2026-12-03): _validate_session()'s 403 was indistinguishable from the 403 for a
@@ -1134,10 +1160,18 @@ async def bar_authenticate(jukebar_id: str, request: Request, s: str = Query(...
     key = (jukebar_id, client_ip, role)
     now = time.time()
     entry = _bartender_lockouts.get(key)
-    if entry and now < entry["locked_until"]:
+    net = _ipv6_network(client_ip)
+    net_key = (jukebar_id, net, role) if net else None
+    net_entry = _network_lockouts.get(net_key) if net_key else None
+    if net_entry and now - net_entry["window_start"] >= NETWORK_LOCKOUT_WINDOW_SECONDS \
+            and now >= net_entry["locked_until"]:
+        net_entry = None
+        _network_lockouts.pop(net_key, None)
+    locked_until = max(entry["locked_until"] if entry else 0, net_entry["locked_until"] if net_entry else 0)
+    if now < locked_until:
         # Whole minutes, rounded up — same wording as both LAN bartender pages (2026-12-05;
         # "try again in 895s" read like a code).
-        minutes = math.ceil((entry["locked_until"] - now) / 60)
+        minutes = math.ceil((locked_until - now) / 60)
         raise HTTPException(429, f"Too many attempts — try again in {minutes} min.")
 
     expected_hash = bar.pin_hash if role == "admin" else bar.bartender_pin_hash
@@ -1155,6 +1189,13 @@ async def bar_authenticate(jukebar_id: str, request: Request, s: str = Query(...
             "attempts": attempts, "locked_until": locked_until,
             "last_name": (body.get("name") or "").strip()[:60],
         }
+        if net_key:
+            n = net_entry or {"attempts": 0, "window_start": now, "locked_until": 0}
+            n["attempts"] += 1
+            n["last_name"] = (body.get("name") or "").strip()[:60]
+            if n["attempts"] >= NETWORK_LOCKOUT_MAX_ATTEMPTS:
+                n["locked_until"] = now + BARTENDER_LOCKOUT_SECONDS
+            _network_lockouts[net_key] = n
         raise HTTPException(403, "Incorrect PIN")
 
     _bartender_lockouts.pop(key, None)
@@ -1714,7 +1755,12 @@ async def bartender_sessions(jukebar_id: str, s: str = Query(..., alias="s"), to
                 "locked":        now < entry["locked_until"],
                 "last_name":     entry.get("last_name", ""),
             }
-            for (bid, ip, role), entry in _bartender_lockouts.items()
+            for (bid, ip, role), entry in [
+                *_bartender_lockouts.items(),
+                # A locked IPv6 network shows as its own row ("2a02:…::/64"), only while locked —
+                # its running count would just duplicate the per-address rows.
+                *((k, e) for k, e in _network_lockouts.items() if now < e["locked_until"]),
+            ]
             if bid == jukebar_id and role == "bartender" and entry.get("attempts", 0) > 0
         ),
         key=lambda r: r["locked_until"], reverse=True,
@@ -1773,6 +1819,11 @@ async def bartender_sessions_clear_lockout(jukebar_id: str, s: str = Query(..., 
     _require_admin_token(bar, token)
     ip = body.get("ip", "")
     _bartender_lockouts.pop((jukebar_id, ip, "bartender"), None)
+    # "Let this device retry" also has to lift its IPv6 network's lockout, or the retry still
+    # fails; a "…/64" row clears that network directly.
+    _network_lockouts.pop((jukebar_id, ip, "bartender"), None)
+    if net := _ipv6_network(ip):
+        _network_lockouts.pop((jukebar_id, net, "bartender"), None)
     return {"ok": True}
 
 

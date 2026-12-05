@@ -242,6 +242,11 @@ assume the short form captures every edge case the original entry reasoned throu
   "security/attacker tracking" language after user pushback — the underlying per-IP throttle is
   unchanged and still valuable). Requires a true **admin** token, stricter than the bartender
   token, for all three endpoints.
+- PIN lockouts (relay): 3 wrong per (bar, address, role) → 15 min; IPv6 is also counted per
+  (bar, /64, role) — 10 wrong within 15 min lock the whole /64 for 15 min (2026-12-05, user
+  decision: one network can rotate addresses at will). A correct PIN doesn't reset the network
+  count; IPv4 has only the per-address count. A locked /64 shows in Waiting to Retry, and Let Retry
+  Now on an address also lifts its /64. LAN hosts keep per-address only.
 - Bartender names must be unique among currently-active sessions (case-insensitive, checked at
   pair time on all 3 backends) and required, minimum 2 characters — closes a real
   who-do-I-Kill ambiguity. Sessions list sorts earliest-sign-in-first (iOS had a latent
