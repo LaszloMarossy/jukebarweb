@@ -3853,3 +3853,14 @@ for "stuck paused"). Two fixes in `PlaybackCoordinator.handleSpotifyFailure()` /
   the same song as filler isn't touched).
 Noted, not changed: a request whose song becomes current reads "played" even while the kiosk is in
 an outage on it; the test tablet needs the "Pin this app?" tap to re-pin (no Device Protection).
+
+## 2026-12-05 — Setup wizard: system Back on Android; empty-playlist guard on iOS (B29)
+
+User: "the back button on kiosk setups should go back to the previous screen, on all screens; try
+giffy2 - it should be empty playlist".
+- Android `SetupWizardScreen`: a `BackHandler` sends the system Back key to the same step each
+  step's on-screen "← Back" uses (Summary → Pricing); the first step keeps the normal Back (leaves
+  the app). Checked on the tablet on all 12 steps; choices survive. iOS has no system Back key
+  (on-screen Back only), nothing to change there.
+- giffy2 turned out to be an Apple Music playlist, so the empty-playlist case was run on iOS and
+  found B29 (no guard at all); fixed by loading the songs before finishing setup.

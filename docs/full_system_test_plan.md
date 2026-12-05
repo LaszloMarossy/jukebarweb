@@ -1808,6 +1808,7 @@ exists anymore, by design.
 - [ ] Select a Spotify playlist that has zero tracks in it (rather than skipping the step
       entirely) — confirm the same blocking dialog fires; this is checking the actual resulting
       catalog size, not just "did you tap Skip"
+      _2026-12-05, Android not run: the tablet's Spotify account has no empty playlist (giffy2 is an Apple Music playlist). **iOS run instead** (section is Android-only, "iOS not checked"): giffy2 (empty) → iOS launched a kiosk with 0 songs and a live request QR, no warning → bug B29, fixed: Finish now shows "No music to play — the playlist \"giffy2\" has no songs this device can play…" and stays on the Pricing step; giffy4 then finished normally (7 songs)._
 - [X] **Regression, most important one**: while the kiosk is already live, tap into the admin
       overlay (long-press or however it's normally reached) and tap Done/close — confirm this
       still just closes the overlay as before, with **no** empty-catalog check applied here. The
@@ -2474,3 +2475,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   PaidPaula "⚠ Couldn't play" with name/price on render, no outage, next song played, report CSV
   lists her as unfulfilled
 - **Regression test:** "**Paid request, 1st-strike failure**: approve a paid request for a Spotify song"
+
+### B29 · 2026-12-05 · iOS · Setup finished with an empty playlist, launching a kiosk with nothing to play
+- **Found during:** "Select a Spotify playlist that has zero tracks in it (rather than skipping the step"
+- **Cause:** iOS `SetupView.finishSetup()` only checked that a playlist was picked; the songs were
+  loaded in the background after setup completed. An empty Apple Music playlist (giffy2) gave a
+  kiosk showing "—" and "The music is paused…" with a live request QR and 0 songs on render.
+  Android has blocked this since 2026-08-06 ("No music to play").
+- **Fix:** load the playlist's songs before finishing; if none, show "No music to play — the
+  playlist "…" has no songs this device can play. Go back and pick another playlist." and stay on
+  Pricing (JukeBar repo, this commit) · **Verified:** 2026-12-05 iPhone: giffy2 → message, no
+  kiosk; giffy4 → normal (7 songs)
+- **Regression test:** "Select a Spotify playlist that has zero tracks in it (rather than skipping the step"
