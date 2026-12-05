@@ -3812,3 +3812,11 @@ shouldn't wipe an attacker's count), the window does. Sessions tab: a locked /64
 "Waiting to Retry" row; Let Retry Now on an address also lifts its /64. LAN hosts unchanged
 (per-address only — LAN guests are normally on the bar's own network anyway).
 Tests: test_ipv6_network_lockout_catches_address_rotation and 3 more in tests/test_auth.py.
+
+## 2026-12-05 — WiFi admin pages read Stripe from the live catalog (bug B26)
+
+Found on the iPhone's WiFi admin page: Stripe turned on from the kiosk never showed there, while
+Bartender pay and Accepting did. loadActions() took Stripe from barConfig (saved at login, only
+touched by the page's own toggle). Both LAN admin.html copies (iOS, Android) now use
+`cat.stripe_enabled` (raw on both hosts) and update barConfig with it. Render admin was already
+right (reads the relay's echo every poll).
