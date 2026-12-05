@@ -1212,13 +1212,14 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       while the host is running — confirm it lands in the relay's `desired_settings` immediately
       (control shows "pending"/greyed), then clears once the host's next sync echoes it back, and the
       bartender QR becomes live on the *host's own* Admin screen too (not just render's).
-- [ ] **Propagation round-trip, kiosk/LAN specifically**: set the bartender PIN from the kiosk Admin
+- [X] **Propagation round-trip, kiosk/LAN specifically**: set the bartender PIN from the kiosk Admin
       screen (or LAN admin.html) — confirm it's usable for LAN bartender pairing immediately (no
       relay round-trip needed for LAN), and separately confirm it reaches the relay's
       `bartender_pin_hash` on the next register/sync so render admin.html's status also updates.
       _2026-12-05, Android LAN half ✓: kiosk PIN → WiFi pairing worked within 1 s, no relay involved. The relay half (render admin status) not checked — tablet was on Bar WiFi._
       _2026-12-05, iOS LAN half ✓ too: kiosk PIN → WiFi pairing worked right away. Relay half still not checked on either platform._
       _2026-12-05, Relay half ✓ (Android, tablet on Internet): PIN 3333 saved on the kiosk → a render pairing with it succeeded within ~4 s, render admin showed access On + QR card + the new session ~9 s after Save; cleared on the kiosk → render admin Off/no QR ~6 s later. iOS relay half not run._
+      _2026-12-05, iOS relay half ✓ (iPhone on Internet, driven by Claude on the kiosk): cleared → asked to confirm, render admin Off/no QR and your render bartender tab "Your access ended…" 8 s later, render bartender URL 404 "Bartender access unavailable"; 3333 saved → a render pairing worked within ~2 s, render admin On + QR + session ~12 s after Save. Both platforms, both halves ✓._
 - [X] **Clear/turn off**: with bartender access on and at least one bartender currently paired, turn
       it off from admin. Confirm: (a) the confirmation prompt fires before it takes effect, (b) the
       bartender QR/URL disappears from every admin surface, (c) `/bartender`/`/api/bartender/pair`
