@@ -102,3 +102,32 @@ def test_empty_playlist_stored_before_the_fix_is_hidden_without_a_new_register(c
     main._map_entries["bar-map-1"].playlists.append(
         {"name": "Old empty", "display_name": "Old empty", "note": "", "artists": [], "updated_at": 0})
     assert playlists(client) == ["Fun"]
+
+
+def test_profile_uses_only_the_playlists_listed_now(client, monkeypatch):
+    import main
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    monkeypatch.setattr(main, "_bar_profiles", {})
+    monkeypatch.setattr(main, "_profiles_loaded_at", 1e18)  # keep the test profile (no reload)
+    main._bar_profiles["bar-map-1"] = {
+        "combined_pie": {"indie": 1.0},
+        "playlists": {
+            "Fun":    {"pie": {"death metal": 1.0},
+                       "artists": [{"name": "Dismember", "band_color": "death metal", "tags": ["death metal"]}]},
+            "Dropped": {"pie": {"indie": 1.0},
+                        "artists": [{"name": "Belle and Sebastian", "band_color": "indie", "tags": ["indie"]}]},
+        },
+    }
+    prof = entry(client)["profiling"]
+    assert prof["artist_colors"] == {"Dismember": "death metal"}
+    assert prof["combined_pie"] == {"death metal": 1.0}
+
+
+def test_no_profiling_until_a_listed_playlist_is_profiled(client, monkeypatch):
+    import main
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    monkeypatch.setattr(main, "_bar_profiles", {})
+    monkeypatch.setattr(main, "_profiles_loaded_at", 1e18)  # keep the test profile (no reload)
+    main._bar_profiles["bar-map-1"] = {"combined_pie": {"indie": 1.0},
+        "playlists": {"Dropped": {"pie": {"indie": 1.0}, "artists": [{"name": "X", "band_color": "indie"}]}}}
+    assert entry(client)["profiling"] is None

@@ -38,6 +38,7 @@ from pathlib import Path
 from typing import Any
 
 import qrcode
+from lastfm import combine_playlist_pies
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -626,10 +627,15 @@ async def map_bars():
     for e in _map_entries.values():
         raw_profile = _bar_profiles.get(e.jukebar_id)
         profiling = None
-        if raw_profile:
+        # Only playlists the bar lists now: profile.json keeps every playlist it ever profiled,
+        # so a dropped playlist's genres and colours would otherwise linger (bug B35).
+        listed = {p.get("name") for p in e.playlists if p.get("artists")}
+        current = {name: pd for name, pd in (raw_profile or {}).get("playlists", {}).items()
+                   if name in listed}
+        if current:
             artist_colors: dict[str, str] = {}
             artist_tags: dict[str, list] = {}
-            for pl_data in raw_profile.get("playlists", {}).values():
+            for pl_data in current.values():
                 for a in pl_data.get("artists", []):
                     name = a.get("name")
                     color = a.get("band_color")
@@ -639,7 +645,9 @@ async def map_bars():
                     if name and tags:
                         artist_tags[name] = tags
             profiling = {
-                "combined_pie":  raw_profile.get("combined_pie", {}),
+                "combined_pie":  combine_playlist_pies([
+                    (pd["pie"], len(pd.get("artists", []))) for pd in current.values() if pd.get("pie")
+                ]),
                 "artist_colors": artist_colors,
                 "artist_tags":   artist_tags,
             }
