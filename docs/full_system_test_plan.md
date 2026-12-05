@@ -313,23 +313,30 @@ catalog** — there's nothing to fail if nothing in the queue is ever routed thr
 Local+Remote or Local Only kiosk mode, either works — payment mode: mix of paid and free as the first
 step below establishes, not a precondition on its own.
 
-- [ ] Bar on internet transport. While Spotify is connected and stable, queue 2+ paid or
+- [X] Bar on internet transport. While Spotify is connected and stable, queue 2+ paid or
       free-approved requests into Up Next.
-- [ ] Force/observe a Spotify outage (2 consecutive failures, any type/path — the design was
+      _2026-12-05, Android ✓ (tablet, Internet, Spotify playlist only, pinned): 2 paid requests approved by a scripted bartender, both in Up Next on kiosk + render._
+- [X] Force/observe a Spotify outage (2 consecutive failures, any type/path — the design was
       consolidated to a single shared counter 2026-08-08, see CLAUDE.md/item 12; a single isolated
       failure now just marks+skips instead of escalating) — kiosk drops to the blocked "ask staff"
       screen; confirm **all** customer interaction is blocked, only the Staff button is live.
+      _2026-12-05, ✓ `am force-stop com.spotify.music` mid-song: 1st failure (no device, ~9 s) skipped, the next song's start failed → "Temporarily Unavailable / Please ask staff" with the cause ("Spotify isn't running…") and how to unpin; only Staff is live. Render admin showed "⚠ Spotify disconnected…"._
 - [ ] While the kiosk is blocked: from **render admin/bartender**, confirm approve/deny/Cancel actions on
       *other* requests still work — the host's relay sync loop is not paused by the outage, only local
       playback is. (If this fails, that's a real gap: admin should not lose control just because
       Spotify did.)
-- [ ] Enter the correct PIN on the kiosk's blocked screen (or use "Re-attach to Spotify" on AdminScreen
+      _2026-12-05, Partly: new requests are refused during the outage (403 "Not accepting" — paused means closed, by design), so there was nothing pending to approve/deny. The host's sync is alive: Stripe on/off from render was confirmed by the host in 6.1 s / 10.5 s. Approving a request that was already pending before the outage not tried._
+- [X] Enter the correct PIN on the kiosk's blocked screen (or use "Re-attach to Spotify" on AdminScreen
       as the alternate manual path).
-- [ ] Confirm the specific song that failed resumes — not a different, wherever-the-queue-drifted song.
-- [ ] Confirm both paid requests still show correctly in Up Next across kiosk, render customer, and
+      _2026-12-05, ✓ (user, after unpinning and restarting Spotify as the screen says). PIN while Spotify was still stopped → one retry, back to the outage screen with "Reconnecting didn't fix it." (pinned kiosk can't launch Spotify). The tablet doesn't re-pin by itself on return — it needs the Android "Pin this app?" confirmation because this test tablet has no Device Protection granted._
+- [X] Confirm the specific song that failed resumes — not a different, wherever-the-queue-drifted song.
+      _2026-12-05, ✓ twice: resumed on the exact song the 2nd failure hit (Override Of The Overture; Raised In Victory)._
+- [X] Confirm both paid requests still show correctly in Up Next across kiosk, render customer, and
       render admin after recovery — nothing was silently lost during the outage.
-- [ ] Confirm settings (every toggle) are byte-for-byte unchanged from before the outage — this path
+      _2026-12-05, First run ✗ → bug B27: the paid request whose song tripped the outage was marked "Couldn't play" though that song is kept and played after recovery. Fixed; re-run ✓: that request stayed played/approved, the other stayed in Up Next._
+- [X] Confirm settings (every toggle) are byte-for-byte unchanged from before the outage — this path
       never touches the setup wizard.
+      _2026-12-05, ✓ Stripe/bartender pay/accepting/auto-manage/bartender access the same after recovery (values not snapshotted beforehand — compared with what was set this session)._
 
 ### A8. Genre/map opt-in — LAN-only bar appears on the map without genre data, gains it only once on internet transport
 
@@ -862,13 +869,18 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       **Known gap**: this path is still request-blind (a paid/approved song can be silently skipped by a
       single blip) — not yet hardened, tracked as follow-up
 - [ ] 3 consecutive "no device" failures: breaker trips
-  - [ ] Kiosk drops to the blocked "Temporarily Unavailable / ask staff" screen
-  - [ ] **All** customer interaction is blocked — only the single Staff button is live
-  - [ ] Staff button → PIN entry (reuses admin PIN) → correct PIN triggers reconnect
-  - [ ] Reconnect: Spotify app launches briefly via Intent, then the specific failed song is retried
+  - [X] Kiosk drops to the blocked "Temporarily Unavailable / ask staff" screen
+        _2026-12-05, ✓ Android 2026-12-05 (2 consecutive failures now — see item 12)._
+  - [X] **All** customer interaction is blocked — only the single Staff button is live
+        _2026-12-05, ✓ only Staff on screen; remote requests 403._
+  - [X] Staff button → PIN entry (reuses admin PIN) → correct PIN triggers reconnect
+        _2026-12-05, ✓ admin PIN (2222) → reconnect._
+  - [X] Reconnect: Spotify app launches briefly via Intent, then the specific failed song is retried
         (not wherever the queue happened to drift to)
-  - [ ] Settings and Up Next are **fully intact** after recovery — nothing routes through the setup
+        _2026-12-05, Pinned (Local + Remote): no Intent launch by design (Android blocks it), the screen tells staff to unpin + open Spotify; after that the specific failed song was retried ✓._
+  - [X] Settings and Up Next are **fully intact** after recovery — nothing routes through the setup
         wizard or `LocalRequestManager.reset()`
+        _2026-12-05, ✓ no wizard, Up Next kept (after B27 fix also the paid request statuses)._
 - [ ] Manual "Re-attach to Spotify" button on AdminScreen
   - [ ] Works at any time, not just after a breaker trip
   - [ ] Resumes whatever's currently selected if no specific song was pending retry
@@ -1890,50 +1902,57 @@ full progression. **The final rule: one consecutive-failure counter shared by bo
 playing. 2nd consecutive failure → full stop (outage-recovery screen), regardless of payment
 status. Any successful Spotify play resets the counter to 0.
 
-- [ ] **Single isolated failure, either path (1st strike)**: force exactly one Spotify failure —
+- [X] **Single isolated failure, either path (1st strike)**: force exactly one Spotify failure —
       either at song startup ("no device") or mid-song (unreachable/wrong-track/stuck-paused) —
       then let the *next* Spotify song play normally. Confirm: the outage-recovery screen never
       appears, `spotifyOutageActive` stays false, Play stays enabled everywhere, and the kiosk just
       moved on to the next song
-- [ ] **Two consecutive failures (2nd strike) — mix the failure types**: force a failure, let it
+      _2026-12-05, ✓ mid-song "stuck paused" (media Pause key held ~25 s → 7 pauses) → song skipped, next Spotify song played, no outage screen, kiosk normal._
+- [X] **Two consecutive failures (2nd strike) — mix the failure types**: force a failure, let it
       skip to the next song, then force *another* failure on that very next song (can be a
       different failure type, and can span across the startup/mid-song boundary — e.g. first
       failure is mid-song, second is a startup failure on the following track, or vice versa).
       Confirm the **second** one trips the full outage-recovery screen instead of skipping again —
       this is the core of the unified design, don't test the two paths in isolation only
+      _2026-12-05, ✓ mixed: mid-song UNREACHABLE/no-device then a startup NO_DEVICE on the next song → outage on the 2nd._
 - [ ] **Counter resets on success**: one failure, then a Spotify song plays successfully, then
       another isolated failure — confirm the second failure does NOT trip the outage screen (i.e.
       it's correctly treated as a fresh 1st strike, not a continuation of the earlier one)
-- [ ] **Reconnect does not pre-arm the counter**: trigger the outage screen (2 consecutive
+- [X] **Reconnect does not pre-arm the counter**: trigger the outage screen (2 consecutive
       failures), reconnect via the existing PIN-gated flow, then immediately force one more
       failure — confirm this single post-reconnect failure trips the outage screen again right
       away (1 strike, not 2) rather than requiring two more — deliberate: if reconnecting didn't
       actually fix anything, don't make staff sit through a second false start before finding out
-- [ ] **Filler song, any failure type**: with a non-requested (shuffle filler) Spotify song
+      _2026-12-05, ✓ PIN with Spotify still stopped → a single failure re-tripped the outage at once._
+- [X] **Filler song, any failure type**: with a non-requested (shuffle filler) Spotify song
       currently playing/starting, force a failure — confirm no request gets marked, no song gets
       pulled from Up Next — but this failure still counts toward the 2-strike escalation counter
       (confirm via the "two consecutive failures" test above using filler songs specifically, since
       the counter must count these too, not just paid-request failures)
+      _2026-12-05, ✓ first failure was on a filler song: nothing marked, Up Next untouched, and it counted toward the 2-strike trip._
 - [ ] **Free request, any failure type**: same as filler — no marking, no Up Next removal, but
       still counts toward the escalation counter
-- [ ] **Paid request, 1st-strike failure**: approve a paid request for a Spotify song, let it
+- [X] **Paid request, 1st-strike failure**: approve a paid request for a Spotify song, let it
       become current, force a failure (either path). Confirm: (a) it's marked with an "⚠ Couldn't
       play" badge (not Played, not Denied, not stuck "In queue") on LAN admin.html and render
       admin.html (if on internet transport) — with requester name and price visible — (b) the
       kiosk moves on to the next song rather than stopping, since this was only the 1st strike
+      _2026-12-05, First run ✗ → bug B28: a paid song failing mid-way stayed "played". Fixed; re-run ✓: "⚠ Couldn't play" with name + HUF 175 on render admin, kiosk moved on (1st strike). LAN admin not looked at (Internet session)._
 - [ ] **Multi-song paid request, middle song fails**: a 2-3 song paid request where the *first*
       song already played successfully and the *second* hits a failure — confirm: (a) the whole
       request gets marked unfulfilled (not silently ignored for not being the last song — this is
       `markUnfulfilled()`'s any-song matching, unlike `markPlayed()`'s last-song-only matching),
       (b) the *third*, not-yet-played song is pulled off Up Next too (`cancelRequestedSongs()`),
       not left sitting there to be attempted later
-- [ ] **Report generation picks it up**: with an unfulfilled request sitting on the kiosk, generate
+- [X] **Report generation picks it up**: with an unfulfilled request sitting on the kiosk, generate
       a report (any trigger) — confirm it's included in the CSV and gets wiped from live memory
       afterward, same as played/denied — and that a *second* immediate report generation is a
       no-op if nothing else changed (consistent with the existing report no-op gate)
-- [ ] Confirm the render admin.html Reports tab's summary cards show a count for "Couldn't Play"
+      _2026-12-05, ✓ render Generate → CSV lists PaidPaula `unfulfilled` 175 (+ pending FreeFred in the snapshot); a second Generate straight after wrote no file. (Render's own history keeps it, by design — the relay never deletes.)_
+- [X] Confirm the render admin.html Reports tab's summary cards show a count for "Couldn't Play"
       alongside Approved/Denied/Played/Pending, and that the item appears in the Past Requests list
       with the same badge
+      _2026-12-05, ✓ "1 Couldn't Play" card and the ⚠ row in the list._
 - [ ] Confirm Play is disabled on LAN, render, and the kiosk's own admin screen while the outage
       screen is active (2nd-strike trip only — 1st-strike skips should never disable Play anywhere),
       and that reconnecting via the existing PIN-gated flow clears it and resumes correctly
@@ -2419,3 +2438,28 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   installed on the tablet 2026-12-05: Stripe on/off from a second admin → the open WiFi admin
   followed both ways within one refresh ✓
 - **Regression test:** "**New (2026-08-18): LAN admin.html's Actions/Sessions tabs stay live without re-navigating,**"
+
+### B27 · 2026-12-05 · Android · Paid song that tripped the Spotify outage was marked "Couldn't play" but then played
+- **Found during:** "Confirm both paid requests still show correctly in Up Next across kiosk, render"
+- **Cause:** `handleSpotifyFailure()` marked a paid request UNFULFILLED on every failure, including
+  the 2nd one that trips the outage. But the outage keeps that very song and plays it once staff
+  reconnect, and `markPlayed()` only matches APPROVED, so the request stayed "Couldn't play" for a
+  song that played in full (staff might refund it). Against the CLAUDE.md rule: only the 1st
+  strike marks + skips; the 2nd stops the kiosk.
+- **Fix:** mark only when the song is really skipped (1st strike); the outage path just pauses
+  (spotonjukebar 48f4663) · **Verified:** 2026-12-05, tablet: 2nd failure on PaidPete's song →
+  outage, not marked; after recovery his song resumed and the request reads played
+- **Regression test:** "Confirm both paid requests still show correctly in Up Next across kiosk, render"
+
+### B28 · 2026-12-05 · Android · Paid song failing mid-way was never marked "Couldn't play"
+- **Found during:** "**Paid request, 1st-strike failure**: approve a paid request for a Spotify song"
+- **Cause:** a request is marked PLAYED the moment its last song starts, and at that same moment
+  the relay sync loop drops the song from `requestedSongPaid`. So on a mid-song failure the paid
+  check in `handleSpotifyFailure()` was false and `markUnfulfilled()` (APPROVED only) would not
+  have matched anyway — the request stayed "played", no refund cue for staff.
+- **Fix:** the paid check moved into `LocalRequestManager.markUnfulfilled()` (only paid requests
+  are marked), which also falls back to the paid request this song just marked PLAYED (< 20 min
+  ago) (spotonjukebar 5f03a1a, 2bfa7a4) · **Verified:** 2026-12-05, tablet: song stalled 30 s in →
+  PaidPaula "⚠ Couldn't play" with name/price on render, no outage, next song played, report CSV
+  lists her as unfulfilled
+- **Regression test:** "**Paid request, 1st-strike failure**: approve a paid request for a Spotify song"

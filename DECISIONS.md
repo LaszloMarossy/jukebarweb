@@ -3838,3 +3838,18 @@ the same either way; on a tablet/laptop the stretched layout put toggles far fro
 Both LAN admin.html copies: `#dashboard { max-width: 640px; margin: 0 auto; }`. Both LAN
 bartender.html copies: `header, #main-view` get the same column (their request list already had
 it). CSS only; render unchanged. (`#controls-bar` in the LAN bartender CSS is unused markup-wise.)
+
+## 2026-12-05 — Spotify failure marking: B27 + B28 (Android)
+
+Tablet Spotify run with the user (force-stop Spotify for no-device failures, a held media Pause key
+for "stuck paused"). Two fixes in `PlaybackCoordinator.handleSpotifyFailure()` /
+`LocalRequestManager.markUnfulfilled()`:
+- B27: the failure that trips the outage no longer marks the paid request "Couldn't play" — the
+  outage keeps and later plays that song (matches the CLAUDE.md 2-strike rule: 1st marks + skips,
+  2nd only stops).
+- B28: mid-song failures on a paid song were never marked — the request flips to PLAYED and drops
+  out of `requestedSongPaid` when its song starts. `markUnfulfilled()` now owns the paid check and
+  falls back to the paid request that song just marked PLAYED (< 20 min ago, so an older play of
+  the same song as filler isn't touched).
+Noted, not changed: a request whose song becomes current reads "played" even while the kiosk is in
+an outage on it; the test tablet needs the "Pin this app?" tap to re-pin (no Device Protection).
