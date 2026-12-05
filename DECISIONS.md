@@ -3877,3 +3877,15 @@ User: "Can you work on the android bugs we found?" (after the Local Only runs).
 - Not a bug: iOS wizard — going Back to the display-mode step reloads saved settings, so an
   in-wizard toggle made before switching mode is dropped (Stripe had to be saved by a finished
   session first to test Local Only + Stripe ON).
+
+## 2026-12-05 — Android-only batch: Remote Only, A2, LAN security, reports, map, re-pin; B32, B33
+
+User: "Anything else we can do on the android host?" → "Go!".
+- Passed on Android: Remote Only (no Request button, QR only, unpinned), A2 (kiosk request
+  cancelled from render admin never plays, gone everywhere in 7.4 s), LAN player/report auth gate
+  (no/bad/bartender token → 401; admin works), LAN bartender session ids (not usable as tokens,
+  Kill hits only the intended bartender), report retention (20 kept), map on WiFi, re-pinning.
+- B32 (both platforms): same-minute reports overwrote each other and lost rows → unique `_2`, `_3`
+  suffixes. B33 (Android): the map opt-out never unregistered → unregister at session start.
+- Re-pinning on this tablet takes effect at the first touch after Done/resume (no dialog) —
+  Android's behaviour for a non-device-owner app, accepted.
