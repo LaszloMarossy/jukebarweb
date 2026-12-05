@@ -345,12 +345,13 @@ playing.
       pure free/auto-accept.
       _2026-12-05, **iOS ✓**: "Your songs are in the queue", no payment, straight into Up Next (render shows payment_method free, approved). Android not run._
       _2026-12-05, **Android ✓**: TrioTina straight into Up Next, render showed approved / free. Both platforms pass._
-- [ ] Stripe toggle on **kiosk admin** and on the matching remote admin surface (render *or*
+- [X] Stripe toggle on **kiosk admin** and on the matching remote admin surface (render *or*
       wifi/hotspot, whichever the session is on) both still show it as **ON** (raw value) —
       dimmed/disabled with the "no customer page exists to pay from" caption, not silently flipped off.
       _2026-12-05: raw value confirmed ON on both hosts (render admin/bartender API and Android LAN `/api/catalog` report stripe_enabled true while in Local Only). The dimmed toggle + caption on the live kiosk admin / remote admin pages not looked at yet._
       _2026-12-05, 2026-12-05, **Android kiosk admin ✓** (Local Only WiFi, Stripe set ON over the LAN admin API): Stripe switch shows ON, greyed and not tappable, caption "Not usable in Local Only mode — no customer page exists to pay from." The LAN admin page itself not looked at (needs a PIN login); its code sets the same disabled state. iOS not run._
       _2026-12-05, 2026-12-05, **iOS kiosk admin ✓**: Stripe ON, greyed, "Not usable in Local Only mode … Switch kiosk mode (End Session) to enable it." Kiosk admin ✓ on both; the remote admin page itself still not looked at (needs a PIN login)._
+      _2026-12-05, 2026-12-05, **WiFi admin page ✓ on both** (user logged in, Claude checked): iPhone and tablet in Local Only on Bar WiFi, Stripe raw ON → the Actions tab's Stripe switch shows ON, faded (opacity 0.35, not clickable), with "Not usable in Local Only mode — no customer page exists to pay from." Kiosk admin already ✓ on both. Both platforms ✓._
 - [X] Switch kiosk mode to Local+Remote — Stripe becomes live again automatically, still ON, no
       re-toggling needed; confirms the raw value was preserved, not lost, while it was inert.
       _2026-12-05, **Android ✓**: End Session → Local+Remote, wizard's Stripe switch checked and enabled, no re-toggling; render `display` stripe_enabled true, customer page 200, create-payment-intent answers (400 "song_ids required" to an empty probe, not 404). iOS not run._
@@ -2266,6 +2267,7 @@ Android live + Android wizard)**
       through two prior UI iterations (button-pair, then a boolean toggle) before landing here
       because both of those implied one position was "the disabled one"; if you see either older
       shape, that's a regression.
+      _2026-12-05, 2026-12-05, **Android WiFi admin page ✓** (user logged in): knob with both labels above it; also seen as a knob on Android kiosk admin and the Android wizard, and on iOS kiosk admin. Render, iOS WiFi page and iOS wizard not looked at this round._
 - [ ] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
       — confirm it is NOT a solid-color bar that fills the entire track regardless of state (a real
       shipped bug, caused by a bare SwiftUI `Shape` having no intrinsic size in an `HStack`). Check
@@ -2274,12 +2276,14 @@ Android live + Android wizard)**
       it) and shows the two number fields; selecting Manual does the reverse — confirm on every one
       of the 7 places that the *inactive* mode's controls aren't present in the DOM/view tree at
       all, not merely `display:none`/visually faded.
+      _2026-12-05, 2026-12-05, Android WiFi admin page: Auto shows the two number fields and hides the Accepting switch; Manual the reverse. **Note:** all three web admin pages (render, both WiFi copies) hide the inactive block with `display:none` rather than removing it from the page — consistent and not clickable, but not what this item's wording asks for. Left for the user: accept `display:none`, or change the pages._
 - [ ] Number fields: confirm visible input-field styling (a real border/fill distinguishable from
       the surrounding card) on all three `admin.html` copies, and confirm tapping into a field
       auto-selects its existing digits on every platform including iOS (needed a custom
       `UITextField` bridge there, since native SwiftUI `TextField` has no select-all-on-focus at
       all) — tap in, confirm the existing number is already highlighted, not just cursor-placed at
       the end.
+      _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: 1px border rgb(74,74,74) on a rgb(37,37,37) fill, and clicking in selected the existing "0". Other surfaces not checked this round._
 
 **Render-specific: optimistic UI**
 - [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
@@ -2293,6 +2297,7 @@ Android live + Android wizard)**
 - [ ] Confirm this optimistic/flicker-free behavior is render-specific scope — both LAN
       `admin.html` copies apply synchronously with no multi-second host-sync wait, so there's
       nothing to flicker there; don't expect or require the identical fix shape on LAN.
+      _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: Manual→Auto (0/0) applied on the tablet at once (`/api/catalog` auto true, accepting false — last call), back to Manual showed Accepting OFF (the true value), turning it on applied at once. iOS WiFi page not checked._
 
 **Evaluation mechanics (host-side, "host is bible")**
 - [X] Confirm the relay **never** independently flips `accepting_requests` — it only ever echoes
