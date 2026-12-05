@@ -1805,10 +1805,11 @@ exists anymore, by design.
 - [X] From that dialog, go back and actually select a Spotify playlist or local folder with at
       least one track — confirm Done now proceeds normally
       _2026-12-05, ✓ (via setup again from step 1, since Back left the app): picked the Spotify playlist → Done launched the kiosk, playing._
-- [ ] Select a Spotify playlist that has zero tracks in it (rather than skipping the step
+- [X] Select a Spotify playlist that has zero tracks in it (rather than skipping the step
       entirely) — confirm the same blocking dialog fires; this is checking the actual resulting
       catalog size, not just "did you tap Skip"
       _2026-12-05, Android not run: the tablet's Spotify account has no empty playlist (giffy2 is an Apple Music playlist). **iOS run instead** (section is Android-only, "iOS not checked"): giffy2 (empty) → iOS launched a kiosk with 0 songs and a live request QR, no warning → bug B29, fixed: Finish now shows "No music to play — the playlist \"giffy2\" has no songs this device can play…" and stays on the Pricing step; giffy4 then finished normally (7 songs)._
+      _2026-12-05, ✓ Android: empty Spotify playlist "Mt" (0 tracks, picked ✓) → Summary → Done blocked with "No music to play". Its text wrongly said "You haven't selected a Spotify playlist…" — now names the playlist ("The playlist \"Mt\" has no songs…"), re-verified; Fun then launched normally. Both platforms now pass._
 - [X] **Regression, most important one**: while the kiosk is already live, tap into the admin
       overlay (long-press or however it's normally reached) and tap Done/close — confirm this
       still just closes the overlay as before, with **no** empty-catalog check applied here. The
