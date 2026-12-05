@@ -340,6 +340,7 @@ playing.
       wifi/hotspot, whichever the session is on) both still show it as **ON** (raw value) —
       dimmed/disabled with the "no customer page exists to pay from" caption, not silently flipped off.
       _2026-12-05: raw value confirmed ON on both hosts (render admin/bartender API and Android LAN `/api/catalog` report stripe_enabled true while in Local Only). The dimmed toggle + caption on the live kiosk admin / remote admin pages not looked at yet._
+      _2026-12-05, 2026-12-05, **Android kiosk admin ✓** (Local Only WiFi, Stripe set ON over the LAN admin API): Stripe switch shows ON, greyed and not tappable, caption "Not usable in Local Only mode — no customer page exists to pay from." The LAN admin page itself not looked at (needs a PIN login); its code sets the same disabled state. iOS not run._
 - [ ] Switch kiosk mode to Local+Remote — Stripe becomes live again automatically, still ON, no
       re-toggling needed; confirms the raw value was preserved, not lost, while it was inert.
       _2026-12-05, **Android ✓**: End Session → Local+Remote, wizard's Stripe switch checked and enabled, no re-toggling; render `display` stripe_enabled true, customer page 200, create-payment-intent answers (400 "song_ids required" to an empty probe, not 404). iOS not run._
@@ -709,6 +710,7 @@ see the IP-collision step below).
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): with one approved request in Up Next (approved by a bartender signed in over the internet) and admin + bartender logged in: End Session → render catalog/now playing/admin/bartender data all 404 at once ✓; the old customer link shows "Bar offline — This JukeBar is not reachable right now" ✓. New session's Bartender Sessions list and the ended session's report: in progress._
       _2026-12-04, iOS host (continued): new session's Bartender Sessions list empty ✓, old bartender token refused (401) ✓. **The ended session's report was never written** — the approved, bartender-paid request vanished with no record → **bug B8**, fixed on both platforms. After the fix: End Session with one pending and one approved-unplayed request writes a report listing both, on iOS ✓ and Android ✓._
       _Relay side automated 2026-12-04 (`tests/test_session_lifecycle.py`, passing): End Session takes every render page down, old links and tokens refused, new session starts with no requests, Up Next or bartender sessions, even if the unregister call was lost. LAN pages and the real apps still to check by hand._
+      _2026-12-05, 2026-12-05, **Android, Internet → new Local Only WiFi session ✓**: with one approved and one pending request, a bartender and an admin signed in on render, End Session → render customer/display/admin/bartender all 404, old admin login on the old link 404; old tokens refused on LAN (401); new session 0 requests, Up Next 0, no bartender sessions; the session-end report's Snapshot lists both requests with prices._
 - [X] **(regression, 2026-12-04, both) End Session report keeps unplayed requests** (bug B8): with
       nothing played or denied since the last report, leave one request pending and one approved
       (paid to the bartender) but not played, then End Session. A report is written anyway, and its
@@ -1050,21 +1052,28 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
   - [ ] Genre pie-chart data (`/discover`) populates only for internet-transport bars — expected,
         not a bug (see dependency note above); a wifi/hotspot-only bar can still appear on the map
         (name/location/playlist) just without genre coloring
-- [ ] Playlist registration (`/api/map/register`)
-  - [ ] Same playlist name re-registered → refreshes in place (artists/note/timestamp updated)
-  - [ ] New playlist name → appends as a new entry
-  - [ ] A 4th distinct playlist → oldest-by-`updated_at` is evicted, only 3 kept
-  - [ ] Legacy artist format (`["Artist Name", ...]`) and new format
+- [X] Playlist registration (`/api/map/register`)
+      _2026-12-05, 2026-12-05, relay ✓ by automated tests (`tests/test_map.py`, all passing): refresh in place, append, 4th evicts the oldest, both artist formats. Render-only._
+  - [X] Same playlist name re-registered → refreshes in place (artists/note/timestamp updated)
+        _2026-12-05, 2026-12-05 ✓ (`test_same_name_refreshes_in_place`)._
+  - [X] New playlist name → appends as a new entry
+        _2026-12-05, 2026-12-05 ✓ (`test_new_name_appends_and_fourth_evicts_the_oldest`)._
+  - [X] A 4th distinct playlist → oldest-by-`updated_at` is evicted, only 3 kept
+        _2026-12-05, 2026-12-05 ✓ (same test)._
+  - [X] Legacy artist format (`["Artist Name", ...]`) and new format
         (`[{"name":..., "song_count":...}]`) both accepted correctly
-- [ ] `is_live` on `/api/map` reads true only for internet-mode bars that have synced within the last
+        _2026-12-05, 2026-12-05 ✓ (`test_legacy_and_new_artist_formats`)._
+- [X] `is_live` on `/api/map` reads true only for internet-mode bars that have synced within the last
       5 minutes; goes false/stale after that without a manual unregister
+      _2026-12-05, 2026-12-05 ✓ (`test_is_live_only_for_a_recently_synced_relay_bar`: a map-only bar is never live; a synced relay bar is, and goes stale past the timeout). Live: the tablet read false on WiFi and true on Internet._
 - [ ] Genre profiling
   - [ ] `profiling_on` flag correctly reflects whether genre data is available for a bar
   - [ ] Genre pie/donut chart on `/discover` renders proportionally correct slices per bar
   - [ ] Profile cache respects `PROFILE_CACHE_TTL` — a fresh registration's genre data shows up within
         one cache refresh cycle, not instantly and not indefinitely stale
-- [ ] Lat/lng location data persists across a re-registration that omits it (falls back to existing
+- [X] Lat/lng location data persists across a re-registration that omits it (falls back to existing
       stored value rather than nulling it out)
+      _2026-12-05, 2026-12-05 ✓ (`test_lat_lng_kept_when_a_later_register_omits_them`)._
 - [X] Map entries persist across a Render restart (written to disk immediately on register/unregister,
       not just kept in memory)
       _2026-12-04, a deploy (push `f87b843`) restarted the relay: `/api/map` listed the same 3 bars before and after, "andy lan" live ✓._
@@ -1791,35 +1800,43 @@ exists anymore, by design.
 - [ ] **Core behavior, both platforms**: pause playback (any method — admin/bartender manual pause
       tap is the primary path, but this should hold regardless of cause) — confirm the kiosk's own
       local Request button immediately hides/disables (not just after some delay)
+      _2026-12-05, 2026-12-05, **Android ✓** (Internet, paused from render admin): the kiosk Request button gave way to "The music is paused — requests open again once it's playing." iOS not run._
 - [ ] **Remote/QR customers, render**: while paused, load `customer.html` (or poll it if already
       loaded) — confirm the Request/Pay button similarly hides/disables, not just fails with an
       error after tapping. Confirm catalog browsing itself is completely unaffected — songs still
       list, search/filter still works, only the ability to submit a new request is blocked
+      _2026-12-05, 2026-12-05, **Android host ✓**: render customer feed accepting false, reason paused, 0.2 s after the pause; catalog still served (7 songs); a request and create-payment-intent both 403 "Not accepting requests right now". iOS host not run._
 - [ ] **Resume restores it immediately**: un-pause — confirm both the local kiosk button and
       remote customer.html's Request button become available again within one poll cycle, with no
       manual re-toggle needed from the admin
+      _2026-12-05, 2026-12-05, **Android ✓**: Play → render customer accepting again in 0.2 s, a request then went through (200), kiosk Request button back. iOS not run._
 - [ ] **Admin's actual `accepting_requests` setting is never touched by this** — with the admin
       toggle explicitly ON, pause and confirm: (a) requests are blocked as above, but (b) the
       Actions-tab toggle itself still visually shows ON, not flipped to OFF — this is the
       raw-vs-effective split (mirrors `effectiveStripeEnabled`); pausing must never silently
       change what the toggle displays or what gets restored on resume
+      _2026-12-05, 2026-12-05, **Android ✓**: while paused render admin still read accepting_requests true. iOS not run._
   - [ ] With the admin toggle explicitly OFF (requests already disabled for an unrelated reason),
         pause and resume — confirm it's still OFF afterward, not accidentally turned back on by
         the pause/resume cycle
+        _2026-12-05, 2026-12-05, **Android ✓**: Accepting OFF → pause → play → still OFF (customer feed closed, reason manual). iOS not run._
 - [ ] **Stripe payments already in flight are unaffected**: start a Stripe payment (create a
       payment intent) while playing, then pause before confirming payment — confirm
       `bar_payment_confirmed()` still succeeds; this endpoint is deliberately NOT gated by the new
       effective-accepting-requests check, unlike request/create-payment-intent
+      _2026-12-05, 2026-12-05, render: a fake payment-confirmed while paused got past the accepting check and failed only at Stripe's verify (502), never "Not accepting" — the endpoint is ungated. A real in-flight card payment not run (needs the user)._
 - [ ] **No wipe of existing Up Next**: with paid/approved requests already in the queue, pause for
       an extended period (longer than the old 30-min window used to matter) — confirm Up Next is
       completely untouched; this new mechanism only ever blocks *new* submissions, never removes
       existing ones
+      _2026-12-05, 2026-12-05, **Android** (short pause only): Up Next 1 before and after the pause. The extended pause not run._
 - [ ] **Leave the app paused indefinitely (well past 30 minutes)** — confirm nothing automatically
       happens: no session/QR rotation, no forced re-pause action (redundant since it's already
       paused), no app termination, no blocking screen. The kiosk should behave identically at 5
       minutes paused and 5 hours paused — the only way out is admin resuming or ending the session
 - [ ] Regression: End Session still works exactly as before and is unaffected by any of this —
       it's the one and only mechanism left for "wipe everything and start over"
+      _2026-12-05, 2026-12-05, **Android ✓**: End Session after a pause/play cycle — see §2 End Session note._
 
 - [ ] **LAN transport (WiFi/Hotspot) — added 2026-08-06 after an initial gap was found and
       closed.** The first pass only covered the relay (internet transport) and the local kiosk

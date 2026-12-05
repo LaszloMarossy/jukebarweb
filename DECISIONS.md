@@ -3889,3 +3889,13 @@ User: "Anything else we can do on the android host?" → "Go!".
   suffixes. B33 (Android): the map opt-out never unregistered → unregister at session start.
 - Re-pinning on this tablet takes effect at the first touch after Done/resume (no dialog) —
   Android's behaviour for a non-device-owner app, accepted.
+
+## 2026-12-05 — More Android/render checks: map rules, pause gate, End Session, Local Only Stripe
+
+User: "Anything else you can test on android or render?"
+- Map registration rules covered by new relay tests (refresh, append, evict, formats, lat/lng,
+  `is_live`) instead of putting fake bars on the public map — ticked.
+- Android host: pause blocks new requests everywhere and Play reopens them in 0.2 s; the admin's
+  own Accepting value is never changed by pausing; End Session after it clears render and LAN and
+  keeps the unplayed requests in the report; kiosk admin shows Stripe ON but locked in Local Only.
+- No new bugs.
