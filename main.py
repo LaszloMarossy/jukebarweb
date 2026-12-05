@@ -655,6 +655,9 @@ async def map_bars():
                     for a in p.get("artists", [])
                 ]}
                 for p in e.playlists
+                # Empty playlists never show (B31); this also hides ones stored before that fix
+                # until the bar registers again (B34).
+                if p.get("artists")
             ],
             "registered_at": e.registered_at,
             "last_seen":     e.last_seen,

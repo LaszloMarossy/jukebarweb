@@ -94,3 +94,11 @@ def test_is_live_only_for_a_recently_synced_relay_bar(client, host):
     # ... and goes stale on its own once it hasn't synced for longer than the timeout.
     main._map_entries[host.jukebar_id].last_seen = time.time() - main.BAR_TIMEOUT_SECONDS - 5
     assert entry(client, host.jukebar_id)["is_live"] is False
+
+
+def test_empty_playlist_stored_before_the_fix_is_hidden_without_a_new_register(client):
+    import main
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    main._map_entries["bar-map-1"].playlists.append(
+        {"name": "Old empty", "display_name": "Old empty", "note": "", "artists": [], "updated_at": 0})
+    assert playlists(client) == ["Fun"]
