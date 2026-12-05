@@ -500,9 +500,11 @@ async function poll() {
       if (btLocalPending[f] >= pollSentAt) { if (!pendingNow.includes(f)) pendingNow.push(f); }
       else delete btLocalPending[f];
     });
-    btStripeEnabled     = !!d.stripe_enabled;
-    btBartenderEnabled  = d.bartender_enabled !== false;
-    btAcceptingRequests = d.accepting_requests !== false;
+    // While a field is pending, keep the optimistic value set at click time (2026-12-05, same as
+    // render admin since 2026-08-28) — the relay still reports the old value until the host echoes.
+    if (!pendingNow.includes('stripe_enabled'))     btStripeEnabled     = !!d.stripe_enabled;
+    if (!pendingNow.includes('bartender_enabled'))  btBartenderEnabled  = d.bartender_enabled !== false;
+    if (!pendingNow.includes('accepting_requests')) btAcceptingRequests = d.accepting_requests !== false;
     btSettingsPending   = pendingNow;
     btKioskMode         = d.kiosk_mode || 'localAndRemote';
     updatePaymentToggleUI();
@@ -679,6 +681,9 @@ async function toggleBtPayment(which) {
   if (!togEl) return;
   const newOn = !togEl.classList.contains('on');
   const body  = { [field]: newOn };
+  // Optimistic: show the new value right away, like render admin (2026-12-05).
+  const setVal = v => { if (which === 'stripe') btStripeEnabled = v; else if (which === 'bartender') btBartenderEnabled = v; else btAcceptingRequests = v; };
+  setVal(newOn);
   btSettingsPending = [...btSettingsPending, field];
   btLocalPending[field] = Infinity;
   updatePaymentToggleUI();
@@ -691,7 +696,8 @@ async function toggleBtPayment(which) {
     btLocalPending[field] = Date.now();
   } catch {
     delete btLocalPending[field];
-    // Nothing was actually queued server-side - unlock so the bartender can retry.
+    // Nothing was actually queued server-side - revert and unlock so the bartender can retry.
+    setVal(!newOn);
     btSettingsPending = btSettingsPending.filter(f => f !== field);
     updatePaymentToggleUI();
     alert('Could not update setting.');

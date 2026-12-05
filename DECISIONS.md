@@ -3757,3 +3757,14 @@ control there) and bartender.html's toggle now record when each settings POST re
 before then keeps that field pending and leaves its value alone. The relay and host protocol are
 unchanged. The WiFi admin pages don't use the pending lock (the host applies settings directly),
 so they don't have this lock-on-old-value problem.
+
+## 2026-12-05 — render bartender toggles are optimistic too (parity with render admin)
+
+Found while re-checking B23 on the iPhone host: with a toggle locked, render bartender.html kept
+showing the OLD value until the host's echo came back (~8–13 s on Internet transport), while render
+admin.html has shown the new value from the click since 2026-08-28 — that change was scoped to
+render admin only. Same fix ported: toggleBtPayment() sets the new value at click time (reverts if
+the POST fails), and poll() leaves a field alone while it is pending (server settings_pending or
+this page's own not-yet-seen POST, B23). LAN bartender pages are unaffected (synchronous apply).
+Verified by loading the patched functions into the live page with the B23 race forced: the toggle
+showed the new value at once, stayed locked, unlocked at 10.3 s, no flip.
