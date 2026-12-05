@@ -3829,3 +3829,12 @@ card self-refresh, pause gating, End Session → open admin tab drops to the PIN
 unexplained observation left for the user: in one run the Android WiFi admin's Accepting toggle
 didn't follow an off/on (and once flashed ON for 0.2 s); not reproducible in 6 more changes with
 every write traced — only loadActions writes it.
+
+## 2026-12-05 — WiFi admin/bartender pages use render's centered 640px column
+
+User noticed the WiFi (LAN) admin pages stretch to the full browser width while render's are a
+centered column, and asked whether to match them. Decision: match render. Phones (< 640px) look
+the same either way; on a tablet/laptop the stretched layout put toggles far from their labels.
+Both LAN admin.html copies: `#dashboard { max-width: 640px; margin: 0 auto; }`. Both LAN
+bartender.html copies: `header, #main-view` get the same column (their request list already had
+it). CSS only; render unchanged. (`#controls-bar` in the LAN bartender CSS is unused markup-wise.)
