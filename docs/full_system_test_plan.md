@@ -510,7 +510,7 @@ see the IP-collision step below).
       pricing path) and confirm that alone is enough to push them over the limit on the very next
       attempt, the same as 3 separate 1-song requests would.
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): one 3-song bundle → next request 429 ✓._
-- [ ] **(timing subtlety, relay-mode only, not a bug)** If running internet transport: approve a
+- [X] **(timing subtlety, relay-mode only, not a bug)** If running internet transport: approve a
       bundle via the bartender, then *immediately* (within the same second) have that requester
       submit again. If the host's next 5s sync hasn't landed yet, the relay's own `bar.requests[rid]
       .status` may still read raw `"pending"` even though the bartender already tapped Approve —
@@ -519,6 +519,7 @@ see the IP-collision step below).
       "host confirms via up_next on next sync") — only flag it if the block persists *past* the
       host's next sync tick confirming the approval.
       _2026-12-04, **Android host ✓**: bundle pending → 429; approve, resubmit 0.1 s later → 429; 200 at 8.1 s, once the host's sync confirmed it. As documented._
+      _2026-12-05, **iOS host ✓**: 3-song bundle pending → 429; approved by a scripted bartender, resubmit 0.3 s later → 429; 200 at 11.0 s, once the host had applied the approve and echoed it (two syncs). As documented._
 
 ---
 
