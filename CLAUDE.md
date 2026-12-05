@@ -339,3 +339,12 @@ assume the short form captures every edge case the original entry reasoned throu
 - Apple Pay domain file is served; needs Stripe dashboard domain registration to activate
 - LLM fallback for obscure artists (no Last.fm data): deferred — needs API cost/rate infrastructure first
 - Recommended playlist pipeline: deferred (see `docs/render_spec.md`)
+- **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,
+  with pictures.** The steps confuse people: kiosk shows "Temporarily Unavailable" → unpin (hold
+  Back + Recents, or swipe up and hold) → open Spotify, play any song → back to JukeBar (it re-pins;
+  on a device without Device Protection, Android asks "Pin this app?" first) → tap Staff → admin
+  PIN. Also explain "Reconnecting didn't fix it" (Spotify still not running), that Up Next is kept,
+  and that the stopped song resumes. Cover the other entry point too: Admin → "Re-attach to
+  Spotify". No operator manual exists yet (only `docs/beta_tester_guide.md`); first screenshot
+  saved at `docs/admin_guide_assets/android_spotify_outage_screen.png` — capture the rest
+  (unpin gesture, pin prompt, Staff PIN dialog, recovered kiosk) with `adb exec-out screencap`.
