@@ -202,40 +202,51 @@ this genuinely needs both passes, not just the lockout-scope branches). Payment 
 established by the setup steps themselves below, not a precondition — this scenario tests going
 through setup, unlike most others which assume a bar is already live.
 
-- [ ] During the setup wizard, select Local Only kiosk display mode with Stripe toggled ON.
+- [X] During the setup wizard, select Local Only kiosk display mode with Stripe toggled ON.
       _2026-12-05, 2026-12-05, **iOS ✓** (Internet): Stripe ON saved from a Local+Remote session, then End Session → Local Only. Note: going Back to the display-mode step reloads the *saved* settings, so toggling Stripe in the wizard and then switching to Local Only drops the toggle — it has to be saved by a finished session first. Android not run._
-- [ ] Wizard's Stripe step shows it visible but **disabled**, with the "no customer page exists to pay
+      _2026-12-05, 2026-12-05, **Android ✓** (same route: Stripe ON saved by a Local+Remote session, End Session → Local Only). Both platforms pass._
+- [X] Wizard's Stripe step shows it visible but **disabled**, with the "no customer page exists to pay
       from" caption — not hidden, not silently editable.
       _2026-12-05, 2026-12-05, **iOS ✓**: "Enabled" (raw ON) but locked — tapping it does nothing — with "Not usable in Local Only mode — no customer page exists to pay from." Android not run._
-- [ ] Complete setup with `listOnMap` ON.
+      _2026-12-05, 2026-12-05, **Android ✓**: "Enabled", switch checked but not enabled (a tap does nothing), "Not usable in Local Only mode — no customer page exists to pay from.", plus "Both off — requests will be free and auto-approved." Both platforms pass._
+- [X] Complete setup with `listOnMap` ON.
       _2026-12-05, 2026-12-05, **iOS ✓** (List on JukeBar map on). Android not run._
+      _2026-12-05, 2026-12-05, **Android ✓**. Both platforms pass._
 
 **Post-setup, live, on the kiosk itself:**
-- [ ] Kiosk shows **no QR code** anywhere on screen.
+- [X] Kiosk shows **no QR code** anywhere on screen.
       _2026-12-05, 2026-12-05, **iOS ✓** (no QR on the kiosk screen; only the kiosk admin shows the bartender QR). Android not run._
-- [ ] Kiosk's local Request button is the only way to submit — confirm it's actually present and usable
+      _2026-12-05, 2026-12-05, **Android ✓** (Internet and Bar WiFi). Both platforms pass._
+- [X] Kiosk's local Request button is the only way to submit — confirm it's actually present and usable
       (Local Only ≠ fully locked, per the earlier `effective_stripe` distinction in A6).
       _2026-12-05, 2026-12-05, **iOS ✓**: Request present and used several times. Android not run._
+      _2026-12-05, 2026-12-05, **Android ✓**. Both platforms pass._
 
 **Kiosk request flow:**
-- [ ] Attempt to submit a local request with a **blank requester name** — confirm submission is
+- [X] Attempt to submit a local request with a **blank requester name** — confirm submission is
       actually blocked/rejected, not just silently accepted as anonymous.
       _2026-12-05, 2026-12-05, **iOS ✓** (Internet transport): Submit with a blank name does nothing and outlines the name field red. By design the name field only exists on a networked transport or when approval is needed (hidden for a no-network free kiosk). Android not run._
-- [ ] Submit a valid free request with a name filled in.
+      _2026-12-05, 2026-12-05, **Android ✓**: Submit with a blank name does nothing, name field outlined red. Both platforms pass._
+- [X] Submit a valid free request with a name filled in.
       _2026-12-05, 2026-12-05, **iOS ✓**: "Request submitted! Your songs are in the queue". Android not run._
-- [ ] Once approved, the song appears in the kiosk's **always-visible Up Next preview strip**.
+      _2026-12-05, 2026-12-05, **Android ✓**: TrioTina, 3 songs, straight into Up Next. Oddity: the "Request submitted!" confirmation was not on screen after Submit but showed up later, after a visit to the kiosk admin. Both platforms pass._
+- [X] Once approved, the song appears in the kiosk's **always-visible Up Next preview strip**.
       _2026-12-05, 2026-12-05, **iOS ✓**: 3-song request → strip "UP NEXT 3" with band – song only. Android not run. Once on iOS the first 3-song request played in an odd order (the 2nd song showed as now playing right away for ~10 min, the 1st dropped off Up Next and played last); a repeat with the app log attached played in order — not reproduced, not logged as a bug. The kiosk's now-playing text trails the strip by ~15 s at each song change._
-- [ ] Tap to expand the **full-queue popup overlay** — the same request appears here too, and **only
+      _2026-12-05, 2026-12-05, **Android ✓**: band – song rows, no names. Both platforms pass._
+- [X] Tap to expand the **full-queue popup overlay** — the same request appears here too, and **only
       here** shows the requester's name (the strip itself does not display names).
       _2026-12-05, 2026-12-05, **iOS ✓**: opened from the round UP NEXT badge (not the rows); each song shows "– requested by TrioTess", the strip doesn't. Android not run._
-- [ ] Popup overlay self-dismisses after 15s of no interaction (existing kiosk-native invariant).
+      _2026-12-05, 2026-12-05, **Android ✓**: from the UP NEXT badge; "– requested by TrioTina" on each song. Both platforms pass._
+- [X] Popup overlay self-dismisses after 15s of no interaction (existing kiosk-native invariant).
       _2026-12-05, 2026-12-05, **iOS ✓**: closed by itself (~15-20 s, measured with ~3 s polling). Android not run._
+      _2026-12-05, 2026-12-05, **Android ✓** (~15-18 s with polling). Both platforms pass._
 
 **Map visibility despite the customer lockout:**
-- [ ] Confirm the bar **does** appear on `/discover` with its current playlist shown — the customer
+- [X] Confirm the bar **does** appear on `/discover` with its current playlist shown — the customer
       lockout is request/browse-specific; it does not suppress map registration, a separate, unrelated
       codepath (confirmed this session, §13).
       _2026-12-05, 2026-12-05, **iOS ✓**: `/api/map` lists Iosbp with giffy4 while in Local Only. Android not run._
+      _2026-12-05, 2026-12-05, **Android ✓**: `/api/map` lists andy lan with Fun. Side note: the map also lists empty playlists from setups that were blocked or (iOS, before B29) completed with them — "Mt" (0 artists) on andy lan, "giffy2" on Iosbp. Both platforms pass._
 
 **Lockout scope — run both branches for real, separate sessions:**
 
@@ -243,18 +254,24 @@ through setup, unlike most others which assume a bar is already live.
 WiFi"** or **"Android Hotspot"** this time.
 - [ ] **wifi/hotspot customer** page: write endpoints (request, payment-intent, payment-confirmed,
       request status) return real 404/503 — not a friendly error page.
+      _2026-12-05, 2026-12-05, **Android ✓** (Bar WiFi): request, create-payment-intent, payment-confirmed, request status all 404; the customer page `/` 404; /admin and /bartender 200. iOS WiFi branch not run._
 - [ ] **wifi/hotspot admin** can still list pending requests, approve, deny — full functionality.
+      _2026-12-05, 2026-12-05, **Android ✓**: admin login, a settings change (bartender pay on/off) applied, lists requests, pause/play accepted. iOS not run._
 - [ ] **wifi/hotspot bartender** can still pair, list, approve, deny — full functionality.
+      _2026-12-05, 2026-12-05, **Android ✓**: paired, listed 2 pending kiosk requests, approved one (→ approved, paid, bartender), denied the other. iOS not run._
 
 *Branch 2 — internet transport:* redo setup (still Local Only display mode) choosing **"Internet /
 Relay"** this time.
-- [ ] **render customer** page: same 404/503 behavior on the 4 customer-exclusive endpoints.
+- [X] **render customer** page: same 404/503 behavior on the 4 customer-exclusive endpoints.
       _2026-12-05, 2026-12-05, **iOS host ✓**: request, create-payment-intent, payment-confirmed, request status all 404; the customer page itself 404; catalog still 200 (used by admin pages). Android not run._
-- [ ] **render admin** and **render bartender**: fully functional, unaffected.
+      _2026-12-05, 2026-12-05, **Android host ✓**: same 4 × 404 and the customer page 404. Both platforms pass._
+- [X] **render admin** and **render bartender**: fully functional, unaffected.
       _2026-12-05, 2026-12-05, **iOS host ✓** (partial): both log in and list requests; bartender Cancel on a free kiosk request → Up Next 1 → 0 in 10.5 s, kiosk strip cleared; admin pause/play accepted (200), the playing state not checked. Android not run._
+      _2026-12-05, 2026-12-05, **Android host ✓**: bartender Cancel on a 3-song kiosk request → Up Next 3 → 0 in 7.9 s; admin pause → kiosk shows "The music is paused…", play → Request back. Both platforms pass._
 
 - [ ] In both branches: only the kiosk's own local Request button can create new requests; everything
       else about admin/bartender operation is completely unaffected by the customer lockout.
+      _2026-12-05, 2026-12-05, **Android ✓** both branches (Internet and Bar WiFi). iOS: Internet branch only._
 
 ### A5. `accepting_requests` OFF hides the ask everywhere, without touching in-flight requests
 
@@ -304,18 +321,23 @@ Local-Only-only bug — `effective_stripe` is a no-op in the other two kiosk mod
 (raw), Bartender Pay **OFF** — either transport, one run, per the note above — any catalog, actively
 playing.
 
-- [ ] Bar in Local Only kiosk mode, Stripe toggle **ON** (raw), Bartender Pay **OFF**.
+- [X] Bar in Local Only kiosk mode, Stripe toggle **ON** (raw), Bartender Pay **OFF**.
       _2026-12-05, 2026-12-05, **iOS ✓** (Internet). Android not run._
-- [ ] kiosk local Request button is **visible and usable** (not hidden) — this is the actual regression.
+      _2026-12-05, 2026-12-05, **Android ✓** (Internet, then Bar WiFi). Both platforms pass._
+- [X] kiosk local Request button is **visible and usable** (not hidden) — this is the actual regression.
       _2026-12-05, 2026-12-05, **iOS ✓**. Android not run._
-- [ ] A request submitted this way auto-approves with no payment step and no approval wait — behaves as
+      _2026-12-05, 2026-12-05, **Android ✓**. Both platforms pass._
+- [X] A request submitted this way auto-approves with no payment step and no approval wait — behaves as
       pure free/auto-accept.
       _2026-12-05, 2026-12-05, **iOS ✓**: "Your songs are in the queue", no payment, straight into Up Next (render shows payment_method free, approved). Android not run._
+      _2026-12-05, 2026-12-05, **Android ✓**: TrioTina straight into Up Next, render showed approved / free. Both platforms pass._
 - [ ] Stripe toggle on **kiosk admin** and on the matching remote admin surface (render *or*
       wifi/hotspot, whichever the session is on) both still show it as **ON** (raw value) —
       dimmed/disabled with the "no customer page exists to pay from" caption, not silently flipped off.
+      _2026-12-05, 2026-12-05: raw value confirmed ON on both hosts (render admin/bartender API and Android LAN `/api/catalog` report stripe_enabled true while in Local Only). The dimmed toggle + caption on the live kiosk admin / remote admin pages not looked at yet._
 - [ ] Switch kiosk mode to Local+Remote — Stripe becomes live again automatically, still ON, no
       re-toggling needed; confirms the raw value was preserved, not lost, while it was inert.
+      _2026-12-05, 2026-12-05, **Android ✓**: End Session → Local+Remote, wizard's Stripe switch checked and enabled, no re-toggling; render `display` stripe_enabled true, customer page 200, create-payment-intent answers (400 "song_ids required" to an empty probe, not 404). iOS not run._
 
 ### A7. Spotify outage mid-session (Android) — kiosk locks out customers, but admin/bartender keep working, and paid state survives
 
