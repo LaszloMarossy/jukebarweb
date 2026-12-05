@@ -587,6 +587,14 @@ function logout() {
   $('pin-btn').disabled = true;
 }
 
+// Bug B24 (2026-12-05): the admin token stopped working (relay restart wipes every token; End
+// Session too). poll() used to treat the 401 like any other error and return silently, so the page
+// froze on stale data with every action failing. Same prompt as both LAN admin pages.
+function adminKicked() {
+  logout();
+  $('pin-err').textContent = 'Your session ended (the app or session restarted) — enter the PIN again to continue.';
+}
+
 // ── Boot ───────────────────────────────────────────────────────────────────
 async function boot() {
   const parts = location.pathname.split('/').filter(Boolean);
@@ -966,6 +974,7 @@ async function postSetting(body) {
       body: JSON.stringify(body),
     });
     ok = res.ok;
+    if (res.status === 401) adminKicked();
     return ok;
   } finally {
     const t = Date.now();
@@ -1029,6 +1038,7 @@ async function loadBartenderSessions() {
   const sessEl = $('bt-sessions-list');
   try {
     const res = await fetch(`/api/bar/${S.jukebarId}/bartender_sessions?s=${enc(S.session)}&token=${enc(S.token)}`);
+    if (res.status === 401) return adminKicked();
     if (res.status === 403) return showError('Session expired', 'The session has expired — ask the host to rescan the QR code.');
     if (res.status === 404) return showError('Session ended or bar offline', 'This session is no longer active, or the JukeBar is temporarily unreachable. Ask the host to start a new session and/or scan the fresh QR code.');
     if (!res.ok) { if (sessEl) sessEl.innerHTML = '<div class="empty-state">Could not load — try Refresh.</div>'; return; }
@@ -1123,6 +1133,7 @@ async function poll() {
   try {
     const pollSentAt = Date.now();
     const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}`);
+    if (res.status === 401) return adminKicked();
     if (res.status === 403) return showError('Session expired', 'The session has expired — ask the host to rescan the QR code.');
     if (res.status === 404) return showError('Session ended or bar offline', 'This session is no longer active, or the JukeBar is temporarily unreachable. Ask the host to start a new session and/or scan the fresh QR code.');
     if (!res.ok) return;
@@ -1448,6 +1459,7 @@ async function loadKioskReports() {
   const el = $('kiosk-reports-list');
   try {
     const res = await fetch(`/api/bar/${S.jukebarId}/reports?s=${enc(S.session)}&token=${enc(S.token)}`);
+    if (res.status === 401) return adminKicked();
     if (res.status === 403) return showError('Session expired', 'The session has expired — ask the host to rescan the QR code.');
     if (res.status === 404) return showError('Session ended or bar offline', 'This session is no longer active, or the JukeBar is temporarily unreachable. Ask the host to start a new session and/or scan the fresh QR code.');
     if (!res.ok) { if (el) el.innerHTML = '<div class="empty-state">Could not load — try again.</div>'; return; }

@@ -3768,3 +3768,15 @@ the POST fails), and poll() leaves a field alone while it is pending (server set
 this page's own not-yet-seen POST, B23). LAN bartender pages are unaffected (synchronous apply).
 Verified by loading the patched functions into the live page with the B23 race forced: the toggle
 showed the new value at once, stayed locked, unlocked at 10.3 s, no flip.
+
+## 2026-12-05 — render admin returns to the PIN screen when its token stops working (bug B24)
+
+Found during the relay-restart test with the iPhone host: the restart wiped the admin token, the
+iPhone re-registered within ~2 s (so the page never saw a 404), and render admin.html's poll()
+treated the 401 like any other error and returned silently — the page froze on stale data
+("Updated 07:39"), still listing bartender sessions/lockouts that no longer existed, and every
+action would fail. Render bartender.html and both LAN admin pages already handled 401. Added
+adminKicked() (logout + the LAN pages' wording, "Your session ended (the app or session restarted)
+— enter the PIN again to continue.") on 401 from poll(), loadBartenderSessions(), loadKioskReports()
+and postSetting(). The same page reloaded with a dead cached token now lands on the PIN screen
+instead of an empty, silently-failing main screen.
