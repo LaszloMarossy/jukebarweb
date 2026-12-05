@@ -3778,5 +3778,6 @@ treated the 401 like any other error and returned silently — the page froze on
 action would fail. Render bartender.html and both LAN admin pages already handled 401. Added
 adminKicked() (logout + the LAN pages' wording, "Your session ended (the app or session restarted)
 — enter the PIN again to continue.") on 401 from poll(), loadBartenderSessions(), loadKioskReports()
-and postSetting(). The same page reloaded with a dead cached token now lands on the PIN screen
-instead of an empty, silently-failing main screen.
+and postSetting(). startMain() also stops when that first poll was kicked out — on a reload with a dead cached
+token it used to show the main screen anyway and start the 5 s timer, whose every tick would have
+cleared the PIN field mid-typing. The page now lands straight on the PIN screen.

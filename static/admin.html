@@ -671,6 +671,9 @@ async function verifyPin() {
 
 async function startMain() {
   await Promise.all([poll(), fetchNowPlaying(), loadReports()]);
+  // A cached token the relay no longer knows (B24): poll() already went back to the PIN screen —
+  // don't cover it with the main screen or start the timers (each tick would clear the PIN field).
+  if (!S.token) return;
   showScreen('s-main');
   const titleEl = $('bar-name');
   colorize(titleEl, 'JukeBar');
