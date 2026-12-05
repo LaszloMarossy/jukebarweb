@@ -1180,6 +1180,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       logged in on the bartender page with that new PIN. Which admin surface and host platform
       this was has not been recorded yet, so no surface is ticked off from it.
       _2026-12-05, Android kiosk-native ✓ (tablet, Bar WiFi): PIN set to 3333 on the kiosk admin → access on at once, a pairing with it succeeded, the WiFi admin's Sessions showed the QR card and the new bartender ~6 s later. iOS kiosk-native not done (its PIN field couldn't be driven reliably)._
+      _2026-12-05, iOS kiosk-native ✓ (you set 3333 on the iPhone kiosk admin): the WiFi admin showed status On + QR card within ≤5 s and your WiFi bartender pairing worked. Both kiosk-native surfaces ✓; the two LAN admin.html pages were driven through their settings API (same call the page makes), not the page's own PIN field._
 - [X] **New (2026-08-17): render `bartender.html` now asks for a name before the PIN**, matching
       LAN's existing "Your name" field — previously it only sent `{pin_hash, role}`, so every
       internet-authenticated bartender showed up identically as the literal string "Bartender" on
@@ -1216,7 +1217,8 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       relay round-trip needed for LAN), and separately confirm it reaches the relay's
       `bartender_pin_hash` on the next register/sync so render admin.html's status also updates.
       _2026-12-05, Android LAN half ✓: kiosk PIN → WiFi pairing worked within 1 s, no relay involved. The relay half (render admin status) not checked — tablet was on Bar WiFi._
-- [ ] **Clear/turn off**: with bartender access on and at least one bartender currently paired, turn
+      _2026-12-05, iOS LAN half ✓ too: kiosk PIN → WiFi pairing worked right away. Relay half still not checked on either platform._
+- [X] **Clear/turn off**: with bartender access on and at least one bartender currently paired, turn
       it off from admin. Confirm: (a) the confirmation prompt fires before it takes effect, (b) the
       bartender QR/URL disappears from every admin surface, (c) `/bartender`/`/api/bartender/pair`
       start rejecting again, (d) **already-paired bartender sessions are NOT killed** — this only
@@ -1225,6 +1227,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       part of this PIN-split work, only "Kill session" on the still-unbuilt Bartender Sessions tab).
       _2026-12-04, both hosts, Bar WiFi: a bartender paired, then the PIN cleared from the LAN admin → `/bartender` 404, pairing refused, and that bartender's token now 401s — i.e. (d) has **changed by design** since this item was written: turning access off now purges paired sessions on all 3 backends (CLAUDE.md, 2026-08-18). (a) confirmation prompt and (b) the QR disappearing not looked at on screen._
       _2026-12-05, Android, on screen, from the tablet's kiosk admin with you paired: (a) "Save (turns off bartender access)" asks Cancel / Turn Off first ✓; (b) WiFi admin QR card gone and the session gone 7 s later ✓; (c) `/bartender` 404 "Bartender access unavailable" ✓; (d) your bartender tab showed "Your access ended…" 4 s later (purge, by design). iOS (a)/(b) on screen not done._
+      _2026-12-05, iOS, on screen, you on the iPhone kiosk with your bartender tab paired: (a) asked to confirm ✓; (b) WiFi admin QR card + session gone ✓; (c) `/bartender` 404 "Bartender access unavailable", pairing refused with "Bartender access is not enabled for this bar." ✓; (d) your tab showed "Your access ended…" within one 15 s poll (purge by design). Both platforms ✓._
 - [ ] **Independence from "Pay to bartender"**: toggle the `bartender_enabled` payment-mode setting
       on/off with the bartender PIN unset the whole time — confirm this toggle still works exactly as
       before (it governs whether customers see a "pay at bar" option, unrelated to whether a
@@ -1377,6 +1380,7 @@ wait, not a defense mechanism itself.
       or blank 404. Test on render, then repeat on LAN (both platforms).
       _2026-12-04 (driven by Claude, LAN calls from the Mac): LAN iOS ✓ and Android ✓ — after `bartender_pin: ""` from the LAN admin: the paired bartender's next calls 401/404 (what the page turns into the "ended" message — the message itself not looked at), Sessions list empty, `/bartender` serves the styled "Bartender access unavailable" page (404). Turning access back on, pairing works again. Render not run._
       _2026-12-05, LAN Android on screen ✓: turned off from the tablet's kiosk → (1) your open bartender tab showed the message 4 s later, (2) the WiFi admin Sessions list emptied, (3) `/bartender` serves the styled "Bartender access unavailable" page._
+      _2026-12-05, LAN iOS on screen ✓ (kiosk turn-off, item above). LAN both platforms ✓ on screen; render's own on-screen check not re-run today._
 - [ ] **New (2026-08-18): a genuine app-swipe-off restart actually kills the LAN admin session,**
       **Android only — the real regression test for this whole saga** — log into LAN admin, leave
       the tab open (don't reload). Swipe the Android app fully off from Recents, reopen it, walk
