@@ -1798,20 +1798,23 @@ exists anymore, by design.
 
 ### Android: empty-queue setup now blocked (new 2026-08-06, item 8) — Android only, iOS not checked
 
-- [ ] Skip both the Spotify device step and the local-folder step in setup, reach the Summary
+- [X] Skip both the Spotify device step and the local-folder step in setup, reach the Summary
       step, tap Done — confirm a blocking dialog appears ("No music to play") instead of silently
       completing setup; confirm the kiosk is NOT launched (still on the Summary/wizard screen)
-- [ ] From that dialog, go back and actually select a Spotify playlist or local folder with at
+      _2026-12-05, ✓ Android: folder Skip + Spotify Skip → Summary (the Admin-style screen, "No queue yet") → Done → "No music to play" dialog; OK leaves you on the Summary step, kiosk not launched. Side note for the user: the system Back key on the Summary step leaves the app (no BackHandler), and relaunching starts setup again from step 1 (values pre-filled)._
+- [X] From that dialog, go back and actually select a Spotify playlist or local folder with at
       least one track — confirm Done now proceeds normally
+      _2026-12-05, ✓ (via setup again from step 1, since Back left the app): picked the Spotify playlist → Done launched the kiosk, playing._
 - [ ] Select a Spotify playlist that has zero tracks in it (rather than skipping the step
       entirely) — confirm the same blocking dialog fires; this is checking the actual resulting
       catalog size, not just "did you tap Skip"
-- [ ] **Regression, most important one**: while the kiosk is already live, tap into the admin
+- [X] **Regression, most important one**: while the kiosk is already live, tap into the admin
       overlay (long-press or however it's normally reached) and tap Done/close — confirm this
       still just closes the overlay as before, with **no** empty-catalog check applied here. The
       guard added for setup completion must never affect closing the live admin panel for an
       unrelated reason (they share the same `AdminScreen` composable but the check only wraps the
       setup-completion call site)
+      _2026-12-05, ✓ the live kiosk admin's Done closed the overlay with no empty-catalog check, many times today on the tablet (including while the catalog was the 7-song playlist)._
 - [ ] If a catalog somehow does end up empty while the kiosk is already running (e.g. a playlist
       gets emptied out from Spotify's side after setup) — confirm the now-playing tile shows "No
       music to play" instead of the previous ambiguous "—" placeholder, in both portrait and
