@@ -1274,6 +1274,7 @@ just start a clean new session rather than the system trying to preserve continu
       "invalid session"/"session expired" on their next request after the relay restarts.
       _2026-12-04, **Android host**: after the deploy the render admin tab stopped on "Session ended or bar offline" and an old bartender token got 401 ✓; the open customer tab did **not** break — the host re-registered the same session, so it kept working. iOS not run._
       _2026-12-05, **iOS host**: old bartender token 401 ✓, customer tab kept working (same session). **Found:** the logged-in render admin tab never noticed — the iPhone re-registered so fast that it never saw a 404, and render admin ignored the 401, so it froze on stale data → bug B24, fixed and verified._
+      _2026-12-05, **iOS host, after the B24 fix ✓**: with you logged in on both, a push → render admin went to the PIN screen ("Your session ended…"), render bartender to its PIN screen, the customer tab kept working. Note: the bartender's message says "Your access was ended by the admin" even for a restart — the page can't tell a Kill from a restart (both 401); copy question raised with the user._
 - [ ] Confirm this self-heals for the *host* automatically within one register/sync cycle (a few
       seconds) — Now Playing/Up Next reappear once the host's next call repopulates `_bars` — but
       does **not** self-heal for already-connected bartender/customer browser tabs, which need a
@@ -2336,8 +2337,9 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   screen with the LAN pages' message ("Your session ended (the app or session restarted) — enter
   the PIN again to continue."); startMain() stops if that first poll was kicked out ·
   **Verified:** 2026-12-05 deployed build: a reload with a dead token → straight to the PIN screen
-  with the message, no poll timer, typed digits kept. The live case (a logged-in tab whose token
-  is wiped) needs another admin login + restart to watch on screen
+  with the message, no poll timer, typed digits kept. Live case ✓ (2026-12-05, user logged in,
+  then a push): the bar was gone ~1 s; the admin tab went to the PIN screen with the message on
+  its next poll instead of freezing
 - **Regression test:** "Confirm: pushing a new commit to jukebarweb's `main` branch while a bar has an active session"
 
 ### B25 · 2026-12-05 · render (any host) · render bartender toggles showed the old value while locked
@@ -2348,5 +2350,6 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** same as render admin: the new value shows at click time (reverted if the POST fails),
   and poll() leaves a pending field alone · **Verified:** 2026-12-05, patched functions loaded
   into the live page, B23 race forced: ON shown at once, locked, unlocked at 10.3 s, no flip.
-  Deployed in b1e98cd; an on-screen check of the deployed page needs another bartender login
+  Deployed page ✓ (2026-12-05, user logged in, page reloaded): same forced race → ON at once,
+  locked, unlocked at 6.8 s, no flip
 - **Regression test:** "Immediately after clicking: the Stripe control on **render admin itself** shows dimmed/locked"
