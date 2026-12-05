@@ -1736,16 +1736,20 @@ exists anymore, by design.
   - [ ] On WiFi or Hotspot transport specifically (not internet), pause — confirm LAN
         `customer.html` (both platforms) hides/disables its Request button on the next
         `/api/nowplaying` poll, same as the internet/relay path already does
+        _2026-12-05, iOS ✓ (Bar WiFi): paused from the WiFi admin API → the open WiFi customer page showed "The music is paused — requests open again once it's playing." ~2 s later and dropped it after resume. Android not run._
   - [ ] Confirm LAN's cached full-catalog response (`preloadCatalog()`/`catalogJson()`) is
         deliberately **left untouched** (still raw, not effective) — this is correct, not a missed
         spot: the cache would go stale the instant play state changed if it baked in a live value,
         so the live `/api/nowplaying` poll is where the effective gating actually has to live for
         LAN, same division of labor as the relay's cached-vs-live split
+        _2026-12-05, iOS ✓: while paused `/api/nowplaying` accepting false (reason paused), `/api/catalog` accepting true (raw). Android not run._
   - [ ] Directly call LAN's `/api/request` and `/api/create-payment-intent` while paused (not just
         through the UI) — confirm both reject (403/400 depending on platform) even if a stale
         client tries to submit anyway
+        _2026-12-05, iOS ✓: `/api/request` 400 and `/api/create-payment-intent` 403, both "Not accepting requests right now". Android not run._
   - [ ] LAN's `/api/payment-confirmed` remains **ungated** on both platforms, matching the relay's
         `bar_payment_confirmed()` — an already-succeeded Stripe payment must still be honored
+        _2026-12-05, iOS ✓: while paused, a (fake) payment-confirmed got past the accepting check and failed only at Stripe's verify (502 "Stripe verify error 404"), never "Not accepting". Android not run._
 
 ### Android: empty-queue setup now blocked (new 2026-08-06, item 8) — Android only, iOS not checked
 
