@@ -3781,3 +3781,11 @@ adminKicked() (logout + the LAN pages' wording, "Your session ended (the app or 
 and postSetting(). startMain() also stops when that first poll was kicked out — on a reload with a dead cached
 token it used to show the main screen anyway and start the 5 s timer, whose every tick would have
 cleared the PIN field mid-typing. The page now lands straight on the PIN screen.
+
+## 2026-12-05 — bartender "kicked out" message no longer blames the admin
+
+User accepted the proposal. After a relay restart (a push) the render bartender page said "Your
+access was ended by the admin" though nobody had ended it — the page can't tell a Kill from a
+restart (both are a 401). The two LAN pages also disagreed (iOS "pair again", Android "enter the
+PIN again"). All three now say: "Your access ended (the admin ended it, or the session restarted)
+— enter the PIN again to continue."

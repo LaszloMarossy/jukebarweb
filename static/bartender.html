@@ -722,7 +722,7 @@ function sessionKicked() {
   S.token = '';
   showScreen('s-pin');
   $('pin-input').value = '';
-  $('pin-err').textContent = 'Your access was ended by the admin — enter the PIN again to continue.';
+  $('pin-err').textContent = 'Your access ended (the admin ended it, or the session restarted) — enter the PIN again to continue.';
   $('pin-btn').disabled = true;
 }
 

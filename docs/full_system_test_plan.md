@@ -1348,7 +1348,7 @@ wait, not a defense mechanism itself.
 - [ ] **New (2026-08-18): turning off bartender access kills existing sessions + shows a friendly**
       **404, all 3 surfaces** — pair a bartender, then turn bartender access off from admin (any
       surface). Confirm: (1) within one poll cycle, the bartender's own open tab shows the
-      "ended by the admin" message (not silently still working); (2) the Sessions tab no longer
+      "Your access ended (the admin ended it, or the session restarted)" message (2026-12-05 wording; not silently still working); (2) the Sessions tab no longer
       lists that session at all (not just greyed out — actually gone); (3) reloading/reopening the
       bartender URL now shows a small styled "Bartender access unavailable" page, not a raw JSON
       or blank 404. Test on render, then repeat on LAN (both platforms).
