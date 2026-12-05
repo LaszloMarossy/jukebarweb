@@ -782,9 +782,10 @@ see the IP-collision step below).
         the system without an actual charge. Good repeatable manual test path — re-verify after any
         Stripe-related change. *Do not use a live key for this test.*
   - [ ] Google Pay (Android) — equivalent check
-  - [ ] Apple Pay domain file served correctly (`/.well-known/apple-developer-merchantid-domain-association`
+  - [X] Apple Pay domain file served correctly (`/.well-known/apple-developer-merchantid-domain-association`
         or equivalent) — full end-to-end Apple Pay activation is still blocked on Stripe dashboard domain
         registration per project notes; confirm current status before assuming this is fully live
+        _2026-12-05, 2026-12-05 ✓: served, 200 (54 bytes). Stripe-dashboard registration still pending (see CLAUDE.md)._
   - [ ] **Correction (code audit 2026-08-01): `STRIPE_MINIMUMS` is NOT actually enforced anywhere.**
         Android's pricing step shows it only as an informational caption — `pricesValid` never checks
         against it, so the wizard lets an operator save a price below Stripe's floor. The relay's
@@ -1034,10 +1035,13 @@ registered with the relay at all, and `hostRegisterOnRelay()` (`AppState.swift:4
 `internetMode`-only (a wifi/hotspot-only bar's admin/bartender reach it via the LAN pages directly, no
 relay session exists for it, the endpoint would just 404). Don't "fix" this gate — it's a real dependency.
 
-- [ ] `/` (homepage, `static/index.html`) loads and renders correctly — check current state, this file
+- [X] `/` (homepage, `static/index.html`) loads and renders correctly — check current state, this file
       has pending local edits as of this test plan being written
-- [ ] `/discover` (`discover.html`) — bar list/map loads
-- [ ] `/ios` and `/android` doc pages load
+      _2026-12-05, 2026-12-05 ✓: the live page loads (200) and renders, no console errors. (The local `static/index.html` still has uncommitted edits — not what's deployed.)_
+- [X] `/discover` (`discover.html`) — bar list/map loads
+      _2026-12-05, 2026-12-05 ✓ after a fix: loads, no console errors, 3 bars. Found **bug B34**: clicking a cluster of bars a few metres apart zoomed to 19, where CARTO has no tiles — a blank grey map. Fixed and re-verified (streets shown at full zoom, cluster spreads, bar panel opens)._
+- [X] `/ios` and `/android` doc pages load
+      _2026-12-05, 2026-12-05 ✓: both 200, render, no console errors._
 - [ ] **List on JukeBar Map toggle — both platforms**
   - [ ] Registers successfully on internet transport, both platforms
   - [ ] Also registers successfully on wifi/hotspot transport (as long as the device itself has an
@@ -1067,8 +1071,11 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       5 minutes; goes false/stale after that without a manual unregister
       _2026-12-05, 2026-12-05 ✓ (`test_is_live_only_for_a_recently_synced_relay_bar`: a map-only bar is never live; a synced relay bar is, and goes stale past the timeout). Live: the tablet read false on WiFi and true on Internet._
 - [ ] Genre profiling
-  - [ ] `profiling_on` flag correctly reflects whether genre data is available for a bar
+      _2026-12-05, 2026-12-05: found **bug B35** — a bar's chart and band colours mixed in every playlist it had ever been profiled for, not just the ones it lists now (andy lan showed another playlist set's artists, none of its own). Fixed on the relay; see sub-items._
+  - [X] `profiling_on` flag correctly reflects whether genre data is available for a bar
+        _2026-12-05, 2026-12-05 ✓: `profiling_on` true; each bar's `profiling` present only when one of its listed playlists has been profiled (relay test `test_no_profiling_until_a_listed_playlist_is_profiled`)._
   - [ ] Genre pie/donut chart on `/discover` renders proportionally correct slices per bar
+        _2026-12-05, 2026-12-05: renders (pie markers + profile bar). After the B35 fix andy lan's chart is its own Fun playlist only (metal/other, 4 coloured bands). Slice proportions not checked by hand._
   - [ ] Profile cache respects `PROFILE_CACHE_TTL` — a fresh registration's genre data shows up within
         one cache refresh cycle, not instantly and not indefinitely stale
 - [X] Lat/lng location data persists across a re-registration that omits it (falls back to existing
@@ -1086,6 +1093,7 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       _2026-12-05, **iOS host ✓**, same as Android: back under the same session, and a pending request made just before the restart was back on the relay within a few syncs (the one approved earlier had started playing, so correctly gone from the list)._
 - [ ] App backgrounded then foregrounded: `onForeground()`-style reconnect kicks in, playback resumes
       without manual intervention for ordinary (non-outage) blips
+      _2026-12-05, 2026-12-05, **Android ✓**: Home for 20 s → Spotify kept playing; back into the app → now-playing + QR, re-pinned on first touch. iOS not run._
 - [X] Multiple customer devices submitting concurrently — no request lost, no duplicate processing
       _2026-12-04, both hosts, Bar WiFi (driven by Claude: 12 parallel LAN submissions from 12 customer ids): every accepted request stored exactly once, none lost or doubled ✓. **Found:** all 12 shared the Mac's IP, and Android accepted 9 (iOS 4) despite the 3-pending-songs-per-guest limit → bug B22, fixed: now exactly 3 of 12, twice in a row, on both ✓. Relay: no `await` between its count and insert on one event loop, so no race there._
 - [ ] Wireless debugging pairing expires mid-session — does **not** affect the running app/session,
@@ -1624,8 +1632,9 @@ requires MDM/device-provisioning, explicitly out of scope this pass (see CLAUDE.
   - [ ] End Session (both the kiosk-native button and, per the earlier "remote Stop/End Session
         removed" decision, there is no remote trigger to test) → `stopLockTask()` fires, device
         unpins cleanly, no crash, no dialog
-  - [ ] Cold app launch always shows the setup wizard first (never resumes directly into a pinned
+  - [X] Cold app launch always shows the setup wizard first (never resumes directly into a pinned
         kiosk) — confirm pinning never fires before the operator explicitly launches the kiosk
+        _2026-12-05, 2026-12-05, **Android ✓**: force-stop + launch → wizard step 1, not pinned._
 - [X] **iOS, `localOnly` or `localAndRemote`, Guided Access OFF**: kiosk shows a small warning
       caption (same visual slot/style as the existing server-error caption) recommending Guided
       Access — confirm it's visible but not blocking (Request button and other kiosk UI still fully
@@ -1653,17 +1662,19 @@ requires MDM/device-provisioning, explicitly out of scope this pass (see CLAUDE.
   - [X] Confirm this step is purely additive — the existing live `KioskView.swift` warning caption
         (tested above) is unchanged and still the only place Guided Access status is actually
         detected once a session is running.
-- [ ] **Setup wizard advisory, both platforms, Local Only / Local + Remote steps only** (not Remote
+- [X] **Setup wizard advisory, both platforms, Local Only / Local + Remote steps only** (not Remote
       Only): a recommendation to enable the platform's lockdown mechanism is visible on both cards
+      _2026-12-05, 2026-12-05: Android ✓ (see sub-item); iOS sub-item already ticked._
   - [X] iOS: this is a **live conditional check** — with Guided Access already enabled before
         reaching this wizard step, confirm the warning text is absent; with it off, confirm the
         warning text is present. (Reads `isGuidedAccessEnabled` fresh per render — if the operator
         backgrounds the app, enables Guided Access, and returns mid-wizard, confirm behavior is at
         least reasonable, even if not instantly live like the runtime KioskView warning.)
-  - [ ] Android: this is a **static recommendation, not conditional** — confirm the caption always
+  - [X] Android: this is a **static recommendation, not conditional** — confirm the caption always
         appears on these two cards regardless of whether Screen Pinning happens to already be
         enabled in Settings (there's no API to check, so don't expect or require it to hide itself —
         that's expected platform-limited behavior, not a bug)
+        _2026-12-05, 2026-12-05 ✓: both the Local Only and Local + Remote cards carry the pinning caption (Screen Pinning is already allowed on this tablet — still shown); Remote Only has none._
 
 ### Kiosk re-lock after unpin — REMOVED 2026-08-17, see Device Protection below instead
 
@@ -1679,10 +1690,11 @@ a poll racing against `ActivityManager.lockTaskModeState`. Screen Pinning itself
 it is gone. If this test section's checkboxes above still exist in an older copy of this doc,
 they no longer apply to any shipped code.
 
-- [ ] **Device lock-screen advisory**: on the Local Only and Local + Remote wizard cards, confirm
+- [X] **Device lock-screen advisory**: on the Local Only and Local + Remote wizard cards, confirm
       the Screen Pinning recommendation now also includes a line recommending a device lock-screen
       PIN/pattern be set — this is a docs/copy check only, not a functional gate (the app has no way
       to detect or enforce the device's own lock-screen state).
+      _2026-12-05, 2026-12-05, **Android ✓**: both cards end with "We also recommend setting a device lock screen PIN or pattern (Settings → Security → Screen lock)…"._
 
 ### Device Protection: force-lock on exit (new 2026-08-16, item 14 follow-up) — Android only
 
@@ -1698,7 +1710,8 @@ mode including `remoteOnly`. No iOS equivalent — see CLAUDE.md.
 - [ ] From this wizard step, tap "Enable Device Protection" — confirm the real Android system
       consent dialog appears ("Activate this device admin app?"). Approve it, confirm the step's
       status flips to **On** without needing to background/foreground manually.
-- [ ] Tap "Skip for now" without enabling — confirm setup proceeds normally, nothing blocks it.
+- [X] Tap "Skip for now" without enabling — confirm setup proceeds normally, nothing blocks it.
+      _2026-12-05, 2026-12-05 ✓: skipped on every one of today's many setup runs; setup always continued._
 - [ ] **The live admin-screen card still exists too, unchanged** — from the kiosk's now-playing
       screen, unlock Admin, find the "🔒 Device Protection" card, confirm its state matches
       whatever was set (or skipped) during the wizard, and confirm toggling it there still works
@@ -1926,6 +1939,7 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       shows on the button that triggered it
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): fresh session, Generate from the relay → no file on either host ✓ (the button's "No report created…" text not looked at on screen)._
       _2026-12-04, render admin in Chrome (Android host): render only ever alerted "Requested — …" and never said a no-op happened. Changed (jukebarweb `44c3bfa`): the button shows "Asking the kiosk…", then "Report created ✓" (new file listed, 2.4 s) or "No report created — no unreported requests yet" after ~16 s; no alert boxes. Both seen working in the page ✓. LAN admin pages still use an alert for the same message._
+      _2026-12-05, 2026-12-05, **Android ✓** (kiosk admin button, fresh Internet session): no file written (render list unchanged) and the toast "No report created — no unreported requests yet." iOS not run._
 - [X] **No-op, pending-only**: submit a request, approve it, don't let it play yet — generate a
       report — confirm this is ALSO a no-op (no file, not even a snapshot-only file) — the gate is
       specifically "any played+denied requests," not "any requests at all"
@@ -1964,6 +1978,7 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       it directly from the kiosk's own admin screen (not via render) — confirm it disappears from
       render's list on the next sync too (via `report_filenames` reconciliation, not a
       `delete_report` action — this direction is a passive full-reassert, not an explicit command)
+      _2026-12-05, 2026-12-05, **Android ✓**: ✕ on a report in kiosk admin → gone from render's list 0.2 s later (19 left). iOS not run._
 - [X] **Relay restart recovery**: with reports on the kiosk and mirrored to render, restart the
       relay process (or simulate by clearing render's session) — confirm the next kiosk sync
       re-populates render's list from scratch, including reports that existed *before* the restart,
@@ -2184,12 +2199,15 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       approval-mode screen and the Guided Access screen; Android: between Approval Mode and
       Pricing) — confirm it's positioned there, not elsewhere, on a fresh setup run on both
       platforms.
+      _2026-12-05, 2026-12-05, **Android ✓**: Approval Mode → "Choose how you want to stop accepting more requests" → Pricing. iOS not run._
 - [ ] Confirm Next is never blocked on this step regardless of what's entered — Manual (default)
       and Auto-with-any-numbers (including 0/0) both let you proceed, matching the non-blocking
       advisory pattern already used for Device Protection/Guided Access.
+      _2026-12-05, 2026-12-05, **Android ✓**: Next goes through with Manual and with Auto at 0/0 (Last call hint shown). iOS not run._
 - [ ] Confirm the wizard step only renders the controls for whichever mode is selected (it never
       had a plain Accepting-requests toggle to fade in the first place, unlike the live Admin
       screen's version of this card).
+      _2026-12-05, 2026-12-05, **Android ✓**: Manual shows only "Start/Stop on the Admin screens."; Auto shows only the two number fields, the Last call hint (0/0) and its caption. iOS not run._
 - [X] **Wizard remembers the last choice (new 2026-12-03)**: set Auto with non-default numbers
       (e.g. 7 / 3), End Session — the wizard's auto-manage step must show Auto, 7, 3, not
       Manual 10 / 5. Repeat after force-quitting and relaunching the app. Also change the mode
@@ -2617,3 +2635,27 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   (spotonjukebar `8774e82`, `MainActivity.kt`) · **Verified:** 2026-12-05 tablet: switch off →
   "Map unregistration → true", bar gone from `/api/map`; switch back on → listed again.
 - **Regression test:** "**List on JukeBar Map toggle — both platforms**"
+
+### B34 · 2026-12-05 · Render · Discover map went blank when zooming into nearby bars
+- **Found during:** "`/discover` (`discover.html`) — bar list/map loads"
+- **Cause:** the map allowed zoom 19 but CARTO serves tiles only up to 18, so clicking a cluster of
+  bars a few metres apart (it zooms to fit them) showed an empty grey map. Separately, empty
+  playlists saved before B31 still showed (Iosbp listed "Proper favs" three times) until that bar
+  registered again — B31 only cleaned them on register.
+- **Fix:** `23632a5` (jukebarweb): zoom-18 tiles are drawn enlarged at 19 (`maxNativeZoom`), and
+  `/api/map` leaves out empty playlists when answering · **Verified:** live 2026-12-05 — streets at
+  full zoom, the cluster spreads, Iosbp shows only giffy4.
+- **Regression test:** "`/discover` (`discover.html`) — bar list/map loads"; relay test
+  `test_empty_playlist_stored_before_the_fix_is_hidden_without_a_new_register`
+
+### B35 · 2026-12-05 · Render · A bar's genre chart included playlists it no longer lists
+- **Found during:** "Genre profiling"
+- **Cause:** the profile server keeps every playlist it has ever profiled in the bar's profile, and
+  `/api/map` built the chart and band colours from all of them. andy lan (now listing only Fun)
+  showed the genres and coloured bands of playlists it dropped long ago, while none of its four
+  current bands were coloured.
+- **Fix:** `d89653e` (jukebarweb): `/api/map` uses only the profiled playlists the bar lists now,
+  and recomputes the combined pie from them; no profiling shown until one of them is profiled ·
+  **Verified:** live 2026-12-05 — andy lan: 4 coloured bands, metal/other; Iosbp: giffy4's 7.
+- **Regression test:** "Genre profiling"; relay tests `test_profile_uses_only_the_playlists_listed_now`,
+  `test_no_profiling_until_a_listed_playlist_is_profiled`

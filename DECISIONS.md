@@ -3899,3 +3899,15 @@ User: "Anything else you can test on android or render?"
   own Accepting value is never changed by pausing; End Session after it clears render and LAN and
   keeps the unplayed requests in the report; kiosk admin shows Stripe ON but locked in Local Only.
 - No new bugs.
+
+## 2026-12-05 — Public pages, wizard copy, reports on Android; B34, B35 (render map)
+
+User: "Anything else you can run?"
+- Public pages (`/`, `/discover`, `/ios`, `/android`, Apple Pay file) load cleanly.
+- B34: `/discover` went blank at zoom 19 (CARTO stops at 18) → draw 18's tiles enlarged; also hide
+  empty playlists saved before B31 when answering `/api/map`.
+- B35: the map's genre chart/colours used every playlist ever profiled for a bar → only the ones it
+  lists now (fixed on the relay read side; the profile server on MacLord still keeps old entries,
+  harmless now — MacLord wasn't reachable from this network to change it).
+- Android: background/foreground, cold launch → wizard, wizard captions, auto-manage step, Device
+  Protection skip, empty-session report no-op, kiosk report delete reaching render — all pass.
