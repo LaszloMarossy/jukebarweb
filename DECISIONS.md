@@ -3789,3 +3789,10 @@ access was ended by the admin" though nobody had ended it — the page can't tel
 restart (both are a 401). The two LAN pages also disagreed (iOS "pair again", Android "enter the
 PIN again"). All three now say: "Your access ended (the admin ended it, or the session restarted)
 — enter the PIN again to continue."
+
+## 2026-12-05 — relay lockout message in minutes
+
+User request (after seeing "Too many attempts — try again in 895s" on render admin): the relay now
+says "Too many attempts — try again in N min." (rounded up), the wording both LAN bartender pages
+already used. Render admin and render bartender show the relay's text as-is, so all four lockout
+messages now read the same. `retry_after_sec` on the LAN hosts is unchanged.

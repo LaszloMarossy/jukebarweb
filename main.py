@@ -28,6 +28,7 @@ import asyncio
 import io
 import json
 import os
+import math
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -1134,8 +1135,10 @@ async def bar_authenticate(jukebar_id: str, request: Request, s: str = Query(...
     now = time.time()
     entry = _bartender_lockouts.get(key)
     if entry and now < entry["locked_until"]:
-        remaining = int(entry["locked_until"] - now)
-        raise HTTPException(429, f"Too many attempts — try again in {remaining}s")
+        # Whole minutes, rounded up — same wording as both LAN bartender pages (2026-12-05;
+        # "try again in 895s" read like a code).
+        minutes = math.ceil((entry["locked_until"] - now) / 60)
+        raise HTTPException(429, f"Too many attempts — try again in {minutes} min.")
 
     expected_hash = bar.pin_hash if role == "admin" else bar.bartender_pin_hash
     if not expected_hash:

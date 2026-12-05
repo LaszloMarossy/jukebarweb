@@ -8,7 +8,7 @@ def test_wrong_pin_then_lockout_after_three(client, host):
         assert login(client, host, pin="0000", ip="10.0.0.9").status_code == 403
     r = login(client, host, ip="10.0.0.9")  # even the right PIN is refused now
     assert r.status_code == 429
-    assert "Too many attempts" in r.json()["detail"]
+    assert r.json()["detail"] == "Too many attempts — try again in 15 min."
 
 
 def test_lockout_is_per_ip_and_per_role(client, host):
