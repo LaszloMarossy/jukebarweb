@@ -1098,6 +1098,7 @@ session; test it like a real security fix, not a UI nicety.
 - [X] Render admin.html: confirm the 429 lockout message now displays correctly (it was previously
       missing here — bartender.html had it, admin.html didn't, both share the same backend endpoint)
       _2026-12-05, ✓ (iOS host; you typed the PINs in Chrome): 3 × "Incorrect PIN — try again.", 4th → "Too many attempts — try again in 895s" with Enter disabled. The right PIN over the same IPv6 address → 429 "try again in 842s"; over IPv4 from the same Mac → logged in (the per-address gap, decision pending). Admin lockouts aren't listed under Waiting to Retry and can't be cleared there (by design: only bartender lockouts are) — wait 15 min or a relay restart._
+      _2026-12-05, Per role ✓: while that address was locked for admin, you logged in on the render bartender page from it straight away. A relay restart (push) then cleared the admin lockout._
 - [X] **Known, deliberate gap — not yet fixed**: `/api/player/*` (play/pause/next/prev) and
       `/api/reports/generate` on LAN (both platforms) still accept any request with no token check.
       Lower priority than money/settings, but worth closing in a follow-up pass.
