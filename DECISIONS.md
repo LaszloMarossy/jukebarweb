@@ -3864,3 +3864,16 @@ giffy2 - it should be empty playlist".
   (on-screen Back only), nothing to change there.
 - giffy2 turned out to be an Apple Music playlist, so the empty-playlist case was run on iOS and
   found B29 (no guard at all); fixed by loading the songs before finishing setup.
+
+## 2026-12-05 — Local Only scenarios (A4/A6) on both hosts; B30, B31
+
+User: "Can you work on the android bugs we found?" (after the Local Only runs).
+- B30 (Android): the kiosk request sheet let taps through to the hidden kiosk (Up Next popup,
+  staff long-press) — its root now consumes stray touches. The "confirmation shows up late"
+  note was a misread of a truncated screen dump, not a bug.
+- B31 (render): `/api/map/register` no longer records artist-less playlists and drops stored
+  ones, so a blocked/empty setup can't leave an empty playlist on /discover or evict a real one
+  from the 3 kept per bar.
+- Not a bug: iOS wizard — going Back to the display-mode step reloads saved settings, so an
+  in-wizard toggle made before switching mode is dropped (Stripe had to be saved by a finished
+  session first to test Local Only + Stripe ON).

@@ -564,18 +564,24 @@ async def map_register(body: dict[str, Any]):
     existing      = _map_entries.get(jukebar_id)
 
     playlists = list(existing.playlists) if existing else []
-    updated = False
-    for p in playlists:
-        if p["name"] == playlist_name:
-            p["display_name"] = playlist_display_name
-            p["artists"]      = new_artists
-            p["note"]         = playlist_note
-            p["updated_at"]   = now
-            updated = True
-            break
-    if not updated:
-        playlists.append({"name": playlist_name, "display_name": playlist_display_name,
-                          "note": playlist_note, "artists": new_artists, "updated_at": now})
+    # A playlist with no artists is never recorded, and any already stored is dropped
+    # (2026-12-05): a setup with an empty playlist (Android registers the map before its
+    # "No music to play" guard blocks the launch; iOS completed such setups before B29) left
+    # an artist-less entry on /discover that could also push a real playlist out of the 3 slots.
+    if new_artists:
+        updated = False
+        for p in playlists:
+            if p["name"] == playlist_name:
+                p["display_name"] = playlist_display_name
+                p["artists"]      = new_artists
+                p["note"]         = playlist_note
+                p["updated_at"]   = now
+                updated = True
+                break
+        if not updated:
+            playlists.append({"name": playlist_name, "display_name": playlist_display_name,
+                              "note": playlist_note, "artists": new_artists, "updated_at": now})
+    playlists = [p for p in playlists if p.get("artists")]
 
     # keep the 3 most recently updated
     playlists.sort(key=lambda p: p["updated_at"], reverse=True)

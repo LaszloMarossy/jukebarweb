@@ -229,7 +229,7 @@ through setup, unlike most others which assume a bar is already live.
       _2026-12-05, 2026-12-05, **Android ✓**: Submit with a blank name does nothing, name field outlined red. Both platforms pass._
 - [X] Submit a valid free request with a name filled in.
       _2026-12-05, 2026-12-05, **iOS ✓**: "Request submitted! Your songs are in the queue". Android not run._
-      _2026-12-05, 2026-12-05, **Android ✓**: TrioTina, 3 songs, straight into Up Next. Oddity: the "Request submitted!" confirmation was not on screen after Submit but showed up later, after a visit to the kiosk admin. Both platforms pass._
+      _2026-12-05, 2026-12-05, **Android ✓**: TrioTina, 3 songs, straight into Up Next. (The "late confirmation" first noted here was a misread — the real issue was taps going through it: bug B30, fixed.) Both platforms pass._
 - [X] Once approved, the song appears in the kiosk's **always-visible Up Next preview strip**.
       _2026-12-05, 2026-12-05, **iOS ✓**: 3-song request → strip "UP NEXT 3" with band – song only. Android not run. Once on iOS the first 3-song request played in an odd order (the 2nd song showed as now playing right away for ~10 min, the 1st dropped off Up Next and played last); a repeat with the app log attached played in order — not reproduced, not logged as a bug. The kiosk's now-playing text trails the strip by ~15 s at each song change._
       _2026-12-05, 2026-12-05, **Android ✓**: band – song rows, no names. Both platforms pass._
@@ -246,7 +246,7 @@ through setup, unlike most others which assume a bar is already live.
       lockout is request/browse-specific; it does not suppress map registration, a separate, unrelated
       codepath (confirmed this session, §13).
       _2026-12-05, 2026-12-05, **iOS ✓**: `/api/map` lists Iosbp with giffy4 while in Local Only. Android not run._
-      _2026-12-05, 2026-12-05, **Android ✓**: `/api/map` lists andy lan with Fun. Side note: the map also lists empty playlists from setups that were blocked or (iOS, before B29) completed with them — "Mt" (0 artists) on andy lan, "giffy2" on Iosbp. Both platforms pass._
+      _2026-12-05, 2026-12-05, **Android ✓**: `/api/map` lists andy lan with Fun. Found the map listing empty playlists ("Mt", "giffy2") — bug B31, fixed. Both platforms pass._
 
 **Lockout scope — run both branches for real, separate sessions:**
 
@@ -2526,3 +2526,26 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   Pricing (JukeBar repo, this commit) · **Verified:** 2026-12-05 iPhone: giffy2 → message, no
   kiosk; giffy4 → normal (7 songs)
 - **Regression test:** "Select a Spotify playlist that has zero tracks in it (rather than skipping the step"
+
+### B30 · 2026-12-05 · Android · Taps on the kiosk request sheet reached the hidden kiosk underneath
+- **Found during:** "Submit a valid free request with a name filled in."
+- **Cause:** `LocalRequestSheet` is a full-screen overlay drawn over `KioskView`, but its root only
+  had a background, which doesn't consume touches. A tap on an empty part of it (e.g. the
+  "Request submitted!" screen) went through: the hidden UP NEXT badge opened its popup behind the
+  sheet, and the staff long-press on the hidden header worked. (Logged first as "confirmation
+  shows up late" — that was a truncated screen read; the confirmation was there at once.)
+- **Fix:** the sheet's root swallows every touch no control inside it takes (spotonjukebar
+  `b9cfd47`) · **Verified:** 2026-12-05 tablet: with the confirmation up, a tap on the badge spot
+  and a header long-press do nothing; after OK the badge works.
+- **Regression test:** "Submit a valid free request with a name filled in."
+
+### B31 · 2026-12-05 · render · Empty playlists listed on the map
+- **Found during:** "Confirm the bar **does** appear on `/discover` with its current playlist shown — the customer"
+- **Cause:** `/api/map/register` stored every playlist a bar reported, artists or not. Android
+  registers the map before its "No music to play" guard blocks a setup, and iOS completed such
+  setups before B29, so "Mt" (andy lan) and "giffy2" (Iosbp) sat on `/discover` with no artists —
+  and an empty one could push a real playlist out of the 3 kept per bar.
+- **Fix:** a playlist with no artists is never recorded, and stored empty ones are dropped on the
+  bar's next map registration (jukebarweb, `tests/test_map.py`) · **Verified:** relay tests (4 new).
+  The two existing empty entries go away the next time each bar starts a session.
+- **Regression test:** "Confirm the bar **does** appear on `/discover` with its current playlist shown — the customer"
