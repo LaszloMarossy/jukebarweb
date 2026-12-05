@@ -3820,3 +3820,12 @@ Bartender pay and Accepting did. loadActions() took Stripe from barConfig (saved
 touched by the page's own toggle). Both LAN admin.html copies (iOS, Android) now use
 `cat.stripe_enabled` (raw on both hosts) and update barConfig with it. Render admin was already
 right (reads the relay's echo every poll).
+
+## 2026-12-05 — Tablet WiFi pass (B26 checked on both platforms)
+
+New Android build (91c2250) on the tablet over Bar WiFi: B26 fix seen on screen (Stripe from a
+second admin followed on the open WiFi admin page), Kill + new bartender message, Sessions list/QR
+card self-refresh, pause gating, End Session → open admin tab drops to the PIN screen. One
+unexplained observation left for the user: in one run the Android WiFi admin's Accepting toggle
+didn't follow an off/on (and once flashed ON for 0.2 s); not reproducible in 6 more changes with
+every write traced — only loadActions writes it.
