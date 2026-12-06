@@ -2802,5 +2802,8 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   non-200 with nothing loaded); `MainActivity` passes `spotifyUnreachable` to the wizard, whose
   guard now says "Spotify could not be reached, so the songs of "Fun" couldn't be loaded. Check the
   internet connection, then tap Refresh Catalog — or go back and pick the playlist again." (user's
-  wording request: "the proper message pls - Spotify could not be reached") · **Verified:** pending.
+  wording request: "the proper message pls - Spotify could not be reached") · **Verified:** on the
+  tablet 2026-12-06 (user OK'd turning its Wi-Fi off): Wi-Fi off just before Finish → "Unable to
+  resolve host api.spotify.com" → Done showed the new "Spotify could not be reached…" text; Wi-Fi
+  back on → Refresh Catalog loaded 7 songs → kiosk live, pinned, on jukebars.com.
 - **Regression test:** the empty-catalog guard items (§ setup wizard "No music to play").

@@ -4008,5 +4008,5 @@ User: "1. change the wording; 2. the proper message pls - SPotify could not be r
 - Device Protection Home item reworded and ticked: the device locks; after unlocking you land
   wherever the exit took you, not necessarily the kiosk.
 - B39: Android wizard now tells "Spotify could not be reached …" (with Refresh Catalog advice)
-  when the playlist's songs failed to load, instead of "has no songs". Commit `0b18e43`; on-device
-  check pending (needs Spotify made unreachable during setup).
+  when the playlist's songs failed to load, instead of "has no songs". Commit `0b18e43`; verified on
+  the tablet with Wi-Fi turned off during setup (user: "go ahead with the wifi test").
