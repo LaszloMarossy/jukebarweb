@@ -119,13 +119,14 @@ the scenario isn't accidentally testing free/auto-accept mode too) — any catal
       either works for this branch, since both are the non-render path.
       _2026-12-05, **iOS host ✓** (Bar WiFi, new build). Android not run on WiFi this pass (tablet stays on Internet)._
       _2026-12-05, Android host ✓ too (tablet, Bar WiFi, build 91c2250). Both platforms ✓._
-- [ ] Same sequence, substituting **wifi/hotspot admin/bartender/customer** for the render surfaces.
+- [X] Same sequence, substituting **wifi/hotspot admin/bartender/customer** for the render surfaces.
       This path applies directly to host state with no relay round-trip at all — confirm the unlock is
       correspondingly near-instant, not lagging by a sync-cycle's worth of latency the way the
       internet-transport branch legitimately does.
       _2026-12-05, **iOS host** (WiFi admin page in Chrome, user logged in): Stripe OFF from the WiFi admin → the toggle moved at once with no lock (direct apply ✓); kiosk admin showed OFF; WiFi customer `stripe_enabled` false at once. Kiosk → ON: WiFi customer page `S.stripeEnabled` true on its next poll ✓, but the **WiFi admin toggle stayed OFF** → bug B26, fixed (iOS + Android WiFi admin pages), patched page then followed the kiosk both ways within one 5 s refresh. Android not run._
       _2026-12-05, Android host (user logged in on the WiFi admin): Stripe on/off from a second admin → the open WiFi admin page followed both ways within one refresh (B26 fix on screen ✓); Accepting off/on followed too. Kiosk-side Stripe/Accepting toggles on the tablet not driven this pass._
       _2026-12-05, Android, from the tablet's kiosk admin (user logged in on the WiFi admin): Stripe on → WiFi admin ON 5 s later, off → OFF 5 s; Accepting off → OFF 5 s, on → ON 4 s; no flicker._
+      _2026-12-06, **both platforms ✓, bartender page included** (user logged in on the WiFi admin + bartender pages). iOS: Stripe OFF from WiFi admin → switched at once, catalog false; a request sent then showed on the WiFi bartender page as pay-to-bartender with no Stripe badge (price shown as "$175.00" in a HUF bar → **B41**); kiosk Stripe ON → catalog true in 0.2 s, WiFi admin ON on its next refresh, bartender Actions ON; OFF/ON from the bartender page → WiFi admin followed within 6 s each way. Android (rebuilt with B41): same round — WiFi admin OFF at once, catalog false, request on the bartender page now "HUF175.00"; kiosk ON → catalog true in 0.3 s, WiFi admin ON within 6 s; bartender-page OFF/ON → WiFi admin followed. No sync-cycle lag anywhere (direct apply). Done._
 
 ### A2. A request born on the kiosk is cancelled from Render admin — actually stops playing everywhere
 
@@ -2826,3 +2827,14 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   POST 200 → phone 9/2. (A first iOS try was lost to the phone dropping off the Wi-Fi for a few
   minutes — no ping either; network, not the app.)
 - **Regression test:** the render optimistic-UI items (save new numbers, forced failed save).
+
+### B41 · 2026-12-06 · Both (LAN bartender page) · Prices shown with "$" regardless of the bar's currency
+- **Found during:** "Same sequence, substituting **wifi/hotspot admin/bartender/customer** for the render surfaces."
+- **Cause:** both LAN `bartender.html` copies had `priceStr(p) { return '$' + p.toFixed(2); }` — a
+  HUF bar's pay-to-bartender request read "$175.00" (admin pages and render bartender use the
+  bar's currency).
+- **Fix:** `f6b1d53` (JukeBar), `16f034c` (spotonjukebar): the page keeps `barCurrency` from the
+  `/api/catalog` it already polls and formats like the LAN admin pages (`currency || '$'`).
+  · **Verified:** Android tablet 2026-12-06 (rebuilt app): the same request reads "HUF175.00".
+  iOS: identical change, not yet on the phone (needs a rebuild).
+- **Regression test:** the A1 WiFi branch item (bartender page).

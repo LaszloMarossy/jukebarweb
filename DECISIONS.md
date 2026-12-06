@@ -4030,3 +4030,11 @@ User: "go ahead, I'll remove the tablet PIN". With no screen lock set, the Admin
 "⚠ This device has no lock screen PIN or pattern" warning; exiting still blanks the screen but
 waking needs no code (expected). Device Protection turned Off again; tablet PIN to be restored by
 the user. All Device Protection items now ticked.
+
+## 2026-12-06 — A1 WiFi branch (bartender page included); B41
+
+User: "let's proceed to the next testing item". A1's WiFi branch now covered on both platforms
+with the bartender page (user paired). B41: both LAN bartender pages hardcoded "$" for prices;
+now use the bar's currency from `/api/catalog`, like the admin pages. Verified on Android; iOS
+pending a rebuild. A false alarm along the way (my own double click re-enabled Stripe) — not a bug;
+the kiosk's "Both off…" line is shown unconditionally by design.
