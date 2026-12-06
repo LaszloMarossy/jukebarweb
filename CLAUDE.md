@@ -343,7 +343,11 @@ assume the short form captures every edge case the original entry reasoned throu
 - **Band-lookup efficiency task (user, 2026-12-06, deferred):** retry no-Last.fm-data bands (today
   cached as "other" forever), case-insensitive names, split multi-artist credits, and consider
   moving `band_cache.json`/profiles to the Neon Postgres band table concertsnearby already uses
-  (30-day not-found retry there). Until then the `jukebar-data` GCS bucket lives in the
+  (30-day not-found retry there). **Decided (user, 2026-12-06): a separate Neon project for
+  JukeBar** — not a shared table or a second DB in concertsnearby's project: CNB's `bands` table
+  is central to its albums/votes/harvester schema, the two band sets barely overlap, and a separate
+  project keeps quotas and credentials apart. Reuse CNB's *design* (lower(name) key, not-found
+  table with `retry_after`, row-per-playlist), not its data. Until then the `jukebar-data` GCS bucket lives in the
   `grapefruitplayer` Google Cloud project — deleting that project or its billing breaks the map.
 - Recommended playlist pipeline: deferred (see `docs/render_spec.md`)
 - **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,
