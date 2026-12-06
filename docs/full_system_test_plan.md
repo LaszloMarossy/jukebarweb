@@ -2260,10 +2260,11 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       and Auto-with-any-numbers (including 0/0) both let you proceed, matching the non-blocking
       advisory pattern already used for Device Protection/Guided Access.
       _2026-12-05, 2026-12-05, **Android ✓**: Next goes through with Manual and with Auto at 0/0 (Last call hint shown). iOS not run._
-- [ ] Confirm the wizard step only renders the controls for whichever mode is selected (it never
+- [X] Confirm the wizard step only renders the controls for whichever mode is selected (it never
       had a plain Accepting-requests toggle to fade in the first place, unlike the live Admin
       screen's version of this card).
       _2026-12-05, 2026-12-05, **Android ✓**: Manual shows only "Start/Stop on the Admin screens."; Auto shows only the two number fields, the Last call hint (0/0) and its caption. iOS not run._
+      _2026-12-06, **iOS ✓**: Manually shows only "Start/Stop on the Admin screens."; Automatically only the two fields and caption (+ Last call hint when it applies). Both ✓._
 - [X] **Wizard remembers the last choice (new 2026-12-03)**: set Auto with non-default numbers
       (e.g. 7 / 3), End Session — the wizard's auto-manage step must show Auto, 7, 3, not
       Manual 10 / 5. Repeat after force-quitting and relaunching the app. Also change the mode
@@ -2282,25 +2283,28 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
 
 **UI mechanics — the "knob," all 7 places (render, 2× LAN admin.html, iOS live + iOS wizard,
 Android live + Android wizard)**
-- [ ] Confirm the control is a two-position slide knob with both labels ("Manually" /
+- [X] Confirm the control is a two-position slide knob with both labels ("Manually" /
       "Automatically") always visible above it — not a plain on/off switch/toggle. This went
       through two prior UI iterations (button-pair, then a boolean toggle) before landing here
       because both of those implied one position was "the disabled one"; if you see either older
       shape, that's a regression.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓** (user logged in): knob with both labels above it; also seen as a knob on Android kiosk admin and the Android wizard, and on iOS kiosk admin. Render, iOS WiFi page and iOS wizard not looked at this round._
       _2026-12-06, **iOS ✓** (user logged in on the WiFi page): knob with both labels on the iOS WiFi admin page and the iOS wizard. With 2026-12-05 that covers every surface except render (not looked at this round)._
+      _2026-12-06, **render ✓** (user logged in on jukebars.com, tablet's bar): knob with both labels. All 7 places ✓._
 - [ ] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
       — confirm it is NOT a solid-color bar that fills the entire track regardless of state (a real
       shipped bug, caused by a bare SwiftUI `Shape` having no intrinsic size in an `HStack`). Check
       on both the live Admin screen and the wizard step.
-- [ ] Selecting Auto hides the Manual-mode's Accepting-requests toggle entirely (not just disables
+      _2026-12-06, iOS wizard ✓ (screenshots: thumb on the left half for Manually, right half for Automatically, not a full bar). Live iOS kiosk Admin screen not screenshotted this round._
+- [X] Selecting Auto hides the Manual-mode's Accepting-requests toggle entirely (not just disables
       it) and shows the two number fields; selecting Manual does the reverse — confirm on every one
       of the 7 places that the *inactive* mode's controls can't be seen or used — hidden
       (`display:none` on the web pages) or left out (native screens), not merely visually faded.
       _(Wording changed 2026-12-06, user decision: "if the functionality is fine (no confusion possible for the users to enter stuff into fields that do not apply) then we can change the wording" — hidden and removed look and behave the same to users.)_
       _2026-12-05, Android WiFi admin page: Auto shows the two number fields and hides the Accepting switch; Manual the reverse. **Note:** all three web admin pages (render, both WiFi copies) hide the inactive block with `display:none` rather than removing it from the page — consistent and not clickable, but not what this item's wording asks for. Left for the user: accept `display:none`, or change the pages._
       _2026-12-06, iOS WiFi admin page: same as Android — Auto shows the two number fields and hides the Accepting switch (`display:none`), Manual the reverse. iOS wizard: SwiftUI leaves the inactive controls out entirely._
-- [ ] Number fields: confirm visible input-field styling (a real border/fill distinguishable from
+      _2026-12-06, **render ✓**: Automatically shows the two fields (0/0 + Last call hint) and hides Accepting; Manually the reverse. All 7 places ✓ under the reworded item._
+- [X] Number fields: confirm visible input-field styling (a real border/fill distinguishable from
       the surrounding card) on all three `admin.html` copies, and confirm tapping into a field
       auto-selects its existing digits on every platform including iOS (needed a custom
       `UITextField` bridge there, since native SwiftUI `TextField` has no select-all-on-focus at
@@ -2308,6 +2312,7 @@ Android live + Android wizard)**
       the end.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: 1px border rgb(74,74,74) on a rgb(37,37,37) fill, and clicking in selected the existing "0". Other surfaces not checked this round._
       _2026-12-06, **iOS ✓**: WiFi admin page 1.5px border rgb(74,74,74) on rgb(37,37,37), `onfocus="this.select()"` identical to the Android copy; iOS wizard fields bordered and the value is selected on tap (seen on the phone). Logged as B37 (fixed 2026-12-06): on this small iPhone the wizard scrolled a focused field flush against the Back/Next bar, clipping its bottom border line (the price fields too); value stays visible and editable._
+      _2026-12-06, **render ✓**: border rgb(74,74,74) on rgb(37,37,37); click in + type 7 replaced the 0 (selected on focus). All three copies ✓. (A second click into an already-focused field doesn't re-select — normal browser behaviour.)_
 
 **Render-specific: optimistic UI**
 - [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
@@ -2316,6 +2321,7 @@ Android live + Android wizard)**
       then back to the new one a moment later (this was a real shipped bug: `poll()` was
       overwriting the optimistic value with the relay's still-stale raw value on every 5s tick until
       `settings_pending` started gating that overwrite).
+      _2026-12-06, render, **knob ✓**: Manually→Automatically and back each flipped at once, sampled every 100 ms for 8–10 s with no flip-back; "··· updating" + dimmed knob until the host's sync cleared it (~10–15 s); the tablet applied both (auto on → accepting off at 0/0; back to Manual). An unsaved edit to a number field was not sent. Saving new numbers not tried, so not ticked._
 - [ ] Force a failed save (e.g. revoke the admin token / go offline mid-save) — confirm the control
       reverts cleanly to the last known-good value, not stuck on the attempted new one.
 - [X] Confirm this optimistic/flicker-free behavior is render-specific scope — both LAN

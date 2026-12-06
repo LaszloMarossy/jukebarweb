@@ -3980,3 +3980,11 @@ User: "let's go with your suggestions!" (tablet form-Cancel + beep; B38 on the i
   shared focus Bool kept focus on the first field. Replaced with a compact layout while typing and
   per-field focus; verified on the phone. Lesson: re-run the whole flow on the device after a
   layout fix, not just the screen that was broken.
+
+## 2026-12-06 — Request knob on jukebars.com admin
+
+User picked "1" (render knob check) and logged in.
+- Render admin (tablet's bar): knob, hide/show, bordered fields with select-on-focus all ✓ — those
+  items now pass on all 7 places and are ticked. Knob changes are instant with no flip-back, show
+  "updating" until the host's sync confirms, and reach the tablet. Saving new numbers and a forced
+  failed save are still open. Tablet left on Manual with accepting on.
