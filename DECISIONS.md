@@ -3988,3 +3988,16 @@ User picked "1" (render knob check) and logged in.
   items now pass on all 7 places and are ticked. Knob changes are instant with no flip-back, show
   "updating" until the host's sync confirms, and reach the tablet. Saving new numbers and a forced
   failed save are still open. Tablet left on Manual with accepting on.
+
+## 2026-12-06 — Device Protection on the tablet
+
+User: "go!" — approved Android's "Activate device admin app" and unlocked the tablet when asked.
+- Wizard step, system consent, On without refresh, live card, Turn Off, Remote Only, pinning
+  independence and the lock → unlock → re-pin loop all pass (ticked).
+- Open for the user: after Home → lock → unlock the tablet shows the home screen, not the kiosk
+  (Home brought the launcher forward before the lock). Secure; the plan's "landing back in the
+  still-live kiosk" wording only fits exits that don't open another app.
+- Finding, not fixed: a Spotify Web API 503 while loading the playlist made the wizard say
+  "The playlist "Fun" has no songs" — wrong cause. Refresh Catalog recovered it (7 songs).
+- No-lock-screen-credential case not run (would mean removing the tablet's PIN).
+- Tablet restored: L+R Internet, pinned, Device Protection Off (as before).

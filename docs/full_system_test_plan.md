@@ -1742,29 +1742,36 @@ they no longer apply to any shipped code.
 to be observable at all — see the warning-banner test below for the no-credential case), any kiosk
 mode including `remoteOnly`. No iOS equivalent — see CLAUDE.md.
 
-- [ ] **New (2026-08-17): dedicated wizard step.** Walk through setup — right after Admin PIN,
+- [X] **New (2026-08-17): dedicated wizard step.** Walk through setup — right after Admin PIN,
       confirm a "Device Protection" step appears (before Request Handling), explaining the gap in
       plain language before asking for anything. Confirm the Next button reads "Skip for now →"
       while not yet enabled, and "Next →" once it is — this is deliberate, visible friction, not a
       silent bypass.
-- [ ] From this wizard step, tap "Enable Device Protection" — confirm the real Android system
+      _2026-12-06, **Android ✓**: step right after Admin PIN, before Request handling; explains the gap first; "Status: Off" with "Skip for now →", then "Next →" once On._
+- [X] From this wizard step, tap "Enable Device Protection" — confirm the real Android system
       consent dialog appears ("Activate this device admin app?"). Approve it, confirm the step's
       status flips to **On** without needing to background/foreground manually.
+      _2026-12-06, **Android ✓** (user tapped Activate): Android's own "Activate device admin app" screen (only "Lock the screen"); the step flipped to "Status: On" by itself._
 - [X] Tap "Skip for now" without enabling — confirm setup proceeds normally, nothing blocks it.
       _2026-12-05, 2026-12-05 ✓: skipped on every one of today's many setup runs; setup always continued._
-- [ ] **The live admin-screen card still exists too, unchanged** — from the kiosk's now-playing
+- [X] **The live admin-screen card still exists too, unchanged** — from the kiosk's now-playing
       screen, unlock Admin, find the "🔒 Device Protection" card, confirm its state matches
       whatever was set (or skipped) during the wizard, and confirm toggling it there still works
       normally after setup is complete.
-- [ ] Tap "Enable Device Protection" — confirm the real Android system consent dialog appears
+      _2026-12-06, **Android ✓**: card read "On — this device force-locks immediately…" matching the wizard; "Turn Off Device Protection" there worked (card → Off, Enable button back). The next wizard run showed Off too._
+- [X] Tap "Enable Device Protection" — confirm the real Android system consent dialog appears
       ("Activate this device admin app?"), not anything built by this app. Approve it.
-- [ ] Confirm the card flips to **On** shortly after returning to the app (no manual refresh/tab
+      _2026-12-06, **Android ✓**: same system "Activate device admin app" screen (reached from the wizard's button, which the card shares)._
+- [X] Confirm the card flips to **On** shortly after returning to the app (no manual refresh/tab
       switch should be needed — this is checking the resume-triggered re-check works).
+      _2026-12-06, **Android ✓**: On straight after Activate, no manual refresh._
 - [ ] With it On, launch the kiosk (if not already) and press the physical Home button (or switch
       to another app via recents) — confirm the device's **screen locks immediately**, requiring the
       device's own PIN/pattern to get back in, landing back in the still-live kiosk once unlocked.
-- [ ] **Confirm this works in `remoteOnly` mode specifically** — this is the scope this item was
+      _2026-12-06, Android: L+R kiosk, unpinned then Home → asleep with the lock screen ~1.7 s later ✓; user unlocked with the device PIN. **But** after unlock the tablet showed the home screen, not the kiosk — Home had already brought the launcher forward. Secure (the device PIN was needed), but the "landing back in the still-live kiosk" wording only holds for exits that don't open another app. Left for the user: accept, or change the wording._
+- [X] **Confirm this works in `remoteOnly` mode specifically** — this is the scope this item was
       explicitly built to cover, unlike Screen Pinning above which deliberately excludes that mode.
+      _2026-12-06, **Android ✓**: Remote Only kiosk (not pinned, as designed), Home → locked ~1.5 s later; user unlocked._
 - [X] Confirm it also fires from the standard **unpin gesture** itself, not just Home/recents —
       unpinning a `localOnly`/`localAndRemote` kiosk should force-lock the screen immediately, with
       no app-level recovery screen involved at all anymore (that layer was removed — see the note
@@ -1772,15 +1779,17 @@ mode including `remoteOnly`. No iOS equivalent — see CLAUDE.md.
       are reachable for roughly a second (Android's own unpin-gesture animation + `lockNow()`'s
       render time, not a gap in the app's logic), then the screen goes dark and asks for the
       device PIN. Discussed and accepted as the practical ceiling for this approach — see CLAUDE.md.
-- [ ] Tap "Turn Off Device Protection" — confirm the card returns to Off, and confirm Home/recents/
+- [X] Tap "Turn Off Device Protection" — confirm the card returns to Off, and confirm Home/recents/
       unpin no longer force-locks the screen afterward (only the existing Screen-Pinning-specific
       behaviors, if any, should remain).
+      _2026-12-06, **Android ✓**: one tap, no system prompt, card Off; Home afterwards did not lock (no sleep, no keyguard)._
 - [ ] **No device lock-screen credential set**: with Device Protection On but the device itself has
       no PIN/pattern/password configured, confirm the card shows the "⚠ This device has no lock
       screen PIN or pattern" warning — and confirm (expected, not a bug) that exiting the kiosk in
       this state does *not* actually protect anything, since `lockNow()` has nothing to lock into.
-- [ ] Confirm granting/toggling this has no effect on Screen Pinning itself (the two are independent
+- [X] Confirm granting/toggling this has no effect on Screen Pinning itself (the two are independent
       mechanisms) — pinning still needs to be separately engaged per the section above.
+      _2026-12-06, **Android ✓**: with it On the L+R kiosk still pinned on first touch; Remote Only stayed unpinned; turning it Off didn't change pinning (restored L+R kiosk pinned)._
   - [ ] Remote Only's card has no such advisory on either platform
 
 ### Screen Pinning re-establishes itself after being exited (new 2026-08-17) — Android only
@@ -1805,10 +1814,11 @@ reassert it:
 - [X] Confirm re-pinning is silent — no dialog, no visible flicker/prompt, just the app pinned again
       by the time the customer view is back on screen.
       _2026-12-05, **Android ✓**: no dialog either time (it pins on the first touch rather than instantly — Android's own behaviour for an app that isn't device owner)._
-- [ ] With Device Protection also On, confirm the two mechanisms compose correctly end-to-end: exit
+- [X] With Device Protection also On, confirm the two mechanisms compose correctly end-to-end: exit
       the kiosk any way → device force-locks (Device Protection) → unlock with device PIN → app
       re-pins itself (this fix) — a full loop back to a fully secured state with no manual pinning
       step required from the operator.
+      _2026-12-06, **Android ✓**: exit (unpin + Home) → locked → device PIN → reopened JukeBar → pinned again on its own, still playing. (Reopening the app was needed only because Home had brought the launcher forward — see the Home item above.)_
 
 ### Android: empty admin PIN bypass (new 2026-08-02, item 3) — was a real reachable bug, now fixed
 
