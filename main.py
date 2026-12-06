@@ -913,6 +913,19 @@ async def host_sync(body: dict[str, Any]):
         if bar.desired_settings.get(field_name) == value:
             bar.desired_settings.pop(field_name, None)
 
+    # Admin pin_hash (2026-12-06, bug B38): register was the only place it was set, so a kiosk
+    # Forgot-PIN reset left render accepting the OLD admin PIN until the next End Session. Hosts
+    # now echo it every sync. Never settable from a client (no desired_settings slot), and empty
+    # is ignored — the admin PIN is mandatory. A change also ends every admin session opened
+    # with the old PIN, same as both LAN hosts' purgeAdminTokens() on a reset.
+    new_pin_hash = str(echoed.get("pin_hash") or "")
+    if new_pin_hash and new_pin_hash != bar.pin_hash:
+        bar.pin_hash = new_pin_hash
+        bar.bartender_tokens = {
+            tok: rec for tok, rec in bar.bartender_tokens.items()
+            if rec.get("role") != "admin"
+        }
+
     # bartender_pin_hash: same self-healing echo pattern as the bool settings above, but a
     # string — empty is a legitimate value (bartender role off), not "field absent".
     if "bartender_pin_hash" in echoed:

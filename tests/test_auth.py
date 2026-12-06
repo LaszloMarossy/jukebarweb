@@ -206,3 +206,29 @@ def test_locked_network_shows_in_sessions_tab_and_retry_now_lifts_it(client, hos
     client.post(f"/api/bar/{jid}/bartender_sessions/clear_lockout", params={"s": s, "token": admin},
                 json={"ip": _v6(3)})
     assert login(client, host, role="bartender", name="Back", ip=_v6(3)).status_code == 200
+
+
+def test_kiosk_pin_reset_reaches_render_and_ends_old_admin_sessions(client, host):
+    # B38 (2026-12-06): a kiosk Forgot-PIN reset mid-session must stop render accepting the old
+    # admin PIN, and end admin sessions opened with it; bartender sessions are untouched.
+    admin = token(client, host)
+    bt = token(client, host, role="bartender")
+    host.settings["pin_hash"] = sha("9876")
+    host.sync()
+    jid, s = host.jukebar_id, host.session
+    assert login(client, host).status_code == 403                  # old PIN
+    assert login(client, host, pin="9876").status_code == 200       # new PIN
+    assert client.get(f"/api/bar/{jid}/requests", params={"s": s, "token": admin}).status_code == 401
+    assert client.get(f"/api/bar/{jid}/requests", params={"s": s, "token": bt}).status_code == 200
+
+
+def test_unchanged_or_missing_pin_hash_keeps_admin_sessions(client, host):
+    admin = token(client, host)
+    host.sync()                                                     # same hash echoed
+    host.settings.pop("pin_hash")
+    host.sync()                                                     # older host: no pin_hash
+    host.settings["pin_hash"] = ""
+    host.sync()                                                     # empty never clears the PIN
+    jid, s = host.jukebar_id, host.session
+    assert client.get(f"/api/bar/{jid}/requests", params={"s": s, "token": admin}).status_code == 200
+    assert login(client, host).status_code == 200

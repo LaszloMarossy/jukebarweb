@@ -79,6 +79,9 @@ class FakeHost:
             "bartender_enabled": True, "stripe_enabled": False, "accepting_requests": True,
             "auto_manage_requests": False, "auto_manage_max": 10, "auto_manage_restart": 5,
             "bartender_pin_hash": sha(BARTENDER_PIN),
+            # Admin PIN hash, echoed every sync like the settings (2026-12-06, B38) — a kiosk
+            # Forgot-PIN reset changes it mid-session.
+            "pin_hash": sha(ADMIN_PIN),
         }
         self.requests = {}
         self.up_next = []
