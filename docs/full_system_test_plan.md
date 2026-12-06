@@ -1168,10 +1168,11 @@ into the admin panel with the new PIN active — no need to re-type it immediate
       beep, no pause
       _2026-12-06, **iOS ✓**: Face ID didn't see the user, user tapped Cancel → plain PIN entry, music still playing, no form._
       _2026-12-06, **Android ✓**: user tapped Cancel → plain PIN dialog, Spotify still PLAYING, no form. Both ✓._
-- [ ] Succeed the device-unlock prompt — **now** the reset form appears: music pauses, a repeating
+- [X] Succeed the device-unlock prompt — **now** the reset form appears: music pauses, a repeating
       tone starts audibly within ~1s
       _2026-12-06, **iOS ✓**: form appeared, playback paused (`/api/nowplaying` playing false), user heard the repeating tone._
       _2026-12-06, **Android ✓**: form appeared and playback went PAUSED (media session). Tone not separately confirmed by ear on the tablet (code: `ToneGenerator` on start)._
+      _2026-12-06, **Android ✓**: user heard the tone on the tablet. Both ✓._
 - [X] New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match
       _2026-12-06, **iOS ✓**: disabled with both empty, with 4444/444 and 4444/4445 ("PINs don't match" shown), enabled at 4444/4444. **Layout (small iPhone) → B37, fixed:** the number pad has no Done key and tapping elsewhere doesn't close it; while "PINs don't match" shows, Cancel and Set PIN sit under the keyboard (taps don't land) — they come back above it once the PINs match; with the keyboard up the 🔔 overlaps the "Admin" title and the caption is cut to one line. Top-bar Cancel always works._
       _2026-12-06, **Android ✓**: greyed with both empty and at 4444/4445 ("PINs don't match"), coral at 4444/4444; buttons stay above the keyboard, which has Done. Both ✓._
@@ -1182,10 +1183,12 @@ into the admin panel with the new PIN active — no need to re-type it immediate
 - [X] The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works
       _2026-12-06, **iOS ✓**: kiosk entry: old PIN → "Incorrect PIN", new PIN → admin panel; LAN `/api/admin/auth` the same._
       _2026-12-06, **Android ✓**: tablet PIN dialog old → "Incorrect PIN", new → admin. After B38's fix, jukebars.com too: new accepted, old rejected within ~11 s, and an admin session opened with the old PIN got 401. Both ✓._
-- [ ] Cancel from the reset form (after device auth succeeded) — tone stops, music resumes, back to
+      _2026-12-06: **iOS on Internet ✓** after B38 too — jukebars.com new PIN accepted, old rejected, old admin session 401 within ~16 s._
+- [X] Cancel from the reset form (after device auth succeeded) — tone stops, music resumes, back to
       normal PIN entry, PIN unchanged
       _2026-12-06, **iOS ✓** (user tapped Cancel on the form): music resumed, plain PIN entry, PIN unchanged (LAN auth with the current PIN still accepted)._
       _2026-12-06, Android not done (each try needs the user's device PIN); iOS ✓._
+      _2026-12-06, **Android ✓**: Cancel on the form → Spotify PLAYING again, plain PIN dialog, jukebars.com still on the usual PIN. Both ✓._
 - [x] This flow is kiosk-only — confirm no equivalent exists or is reachable on LAN/render admin
       _2026-12-06 ✓: no Forgot/reset-PIN control in any of the three web `admin.html` copies, and no reset endpoint in `main.py` or `LocalServer.swift` or Android's `LocalServer.kt`._
 - [X] Settings/Up Next/session are completely untouched by a PIN reset — this never goes through
