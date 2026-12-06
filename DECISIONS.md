@@ -3936,3 +3936,21 @@ User: "let's proceed; wifi admin page perhaps?", then "ok; I am back with the io
   out). Accept the wording change, or change the pages.
 - Cosmetic, not a bug entry: the iOS wizard on a small iPhone scrolls a focused number/price field
   flush against the Back/Next bar, clipping its bottom border line.
+
+## 2026-12-06 — iOS Forgot PIN; knob wording; B37 (small-iPhone keyboard layout)
+
+User: "if the functionality is fine (no confusion possible for the users to enter stuff into fields
+that do not apply) then we can change the wording on the test documentation. I can help you with the
+forgot pin - just instruct me what to do when for testing this; and also schedule the fix for the
+iphone wizard layout".
+- Knob item reworded: the inactive mode's controls must be hidden or left out, not just faded.
+  Hidden (`display:none`, web) and left out (native) look and behave the same to users, and every
+  surface does one or the other.
+- iOS Forgot PIN, with the user doing Face ID: prompt comes first; cancelling it changes nothing;
+  form pauses music and beeps; Set PIN gating; reset → admin opens, old PIN rejected (kiosk + LAN),
+  settings untouched; Cancel on the form resumes music. PIN put back to the usual one. No reset
+  path on any web admin page (kiosk-only item ticked). Android half still to do.
+- One-off: the very first Forgot PIN (with iOS's "Allow JukeBar to use Face ID?" prompt) closed the
+  Admin sheet instead of showing the form; not seen again in 5 later tries.
+- B37 fixed in `7db5fc5` (JukeBar): Forgot-PIN form keyboard Done + ScrollView; wizard fields stop
+  clear of the Back/Next bar.

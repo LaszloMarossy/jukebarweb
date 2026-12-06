@@ -1162,19 +1162,28 @@ into the admin panel with the new PIN active — no need to re-type it immediate
 
 - [ ] Tap "Forgot PIN?" — device unlock prompt (Face ID/Touch ID/passcode) appears **first**, before
       any PIN-reset UI is shown
+      _2026-12-06, **iOS ✓** (user did the Face ID): Face ID sheet over the plain PIN screen, nothing else shown yet. The very first time, iOS asked "Allow JukeBar to use Face ID?" first; after the user allowed it the Admin sheet closed back to the kiosk instead of showing the reset form (PIN unchanged) — not seen again on 4 later tries, so likely tied to that one-off system prompt. Android not done._
 - [ ] Cancel or fail the device-unlock prompt — back to normal PIN entry, nothing else happens, no
       beep, no pause
+      _2026-12-06, **iOS ✓**: Face ID didn't see the user, user tapped Cancel → plain PIN entry, music still playing, no form._
 - [ ] Succeed the device-unlock prompt — **now** the reset form appears: music pauses, a repeating
       tone starts audibly within ~1s
+      _2026-12-06, **iOS ✓**: form appeared, playback paused (`/api/nowplaying` playing false), user heard the repeating tone._
 - [ ] New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match
+      _2026-12-06, **iOS ✓**: disabled with both empty, with 4444/444 and 4444/4445 ("PINs don't match" shown), enabled at 4444/4444. **Layout (small iPhone, cosmetic-to-minor):** the number pad has no Done key and tapping elsewhere doesn't close it; while "PINs don't match" shows, Cancel and Set PIN sit under the keyboard (taps don't land) — they come back above it once the PINs match; with the keyboard up the 🔔 overlaps the "Admin" title and the caption is cut to one line. Top-bar Cancel always works._
 - [ ] Confirm — PIN is persisted (`barDetails.pin` / `LocalStorage`'s `pinHash`), tone stops, music
       resumes if it was playing before, admin panel opens directly (no re-entry required)
+      _2026-12-06, **iOS ✓**: Set PIN → admin panel opened directly, music resumed, tone stopped; PIN set to a test PIN and later back to the usual one the same way._
 - [ ] The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works
+      _2026-12-06, **iOS ✓**: kiosk entry: old PIN → "Incorrect PIN", new PIN → admin panel; LAN `/api/admin/auth` the same._
 - [ ] Cancel from the reset form (after device auth succeeded) — tone stops, music resumes, back to
       normal PIN entry, PIN unchanged
-- [ ] This flow is kiosk-only — confirm no equivalent exists or is reachable on LAN/render admin
+      _2026-12-06, **iOS ✓** (user tapped Cancel on the form): music resumed, plain PIN entry, PIN unchanged (LAN auth with the current PIN still accepted)._
+- [x] This flow is kiosk-only — confirm no equivalent exists or is reachable on LAN/render admin
+      _2026-12-06 ✓: no Forgot/reset-PIN control in any of the three web `admin.html` copies, and no reset endpoint in `main.py` or `LocalServer.swift` or Android's `LocalServer.kt`._
 - [ ] Settings/Up Next/session are completely untouched by a PIN reset — this never goes through
       End Session or the setup wizard at all
+      _2026-12-06, **iOS ✓**: after the reset, kiosk mode, Stripe, bartender, accepting and auto-manage unchanged, same song still playing, no wizard. Android not done._
 - [ ] Android-specific: confirm `MainActivity`'s change from `ComponentActivity` to `FragmentActivity`
       (needed for `BiometricPrompt`) didn't disturb anything else app-wide — full regression pass on
       a build with this change, not just the PIN-reset flow in isolation
@@ -2268,17 +2277,18 @@ Android live + Android wizard)**
       because both of those implied one position was "the disabled one"; if you see either older
       shape, that's a regression.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓** (user logged in): knob with both labels above it; also seen as a knob on Android kiosk admin and the Android wizard, and on iOS kiosk admin. Render, iOS WiFi page and iOS wizard not looked at this round._
-      _2026-12-05, 2026-12-06, **iOS ✓** (user logged in on the WiFi page): knob with both labels on the iOS WiFi admin page and the iOS wizard. With 2026-12-05 that covers every surface except render (not looked at this round)._
+      _2026-12-06, **iOS ✓** (user logged in on the WiFi page): knob with both labels on the iOS WiFi admin page and the iOS wizard. With 2026-12-05 that covers every surface except render (not looked at this round)._
 - [ ] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
       — confirm it is NOT a solid-color bar that fills the entire track regardless of state (a real
       shipped bug, caused by a bare SwiftUI `Shape` having no intrinsic size in an `HStack`). Check
       on both the live Admin screen and the wizard step.
 - [ ] Selecting Auto hides the Manual-mode's Accepting-requests toggle entirely (not just disables
       it) and shows the two number fields; selecting Manual does the reverse — confirm on every one
-      of the 7 places that the *inactive* mode's controls aren't present in the DOM/view tree at
-      all, not merely `display:none`/visually faded.
-      _2026-12-05, 2026-12-05, Android WiFi admin page: Auto shows the two number fields and hides the Accepting switch; Manual the reverse. **Note:** all three web admin pages (render, both WiFi copies) hide the inactive block with `display:none` rather than removing it from the page — consistent and not clickable, but not what this item's wording asks for. Left for the user: accept `display:none`, or change the pages._
-      _2026-12-05, 2026-12-06, iOS WiFi admin page: same as Android — Auto shows the two number fields and hides the Accepting switch (`display:none`), Manual the reverse. iOS wizard: SwiftUI leaves the inactive controls out entirely._
+      of the 7 places that the *inactive* mode's controls can't be seen or used — hidden
+      (`display:none` on the web pages) or left out (native screens), not merely visually faded.
+      _(Wording changed 2026-12-06, user decision: "if the functionality is fine (no confusion possible for the users to enter stuff into fields that do not apply) then we can change the wording" — hidden and removed look and behave the same to users.)_
+      _2026-12-05, Android WiFi admin page: Auto shows the two number fields and hides the Accepting switch; Manual the reverse. **Note:** all three web admin pages (render, both WiFi copies) hide the inactive block with `display:none` rather than removing it from the page — consistent and not clickable, but not what this item's wording asks for. Left for the user: accept `display:none`, or change the pages._
+      _2026-12-06, iOS WiFi admin page: same as Android — Auto shows the two number fields and hides the Accepting switch (`display:none`), Manual the reverse. iOS wizard: SwiftUI leaves the inactive controls out entirely._
 - [ ] Number fields: confirm visible input-field styling (a real border/fill distinguishable from
       the surrounding card) on all three `admin.html` copies, and confirm tapping into a field
       auto-selects its existing digits on every platform including iOS (needed a custom
@@ -2286,7 +2296,7 @@ Android live + Android wizard)**
       all) — tap in, confirm the existing number is already highlighted, not just cursor-placed at
       the end.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: 1px border rgb(74,74,74) on a rgb(37,37,37) fill, and clicking in selected the existing "0". Other surfaces not checked this round._
-      _2026-12-05, 2026-12-06, **iOS ✓**: WiFi admin page 1.5px border rgb(74,74,74) on rgb(37,37,37), `onfocus="this.select()"` identical to the Android copy; iOS wizard fields bordered and the value is selected on tap (seen on the phone). Cosmetic, not logged as a bug: on this small iPhone the wizard scrolls a focused field flush against the Back/Next bar, clipping its bottom border line (the price fields too); value stays visible and editable._
+      _2026-12-06, **iOS ✓**: WiFi admin page 1.5px border rgb(74,74,74) on rgb(37,37,37), `onfocus="this.select()"` identical to the Android copy; iOS wizard fields bordered and the value is selected on tap (seen on the phone). Cosmetic, not logged as a bug: on this small iPhone the wizard scrolls a focused field flush against the Back/Next bar, clipping its bottom border line (the price fields too); value stays visible and editable._
 
 **Render-specific: optimistic UI**
 - [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
@@ -2301,7 +2311,7 @@ Android live + Android wizard)**
       `admin.html` copies apply synchronously with no multi-second host-sync wait, so there's
       nothing to flicker there; don't expect or require the identical fix shape on LAN.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: Manual→Auto (0/0) applied on the tablet at once (`/api/catalog` auto true, accepting false — last call), back to Manual showed Accepting OFF (the true value), turning it on applied at once. iOS WiFi page not checked._
-      _2026-12-05, 2026-12-06, **iOS WiFi admin page ✓**: Manual→Auto (3/1) applied on the phone at once (`/api/catalog` auto true, still accepting with Up Next 0), back to Manual showed Accepting ON, number fields hidden. Both LAN pages now confirmed._
+      _2026-12-06, **iOS WiFi admin page ✓**: Manual→Auto (3/1) applied on the phone at once (`/api/catalog` auto true, still accepting with Up Next 0), back to Manual showed Accepting ON, number fields hidden. Both LAN pages now confirmed._
 
 **Evaluation mechanics (host-side, "host is bible")**
 - [X] Confirm the relay **never** independently flips `accepting_requests` — it only ever echoes
