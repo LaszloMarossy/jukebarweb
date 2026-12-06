@@ -4058,3 +4058,9 @@ User: "Wi-Fi-only bars show no genre colours until they go on Internet - this wa
 intention ... if they sign up, even if they are on hotspot, if they have internet connection, the
 playlist info will be profiled". Verified on the tablet (Bar WiFi, a never-profiled playlist
 coloured ~5 min later); A8 reworded and the community-extra status noted in CLAUDE.md.
+
+## 2026-12-06 — B42: /discover band popup closes on click-away
+
+User: "if I click on a band bubble ... if I click away, the pop up does not disappear; it only
+disappears when I click its X". Fixed (outside click + Escape), deployed, verified on jukebars.com.
+Tablet restored to Internet + "Fun" (needed a Retry after Spotify failed to list playlists once).

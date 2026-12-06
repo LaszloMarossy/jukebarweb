@@ -2847,3 +2847,14 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   · **Verified:** Android tablet 2026-12-06 (rebuilt app): the same request reads "HUF175.00".
   iOS: identical change, not yet on the phone (needs a rebuild).
 - **Regression test:** the A1 WiFi branch item (bartender page).
+
+### B42 · 2026-12-06 · Render (`/discover`) · Band popup closed only via its ✕
+- **Found during:** user report while testing A8 ("if I click away, the pop up does not disappear;
+  it only disappears when I click its X").
+- **Cause:** `discover.html` opened the band popup on a bubble click but had no outside-click or
+  Escape handling — `closeBandPopup()` ran only from the ✕ and when the panel opened/closed.
+- **Fix:** `95dc0bd` (jukebarweb): a document click outside the popup (other than another bubble,
+  which re-opens it for that band) closes it; Escape closes it too. · **Verified:** jukebars.com
+  2026-12-06 — click inside the popup kept it; click on empty panel space closed it; another
+  bubble switched it; click on the map closed it (panel stayed open); Escape closed it.
+- **Regression test:** none in the plan yet (UI-only).
