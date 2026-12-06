@@ -420,6 +420,7 @@ genre-coloring assertion is meaningless if there's no profile data to ever popul
 - [ ] Confirm it shows **no genre coloring** in its pie chart (expected — no relay `BarSession` exists
       for a LAN-only bar, so genre polling can't run).
       _2026-12-05, Android: **not testable with this bar** — it still had genre data cached from its earlier Internet sessions (profiling present). Needs a bar that has never been on Internet._
+      _2026-12-06, Android — **expectation out of date**: tablet on Bar WiFi only (no relay session, `is_live` false) with "Shazam tracks", never profiled for this bar. `/api/map` listed it at once, uncoloured; at 22:18:41, ~5 min later, all 5 bands had colours (Kontroll Csoport alternative, The Beatles classic rock, The Magnetic Fields indie pop, 2 × other). Code: `/api/map` colours come only from MacLord's `profile.json`, fed by `map_entries.json` — no `BarSession` involved. So a WiFi-only bar *does* get genre colouring within one profiler + map-cache cycle. Waiting on the user: reword this item (and the A8 title/next item) to that._
 - [ ] Switch the same bar to internet transport (new session/setup) with `listOnMap` still ON.
       _2026-12-05, **Android ✓**. iOS not run._
 - [ ] Confirm genre coloring now populates on `/discover` within one profile-cache refresh cycle.
