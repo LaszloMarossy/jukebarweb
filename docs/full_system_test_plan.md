@@ -2268,6 +2268,7 @@ Android live + Android wizard)**
       because both of those implied one position was "the disabled one"; if you see either older
       shape, that's a regression.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓** (user logged in): knob with both labels above it; also seen as a knob on Android kiosk admin and the Android wizard, and on iOS kiosk admin. Render, iOS WiFi page and iOS wizard not looked at this round._
+      _2026-12-05, 2026-12-06, **iOS ✓** (user logged in on the WiFi page): knob with both labels on the iOS WiFi admin page and the iOS wizard. With 2026-12-05 that covers every surface except render (not looked at this round)._
 - [ ] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
       — confirm it is NOT a solid-color bar that fills the entire track regardless of state (a real
       shipped bug, caused by a bare SwiftUI `Shape` having no intrinsic size in an `HStack`). Check
@@ -2277,6 +2278,7 @@ Android live + Android wizard)**
       of the 7 places that the *inactive* mode's controls aren't present in the DOM/view tree at
       all, not merely `display:none`/visually faded.
       _2026-12-05, 2026-12-05, Android WiFi admin page: Auto shows the two number fields and hides the Accepting switch; Manual the reverse. **Note:** all three web admin pages (render, both WiFi copies) hide the inactive block with `display:none` rather than removing it from the page — consistent and not clickable, but not what this item's wording asks for. Left for the user: accept `display:none`, or change the pages._
+      _2026-12-05, 2026-12-06, iOS WiFi admin page: same as Android — Auto shows the two number fields and hides the Accepting switch (`display:none`), Manual the reverse. iOS wizard: SwiftUI leaves the inactive controls out entirely._
 - [ ] Number fields: confirm visible input-field styling (a real border/fill distinguishable from
       the surrounding card) on all three `admin.html` copies, and confirm tapping into a field
       auto-selects its existing digits on every platform including iOS (needed a custom
@@ -2284,6 +2286,7 @@ Android live + Android wizard)**
       all) — tap in, confirm the existing number is already highlighted, not just cursor-placed at
       the end.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: 1px border rgb(74,74,74) on a rgb(37,37,37) fill, and clicking in selected the existing "0". Other surfaces not checked this round._
+      _2026-12-05, 2026-12-06, **iOS ✓**: WiFi admin page 1.5px border rgb(74,74,74) on rgb(37,37,37), `onfocus="this.select()"` identical to the Android copy; iOS wizard fields bordered and the value is selected on tap (seen on the phone). Cosmetic, not logged as a bug: on this small iPhone the wizard scrolls a focused field flush against the Back/Next bar, clipping its bottom border line (the price fields too); value stays visible and editable._
 
 **Render-specific: optimistic UI**
 - [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
@@ -2294,10 +2297,11 @@ Android live + Android wizard)**
       `settings_pending` started gating that overwrite).
 - [ ] Force a failed save (e.g. revoke the admin token / go offline mid-save) — confirm the control
       reverts cleanly to the last known-good value, not stuck on the attempted new one.
-- [ ] Confirm this optimistic/flicker-free behavior is render-specific scope — both LAN
+- [X] Confirm this optimistic/flicker-free behavior is render-specific scope — both LAN
       `admin.html` copies apply synchronously with no multi-second host-sync wait, so there's
       nothing to flicker there; don't expect or require the identical fix shape on LAN.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: Manual→Auto (0/0) applied on the tablet at once (`/api/catalog` auto true, accepting false — last call), back to Manual showed Accepting OFF (the true value), turning it on applied at once. iOS WiFi page not checked._
+      _2026-12-05, 2026-12-06, **iOS WiFi admin page ✓**: Manual→Auto (3/1) applied on the phone at once (`/api/catalog` auto true, still accepting with Up Next 0), back to Manual showed Accepting ON, number fields hidden. Both LAN pages now confirmed._
 
 **Evaluation mechanics (host-side, "host is bible")**
 - [X] Confirm the relay **never** independently flips `accepting_requests` — it only ever echoes
