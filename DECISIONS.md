@@ -3921,3 +3921,18 @@ User: "I connected the iphone back so you can continue".
   position, report no-op and kiosk delete reaching render.
 - B36 (iOS): after a Remote Only session, a WiFi kiosk stayed behind "Starting up…" for good →
   setup now runs the server-ready check itself.
+
+## 2026-12-06 — WiFi admin pages and the request knob on both platforms
+
+User: "let's proceed; wifi admin page perhaps?", then "ok; I am back with the ios connected".
+- WiFi admin page, Local Only: Stripe shows ON but locked with the Local Only caption, on both
+  platforms (item ticked).
+- Request knob: two-position knob with both labels on both WiFi admin pages, both wizards and both
+  kiosk admins; fields bordered, value selected on focus; a change applies on the host at once.
+  Both LAN pages confirmed for the "applies immediately" item (ticked). Render's copy not looked
+  at this round.
+- Open for the user: the plan says the inactive mode's controls should not be in the page at all;
+  all three web admin pages hide them with `display:none` (iOS/Android native screens leave them
+  out). Accept the wording change, or change the pages.
+- Cosmetic, not a bug entry: the iOS wizard on a small iPhone scrolls a focused number/price field
+  flush against the Back/Next bar, clipping its bottom border line.
