@@ -499,9 +499,11 @@ see the IP-collision step below).
       immediately.
       _2026-12-04, **Android host ✓**: kiosk admin showed Automatically, 3 / 1, "Currently 1". iOS not run._
       _2026-12-05, **iOS host ✓**: kiosk admin showed Automatically, Stop accepting at 3, Resume at 1._
-- [ ] Confirm the pre-existing manual Start/Stop `accepting_requests` toggle is now **disabled
-      (greyed, read-only)** on every admin surface — render, both LAN `admin.html` copies,
-      kiosk-native — not just hidden on render.
+- [x] Confirm the pre-existing manual Start/Stop `accepting_requests` toggle is **hidden** while Auto
+      is on, on every admin surface — render, both LAN `admin.html` copies, kiosk-native — so nobody
+      can flip a switch that Auto would override.
+      _(Wording changed 2026-12-06 from "disabled (greyed, read-only)": since 2026-08-28 only the block for the current mode renders; same call as the knob item — user: "if the functionality is fine ... we can change the wording on the test documentation".)_
+      _2026-12-06: all surfaces ✓ — render + kiosk-native on both hosts (notes below), and both WiFi admin pages hide it (`display:none`) in Auto, checked today under the knob item._
       _2026-12-04, **Android host**: in Auto the manual toggle is hidden (not greyed) on both render admin and kiosk admin — the 2026-08-28 "only the block for the current mode renders" design, so this wording is out of date. LAN pages not checked on this run._
       _2026-12-05, **iOS host**: same as Android — in Auto the manual toggle is hidden on render admin and iOS kiosk admin (current design; wording out of date)._
 - [X] Have the legit customer submit 3 separate 1-song requests; have the bartender **Approve**
