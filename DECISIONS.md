@@ -4038,3 +4038,16 @@ with the bartender page (user paired). B41: both LAN bartender pages hardcoded "
 now use the bar's currency from `/api/catalog`, like the admin pages. Verified on Android; iOS
 pending a rebuild. A false alarm along the way (my own double click re-enabled Stripe) — not a bug;
 the kiosk's "Both off…" line is shown unconditionally by design.
+
+## 2026-12-06 — A3 Stripe end-to-end (Android host); MacLord / storage check
+
+User paid twice (test cards) on the render customer page against the tablet: both requests arrived
+paid+approved, played through, pruned within one sync everywhere, and show in history at HUF 350.
+Android notes only — A3 still needs its iOS pass.
+
+User asked about MacLord's Last.fm profiling and storage. Confirmed: profile_daemon.py on MacLord,
+band_cache.json + map/{bar}/profile.json + map_entries.json in GCS bucket `jukebar-data` (live,
+written today). No-data bands are never retried today. User: "keep it for the separate efficiency
+task" — retry, name matching and a possible move to the Neon Postgres band table (as
+concertsnearby did, with a 30-day not-found retry) are deferred to that task. The bucket sits in
+the `grapefruitplayer` Google Cloud project — keep that project/billing alive until it's moved.

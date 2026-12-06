@@ -183,12 +183,17 @@ track whose id you'll submit, actively playing.
 
 - [ ] Submit and pay for a request via **render customer** page (Stripe test key + card, or Apple
       Pay/Google Pay per §4).
+      _2026-12-06, **Android host ✓** (tablet, L+R Internet): the user paid twice on the render customer page from the PC, two test cards, 2 songs each → the app's own confirmation screen (card form is embedded, so no separate Stripe screen — expected). iOS host not run._
 - [ ] Request appears with a 💳 badge in Up Next on **render admin** and **render bartender** — no
       approve/deny buttons shown for it (Stripe skips review).
+      _2026-12-06, **Android host ✓**: both requests reached the relay as `approved`, `payment_method=stripe`, `paid`, HUF 350, in the admin and bartender views alike — never pending, so no Approve/Deny; 💳 is drawn from that `payment_method` on both pages (data + code checked, pages not on screen). iOS not run._
 - [ ] It also appears (unlabeled/generic) in the **kiosk's own** Up Next preview.
+      _2026-12-06, **Android ✓**: the kiosk strip listed all 4 songs (Overlord, Raised In Victory, The Blood of Power, Subjected to a Beating), no labels. iOS not run._
 - [ ] Let it actually play through.
+      _2026-12-06, **Android ✓**: all 4 played in order 21:25–21:43, then filler resumed. iOS not run._
 - [ ] Confirm it's pruned from Up Next **immediately** on kiosk, render customer, and admin — not lagging
       on any one surface (2026-07 regression: kiosk/render-customer used to lag behind admin here).
+      _2026-12-06, **Android ✓** (sampled every 3 s): each song left the kiosk strip ~6 s before render (the strip moves when the song before it ends; render follows on the next sync), and render customer + admin always dropped it in the same sample. No surface lagged. iOS not run._
 - [X] **(regression, 2026-10-11) LAN transport variant**: on WiFi/Hotspot, get a request into Up Next
       by any method (Stripe-paid, bartender-approved or auto-accepted) and confirm it shows in the
       **wifi/hotspot customer** page's Up Next badge within one poll (~5s) — not only on the kiosk's
@@ -196,6 +201,7 @@ track whose id you'll submit, actively playing.
       _Tested 2026-10-11, both hosts: **iOS host ✓** (Android LAN client, Stripe-paid) · **Android host ✓** (hotspot client)._
 - [ ] Confirm it now appears in **Reports/Past Requests** on render admin with the 💳 badge and the
       price actually charged (not today's live price if pricing changed since).
+      _2026-12-06, **Android ✓**: render admin history has both as `played`, `stripe`, paid, price 350 each (2 × HUF 175, as charged). iOS not run._
 
 ### A4. Local Only — full walkthrough: setup through request display, map visibility, and lockout scope
 
