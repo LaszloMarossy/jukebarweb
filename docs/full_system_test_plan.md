@@ -1785,10 +1785,11 @@ mode including `remoteOnly`. No iOS equivalent — see CLAUDE.md.
       unpin no longer force-locks the screen afterward (only the existing Screen-Pinning-specific
       behaviors, if any, should remain).
       _2026-12-06, **Android ✓**: one tap, no system prompt, card Off; Home afterwards did not lock (no sleep, no keyguard)._
-- [ ] **No device lock-screen credential set**: with Device Protection On but the device itself has
+- [X] **No device lock-screen credential set**: with Device Protection On but the device itself has
       no PIN/pattern/password configured, confirm the card shows the "⚠ This device has no lock
       screen PIN or pattern" warning — and confirm (expected, not a bug) that exiting the kiosk in
       this state does *not* actually protect anything, since `lockNow()` has nothing to lock into.
+      _2026-12-06, **Android ✓** (user removed the tablet's screen lock, then tapped Activate): card read "On …" plus "⚠ This device has no lock screen PIN or pattern of its own set — locking it does nothing…". Exit (unpin + Home) → screen went dark ~1.6 s later, but waking + swiping reached the home screen with no code — expected, as the item says. Turned Off afterwards (card Off); user restoring the tablet PIN._
 - [X] Confirm granting/toggling this has no effect on Screen Pinning itself (the two are independent
       mechanisms) — pinning still needs to be separately engaged per the section above.
       _2026-12-06, **Android ✓**: with it On the L+R kiosk still pinned on first touch; Remote Only stayed unpinned; turning it Off didn't change pinning (restored L+R kiosk pinned)._

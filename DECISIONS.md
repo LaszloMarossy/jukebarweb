@@ -4023,3 +4023,10 @@ User: "I am here to assist" (logged in to jukebars.com admin twice; the B40 depl
   pass. Failure was forced by making only the settings POST reject in the page, not by breaking
   the login.
 - Tablet left on Manually, Accepting on; Auto numbers now 10/4.
+
+## 2026-12-06 — Device Protection with no device screen lock
+
+User: "go ahead, I'll remove the tablet PIN". With no screen lock set, the Admin card shows the
+"⚠ This device has no lock screen PIN or pattern" warning; exiting still blanks the screen but
+waking needs no code (expected). Device Protection turned Off again; tablet PIN to be restored by
+the user. All Device Protection items now ticked.
