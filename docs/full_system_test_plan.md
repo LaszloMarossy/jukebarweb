@@ -2301,11 +2301,12 @@ Android live + Android wizard)**
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓** (user logged in): knob with both labels above it; also seen as a knob on Android kiosk admin and the Android wizard, and on iOS kiosk admin. Render, iOS WiFi page and iOS wizard not looked at this round._
       _2026-12-06, **iOS ✓** (user logged in on the WiFi page): knob with both labels on the iOS WiFi admin page and the iOS wizard. With 2026-12-05 that covers every surface except render (not looked at this round)._
       _2026-12-06, **render ✓** (user logged in on jukebars.com, tablet's bar): knob with both labels. All 7 places ✓._
-- [ ] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
+- [X] **(regression, iOS only, 2026-08-28)** The knob's thumb must visibly move between left/right
       — confirm it is NOT a solid-color bar that fills the entire track regardless of state (a real
       shipped bug, caused by a bare SwiftUI `Shape` having no intrinsic size in an `HStack`). Check
       on both the live Admin screen and the wizard step.
       _2026-12-06, iOS wizard ✓ (screenshots: thumb on the left half for Manually, right half for Automatically, not a full bar). Live iOS kiosk Admin screen not screenshotted this round._
+      _2026-12-06, **iOS kiosk Admin ✓**: screenshots in both positions — thumb on the left half for Manually, right half for Automatically (with the 3/1 fields), never a full bar. Wizard ✓ earlier. Done._
 - [X] Selecting Auto hides the Manual-mode's Accepting-requests toggle entirely (not just disables
       it) and shows the two number fields; selecting Manual does the reverse — confirm on every one
       of the 7 places that the *inactive* mode's controls can't be seen or used — hidden
