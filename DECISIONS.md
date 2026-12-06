@@ -4016,7 +4016,9 @@ User: "1. change the wording; 2. the proper message pls - SPotify could not be r
 User: "I am here to assist" (logged in to jukebars.com admin twice; the B40 deploy logged them out).
 - B40: typing a Stop number then clicking into Resume reset Stop to the saved value on all three
   admin web pages (render, iOS LAN, Android LAN), so Save sent the old number. Fixed with
-  `syncAmInput()` in all three; verified on render. LAN copies need app rebuilds to check on device.
+  `syncAmInput()` in all three; verified on render and on both devices' Wi-Fi admin pages
+  (user: "we can do whichever; I can make modifications to the devices if necessary" — moved the
+  iPhone to Vodafone-jbwf so the Mac could reach it).
 - Render "save new numbers" (no flicker) and the forced failed save (reverts, shows the error)
   pass. Failure was forced by making only the settings POST reject in the page, not by breaking
   the login.

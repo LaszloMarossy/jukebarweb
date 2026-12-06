@@ -2819,6 +2819,9 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `syncAmInput()` only re-fills a box when it isn't focused and either the user hasn't edited it
   since the last fill or the host's value changed (so a failed save's revert still lands).
   · **Verified:** render 2026-12-06 — typed 10/4, clicked away, waited past a refresh: still 10/4;
-  saved with no flicker; forced failed save reverted to 10/4. LAN copies carry the identical
-  helper; not yet run on the devices (needs app rebuilds).
+  saved with no flicker; forced failed save reverted to 10/4. **Android WiFi admin page ✓**
+  (rebuilt app, Bar WiFi): typed 9/3, clicked away, past a refresh still 9/3, saved → tablet 9/3.
+  **iOS WiFi admin page ✓** (rebuilt app, Bar WiFi): typed 9/2, past a refresh still 9/2, Save →
+  POST 200 → phone 9/2. (A first iOS try was lost to the phone dropping off the Wi-Fi for a few
+  minutes — no ping either; network, not the app.)
 - **Regression test:** the render optimistic-UI items (save new numbers, forced failed save).
