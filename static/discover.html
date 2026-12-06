@@ -643,6 +643,17 @@ document.getElementById('panel-bubbles').addEventListener('click', e => {
   if (b) showBandDetail(b.dataset.artist, b);
 });
 
+// Clicking/tapping anywhere outside the band popup (other than another bubble, which just
+// re-opens it for that band) closes it, as does Escape — it used to close only via its ✕
+// (2026-12-06, B42).
+document.addEventListener('click', e => {
+  const popup = document.getElementById('band-popup');
+  if (popup.style.display !== 'block') return;
+  if (e.target.closest('#band-popup') || e.target.closest('.bubble')) return;
+  closeBandPopup();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBandPopup(); });
+
 // ── Load bars ─────────────────────────────────────────────────────────────────
 async function loadBars() {
   const res  = await fetch('/api/map');
