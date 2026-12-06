@@ -4064,3 +4064,12 @@ coloured ~5 min later); A8 reworded and the community-extra status noted in CLAU
 User: "if I click on a band bubble ... if I click away, the pop up does not disappear; it only
 disappears when I click its X". Fixed (outside click + Escape), deployed, verified on jukebars.com.
 Tablet restored to Internet + "Fun" (needed a Retry after Spotify failed to list playlists once).
+
+## 2026-12-06 — /discover profile bar: genre shown in a floating overlay
+
+User: "upon mouseover, display the genre in an overlay area (the current text gets lost, if someone
+does not pay attention to it". The genre under the pointer now floats over the profile bar in the
+band-popup style (centred on the pointer, kept inside the bar), instead of a label beside
+"Profile:". Mouse: hidden on leaving the bar; touch: stays after lifting until a tap elsewhere.
+Commit `59470d9`; checked on jukebars.com with the mouse (metal / rock / other at the right edge,
+gone on leaving). Touch not tried on a phone.
