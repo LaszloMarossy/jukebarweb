@@ -340,6 +340,11 @@ assume the short form captures every edge case the original entry reasoned throu
 - Stripe live key: apply under own business account to validate payment flow end-to-end before bar rollout
 - Apple Pay domain file is served; needs Stripe dashboard domain registration to activate
 - LLM fallback for obscure artists (no Last.fm data): deferred — needs API cost/rate infrastructure first
+- **Band-lookup efficiency task (user, 2026-12-06, deferred):** retry no-Last.fm-data bands (today
+  cached as "other" forever), case-insensitive names, split multi-artist credits, and consider
+  moving `band_cache.json`/profiles to the Neon Postgres band table concertsnearby already uses
+  (30-day not-found retry there). Until then the `jukebar-data` GCS bucket lives in the
+  `grapefruitplayer` Google Cloud project — deleting that project or its billing breaks the map.
 - Recommended playlist pipeline: deferred (see `docs/render_spec.md`)
 - **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,
   with pictures.** The steps confuse people: kiosk shows "Temporarily Unavailable" → unpin (hold
