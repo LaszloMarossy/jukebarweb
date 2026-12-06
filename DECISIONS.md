@@ -3968,3 +3968,15 @@ User: "let's go over the android half now".
   OLD PIN (and its admin sessions) until End Session. Fixed in all three repos: hosts echo
   `pin_hash` every sync; render adopts a changed one and drops admin-role tokens. Host-only, no
   client path to set it. Verified on the tablet; iOS has the same echo, not run on Internet.
+
+## 2026-12-06 — Forgot PIN closed on both platforms; B38 verified on iOS; B37 follow-up
+
+User: "let's go with your suggestions!" (tablet form-Cancel + beep; B38 on the iPhone over Internet).
+- Tablet: Cancel on the reset form resumes music, PIN unchanged; user heard the tone. All Forgot-PIN
+  items now done on both platforms.
+- iPhone on Internet: B38 confirmed (new PIN on jukebars.com within ~16 s, old rejected, old admin
+  session 401); PIN reset back to the usual one.
+- My B37 ScrollView version broke the iPhone form: Confirm sat behind the keyboard's Done bar and a
+  shared focus Bool kept focus on the first field. Replaced with a compact layout while typing and
+  per-field focus; verified on the phone. Lesson: re-run the whole flow on the device after a
+  layout fix, not just the screen that was broken.

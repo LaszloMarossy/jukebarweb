@@ -2742,12 +2742,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   Cancel and Set PIN sat under the keyboard and could not be tapped (only the top-bar Cancel
   worked). Separately, the setup wizard scrolled a focused number/price field flush against the
   Back/Next bar, clipping its bottom border.
-- **Fix:** `7db5fc5` (JukeBar): the form is now a `ScrollView` with a keyboard Done button
-  (`resetPinFocused`), and the mismatch line keeps its space so the buttons don't move; the wizard
-  steps get 16 pt of bottom safe-area padding above the Back/Next bar · **Verified:** on the iPhone
+- **Fix:** `7db5fc5` + `b181b26` (JukeBar): keyboard Done button; the mismatch line keeps its space so
+  the buttons don't move; the form is top-aligned and, while a PIN field is focused, hides the bell
+  and caption and tightens spacing so title, both fields and both buttons sit above the keyboard's
+  Done bar; one focus value per field. (`7db5fc5` first made it a `ScrollView` with one shared Bool
+  focus — that left Confirm behind the Done bar and focus stuck on the first field, caught on the
+  phone the same day.) The wizard steps get 16 pt of bottom safe-area padding above the Back/Next bar · **Verified:** on the iPhone
   2026-12-06: wizard Stop at / Resume at and discount-price fields stop clear of the bar; Forgot-PIN
   form with the keyboard up → Done closes it, no overlap, full caption, Cancel works (music
-  resumed, PIN unchanged).
+  resumed, PIN unchanged); after `b181b26`, typing in both fields and Set PIN work with the keyboard up.
 - **Regression test:** "New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match"
 
 ### B38 · 2026-12-06 · Android + iOS + render · Kiosk Forgot-PIN reset didn't reach jukebars.com
@@ -2763,6 +2766,6 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `98128bd` (iOS `AppState` `settingsEcho` adds `pin_hash`); tests in `tests/test_auth.py`
   (FakeHost echoes `pin_hash`) · **Verified:** Android 2026-12-06 on the tablet (Internet, L+R):
   Forgot-PIN reset → within ~11 s render accepted the new PIN, rejected the old, and the old admin
-  session's token got 401. iOS has the same one-line echo (built and installed) but was on Bar WiFi,
-  so not run end-to-end.
+  session's token got 401. iOS 2026-12-06 on the iPhone (Internet, L+R): the same — new PIN
+  accepted, old rejected and the old admin session 401 within ~16 s; PIN then reset back.
 - **Regression test:** "The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works"
