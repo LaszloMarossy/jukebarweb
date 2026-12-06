@@ -2328,15 +2328,17 @@ Android live + Android wizard)**
       _2026-12-06, **render ✓**: border rgb(74,74,74) on rgb(37,37,37); click in + type 7 replaced the 0 (selected on focus). All three copies ✓. (A second click into an already-focused field doesn't re-select — normal browser behaviour.)_
 
 **Render-specific: optimistic UI**
-- [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
+- [X] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
       the host confirms), shows "··· updating" alongside it, and settles with **no visible flicker**
       back to the old value first — confirm you do *not* see the control jump to the old value and
       then back to the new one a moment later (this was a real shipped bug: `poll()` was
       overwriting the optimistic value with the relay's still-stale raw value on every 5s tick until
       `settings_pending` started gating that overwrite).
       _2026-12-06, render, **knob ✓**: Manually→Automatically and back each flipped at once, sampled every 100 ms for 8–10 s with no flip-back; "··· updating" + dimmed knob until the host's sync cleared it (~10–15 s); the tablet applied both (auto on → accepting off at 0/0; back to Manual). An unsaved edit to a number field was not sent. Saving new numbers not tried, so not ticked._
-- [ ] Force a failed save (e.g. revoke the admin token / go offline mid-save) — confirm the control
+      _2026-12-06, render, **numbers ✓** (after the B40 fix): typed 10/4, Save → sampled every 300 ms for 18 s: only ever 10/4, "updating" from 0.3 s, cleared at 12.3 s when the tablet confirmed 10/4. First try found **B40** (typing Stop, then clicking into Resume, reset Stop to the saved 0, so Save sent 0/5). Knob + numbers both ✓ — done._
+- [X] Force a failed save (e.g. revoke the admin token / go offline mid-save) — confirm the control
       reverts cleanly to the last known-good value, not stuck on the attempted new one.
+      _2026-12-06, **render ✓**: made only the settings POST fail inside the page (fetch patched to reject, so the user stayed logged in), typed 8/3 + Save → boxes back to 10/4 at once, "Connection error — try again.", nothing left pending, Save disabled. Patch removed afterwards._
 - [X] Confirm this optimistic/flicker-free behavior is render-specific scope — both LAN
       `admin.html` copies apply synchronously with no multi-second host-sync wait, so there's
       nothing to flicker there; don't expect or require the identical fix shape on LAN.
@@ -2807,3 +2809,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   resolve host api.spotify.com" → Done showed the new "Spotify could not be reached…" text; Wi-Fi
   back on → Refresh Catalog loaded 7 songs → kiosk live, pinned, on jukebars.com.
 - **Regression test:** the empty-catalog guard items (§ setup wizard "No music to play").
+
+### B40 · 2026-12-06 · All admin web pages · Typed Stop number reset when moving to Resume
+- **Found during:** "Toggling the knob or saving new numbers updates the on-screen value **immediately** (before"
+- **Cause:** each admin page's refresh re-filled any Stop/Resume box that wasn't focused from the
+  saved value. Type 10 in Stop, click into Resume → Stop jumped back to the saved 0, so Save sent
+  0/5 (render test: tablet received 0/5). Same code in all three `admin.html` copies.
+- **Fix:** `88c1beb` (jukebarweb), `1d6095c` (JukeBar), `0a59979` (spotonjukebar): new
+  `syncAmInput()` only re-fills a box when it isn't focused and either the user hasn't edited it
+  since the last fill or the host's value changed (so a failed save's revert still lands).
+  · **Verified:** render 2026-12-06 — typed 10/4, clicked away, waited past a refresh: still 10/4;
+  saved with no flicker; forced failed save reverted to 10/4. LAN copies carry the identical
+  helper; not yet run on the devices (needs app rebuilds).
+- **Regression test:** the render optimistic-UI items (save new numbers, forced failed save).

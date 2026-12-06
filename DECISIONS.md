@@ -4010,3 +4010,14 @@ User: "1. change the wording; 2. the proper message pls - SPotify could not be r
 - B39: Android wizard now tells "Spotify could not be reached …" (with Refresh Catalog advice)
   when the playlist's songs failed to load, instead of "has no songs". Commit `0b18e43`; verified on
   the tablet with Wi-Fi turned off during setup (user: "go ahead with the wifi test").
+
+## 2026-12-06 — Render knob numbers; B40
+
+User: "I am here to assist" (logged in to jukebars.com admin twice; the B40 deploy logged them out).
+- B40: typing a Stop number then clicking into Resume reset Stop to the saved value on all three
+  admin web pages (render, iOS LAN, Android LAN), so Save sent the old number. Fixed with
+  `syncAmInput()` in all three; verified on render. LAN copies need app rebuilds to check on device.
+- Render "save new numbers" (no flicker) and the forced failed save (reverts, shows the error)
+  pass. Failure was forced by making only the settings POST reject in the page, not by breaking
+  the login.
+- Tablet left on Manually, Accepting on; Auto numbers now 10/4.
