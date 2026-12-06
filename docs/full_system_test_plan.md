@@ -1170,7 +1170,7 @@ into the admin panel with the new PIN active — no need to re-type it immediate
       tone starts audibly within ~1s
       _2026-12-06, **iOS ✓**: form appeared, playback paused (`/api/nowplaying` playing false), user heard the repeating tone._
 - [ ] New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match
-      _2026-12-06, **iOS ✓**: disabled with both empty, with 4444/444 and 4444/4445 ("PINs don't match" shown), enabled at 4444/4444. **Layout (small iPhone, cosmetic-to-minor):** the number pad has no Done key and tapping elsewhere doesn't close it; while "PINs don't match" shows, Cancel and Set PIN sit under the keyboard (taps don't land) — they come back above it once the PINs match; with the keyboard up the 🔔 overlaps the "Admin" title and the caption is cut to one line. Top-bar Cancel always works._
+      _2026-12-06, **iOS ✓**: disabled with both empty, with 4444/444 and 4444/4445 ("PINs don't match" shown), enabled at 4444/4444. **Layout (small iPhone) → B37, fixed:** the number pad has no Done key and tapping elsewhere doesn't close it; while "PINs don't match" shows, Cancel and Set PIN sit under the keyboard (taps don't land) — they come back above it once the PINs match; with the keyboard up the 🔔 overlaps the "Admin" title and the caption is cut to one line. Top-bar Cancel always works._
 - [ ] Confirm — PIN is persisted (`barDetails.pin` / `LocalStorage`'s `pinHash`), tone stops, music
       resumes if it was playing before, admin panel opens directly (no re-entry required)
       _2026-12-06, **iOS ✓**: Set PIN → admin panel opened directly, music resumed, tone stopped; PIN set to a test PIN and later back to the usual one the same way._
@@ -2296,7 +2296,7 @@ Android live + Android wizard)**
       all) — tap in, confirm the existing number is already highlighted, not just cursor-placed at
       the end.
       _2026-12-05, 2026-12-05, **Android WiFi admin page ✓**: 1px border rgb(74,74,74) on a rgb(37,37,37) fill, and clicking in selected the existing "0". Other surfaces not checked this round._
-      _2026-12-06, **iOS ✓**: WiFi admin page 1.5px border rgb(74,74,74) on rgb(37,37,37), `onfocus="this.select()"` identical to the Android copy; iOS wizard fields bordered and the value is selected on tap (seen on the phone). Cosmetic, not logged as a bug: on this small iPhone the wizard scrolls a focused field flush against the Back/Next bar, clipping its bottom border line (the price fields too); value stays visible and editable._
+      _2026-12-06, **iOS ✓**: WiFi admin page 1.5px border rgb(74,74,74) on rgb(37,37,37), `onfocus="this.select()"` identical to the Android copy; iOS wizard fields bordered and the value is selected on tap (seen on the phone). Logged as B37 (fixed 2026-12-06): on this small iPhone the wizard scrolled a focused field flush against the Back/Next bar, clipping its bottom border line (the price fields too); value stays visible and editable._
 
 **Render-specific: optimistic UI**
 - [ ] Toggling the knob or saving new numbers updates the on-screen value **immediately** (before
@@ -2725,3 +2725,19 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   after starting the WiFi server · **Verified:** on the iPhone 2026-12-05 (Remote Only → End
   Session → Local Only on Bar WiFi: kiosk ready, "server confirmed ready").
 - **Regression test:** "**wifi/hotspot admin** can still list pending requests, approve, deny — full functionality."
+
+### B37 · 2026-12-06 · iOS · Forgot-PIN form and wizard number fields hidden by the keyboard on a small iPhone
+- **Found during:** "New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match"
+- **Cause:** the Forgot-PIN form was a Spacer-centred `VStack` with no way to close the number pad
+  (it has no Done key). With the keyboard up on a 320-pt-wide iPhone the form was squeezed: the 🔔
+  drew over the "Admin" title, the caption was cut to one line, and while "PINs don't match" showed,
+  Cancel and Set PIN sat under the keyboard and could not be tapped (only the top-bar Cancel
+  worked). Separately, the setup wizard scrolled a focused number/price field flush against the
+  Back/Next bar, clipping its bottom border.
+- **Fix:** `7db5fc5` (JukeBar): the form is now a `ScrollView` with a keyboard Done button
+  (`resetPinFocused`), and the mismatch line keeps its space so the buttons don't move; the wizard
+  steps get 16 pt of bottom safe-area padding above the Back/Next bar · **Verified:** on the iPhone
+  2026-12-06: wizard Stop at / Resume at and discount-price fields stop clear of the bar; Forgot-PIN
+  form with the keyboard up → Done closes it, no overlap, full caption, Cancel works (music
+  resumed, PIN unchanged).
+- **Regression test:** "New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match"
