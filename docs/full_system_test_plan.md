@@ -1160,30 +1160,38 @@ underway. The device-auth gate was added specifically because the beep alone isn
 fast operator could complete the whole reset in a couple seconds otherwise. Confirming logs straight
 into the admin panel with the new PIN active — no need to re-type it immediately.
 
-- [ ] Tap "Forgot PIN?" — device unlock prompt (Face ID/Touch ID/passcode) appears **first**, before
+- [X] Tap "Forgot PIN?" — device unlock prompt (Face ID/Touch ID/passcode) appears **first**, before
       any PIN-reset UI is shown
       _2026-12-06, **iOS ✓** (user did the Face ID): Face ID sheet over the plain PIN screen, nothing else shown yet. The very first time, iOS asked "Allow JukeBar to use Face ID?" first; after the user allowed it the Admin sheet closed back to the kiosk instead of showing the reset form (PIN unchanged) — not seen again on 4 later tries, so likely tied to that one-off system prompt. Android not done._
-- [ ] Cancel or fail the device-unlock prompt — back to normal PIN entry, nothing else happens, no
+      _2026-12-06, **Android ✓** (user entered the tablet's screen-lock PIN): "Confirm it's your device — Verify to reset the admin PIN" over the plain PIN dialog, before any reset UI. Both platforms ✓._
+- [X] Cancel or fail the device-unlock prompt — back to normal PIN entry, nothing else happens, no
       beep, no pause
       _2026-12-06, **iOS ✓**: Face ID didn't see the user, user tapped Cancel → plain PIN entry, music still playing, no form._
+      _2026-12-06, **Android ✓**: user tapped Cancel → plain PIN dialog, Spotify still PLAYING, no form. Both ✓._
 - [ ] Succeed the device-unlock prompt — **now** the reset form appears: music pauses, a repeating
       tone starts audibly within ~1s
       _2026-12-06, **iOS ✓**: form appeared, playback paused (`/api/nowplaying` playing false), user heard the repeating tone._
-- [ ] New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match
+      _2026-12-06, **Android ✓**: form appeared and playback went PAUSED (media session). Tone not separately confirmed by ear on the tablet (code: `ToneGenerator` on start)._
+- [X] New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match
       _2026-12-06, **iOS ✓**: disabled with both empty, with 4444/444 and 4444/4445 ("PINs don't match" shown), enabled at 4444/4444. **Layout (small iPhone) → B37, fixed:** the number pad has no Done key and tapping elsewhere doesn't close it; while "PINs don't match" shows, Cancel and Set PIN sit under the keyboard (taps don't land) — they come back above it once the PINs match; with the keyboard up the 🔔 overlaps the "Admin" title and the caption is cut to one line. Top-bar Cancel always works._
-- [ ] Confirm — PIN is persisted (`barDetails.pin` / `LocalStorage`'s `pinHash`), tone stops, music
+      _2026-12-06, **Android ✓**: greyed with both empty and at 4444/4445 ("PINs don't match"), coral at 4444/4444; buttons stay above the keyboard, which has Done. Both ✓._
+- [X] Confirm — PIN is persisted (`barDetails.pin` / `LocalStorage`'s `pinHash`), tone stops, music
       resumes if it was playing before, admin panel opens directly (no re-entry required)
       _2026-12-06, **iOS ✓**: Set PIN → admin panel opened directly, music resumed, tone stopped; PIN set to a test PIN and later back to the usual one the same way._
-- [ ] The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works
+      _2026-12-06, **Android ✓**: Set PIN → admin panel directly, Spotify back to PLAYING; the new PIN survived an app reinstall (wizard keeps it). Both ✓. **B38 found here:** jukebars.com kept accepting the old PIN — fixed, see Appendix B._
+- [X] The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works
       _2026-12-06, **iOS ✓**: kiosk entry: old PIN → "Incorrect PIN", new PIN → admin panel; LAN `/api/admin/auth` the same._
+      _2026-12-06, **Android ✓**: tablet PIN dialog old → "Incorrect PIN", new → admin. After B38's fix, jukebars.com too: new accepted, old rejected within ~11 s, and an admin session opened with the old PIN got 401. Both ✓._
 - [ ] Cancel from the reset form (after device auth succeeded) — tone stops, music resumes, back to
       normal PIN entry, PIN unchanged
       _2026-12-06, **iOS ✓** (user tapped Cancel on the form): music resumed, plain PIN entry, PIN unchanged (LAN auth with the current PIN still accepted)._
+      _2026-12-06, Android not done (each try needs the user's device PIN); iOS ✓._
 - [x] This flow is kiosk-only — confirm no equivalent exists or is reachable on LAN/render admin
       _2026-12-06 ✓: no Forgot/reset-PIN control in any of the three web `admin.html` copies, and no reset endpoint in `main.py` or `LocalServer.swift` or Android's `LocalServer.kt`._
-- [ ] Settings/Up Next/session are completely untouched by a PIN reset — this never goes through
+- [X] Settings/Up Next/session are completely untouched by a PIN reset — this never goes through
       End Session or the setup wizard at all
       _2026-12-06, **iOS ✓**: after the reset, kiosk mode, Stripe, bartender, accepting and auto-manage unchanged, same song still playing, no wizard. Android not done._
+      _2026-12-06, **Android ✓**: kiosk mode, Stripe, bartender, accepting, auto-manage unchanged, no wizard, kiosk still pinned. Both ✓._
 - [ ] Android-specific: confirm `MainActivity`'s change from `ComponentActivity` to `FragmentActivity`
       (needed for `BiometricPrompt`) didn't disturb anything else app-wide — full regression pass on
       a build with this change, not just the PIN-reset flow in isolation
@@ -2741,3 +2749,20 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   form with the keyboard up → Done closes it, no overlap, full caption, Cancel works (music
   resumed, PIN unchanged).
 - **Regression test:** "New PIN + confirm PIN fields — "Set PIN" stays disabled until both are 4-6 digits and match"
+
+### B38 · 2026-12-06 · Android + iOS + render · Kiosk Forgot-PIN reset didn't reach jukebars.com
+- **Found during:** "Confirm — PIN is persisted (`barDetails.pin` / `LocalStorage`'s `pinHash`), tone stops, music"
+- **Cause:** render learned the admin PIN hash only from `/api/host/register`; the 5 s sync never
+  carried it. After a kiosk Forgot-PIN reset on an Internet kiosk, jukebars.com kept accepting the
+  OLD admin PIN (and rejecting the new one) until the next End Session, and admin sessions opened
+  with the old PIN stayed valid — the opposite of what a reset is for. Both LAN servers were
+  already right (they purge admin tokens on a reset).
+- **Fix:** `16c83cd` (jukebarweb `main.py` `host_sync()`: a changed, non-empty `pin_hash` in the
+  settings echo replaces `bar.pin_hash` and removes admin-role tokens; bartender tokens untouched;
+  never client-settable), `438730a` (Android `RelayClient.sync()`/`RelayService` echo `pin_hash`),
+  `98128bd` (iOS `AppState` `settingsEcho` adds `pin_hash`); tests in `tests/test_auth.py`
+  (FakeHost echoes `pin_hash`) · **Verified:** Android 2026-12-06 on the tablet (Internet, L+R):
+  Forgot-PIN reset → within ~11 s render accepted the new PIN, rejected the old, and the old admin
+  session's token got 401. iOS has the same one-line echo (built and installed) but was on Bar WiFi,
+  so not run end-to-end.
+- **Regression test:** "The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works"

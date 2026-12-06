@@ -80,7 +80,9 @@ catalog refresh. `host_register()` updates an existing `BarSession` in place (sa
 `up_next_queue`/pending requests — settings and playback-display state flow through completely
 separate fields with no shared replace-the-whole-object step.
 
-Covers today: `stripe_enabled`, `bartender_enabled`, `accepting_requests`, `bartender_pin_hash`,
+The admin `pin_hash` also rides the echo (2026-12-06, B38: a kiosk Forgot-PIN reset otherwise
+never reached render) but has no `desired_settings` slot — host-only; a change drops render's
+admin-role tokens. Covers today: `stripe_enabled`, `bartender_enabled`, `accepting_requests`, `bartender_pin_hash`,
 `auto_manage_requests`/`auto_manage_max`/`auto_manage_restart`. **Any new admin/bartender toggle
 needs**: `bar_settings()`'s field tuple, `host_sync()`'s echo/clear logic, the
 `/api/bar/{id}/requests` response, both relay HTML files' Actions tab, iOS `AppState.swift`'s

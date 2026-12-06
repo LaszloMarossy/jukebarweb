@@ -3954,3 +3954,17 @@ iphone wizard layout".
   Admin sheet instead of showing the form; not seen again in 5 later tries.
 - B37 fixed in `7db5fc5` (JukeBar): Forgot-PIN form keyboard Done + ScrollView; wizard fields stop
   clear of the Back/Next bar.
+
+## 2026-12-06 — Android Forgot PIN; B38 (PIN reset didn't reach jukebars.com)
+
+User: "let's go over the android half now".
+- Tablet had dropped to the Spotify outage screen while idle; recovered the operator's way (unpin,
+  play a song in Spotify, back, Staff → PIN).
+- Android Forgot PIN (user entered the device PIN / cancelled when asked): device check first,
+  cancel changes nothing, form pauses music, Set PIN gating, reset → admin opens, old PIN rejected,
+  settings untouched. Ticked the items now done on both platforms; Android's Cancel-on-the-form
+  round and an ear-check of the tablet tone remain.
+- B38: render only learned the admin PIN at register, so after a kiosk reset jukebars.com kept the
+  OLD PIN (and its admin sessions) until End Session. Fixed in all three repos: hosts echo
+  `pin_hash` every sync; render adopts a changed one and drops admin-role tokens. Host-only, no
+  client path to set it. Verified on the tablet; iOS has the same echo, not run on Internet.
