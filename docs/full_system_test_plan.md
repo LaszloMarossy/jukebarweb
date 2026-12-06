@@ -1765,10 +1765,12 @@ mode including `remoteOnly`. No iOS equivalent — see CLAUDE.md.
 - [X] Confirm the card flips to **On** shortly after returning to the app (no manual refresh/tab
       switch should be needed — this is checking the resume-triggered re-check works).
       _2026-12-06, **Android ✓**: On straight after Activate, no manual refresh._
-- [ ] With it On, launch the kiosk (if not already) and press the physical Home button (or switch
+- [x] With it On, launch the kiosk (if not already) and press the physical Home button (or switch
       to another app via recents) — confirm the device's **screen locks immediately**, requiring the
-      device's own PIN/pattern to get back in, landing back in the still-live kiosk once unlocked.
-      _2026-12-06, Android: L+R kiosk, unpinned then Home → asleep with the lock screen ~1.7 s later ✓; user unlocked with the device PIN. **But** after unlock the tablet showed the home screen, not the kiosk — Home had already brought the launcher forward. Secure (the device PIN was needed), but the "landing back in the still-live kiosk" wording only holds for exits that don't open another app. Left for the user: accept, or change the wording._
+      device's own PIN/pattern to get back in. After unlocking you land wherever the exit took you
+      (Home → the home screen; reopening JukeBar re-pins it), not necessarily the kiosk.
+      _(Wording changed 2026-12-06, user decision: "change the wording" — it used to say you land back in the still-live kiosk, which only holds for exits that don't bring another app forward.)_
+      _2026-12-06, Android: L+R kiosk, unpinned then Home → asleep with the lock screen ~1.7 s later ✓; user unlocked with the device PIN. **But** after unlock the tablet showed the home screen, not the kiosk — Home had already brought the launcher forward. Secure (the device PIN was needed) — user chose to change the wording (above). ✓_
 - [X] **Confirm this works in `remoteOnly` mode specifically** — this is the scope this item was
       explicitly built to cover, unlike Screen Pinning above which deliberately excludes that mode.
       _2026-12-06, **Android ✓**: Remote Only kiosk (not pinned, as designed), Home → locked ~1.5 s later; user unlocked._
@@ -2789,3 +2791,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   session's token got 401. iOS 2026-12-06 on the iPhone (Internet, L+R): the same — new PIN
   accepted, old rejected and the old admin session 401 within ~16 s; PIN then reset back.
 - **Regression test:** "The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works"
+
+### B39 · 2026-12-06 · Android · Setup said "playlist has no songs" when Spotify couldn't be reached
+- **Found during:** "From this wizard step, tap "Enable Device Protection" — confirm the real Android system"
+- **Cause:** `SpotifyApiClient.fetchTracksNow()` returns an empty list both for a really empty
+  playlist and when the request fails (here Spotify's Web API answered HTTP 503); the wizard's
+  empty-catalog guard then said "The playlist "Fun" has no songs…", pointing the operator at the
+  wrong problem. Refresh Catalog a minute later loaded all 7 songs.
+- **Fix:** `0b18e43` (spotonjukebar): the client records `lastTracksFetchFailed` (network error or
+  non-200 with nothing loaded); `MainActivity` passes `spotifyUnreachable` to the wizard, whose
+  guard now says "Spotify could not be reached, so the songs of "Fun" couldn't be loaded. Check the
+  internet connection, then tap Refresh Catalog — or go back and pick the playlist again." (user's
+  wording request: "the proper message pls - Spotify could not be reached") · **Verified:** pending.
+- **Regression test:** the empty-catalog guard items (§ setup wizard "No music to play").

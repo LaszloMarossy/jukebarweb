@@ -4001,3 +4001,12 @@ User: "go!" — approved Android's "Activate device admin app" and unlocked the 
   "The playlist "Fun" has no songs" — wrong cause. Refresh Catalog recovered it (7 songs).
 - No-lock-screen-credential case not run (would mean removing the tablet's PIN).
 - Tablet restored: L+R Internet, pinned, Device Protection Off (as before).
+
+## 2026-12-06 — Device Protection wording; B39 (Spotify unreachable message)
+
+User: "1. change the wording; 2. the proper message pls - SPotify could not be reached".
+- Device Protection Home item reworded and ticked: the device locks; after unlocking you land
+  wherever the exit took you, not necessarily the kiosk.
+- B39: Android wizard now tells "Spotify could not be reached …" (with Refresh Catalog advice)
+  when the playlist's songs failed to load, instead of "has no songs". Commit `0b18e43`; on-device
+  check pending (needs Spotify made unreachable during setup).
