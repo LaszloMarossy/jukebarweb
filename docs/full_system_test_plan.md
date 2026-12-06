@@ -2849,9 +2849,9 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Regression test:** the A1 WiFi branch item (bartender page).
 
 ### B42 · 2026-12-06 · Render (`/discover`) · Band popup closed only via its ✕
-- **Found during:** user report while testing A8 ("if I click away, the pop up does not disappear;
-  it only disappears when I click its X").
-- **Cause:** `discover.html` opened the band popup on a bubble click but had no outside-click or
+- **Found during:** "Confirm its playlist gets **genre colouring** on `/discover` within one profiler + map-cache cycle"
+- **Cause:** (user report: "if I click away, the pop up does not disappear; it only disappears
+  when I click its X") `discover.html` opened the band popup on a bubble click but had no outside-click or
   Escape handling — `closeBandPopup()` ran only from the ✕ and when the panel opened/closed.
 - **Fix:** `95dc0bd` (jukebarweb): a document click outside the popup (other than another bubble,
   which re-opens it for that band) closes it; Escape closes it too. · **Verified:** jukebars.com
