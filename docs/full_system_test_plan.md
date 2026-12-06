@@ -402,7 +402,7 @@ step below establishes, not a precondition on its own.
       never touches the setup wizard.
       _2026-12-05, ✓ Stripe/bartender pay/accepting/auto-manage/bartender access the same after recovery (values not snapshotted beforehand — compared with what was set this session)._
 
-### A8. Genre/map opt-in — LAN-only bar appears on the map without genre data, gains it only once on internet transport
+### A8. Genre/map opt-in — a listed bar is profiled whenever its device is online, on any transport
 
 Proves the `hostRegisterOnRelay`/`registerOnMap` split confirmed this session (§13's note).
 
@@ -417,13 +417,15 @@ genre-coloring assertion is meaningless if there's no profile data to ever popul
       _2026-12-05, **Android ✓** (Bar WiFi). iOS not run._
 - [ ] Confirm the bar appears on `/discover` — name, location, playlist visible.
       _2026-12-05, **Android ✓** via `/api/map`: andy lan, its location, Fun; is_live false. iOS not run._
-- [ ] Confirm it shows **no genre coloring** in its pie chart (expected — no relay `BarSession` exists
-      for a LAN-only bar, so genre polling can't run).
+- [ ] Confirm its playlist gets **genre colouring** on `/discover` within one profiler + map-cache cycle
+      (~5–10 min), even though the bar is on wifi/hotspot, not internet transport — profiling only needs
+      the opt-in (`listOnMap`) and an internet uplink, not a relay session.
+      _(Reworded 2026-12-06, user: profiling is an opt-in community bonus — "if they sign up, even if they are on hotspot, if they have internet connection, the playlist info will be profiled". The old wording, "no genre colouring until internet transport", was never the intent.)_
       _2026-12-05, Android: **not testable with this bar** — it still had genre data cached from its earlier Internet sessions (profiling present). Needs a bar that has never been on Internet._
-      _2026-12-06, Android — **expectation out of date**: tablet on Bar WiFi only (no relay session, `is_live` false) with "Shazam tracks", never profiled for this bar. `/api/map` listed it at once, uncoloured; at 22:18:41, ~5 min later, all 5 bands had colours (Kontroll Csoport alternative, The Beatles classic rock, The Magnetic Fields indie pop, 2 × other). Code: `/api/map` colours come only from MacLord's `profile.json`, fed by `map_entries.json` — no `BarSession` involved. So a WiFi-only bar *does* get genre colouring within one profiler + map-cache cycle. Waiting on the user: reword this item (and the A8 title/next item) to that._
+      _2026-12-06, Android — **expectation out of date**: tablet on Bar WiFi only (no relay session, `is_live` false) with "Shazam tracks", never profiled for this bar. `/api/map` listed it at once, uncoloured; at 22:18:41, ~5 min later, all 5 bands had colours (Kontroll Csoport alternative, The Beatles classic rock, The Magnetic Fields indie pop, 2 × other). Code: `/api/map` colours come only from MacLord's `profile.json`, fed by `map_entries.json` — no `BarSession` involved. So a WiFi-only bar *does* get genre colouring within one profiler + map-cache cycle. Reworded per the user (above); **Android ✓**._
 - [ ] Switch the same bar to internet transport (new session/setup) with `listOnMap` still ON.
       _2026-12-05, **Android ✓**. iOS not run._
-- [ ] Confirm genre coloring now populates on `/discover` within one profile-cache refresh cycle.
+- [ ] Confirm genre colouring still shows on `/discover` after the switch (same profile, any transport).
       _2026-12-05, **Android ✓** (profiling present at once — already cached for this bar, so not a real first-time test). iOS not run._
 
 ### A9. Turning off both Stripe and Bartender Pay transitions a live bar to free/auto-accept

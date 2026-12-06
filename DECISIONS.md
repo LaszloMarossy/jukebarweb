@@ -4051,3 +4051,10 @@ written today). No-data bands are never retried today. User: "keep it for the se
 task" — retry, name matching and a possible move to the Neon Postgres band table (as
 concertsnearby did, with a 30-day not-found retry) are deferred to that task. The bucket sits in
 the `grapefruitplayer` Google Cloud project — keep that project/billing alive until it's moved.
+
+## 2026-12-06 — A8 reworded: profiling on any transport
+
+User: "Wi-Fi-only bars show no genre colours until they go on Internet - this was never the
+intention ... if they sign up, even if they are on hotspot, if they have internet connection, the
+playlist info will be profiled". Verified on the tablet (Bar WiFi, a never-profiled playlist
+coloured ~5 min later); A8 reworded and the community-extra status noted in CLAUDE.md.

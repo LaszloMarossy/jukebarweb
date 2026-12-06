@@ -331,6 +331,10 @@ assume the short form captures every edge case the original entry reasoned throu
   process and wipes all in-memory `BarSession` state (bartender tokens included), and this was once
   mistaken for a client-side session bug.
 
+- **Map listing + genre profiling is an opt-in community extra** (user, 2026-12-06): an
+  experimental bonus, not part of what's sold, and may be dropped later. A bar with `listOnMap` on
+  is profiled whenever its device has internet, on **any** transport (wifi/hotspot included) — the
+  profiler works from `map_entries.json`, never from a relay `BarSession`.
 - `discover.html`'s CARTO map tiles need an API key (keyless requests get a placeholder tile):
   Render env var `CARTO_API_KEY`, injected into the page by `discover()`. It's a browser-visible
   key, not a secret — the env var only keeps it out of git and rotatable.
