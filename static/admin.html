@@ -797,8 +797,8 @@ function updateAutoManageUI() {
   const numPending = pending.includes('auto_manage_max') || pending.includes('auto_manage_restart');
   const maxInput = $('am-max-input');
   const restartInput = $('am-restart-input');
-  if (maxInput && document.activeElement !== maxInput) maxInput.value = S.autoManageMax;
-  if (restartInput && document.activeElement !== restartInput) restartInput.value = S.autoManageRestart;
+  syncAmInput(maxInput, S.autoManageMax);
+  syncAmInput(restartInput, S.autoManageRestart);
   if (maxInput) maxInput.disabled = numPending;
   if (restartInput) restartInput.disabled = numPending;
   const saveBtn = $('am-save');
@@ -818,6 +818,16 @@ function updateLastCallHint() {
   const m = isNaN(maxVal) ? S.autoManageMax : maxVal;
   const r = isNaN(restartVal) ? S.autoManageRestart : restartVal;
   el.style.display = (m <= r) ? 'block' : 'none';
+}
+
+// Re-sync a Stop/Resume box from the host's value only if the box isn't focused and the user
+// hasn't edited it since the last sync, or the host's value itself changed (2026-12-06, B40:
+// typing Stop then clicking into Resume used to reset Stop to the saved value straight away, so
+// Save sent the old number). A failed save reverts the value, which counts as a change → reverts.
+function syncAmInput(el, v) {
+  if (!el || document.activeElement === el) return;
+  const s = String(v);
+  if (el.dataset.synced !== s || el.value === el.dataset.synced) { el.value = s; el.dataset.synced = s; }
 }
 
 function autoManageNumsChanged() {
