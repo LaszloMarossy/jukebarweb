@@ -4073,3 +4073,19 @@ band-popup style (centred on the pointer, kept inside the bar), instead of a lab
 "Profile:". Mouse: hidden on leaving the bar; touch: stays after lifting until a tap elsewhere.
 Commit `59470d9`; checked on jukebars.com with the mouse (metal / rock / other at the right edge,
 gone on leaving). Touch not tried on a phone.
+
+## 2026-12-07 — Music rights: paid requests only for owned/licensed music; Spotify & Apple Music free-only
+
+Trigger: Spotify Web API quota exhausted (2-s polling, ~20k calls on Dec 6), which led to reading
+Spotify's Developer Policy/terms. User: "looks like we can only allow our app to use Spotify for
+personal use"; "We allow the bar to make money on the music they have the right to play, and their
+service is to let users pick and chose the music from the available tracks they declare they own
+or have the rights to play." Decisions: Spotify = personal use, free mode only; iOS playlists with
+Apple Music subscription songs get a host warning and free mode only ("either use a playlist with
+your own mp3 files ... OR use jukebar in free mode - or approve mode, but no prices listed ... or
+auto approve but for free, with the upper and lower bound checks"); an early wizard page with a
+rights declaration + acceptance checkbox. JukeBar's own revenue: one-time purchase. Researched
+paid-request engines: Soundtrack API (`soundZoneQueueTracks` exists, but "Licensing restrictions
+currently don't allow visitors to control playback"; user argues staff approval may satisfy this —
+needs Soundtrack's written view), Rockbot Engage API (per-venue key; requests by artist only),
+Apple Music for Business (discontinued). B43 (Spotify quota fix) still wanted for the personal mode.
