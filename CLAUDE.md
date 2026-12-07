@@ -155,21 +155,27 @@ rejected — is archived verbatim in `DECISIONS.md` under "Archived from CLAUDE.
 Read the archive before making a related change if a one-liner here isn't enough context; don't
 assume the short form captures every edge case the original entry reasoned through.
 
-**Music rights & paid requests (user, 2026-12-07 — product-defining):**
+**Music rights → modes of operation (user, 2026-12-07 — product-defining):**
 - Spotify (Developer Policy + consumer terms) and Apple Music subscriptions are **personal use
-  only**; neither may be monetised in a venue. Paid requests (Stripe or pay-to-bartender) are
-  allowed **only for music the owner declares they own or are licensed to play publicly** —
-  Android local files, iOS playlists of the owner's own (non-Apple-Music) files.
-- **Spotify source → free mode only** (no prices; free auto-accept with the watermarks, or
-  bartender approval with no prices), presented as personal use.
-- **iOS playlist containing Apple Music subscription (protected) songs → warning on the host
-  ("Apple Music subscription song, licensed for personal use") and free mode only**, same options.
-- **Setup wizard: one of the first pages is a rights declaration** — explanation + required
-  acceptance checkbox, on both platforms. JukeBar is a one-time purchase (no subscription, no
-  ads); the bar's own service is letting guests pick from tracks it has the rights to play.
-- Licensed business-music services were checked for a paid-request engine: Soundtrack's API
-  can queue tracks but its docs forbid visitor control of playback; Rockbot's Engage API
-  only queues by artist; Apple Music for Business no longer exists. None adopted yet.
+  only**; neither may be monetised in a venue. The wizard's **first screen picks a mode**, which
+  fixes what's available for the session (changed only via End Session):
+  - **Personal** — Spotify (+ local folder) on Android, any playlist incl. Apple Music songs on
+    iOS. **No payments at all** (free auto-accept or free approval); a "personal use" note is
+    always shown on the kiosk and admin surfaces. Fair-use example: a family trip where the kids
+    pick the next song. Wire: host-only `free_only = true` (register + every sync echo, no
+    `desired_settings` slot); relay, both LAN servers and the hosts refuse Stripe while set (409).
+  - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own
+    (`!MPMediaItem.hasProtectedAsset`) songs, catalog and queue both filtered. Full payments, after
+    a declaration that the owner owns/has the rights incl. a **public-performance licence**.
+  - **Commercial (Soundtrack)** — planned, not built: venue's Soundtrack player, bartender
+    approval + voluntary tips (independent of requests). Waiting on Soundtrack's answer (staff-
+    approved requests OK? tips? owner pre-approved paid requests?). Built as a third mode of the
+    same apps, not separate codebases.
+- Each mode's declaration page has a required checkbox, never pre-ticked. Licensing is the owner's
+  responsibility; the same disclaimer goes on the store listings. JukeBar is a one-time purchase.
+- Licensed business-music services checked for a paid-request engine: Soundtrack's API can queue
+  tracks but its docs forbid visitor control of playback; Rockbot's Engage API only queues by
+  artist; Apple Music for Business no longer exists.
 
 **Transport / kiosk mode / Stripe interaction:**
 - Transport (`wifi`/`hotspot`/`internet`) is always chosen independently of kiosk display mode

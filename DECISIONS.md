@@ -4089,3 +4089,28 @@ paid-request engines: Soundtrack API (`soundZoneQueueTracks` exists, but "Licens
 currently don't allow visitors to control playback"; user argues staff approval may satisfy this —
 needs Soundtrack's written view), Rockbot Engage API (per-venue key; requests by artist only),
 Apple Music for Business (discontinued). B43 (Spotify quota fix) still wanted for the personal mode.
+
+## 2026-12-07 — Free mode built, then superseded by modes of operation (Personal / Licensed / Commercial)
+
+Built and pushed first (iOS `ef0a2fc`, Android `dd45489`, relay `e9dc4fb`): a Music rights first
+wizard page on both hosts; `free_only` host-only echo; Stripe refused (409) by relay + both LAN
+servers + hosts; every admin surface greys Stripe out and says "Bartender approval (free)"; iOS
+playlist picker counts Apple Music vs own songs and offered "my own N songs — paid OK / all songs —
+free mode"; Android Spotify playlist ⇒ free mode. Tested on the iPhone (own-songs: 62 songs, Stripe
+on; all songs: 236, Stripe off, request price 0) and the tablet (declaration page, local-folder path
+keeps payments). 69 relay tests pass.
+
+Then the user's plan: "The existing Spotify and Apple music apps will stay for personal uses- no
+restrictions on their content ... BUT no payments available (either autoapprove by daddy, OR
+approve requests manually)", and "another version ... use your own set of MP3 files that you
+declare you own, and have licenses to, including public performance licenses ... also with online
+stripe payment ... a mode of operation could be picked, and the mode of operation would determine
+the available options during play", plus a third Soundtrack mode (bartender approval, tips; ask
+Soundtrack whether staff-approved requests, tips and owner-pre-approved paid requests are allowed).
+Agreed design: one app per platform, mode picked on the wizard's first screen, changed only via End
+Session. Personal = today's free mode for everything (iOS own-songs dialog dropped); Licensed =
+Android local folder only / iOS own songs only, full payments after a public-performance
+declaration; Commercial waits for Soundtrack. Tip advice: keep tips independent of requests (no
+per-request "tipped" badge), or ask Soundtrack. User: "at each step ... plan the testing and
+documentation steps out" — test plan §17 added; the four paid-Spotify "Couldn't play" items retired
+(unreachable now), A7 reworded.

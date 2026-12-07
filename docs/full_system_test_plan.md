@@ -364,7 +364,11 @@ playing.
       _2026-12-05, **Android ✓**: End Session → Local+Remote, wizard's Stripe switch checked and enabled, no re-toggling; render `display` stripe_enabled true, customer page 200, create-payment-intent answers (400 "song_ids required" to an empty probe, not 404). iOS not run._
       _2026-12-05, 2026-12-05, **iOS ✓**: End Session → Local + Remote Internet, wizard Stripe switch on; render `display` stripe_enabled true with the key, customer page 200, create-payment-intent answers (400 to an empty probe). Both platforms ✓._
 
-### A7. Spotify outage mid-session (Android) — kiosk locks out customers, but admin/bartender keep working, and paid state survives
+### A7. Spotify outage mid-session (Android) — kiosk locks out customers, but admin/bartender keep working, and request state survives
+
+> **2026-12-07, modes of operation (§17):** Spotify now runs only in **Personal** mode, which takes
+> no payments — "paid" below now means approved free requests. The 2026-12-05 results (with paid
+> Spotify requests) stay as history; re-run with free requests when Spotify's quota allows.
 
 Proves the 2026-07-30/31 outage-recovery feature end-to-end, including the surface split. Inherently an
 internet-transport scenario — the interesting part is render admin staying in control while the kiosk
@@ -2110,28 +2114,11 @@ status. Any successful Spotify play resets the counter to 0.
 - [X] **Free request, any failure type**: same as filler — no marking, no Up Next removal, but
       still counts toward the escalation counter
       _2026-12-05, ✓ free auto-accepted FreeFiona (bartender pay off), her song stalled → skipped, not marked (stays played), no outage._
-- [X] **Paid request, 1st-strike failure**: approve a paid request for a Spotify song, let it
-      become current, force a failure (either path). Confirm: (a) it's marked with an "⚠ Couldn't
-      play" badge (not Played, not Denied, not stuck "In queue") on LAN admin.html and render
-      admin.html (if on internet transport) — with requester name and price visible — (b) the
-      kiosk moves on to the next song rather than stopping, since this was only the 1st strike
-      _2026-12-05, First run ✗ → bug B28: a paid song failing mid-way stayed "played". Fixed; re-run ✓: "⚠ Couldn't play" with name + HUF 175 on render admin, kiosk moved on (1st strike). LAN admin not looked at (Internet session)._
-- [X] **Multi-song paid request, middle song fails**: a 2-3 song paid request where the *first*
-      song already played successfully and the *second* hits a failure — confirm: (a) the whole
-      request gets marked unfulfilled (not silently ignored for not being the last song — this is
-      `markUnfulfilled()`'s any-song matching, unlike `markPlayed()`'s last-song-only matching),
-      (b) the *third*, not-yet-played song is pulled off Up Next too (`cancelRequestedSongs()`),
-      not left sitting there to be attempted later
-      _2026-12-05, ✓ (B28 build): 3-song paid MultiMia, song 1 started, song 2 stalled → whole request unfulfilled, song 3 pulled off Up Next (log "Cancelled songs=[…] removed=true", up_next 1 → 0), kiosk moved on._
-- [X] **Report generation picks it up**: with an unfulfilled request sitting on the kiosk, generate
-      a report (any trigger) — confirm it's included in the CSV and gets wiped from live memory
-      afterward, same as played/denied — and that a *second* immediate report generation is a
-      no-op if nothing else changed (consistent with the existing report no-op gate)
-      _2026-12-05, ✓ render Generate → CSV lists PaidPaula `unfulfilled` 175 (+ pending FreeFred in the snapshot); a second Generate straight after wrote no file. (Render's own history keeps it, by design — the relay never deletes.)_
-- [X] Confirm the render admin.html Reports tab's summary cards show a count for "Couldn't Play"
-      alongside Approved/Denied/Played/Pending, and that the item appears in the Past Requests list
-      with the same badge
-      _2026-12-05, ✓ "1 Couldn't Play" card and the ⚠ row in the list._
+- _Retired 2026-12-07 (modes of operation, §17): four items about a **paid** Spotify request
+  that fails ("⚠ Couldn't play" badge, multi-song paid request, unfulfilled in the report,
+  "Couldn't Play" summary card). A paid Spotify request can no longer exist — Spotify runs only in
+  Personal mode (no payments) and Licensed mode has no Spotify. All four passed 2026-12-05 (bugs
+  B27/B28 in Appendix B); the code is unchanged._
 - [ ] Confirm Play is disabled on LAN, render, and the kiosk's own admin screen while the outage
       screen is active (2nd-strike trip only — 1st-strike skips should never disable Play anywhere),
       and that reconnecting via the existing PIN-gated flow clears it and resumes correctly
@@ -2377,6 +2364,72 @@ Android live + Android wizard)**
       away rather than waiting a full tick.
       _2026-12-04, both hosts: also editing **only the numbers** must apply at once — Android didn't (bug B16, fixed); after the fix 1/3 → 10/5 reopened at once on both ✓._
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 3–4 songs in Up Next, switched to Auto 2/1 → `accepting_requests` false 0.6 s later, next customer request refused ✓. (Refusal code differs: iOS 400, Android 403 — the pages show the message either way.)_
+
+## 17. Modes of operation — Personal / Licensed music (new 2026-12-07, both hosts + relay)
+
+User decision 2026-12-07 (see CLAUDE.md "Music rights"): the setup wizard's **first screen** picks a
+mode, and the mode decides what's available for the whole session. It changes only through End
+Session (a new wizard run).
+
+| Mode | Music | Payments |
+|---|---|---|
+| **Personal** | Android: Spotify and/or a local folder · iOS: any playlist, Apple Music subscription songs included | None — free auto-accept or free approval by the host/staff. A "personal use" note is always shown on the kiosk and every admin page. Relay `free_only = true`. |
+| **Licensed music** | Android: local folder only (no Spotify step) · iOS: only the playlist's own (non-Apple-Music) songs | Full: Stripe and pay to bartender, after a public-performance declaration. |
+| _Commercial (Soundtrack)_ | _planned, waiting on Soundtrack's answer — not in the wizard yet_ | _bartender approval + tips_ |
+
+Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; iOS: per-playlist
+"my own N songs — paid OK / all songs — free mode" dialog) — that dialog is gone; the mode decides.
+
+**Wizard**
+- [X] First wizard screen picks the mode (two cards), on both hosts; the next screen is that mode's
+      declaration with a required checkbox — Next stays disabled until it is ticked.
+      _2026-12-07, both hosts (tablet over adb, iPhone over WebDriverAgent): mode picker first, then the mode's declaration; Next stays disabled until ticked ✓ (both modes, both hosts)._
+- [ ] The checkbox is never pre-ticked: not on a fresh install, not after End Session, not after
+      Back. The last-used mode is pre-selected after End Session.
+      _2026-12-07, both hosts: unticked on every pass, including after End Session; last mode pre-selected after End Session ✓ (Android highlights the card; iOS also enables Next)._
+- [ ] Back walks: declaration → mode picker; the step after the declaration → declaration.
+      _2026-12-07, Android ✓ declaration → mode picker; Licensed: name step → local folder ✓. iOS not walked yet._
+- [ ] Mode and declaration survive a force-quit / relaunch mid-wizard and in a running session.
+
+**Personal mode** `[Both]`
+- [ ] Android: both the local-folder step and the Spotify step are offered (either or both).
+      iOS: every playlist is offered, Apple Music songs counted but not filtered out; no rights dialog.
+      _2026-12-07, Android ✓ folder step with Skip to Spotify (Spotify itself not tried: quota). iOS ✓ every playlist offered, rows say "236 songs · 174 Apple Music", no rights dialog; Favorite Songs → catalog 236._
+- [X] Approval step offers only the free choices ("Auto (free requests)" / "Bartender approval
+      (free)"); Stripe is shown greyed out with the personal-use caption. Pricing step shows no
+      price fields.
+      _2026-12-07, both hosts ✓ "Personal mode — requests are always free…", Stripe greyed out "Not available in Personal mode (personal use only).", "Bartender approval (free)"; pricing step shows only the Personal-mode note, no price fields._
+- [X] Kiosk shows the "personal use" note at all times (not only in Admin).
+      _2026-12-07, both hosts ✓ "Personal use · requests are free" along the bottom edge (iOS fixed at 10 pt after it overlapped Up Next at large text size)._
+- [ ] Kiosk Admin, WiFi admin and render admin: Stripe greyed out with the personal-use caption,
+      bartender row reads "Bartender approval (free)", no prices shown.
+- [ ] A request from each origin (kiosk, WiFi customer, render customer) is stored with price 0 and
+      `payment_method` free (auto) or bartender-approved at price 0.
+- [X] Turning Stripe on is refused everywhere: render `POST /api/bar/{id}/settings` → 409, WiFi
+      `/api/admin/settings` → 409 on both hosts, a queued desired `stripe_enabled` is ignored by the
+      host (relay pytest covers the relay half).
+      _2026-12-07 ✓ WiFi `/api/admin/settings` 409 on both hosts, render `settings` 409 (iPhone bar, internet); bartender toggle still 200. Relay pytest 69 pass._
+- [ ] Render customer page never offers card payment (no Stripe button, no price shown).
+
+**Licensed music mode** `[Both]`
+- [ ] Declaration names the public-performance licence; the wording matches on both hosts.
+- [ ] Android: no Spotify step at all; the local folder is required (Next without a folder is
+      blocked, not an empty-queue session). No Spotify call is made during the session (log).
+      _2026-12-07, Android ✓ folder step without Skip, "Use Folder" goes straight to the name step; Back from the name step returns to the folder. No-Spotify-call log check not done._
+- [ ] iOS: the playlist list shows each playlist's own-song count; a playlist with only Apple Music
+      songs can't be picked; a mixed playlist plays and lists only its own songs (catalog count =
+      own count; every song in Up Next / now playing is an own song).
+      _2026-12-07, iOS ✓ "87 of your own songs (13 Apple Music left out)", "245 songs, all your own"; "My Shazam Tracks" shows "No songs of your own — only Apple Music" (greyed). Favorite Songs → catalog 62 (= own count)._
+- [ ] All payment options available: Stripe and pay to bartender with prices; a paid request
+      carries the price (scenario A3 is the full Stripe walk-through, Licensed mode only now).
+      _2026-12-07, both hosts ✓ Stripe and Pay to bartender offered on the approval step, `free_only` false on WiFi. Paid request not yet placed._
+- [ ] No "personal use" note anywhere.
+
+**Switching modes**
+- [ ] Personal → End Session → Licensed: Stripe toggle usable again, prices editable, note gone,
+      Android Spotify playlist no longer used.
+- [ ] Licensed (Stripe on, prices set) → End Session → Personal: Stripe forced off, prices cleared,
+      render admin shows the personal-use state within one sync.
 
 ---
 
