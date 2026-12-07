@@ -1,4 +1,4 @@
-# Draft — inquiry to Soundtrack (2026-12-07, not sent)
+# Inquiry to Soundtrack — sent by the user 2026-12-07 to api.support@soundtrack.io (awaiting reply)
 
 To: api.support@soundtrack.io (named in Soundtrack's API terms of use as the address for API access)
 Alternative: the partner form at https://www.soundtrack.io/partner/

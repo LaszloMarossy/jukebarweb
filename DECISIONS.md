@@ -4114,3 +4114,14 @@ declaration; Commercial waits for Soundtrack. Tip advice: keep tips independent 
 per-request "tipped" badge), or ask Soundtrack. User: "at each step ... plan the testing and
 documentation steps out" — test plan §17 added; the four paid-Spotify "Couldn't play" items retired
 (unreachable now), A7 reworded.
+
+## 2026-12-07 — Soundtrack inquiry sent; Soundtrack = third mode
+
+User asked where to send the inquiry and whether Soundtrack belongs under Licensed music or as a
+third option. Address: api.support@soundtrack.io (Soundtrack's API terms name it for API access;
+partner form at soundtrack.io/partner as the alternative). Recommended a separate **Commercial
+(Soundtrack)** mode: the music plays on the venue's Soundtrack player (JukeBar only queues), the
+rights come from the venue's business subscription rather than the owner's declaration, and the
+payment/approval rules (tips, staff approval, maybe no auto) differ from Licensed. Added to the
+mode picker only after Soundtrack answers. User: "ok; sent off the email; let's see if they
+respond.." — sent 2026-12-07.

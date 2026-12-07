@@ -169,7 +169,8 @@ assume the short form captures every edge case the original entry reasoned throu
     a declaration that the owner owns/has the rights incl. a **public-performance licence**.
   - **Commercial (Soundtrack)** — planned, not built: venue's Soundtrack player, bartender
     approval + voluntary tips (independent of requests). Waiting on Soundtrack's answer (staff-
-    approved requests OK? tips? owner pre-approved paid requests?). Built as a third mode of the
+    approved requests OK? tips? owner pre-approved paid requests?) — emailed 2026-12-07 to
+    api.support@soundtrack.io, text in `docs/soundtrack_inquiry.md`. Built as a third mode of the
     same apps, not separate codebases.
 - Each mode's declaration page has a required checkbox, never pre-ticked. Licensing is the owner's
   responsibility; the same disclaimer goes on the store listings. JukeBar is a one-time purchase.
