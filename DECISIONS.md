@@ -4125,3 +4125,14 @@ rights come from the venue's business subscription rather than the owner's decla
 payment/approval rules (tips, staff approval, maybe no auto) differ from Licensed. Added to the
 mode picker only after Soundtrack answers. User: "ok; sent off the email; let's see if they
 respond.." — sent 2026-12-07.
+
+## 2026-12-07 — Personal mode is never on the community map
+
+User: "for personal mode, there is no reason to publish to jukebars.com - this would only be
+available to licensed music options" — clarified: "I meant the community aspect, being on the map
+and listing out the playlist!". Built (iOS `d1d5359`, Android `5e3f1d7`, relay `5adfdcc`): Personal
+mode's name step replaces the map toggle with a note, `listOnMap` is forced off (so the host's
+existing unregister call removes any entry), and the relay refuses `/api/map/register` for a
+free_only bar (body flag, or the live session's echo for older clients) and drops its entry.
+Internet transport itself stays available in Personal mode. Verified on both devices: the iPhone
+and tablet entries left the live map when their Personal sessions started.

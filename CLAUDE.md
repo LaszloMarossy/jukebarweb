@@ -161,7 +161,8 @@ assume the short form captures every edge case the original entry reasoned throu
   fixes what's available for the session (changed only via End Session):
   - **Personal** — Spotify (+ local folder) on Android, any playlist incl. Apple Music songs on
     iOS. **No payments at all** (free auto-accept or free approval); a "personal use" note is
-    always shown on the kiosk and admin surfaces. Fair-use example: a family trip where the kids
+    always shown on the kiosk and admin surfaces. **Never on the community map** (no listing, no
+    playlist profile; relay `/api/map/register` → 409 for a free_only bar). Fair-use example: a family trip where the kids
     pick the next song. Wire: host-only `free_only = true` (register + every sync echo, no
     `desired_settings` slot); relay, both LAN servers and the hosts refuse Stripe while set (409).
   - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own
@@ -354,7 +355,8 @@ assume the short form captures every edge case the original entry reasoned throu
   process and wipes all in-memory `BarSession` state (bartender tokens included), and this was once
   mistaken for a client-side session bug.
 
-- **Map listing + genre profiling is an opt-in community extra** (user, 2026-12-06): an
+- **Map listing + genre profiling is an opt-in community extra** (user, 2026-12-06; Licensed music
+  mode only since 2026-12-07): an
   experimental bonus, not part of what's sold, and may be dropped later. A bar with `listOnMap` on
   is profiled whenever its device has internet, on **any** transport (wifi/hotspot included) — the
   profiler works from `map_entries.json`, never from a relay `BarSession`.
