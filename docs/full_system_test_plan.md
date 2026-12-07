@@ -2424,8 +2424,8 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 - [ ] Render customer page never offers card payment (no Stripe button, no price shown).
 - [X] **No community map in Personal mode** (user, 2026-12-07: "for personal mode, there is no reason
       to publish to jukebars.com ... the community aspect, being on the map and listing out the
-      playlist"): the bar-name step shows "The JukeBar map and playlist listing are for Licensed music
-      only…" instead of the map toggle; starting the session removes an existing map entry; the relay's
+      playlist"): the bar-name step shows "The JukeBar map and playlist listing are only for music you
+      can play in public — your own licensed music, or a commercial music service…" (reworded 2026-12-07 per user) instead of the map toggle; starting the session removes an existing map entry; the relay's
       `/api/map/register` answers 409 for a Personal bar (also without `free_only` in the body, from the
       live session's echo). Licensed mode keeps the opt-in.
       _2026-12-07, both hosts ✓: the note on the name step; iPhone ("Iosbp") and tablet ("andy lan", Bar WiFi) both left `/api/map` when their Personal session started; a register without the flag for the iPhone's live Personal bar → 409. Relay pytest 71 pass (2 new in test_map.py)._
