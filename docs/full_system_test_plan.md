@@ -2415,10 +2415,11 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       _2026-12-07, both hosts ✓ "Personal mode — requests are always free…", Stripe greyed out "Not available in Personal mode (personal use only).", "Bartender approval (free)"; pricing step shows only the Personal-mode note, no price fields._
 - [X] Kiosk shows the "personal use" note at all times (not only in Admin).
       _2026-12-07, both hosts ✓ "Personal use · requests are free" along the bottom edge (iOS fixed at 10 pt after it overlapped Up Next at large text size)._
-- [ ] Kiosk Admin, WiFi admin and render admin: Stripe greyed out with the personal-use caption,
+- [X] Kiosk Admin, WiFi admin and render admin: Stripe greyed out with the personal-use caption,
       bartender row reads "Bartender approval (free)", no prices shown.
       _2026-12-07 ✓ render admin (iPhone bar, user logged in): Stripe greyed out with "Personal mode — personal use only…", "Bartender approval (free)", a click on Stripe changes nothing; iPhone kiosk Admin same. Still to see: Android kiosk Admin and both WiFi admin pages on screen._
       _2026-12-07, Android kiosk Admin ✓ same caption and "Bartender approval (free)". Left: both WiFi admin pages on screen (need the user's login)._
+      _2026-12-07 ✓ WiFi admin on both hosts (user logged in, Personal + Bar WiFi): Actions tab shows Stripe off and greyed, "Personal mode — personal use only, so requests can't cost anything.", "Bartender approval (free)". Both hosts done._
 - [X] A request from each origin (kiosk, WiFi customer, render customer) is stored with price 0 and
       `payment_method` free (auto) or bartender-approved at price 0.
       _2026-12-07 ✓ both hosts, bartender approval (free): kiosk, WiFi customer (`POST /api/request`) and render customer requests all stored approved, price 0, `bartender`, paid — iPhone kiosk + render (relay record) and WiFi (host), tablet kiosk + WiFi (host) and render (relay record)._
