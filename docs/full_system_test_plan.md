@@ -955,10 +955,11 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 ## 8. Spotify Connectivity & Outage Recovery (Android, new 2026-07)
 
-- [ ] Single transient "no Spotify device" blip (consecutive failures = 1): per-song 30s cooldown skip
-      fires, playback falls back to local filler — confirm this is graceful, no crash, no error shown.
-      **Known gap**: this path is still request-blind (a paid/approved song can be silently skipped by a
-      single blip) — not yet hardened, tracked as follow-up
+- [X] Single "no Spotify device" failure (consecutive failures = 1): the song is skipped at once (a
+      paid request's remaining songs → UNFULFILLED), no error shown; a following local song plays
+      normally; the next *successful* Spotify play resets the count. (Reworded 2026-12-07: the old
+      "30 s cooldown / local filler" behaviour was replaced on 2026-08-08.)
+      _2026-12-07 ✓ tablet: Spotify force-stopped during a local song, skipped to a Spotify song → `playTrack` 404, re-fetch 0 devices, "handling failure", advanced with nothing on screen. Note: the next song was also Spotify and failed 0.3 s later → outage — with back-to-back Spotify songs one blip trips the outage at once (no pause between attempts). Asked the user whether to wait/re-check before the 2nd attempt._
 - [ ] 3 consecutive "no device" failures: breaker trips
   - [X] Kiosk drops to the blocked "Temporarily Unavailable / ask staff" screen
         _2026-12-05, ✓ Android 2026-12-05 (2 consecutive failures now — see item 12)._
@@ -996,8 +997,10 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       playing song still moves on at its length; a song that can't start → after the 2nd failure the
       outage screen says "Spotify has temporarily stopped accepting requests…" with no unpin hint.
       Needs a real 429 (a spent quota, or a test Client ID) — not yet run.
-- [ ] Long pause (multiple hours) then resume — confirm Spotify device lookup can fail on resume
-      (same class of issue as backgrounding); "Re-attach to Spotify" resolves it
+- [X] Long pause (multiple hours) then resume — Spotify device lookup can fail on resume (same class
+      as B46); recovery is open Spotify + play, then Staff + PIN / "Re-attach to Spotify" — re-attach
+      alone can't help while Spotify isn't listed. (Reworded 2026-12-07.)
+      _2026-12-07 ✓ tablet, simulated (pause, force-stop Spotify, resume from the LAN admin): ~9 s of "Spotify state unavailable" retries → failure 1, next Spotify song failure 2 → outage "Spotify isn't running". Staff + PIN without Spotify → "Reconnecting didn't fix it." (correct); after opening Spotify and playing → Staff + PIN → the failed song retried and played (`playTrack` 204)._
 - [ ] **iOS: confirmed gap, not just unverified (code audit 2026-08-01).** Full read of `MusicService.swift`
       found no retry, reconnect, or outage-detection logic of any kind — `handleNowPlayingChanged()` only
       reacts to normal track-advance and cancellation, nothing for a playback failure or Apple Music auth
