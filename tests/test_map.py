@@ -164,3 +164,8 @@ def test_leaving_the_map_drops_the_genre_profile(client):
     client.post("/api/map/unregister", json={"jukebar_id": "bar-map-1"})
     assert "bar-map-1" not in main._bar_profiles
     assert client.get("/api/bar/bar-map-1/genres?playlist=Fun").status_code == 404
+
+
+def test_spotify_setup_page(client):
+    r = client.get("/spotify-setup")
+    assert r.status_code == 200 and "spotonjukebar://callback" in r.text

@@ -1,0 +1,193 @@
+<!--
+  /Users/laszlo/PycharmProjects/jukebarweb/static/spotify-setup.html
+
+  RESPONSIBILITY: public how-to for creating a bar's own Spotify developer app and Client ID
+    (user decision 2026-12-07: each bar brings its own Client ID). Linked from the Android
+    wizard's Connect Spotify screen (SpotifyConfig.HOWTO_URL). Static, no API calls.
+  CALLED BY: Browser at jukebars.com/spotify-setup — served by spotify_setup() in main.py.
+  KEY METHODS: none; plain markup.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect JukeBar to Spotify — your own Spotify Client ID</title>
+  <meta name="description" content="How to create your own free Spotify developer app and get the Client ID that Spot On! JukeBar for Android asks for.">
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2072%2072'%3E%3Ccircle%20cx='36'%20cy='36'%20r='34'%20fill='%23fbbe84'%20stroke='%23dc7955'%20stroke-width='1.5'/%3E%3Ccircle%20cx='36'%20cy='36'%20r='29'%20fill='%23ffffff'/%3E%3Ccircle%20cx='36'%20cy='36'%20r='24'%20fill='%23fda185'/%3E%3Cline%20x1='36'%20y1='36'%20x2='36'%20y2='12'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='52.97'%20y2='19.03'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='60'%20y2='36'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='52.97'%20y2='52.97'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='36'%20y2='60'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='19.03'%20y2='52.97'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='12'%20y2='36'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='19.03'%20y2='19.03'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+  <style>
+    /* Copied verbatim from static/index.html — keep in sync if the hub's design system changes. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #1a1a1a; --bg2: #111111; --bg3: #222222; --fg: #ffffff; --dim: #888888;
+      --coral: #fda185; --orange: #fbbe84; --yellow: #ffc24a; --brown: #dc7955;
+      --red: #e8406a; --divider: #333333;
+    }
+    body { background: var(--bg); color: var(--fg); font-family: Helvetica, Arial, sans-serif; min-height: 100vh; line-height: 1.65; }
+    a { color: var(--coral); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { background: var(--bg2); border-bottom: 2px solid var(--divider); padding: 16px 24px; display: flex; align-items: center; gap: 18px; }
+    .logo-svg { flex-shrink: 0; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; }
+    h2 { font-size: clamp(1.3rem, 4vw, 2.1rem); color: var(--coral); margin-bottom: 16px; }
+    h3 { font-size: clamp(0.8rem, 5vw, 1.5); line-height: 1.1; margin: 20px 0 6px; }
+    .tagline { color: var(--dim); font-size: clamp(0.85rem, 2vw, 1rem); margin-top: 2px; }
+    nav { background: var(--bg2); border-bottom: 1px solid var(--divider); padding: 10px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+    nav a { color: var(--dim); font-size: 0.85rem; padding: 4px 10px; border-radius: 4px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
+    nav a:hover { color: var(--fg); background: var(--bg3); text-decoration: none; }
+    .page { max-width: 740px; margin: 0 auto; padding: 0 20px 60px; }
+    section { padding: 40px 0 0; }
+    section + section { border-top: 1px solid var(--divider); margin-top: 40px; }
+    p { margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    .tip { background: #1c1a13; border-left: 4px solid var(--yellow); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; font-size: 0.93rem; }
+    .tip .tip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--yellow); font-weight: bold; margin-bottom: 6px; }
+    .tip p { color: var(--dim); margin: 0; }
+    .tip p + p { margin-top: 8px; }
+    .tip strong { color: var(--fg); }
+    .warn { background: #1c1313; border-left-color: var(--red); }
+    .warn .tip-label { color: var(--red); }
+    .steps { list-style: none; counter-reset: steps; padding: 0; }
+    .steps li { counter-increment: steps; display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+    .steps li::before { content: counter(steps); flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brown); color: #fff; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .steps li .step-body { flex: 1; }
+    .steps li .step-body strong { color: var(--fg); }
+    .steps li .step-body p { color: var(--dim); font-size: 0.92rem; margin-top: 2px; }
+    .faq { margin-top: 8px; }
+    details { border-bottom: 1px solid var(--divider); padding: 14px 0; }
+    details:first-child { border-top: 1px solid var(--divider); }
+    summary { cursor: pointer; font-weight: bold; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--coral); font-size: 1.2rem; flex-shrink: 0; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details .answer { padding-top: 12px; color: var(--dim); font-size: 0.93rem; }
+    details .answer p + p { margin-top: 8px; }
+    details .answer code { background: var(--bg3); border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 0.88em; color: var(--orange); }
+    .privacy-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    .privacy-table th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; border-bottom: 1px solid var(--divider); }
+    .privacy-table td { padding: 10px 12px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .privacy-table tr:last-child td { border-bottom: none; }
+    .check { color: #4ade80; font-weight: bold; }
+    .cross { color: var(--red); }
+    footer { border-top: 1px solid var(--divider); padding: 24px 24px; text-align: center; font-size: 0.85rem; color: var(--dim); margin-top: 60px; }
+    footer a { color: var(--coral); }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg class="logo-svg" width="56" height="56" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="36" cy="36" r="34" fill="#fbbe84" stroke="#dc7955" stroke-width="1.5"/>
+    <circle cx="36" cy="36" r="29" fill="#ffffff"/>
+    <circle cx="36" cy="36" r="24" fill="#fda185"/>
+    <line x1="36" y1="36" x2="36" y2="12" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="52.97" y2="19.03" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="60" y2="36" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="52.97" y2="52.97" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="36" y2="60" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="19.03" y2="52.97" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="12" y2="36" stroke="white" stroke-width="0.8" opacity="0.6"/>
+    <line x1="36" y1="36" x2="19.03" y2="19.03" stroke="white" stroke-width="0.8" opacity="0.6"/>
+  </svg>
+  <div>
+    <h1>Spot On! JukeBar <span style="color:var(--dim); font-size:0.4em;">for Android</span></h1>
+    <div class="tagline">Connect to Spotify with your own Client ID</div>
+  </div>
+</header>
+
+
+<nav>
+  <a href="/" style="color:var(--coral);font-weight:bold">← All platforms</a>
+  <a href="/android">🤖 Android guide</a>
+  <a href="#why">Why</a>
+  <a href="#steps">Steps</a>
+  <a href="#trouble">If it doesn't work</a>
+</nav>
+
+<div class="page">
+
+  <section id="why" style="padding-top:32px;">
+    <h2>Your own Spotify Client ID</h2>
+    <p>In <strong>Personal</strong> mode, Spot On! JukeBar can play a Spotify playlist. It talks to
+      Spotify through a small <em>developer app</em> that you create once in your own Spotify
+      account. The setup wizard asks for that app's <strong>Client ID</strong> on its
+      <em>Connect Spotify</em> screen.</p>
+    <p>Why your own? Spotify limits how many requests and users each developer app may have. One
+      app shared by every JukeBar would run out of its limits, and then music would stop in every
+      bar at once. With your own app, the limits are yours alone.</p>
+    <div class="tip">
+      <div class="tip-label">You need</div>
+      <p>The <strong>Spotify Premium</strong> account the music plays on (Spotify requires Premium
+        for the app owner), about five minutes, and any computer or phone with a browser.</p>
+      <p>It's free, and you do it only once — JukeBar remembers the Client ID.</p>
+    </div>
+    <div class="tip warn">
+      <div class="tip-label">Personal use only</div>
+      <p>Spotify is licensed for personal use. JukeBar never takes payments for Spotify songs; for a
+        bar or venue, use <strong>Licensed music</strong> mode with music you have the rights to
+        play in public.</p>
+    </div>
+  </section>
+
+  <section id="steps">
+    <h2>Steps</h2>
+    <ul class="steps">
+      <li><div class="step-body"><strong>Open the Spotify Developer Dashboard</strong>
+        <p>Go to <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a>
+          and log in with the Spotify account the music plays on. The first time, Spotify asks you
+          to accept its Developer Terms.</p></div></li>
+      <li><div class="step-body"><strong>Create an app</strong>
+        <p>Click <strong>Create app</strong>. Fill in:</p>
+        <p>• <strong>App name</strong> and <strong>App description</strong>: anything, e.g. “My JukeBar”.
+          Spotify shows these on its login screen.</p>
+        <p>• <strong>Redirect URI</strong>: <code style="background:var(--bg3);border-radius:4px;padding:1px 6px;color:var(--orange)">spotonjukebar://callback</code>
+          — exactly this, then click <strong>Add</strong>.</p>
+        <p>• If Spotify asks which APIs or SDKs you'll use, tick <strong>Web API</strong>.</p>
+        <p>Tick the terms checkbox and click <strong>Save</strong>.</p></div></li>
+      <li><div class="step-body"><strong>Copy the Client ID</strong>
+        <p>Open your new app (and its <strong>Settings</strong> if needed). The <strong>Client ID</strong>
+          is a 32-character code of letters and numbers. Copy it. You don't need the Client
+          Secret — never give that to anyone.</p></div></li>
+      <li><div class="step-body"><strong>Enter it in JukeBar</strong>
+        <p>On the wizard's <em>Connect Spotify</em> screen, paste or type the Client ID, then tap
+          <strong>Connect Spotify</strong> and log in to Spotify. Done — the next screens list
+          your playlists.</p></div></li>
+      <li><div class="step-body"><strong>Playing on a different Spotify account?</strong>
+        <p>Your app works for its owner's account. If the music plays on another account, add it in
+          the app's <strong>Settings → User Management</strong> (name and the account's email).
+          Up to 5 accounts can use an app like this.</p></div></li>
+    </ul>
+  </section>
+
+  <section id="trouble">
+    <h2>If it doesn't work</h2>
+    <div class="faq">
+      <details><summary>Spotify's page says INVALID_CLIENT</summary><div class="answer">
+        <p><em>Invalid client</em>: the Client ID was mistyped — compare it character by character.
+          <em>Invalid redirect URI</em>: the app's Redirect URI isn't exactly
+          <code>spotonjukebar://callback</code>. Fix it in the dashboard, then go back to JukeBar,
+          tap “Try again” and connect again.</p></div></details>
+      <details><summary>Logged in, but playlists don't load (or Spotify says the user isn't registered)</summary><div class="answer">
+        <p>The Spotify account you logged in with isn't the app's owner and isn't in its User
+          Management list. Add it there (step 5), or log in with the owner's account.</p></div></details>
+      <details><summary>The kiosk says Spotify has stopped accepting requests</summary><div class="answer">
+        <p>Your app reached a Spotify limit. It clears by itself, usually within hours. JukeBar keeps
+          its calls to Spotify low, so this should be rare.</p></div></details>
+      <details><summary>Can I change the Client ID later?</summary><div class="answer">
+        <p>Yes: End Session, then on the Connect Spotify screen enter the new one. JukeBar logs out
+          of the old app and asks you to log in to Spotify again.</p></div></details>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Spot On! JukeBar for Android · <a href="/">All platforms</a> · <a href="/android">Android guide</a>
+</footer>
+
+</body>
+</html>

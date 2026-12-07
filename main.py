@@ -493,6 +493,12 @@ async def android_docs():
     return (Path("static") / "android.html").read_text(encoding="utf-8")
 
 
+@app.get("/spotify-setup", response_class=HTMLResponse)
+async def spotify_setup():
+    """How-to for a bar's own Spotify Client ID (linked from the Android wizard, 2026-12-07)."""
+    return (Path("static") / "spotify-setup.html").read_text(encoding="utf-8")
+
+
 @app.get("/discover", response_class=HTMLResponse)
 async def discover():
     html = (Path("static") / "discover.html").read_text(encoding="utf-8")
