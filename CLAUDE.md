@@ -354,6 +354,16 @@ assume the short form captures every edge case the original entry reasoned throu
   table with `retry_after`, row-per-playlist), not its data. Until then the `jukebar-data` GCS bucket lives in the
   `grapefruitplayer` Google Cloud project — deleting that project or its billing breaks the map.
 - Recommended playlist pipeline: deferred (see `docs/render_spec.md`)
+- **Spotify quota (user, 2026-12-07) — each bar brings its own Spotify Client ID.** Spotify's
+  Development Mode quota is one pool per *developer account* (5 allowlisted users per app), and
+  Extended Quota is out of reach (organisations with an established service only), so the shared
+  hard-coded `SpotifyConfig.CLIENT_ID` can't serve many bars. Plan: (1) B43 first — stop polling
+  `GET /me/player` every 2 s during a Spotify song (~1,800 calls/h; this exhausted our quota on
+  2026-12-07); detect song end via the Spotify App Remote SDK (already in `libs/`, unused), back
+  off on `QUOTA_EXCEEDED`, and make the outage screen name the real cause; (2) the wizard's
+  Spotify step explains that the bar needs its own Client ID and asks for it before continuing;
+  (3) a public step-by-step how-to page on jukebars.com (room for other setup guides too).
+  Measure how long a spent quota takes to recover (hourly probe started 2026-12-07 ~08:30).
 - **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,
   with pictures.** The steps confuse people: kiosk shows "Temporarily Unavailable" → unpin (hold
   Back + Recents, or swipe up and hold) → open Spotify, play any song → back to JukeBar (it re-pins;
