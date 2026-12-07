@@ -2403,9 +2403,10 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 - [ ] Mode and declaration survive a force-quit / relaunch mid-wizard and in a running session.
 
 **Personal mode** `[Both]`
-- [ ] Android: both the local-folder step and the Spotify step are offered (either or both).
+- [X] Android: both the local-folder step and the Spotify step are offered (either or both).
       iOS: every playlist is offered, Apple Music songs counted but not filtered out; no rights dialog.
       _2026-12-07, Android ✓ folder step with Skip to Spotify (Spotify itself not tried: quota). iOS ✓ every playlist offered, rows say "236 songs · 174 Apple Music", no rights dialog; Favorite Songs → catalog 236._
+      _2026-12-07 ✓ Spotify part too (quota back): Personal with the Spotify playlist "Fun" played, `free_only` true. Both hosts done._
 - [X] Approval step offers only the free choices ("Auto (free requests)" / "Bartender approval
       (free)"); Stripe is shown greyed out with the personal-use caption. Pricing step shows no
       price fields.
@@ -2415,6 +2416,7 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 - [ ] Kiosk Admin, WiFi admin and render admin: Stripe greyed out with the personal-use caption,
       bartender row reads "Bartender approval (free)", no prices shown.
       _2026-12-07 ✓ render admin (iPhone bar, user logged in): Stripe greyed out with "Personal mode — personal use only…", "Bartender approval (free)", a click on Stripe changes nothing; iPhone kiosk Admin same. Still to see: Android kiosk Admin and both WiFi admin pages on screen._
+      _2026-12-07, Android kiosk Admin ✓ same caption and "Bartender approval (free)". Left: both WiFi admin pages on screen (need the user's login)._
 - [ ] A request from each origin (kiosk, WiFi customer, render customer) is stored with price 0 and
       `payment_method` free (auto) or bartender-approved at price 0.
 - [X] Turning Stripe on is refused everywhere: render `POST /api/bar/{id}/settings` → 409, WiFi
@@ -2441,19 +2443,21 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       own count; every song in Up Next / now playing is an own song).
       _2026-12-07, iOS ✓ "87 of your own songs (13 Apple Music left out)", "245 songs, all your own"; "My Shazam Tracks" shows "No songs of your own — only Apple Music" (greyed). Favorite Songs → catalog 62 (= own count)._
       _(all parts ✓ — see the note above.)_
-- [ ] All payment options available: Stripe and pay to bartender with prices; a paid request
+- [X] All payment options available: Stripe and pay to bartender with prices; a paid request
       carries the price (scenario A3 is the full Stripe walk-through, Licensed mode only now).
       _2026-12-07, both hosts ✓ Stripe and Pay to bartender offered on the approval step, `free_only` false on WiFi. Paid request not yet placed._
       _2026-12-07, iOS Licensed + Stripe on, 175 / 400 HUF: render catalog stripe on with the prices; a render request paid to the bartender → approved, price 175, `bartender`, paid, reached the kiosk's Up Next ✓. Still to do: an Android paid request; a Stripe card payment (A3, needs you on jukebars.com)._
+      _2026-12-07, Android ✓ Licensed + Stripe on (stored test keys), 175 / 400 HUF on render; a render request paid to the bartender → approved, 175, `bartender`, paid, in the kiosk's Up Next. Both hosts done; the Stripe card walk-through stays in A3._
 - [ ] No "personal use" note anywhere.
 
 **Switching modes**
 - [X] Personal → End Session → Licensed: Stripe toggle usable again, prices editable, note gone,
       Android Spotify playlist no longer used.
       _2026-12-07, both hosts ✓ Stripe usable again on the approval step, prices editable, no note (Android: no Spotify step)._
-- [ ] Licensed (Stripe on, prices set) → End Session → Personal: Stripe forced off, prices cleared,
+- [X] Licensed (Stripe on, prices set) → End Session → Personal: Stripe forced off, prices cleared,
       render admin shows the personal-use state within one sync.
       _2026-12-07, iOS ✓ render at once: stripe off, prices 0, no publishable key, `free_only` true, Stripe off in the wizard. Android not yet run with Stripe on._
+      _2026-12-07, Android ✓ render straight after: stripe off, prices 0, no publishable key, `free_only` true; wizard shows Stripe disabled. Both hosts done._
 
 ---
 
