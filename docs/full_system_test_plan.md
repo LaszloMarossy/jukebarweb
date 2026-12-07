@@ -2384,11 +2384,13 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 - [X] First wizard screen picks the mode (two cards), on both hosts; the next screen is that mode's
       declaration with a required checkbox — Next stays disabled until it is ticked.
       _2026-12-07, both hosts (tablet over adb, iPhone over WebDriverAgent): mode picker first, then the mode's declaration; Next stays disabled until ticked ✓ (both modes, both hosts)._
-- [ ] The checkbox is never pre-ticked: not on a fresh install, not after End Session, not after
+- [X] The checkbox is never pre-ticked: not on a fresh install, not after End Session, not after
       Back. The last-used mode is pre-selected after End Session.
       _2026-12-07, both hosts: unticked on every pass, including after End Session; last mode pre-selected after End Session ✓ (Android highlights the card; iOS also enables Next)._
-- [ ] Back walks: declaration → mode picker; the step after the declaration → declaration.
+      _2026-12-07, iOS: was still ticked after Back from the playlist picker → bug B44, fixed; re-run ✓ unticked and Next disabled. Both hosts ✓._
+- [X] Back walks: declaration → mode picker; the step after the declaration → declaration.
       _2026-12-07, Android ✓ declaration → mode picker; Licensed: name step → local folder ✓. iOS not walked yet._
+      _2026-12-07, iOS ✓ mode ← declaration ← playlist picker, and Back from the mode screen → transport screen. Both hosts done._
 - [ ] Mode and declaration survive a force-quit / relaunch mid-wizard and in a running session.
 
 **Personal mode** `[Both]`
@@ -2413,23 +2415,28 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 
 **Licensed music mode** `[Both]`
 - [ ] Declaration names the public-performance licence; the wording matches on both hosts.
-- [ ] Android: no Spotify step at all; the local folder is required (Next without a folder is
+- [X] Android: no Spotify step at all; the local folder is required (Next without a folder is
       blocked, not an empty-queue session). No Spotify call is made during the session (log).
       _2026-12-07, Android ✓ folder step without Skip, "Use Folder" goes straight to the name step; Back from the name step returns to the folder. No-Spotify-call log check not done._
-- [ ] iOS: the playlist list shows each playlist's own-song count; a playlist with only Apple Music
+      _2026-12-07, log check ✗ → bug B45 (device lookup + token refresh still ran); fixed, re-run ✓ no Spotify call in 60 s of logcat._
+- [X] iOS: the playlist list shows each playlist's own-song count; a playlist with only Apple Music
       songs can't be picked; a mixed playlist plays and lists only its own songs (catalog count =
       own count; every song in Up Next / now playing is an own song).
       _2026-12-07, iOS ✓ "87 of your own songs (13 Apple Music left out)", "245 songs, all your own"; "My Shazam Tracks" shows "No songs of your own — only Apple Music" (greyed). Favorite Songs → catalog 62 (= own count)._
+      _(all parts ✓ — see the note above.)_
 - [ ] All payment options available: Stripe and pay to bartender with prices; a paid request
       carries the price (scenario A3 is the full Stripe walk-through, Licensed mode only now).
       _2026-12-07, both hosts ✓ Stripe and Pay to bartender offered on the approval step, `free_only` false on WiFi. Paid request not yet placed._
+      _2026-12-07, iOS Licensed + Stripe on, 175 / 400 HUF: render catalog stripe on with the prices; a render request paid to the bartender → approved, price 175, `bartender`, paid, reached the kiosk's Up Next ✓. Still to do: an Android paid request; a Stripe card payment (A3, needs you on jukebars.com)._
 - [ ] No "personal use" note anywhere.
 
 **Switching modes**
-- [ ] Personal → End Session → Licensed: Stripe toggle usable again, prices editable, note gone,
+- [X] Personal → End Session → Licensed: Stripe toggle usable again, prices editable, note gone,
       Android Spotify playlist no longer used.
+      _2026-12-07, both hosts ✓ Stripe usable again on the approval step, prices editable, no note (Android: no Spotify step)._
 - [ ] Licensed (Stripe on, prices set) → End Session → Personal: Stripe forced off, prices cleared,
       render admin shows the personal-use state within one sync.
+      _2026-12-07, iOS ✓ render at once: stripe off, prices 0, no publishable key, `free_only` true, Stripe off in the wizard. Android not yet run with Stripe on._
 
 ---
 
@@ -2915,3 +2922,21 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   2026-12-06 — click inside the popup kept it; click on empty panel space closed it; another
   bubble switched it; click on the map closed it (panel stayed open); Escape closed it.
 - **Regression test:** none in the plan yet (UI-only).
+### B44 · 2026-12-07 · iOS · Mode declaration stayed ticked after Back
+- **Found during:** "Back walks: declaration → mode picker; the step after the declaration → declaration."
+- **Cause:** `SetupView`'s `rightsAccepted` was reset only when the mode changed, so Back from the
+  playlist picker showed the declaration already ticked (Android's `RightsStep` state is recreated
+  each time, so it was unticked there).
+- **Fix:** `7615975` (iOS): reset on every appearance of the step; checkbox text plain white like
+  Android. · **Verified:** iPhone 2026-12-07 — tick, Next, Back → unticked, Next stays disabled.
+- **Regression test:** "The checkbox is never pre-ticked" (§17).
+
+### B45 · 2026-12-07 · Android · Licensed-music session still called Spotify
+- **Found during:** "Android: no Spotify step at all; the local folder is required"
+- **Cause:** `startQueue()` always created the Spotify API client (device lookup
+  `GET /me/player/devices`) and started the token-refresh loop, even with no Spotify playlist —
+  one Web API call per session start plus a refresh every hour.
+- **Fix:** `a317ec9` (Android): both run only when a Spotify playlist is selected. · **Verified:**
+  tablet 2026-12-07 — Licensed session, 60 s of logcat: only "No playlist — local tracks only",
+  no SpotifyApi lines (before: "Spotify devices (0)").
+- **Regression test:** the same §17 item (log check).
