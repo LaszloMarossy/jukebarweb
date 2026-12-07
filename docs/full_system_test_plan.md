@@ -1194,10 +1194,11 @@ described, then decide whether it needs fixing" — not "confirm this is secure.
       == adminPin` in `KioskView.kt`) — if this state is ever reachable in normal operation (not just a
       theoretical default), that's a real bypass, not just a defensive guard clause with no live path.
       _2026-12-04, source read (`KioskView.kt` `verify()`): there is no `isEmpty()` bypass any more — an empty stored hash can never match a SHA-256 of any entry, so it fails closed. Not forced at runtime (would need writing app-private storage)._
-- [ ] **Bartender pairing never expires.** Once paired, a bartender device stays authorized for the rest
+- [X] **Bartender pairing never expires.** Once paired, a bartender device stays authorized for the rest
       of the session (potentially many hours) with no re-auth prompt — unlike the customer-facing
       session token, which does rotate mid-session. Confirm this is an accepted intentional tradeoff
       (convenience over rotation for a device that's presumably trusted staff hardware), not an oversight.
+      _2026-12-07 ✓ decision on record: CLAUDE.md "Bartender pairing has **no automatic expiration** — confirmed intentional; only End Session or an explicit Kill revokes it" (user-confirmed, see DECISIONS.md archive). Both revocation paths verified elsewhere in this plan (End Session §2, Kill in Bartender Sessions)._
 
 ### Kiosk "Forgot PIN?" reset flow (new 2026-08-01, hardened same day)
 
@@ -1245,9 +1246,10 @@ into the admin panel with the new PIN active — no need to re-type it immediate
       End Session or the setup wizard at all
       _2026-12-06, **iOS ✓**: after the reset, kiosk mode, Stripe, bartender, accepting and auto-manage unchanged, same song still playing, no wizard. Android not done._
       _2026-12-06, **Android ✓**: kiosk mode, Stripe, bartender, accepting, auto-manage unchanged, no wizard, kiosk still pinned. Both ✓._
-- [ ] Android-specific: confirm `MainActivity`'s change from `ComponentActivity` to `FragmentActivity`
+- [X] Android-specific: confirm `MainActivity`'s change from `ComponentActivity` to `FragmentActivity`
       (needed for `BiometricPrompt`) didn't disturb anything else app-wide — full regression pass on
       a build with this change, not just the PIN-reset flow in isolation
+      _2026-12-07 ✓: `MainActivity : FragmentActivity` has been the build for the whole 2026-12-03…07 tablet campaign — wizard, kiosk, kiosk Admin, outage screen, LAN server, relay, Spotify auth, reports, End Session — with no lifecycle problem traced to it._
 
 ### Token-based bartender/admin authorization (new 2026-08-01) — critical, test thoroughly
 
@@ -1889,6 +1891,7 @@ reassert it:
       accepted — the `adminPin.isEmpty()` bypass is gone; only the exact stored PIN unlocks admin,
       or the "Forgot PIN?" biometric-gated reset flow (still fully functional, doesn't depend on
       knowing/matching the old PIN at all)
+      _2026-12-07, Android ✓ tablet: kiosk Admin PIN 9999 → "Incorrect PIN", an empty entry → "Incorrect PIN"; 2222 unlocks. (Forgot-PIN flow not re-run: needs the user's biometric.)_
 - [ ] Normal cases still work: entering a genuinely new PIN (not leaving it blank) on the wizard
       step still changes the PIN as expected; first-time setup (no saved PIN yet) still requires a
       valid 4-6 digit PIN before the wizard lets you proceed past this step
@@ -1951,10 +1954,12 @@ exists anymore, by design.
       completely untouched; this new mechanism only ever blocks *new* submissions, never removes
       existing ones
       _2026-12-05, 2026-12-05, **Android** (short pause only): Up Next 1 before and after the pause. The extended pause not run._
+      _2026-12-07, **Android ✓ extended**: Remote Only internet session, two approved songs in Up Next, paused 35 min → same two Up Next entries, unchanged._
 - [ ] **Leave the app paused indefinitely (well past 30 minutes)** — confirm nothing automatically
       happens: no session/QR rotation, no forced re-pause action (redundant since it's already
       paused), no app termination, no blocking screen. The kiosk should behave identically at 5
       minutes paused and 5 hours paused — the only way out is admin resuming or ending the session
+      _2026-12-07, **Android ✓** (35 min): same session/QR (`session_valid` true), no blocking screen — kiosk shows "The music is paused — requests open again once it's playing.", new requests 403 while paused, Play from render resumed and requests reopened. iOS not run._
 - [ ] Regression: End Session still works exactly as before and is unaffected by any of this —
       it's the one and only mechanism left for "wipe everything and start over"
       _2026-12-05, 2026-12-05, **Android ✓**: End Session after a pause/play cycle — see §2 End Session note._
@@ -2018,9 +2023,11 @@ exists anymore, by design.
       gets emptied out from Spotify's side after setup) — confirm the now-playing tile shows "No
       music to play" instead of the previous ambiguous "—" placeholder, in both portrait and
       landscape kiosk layouts
+      _2026-12-07, Android code read: only the landscape layout showed "No music to play"; portrait (the tablet's normal layout) always showed "—" — fixed (`d12e6d7`), both layouts now use `fullCatalog.isEmpty()`. Live case not run: it needs one of the user's Spotify playlists emptied after setup (the wizard blocks an empty catalog at Done)._
 - [ ] Confirm the ordinary "—" placeholder still shows correctly for a normal brief no-current-song
       moment (e.g. between songs) when the catalog is NOT empty — only the genuinely-empty-catalog
       case should show the new message
+      _2026-12-07, Android code read: both layouts show "—" when nothing is current and the catalog isn't empty._
 - [x] **iOS: confirmed not needed, no code change (2026-08-08).** iOS doesn't have Android's
       two-source setup shape (a separate Spotify-device step and a separate local-folder step, either
       of which can be independently skipped) — so there's no equivalent "skipped both, silently ended
@@ -2184,12 +2191,17 @@ status. Any successful Spotify play resets the counter to 0.
       Spotify force-stopped; Next. Both requests → `unfulfilled` (⚠ Couldn't play), none left
       "approved"; music continues with a local song.
       _2026-12-07 ✓ tablet: Fred (failed in the failure handler) and Faye (skipped in `play()`) both `unfulfilled`, `up_next_count` 0, local song playing._
+- [X] **(new 2026-12-08, B51) A requested song skipped within 2 s is still marked played**: free
+      request for a local song; when it becomes current, press Next twice within a second → the
+      request reads "played", not "approved".
+      _2026-12-08 ✓ tablet (Next ×2, 0.4 s apart)._
 - [X] **(new 2026-12-07) Wizard, no folder**: skip the folder step → the playlist step says "JukeBar
       plays this playlist on shuffle." (not "mixed with your local tracks").
       _2026-12-07 ✓ tablet._
-- [ ] Kiosk-native `AdminScreen.kt` has **no** request-status display at all — confirm this is
+- [X] Kiosk-native `AdminScreen.kt` has **no** request-status display at all — confirm this is
       still true and expected, not a missed spot (LAN/render admin.html are the intended surfaces
       for this)
+      _2026-12-07, Android source read ✓: `AdminScreen` gets no request manager and shows no request list or statuses — only the "Currently N" Up Next song count in the auto-manage caption. Expected: LAN/render admin.html are the request surfaces. Also seen live: the kiosk Admin can't be open during a Spotify outage (the outage screen replaces it)._
 
 ### LAN player/reports auth gate + Android admin-PIN hashing (new 2026-08-08) — both platforms, no relay involvement
 
@@ -3118,5 +3130,10 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   played when they see its song playing. If staff press Next within 2 s of a requested song
   starting (or a chain of skips passes over it), the request stays "approved" with its song
   gone from the queue. Seen once in testing (a scripted Next 0.2 s after the song started).
-- **Possible fix:** mark requests from the coordinator's own song-change event instead of polling.
-- **Status:** open (rare; B47 covers the Spotify-down case).
+- **Fix:** `PlaybackCoordinator.onSongStarted` marks the request played the moment its song
+  starts (`8d191db`); a free request whose song fails within 15 s of starting still becomes
+  "Couldn't play" (B47 kept).
+  · **Verified:** tablet 2026-12-08 — free request for a local song, two Nexts 0.4 s apart → `played`;
+  B47 rerun on this build: both Spotify requests `unfulfilled`.
+- **Regression test:** "A requested song skipped within 2 s is still marked played" (§8).
+- **Status:** fixed.

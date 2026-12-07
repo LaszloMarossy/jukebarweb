@@ -4220,3 +4220,12 @@ JukeBar can't bring itself back: Android blocks background activity starts). Als
 playlist step no longer mentions local tracks when no folder was picked. Logged open: B51 (a
 requested song current < 2 s never marked played). Mac↔tablet LAN traffic was blocked by the router
 mid-batch; LAN calls went through `adb forward` instead.
+
+## 2026-12-08 — Tablet batch continued: B51 fixed, long pause, staff outage guide
+
+B51 (request current < 2 s never marked played) fixed: requests are marked played from
+`PlaybackCoordinator.onSongStarted`, not the 2 s polls; B47's "Couldn't play" for a free request now
+also catches a song that failed within 15 s of starting. Verified on the tablet, plus: 35-min pause
+(Up Next, session and QR unchanged; new requests 403 until Play), wrong/empty kiosk PIN rejected,
+kiosk portrait "No music to play" (code). Wrote the CLAUDE.md TODO staff guide
+`docs/admin_guide_spotify_outage.md` with fresh tablet screenshots.
