@@ -3004,5 +3004,13 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `libs/`, unused) — but it needs each bar to also register the app's package name and signing
   fingerprint in their Spotify app; or re-check the device on the wizard's last step / at session
   start and ask staff to press play in Spotify first.
-- **Status:** open.
-
+- **Tried 2026-12-07 (reverted, not committed):** binding to Spotify's media-browser service
+  (`SpotifyMediaBrowserService`, as Android Auto does) starts Spotify's process in the background
+  ("refused (process started)"), but `/me/player/devices` stayed at 0 for 10 s — a running
+  process alone doesn't register the device. Spotify's other service actions are internal, not
+  a supported interface, so not used. The supported way is the App Remote SDK (`connect()` wakes
+  Spotify's player in the background); it needs each bar's Spotify app to also list JukeBar's
+  Android package name and signing-certificate fingerprint (one fixed pair we'd publish on
+  jukebars.com/spotify-setup).
+- **Status:** open — waiting on the user's choice (App Remote vs. an in-wizard "press play in
+  Spotify" check before the session starts).
