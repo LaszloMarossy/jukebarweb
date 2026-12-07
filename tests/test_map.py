@@ -131,3 +131,26 @@ def test_no_profiling_until_a_listed_playlist_is_profiled(client, monkeypatch):
     main._bar_profiles["bar-map-1"] = {"combined_pie": {"indie": 1.0},
         "playlists": {"Dropped": {"pie": {"indie": 1.0}, "artists": [{"name": "X", "band_color": "indie"}]}}}
     assert entry(client)["profiling"] is None
+
+
+def test_personal_mode_bar_is_never_listed(client):
+    """Personal mode (free_only, 2026-12-07): no map entry; an existing one is removed."""
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    r = client.post("/api/map/register", json={
+        "jukebar_id": "bar-map-1", "bar_name": "Map Bar", "playlist_name": "Fun",
+        "artists": [{"name": "Dismember", "song_count": 2}], "free_only": True,
+    })
+    assert r.status_code == 409
+    assert playlists(client) == []
+
+
+def test_live_personal_session_blocks_listing(client, host):
+    """An older client that doesn't send free_only is still refused once its sync says so."""
+    host.settings["free_only"] = True
+    host.sync()
+    r = client.post("/api/map/register", json={
+        "jukebar_id": host.jukebar_id, "bar_name": "X", "playlist_name": "P",
+        "artists": [{"name": "Band", "song_count": 1}],
+    })
+    assert r.status_code == 409
+    assert playlists(client, host.jukebar_id) == []

@@ -549,6 +549,14 @@ async def map_register(body: dict[str, Any]):
     jukebar_id = body.get("jukebar_id", "")
     if not jukebar_id:
         raise HTTPException(400, "jukebar_id required")
+    # Personal mode (user, 2026-12-07): the map and playlist profile are only for Licensed music
+    # — a personal-use bar is never listed. The host sends free_only; a live session's echo
+    # covers an older client that doesn't. Any existing entry is removed.
+    live = _bars.get(jukebar_id)
+    if body.get("free_only") or (live is not None and live.free_only):
+        if _map_entries.pop(jukebar_id, None) is not None:
+            await _save_map_entries()
+        raise HTTPException(409, "free_only")
 
     playlist_name         = body.get("playlist_name") or "Playlist"
     playlist_display_name = body.get("playlist_display_name") or playlist_name
