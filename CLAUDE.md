@@ -404,12 +404,8 @@ assume the short form captures every edge case the original entry reasoned throu
   stored ID is never used, so existing installs re-connect once.
   A spent quota recovered by 2026-12-07 14:04 (ran out ~06:10 the same day / late Dec 6: roughly
   8–30 h; Spotify publishes no number).
-- **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,
-  with pictures.** The steps confuse people: kiosk shows "Temporarily Unavailable" → unpin (hold
-  Back + Recents, or swipe up and hold) → open Spotify, play any song → back to JukeBar (it re-pins;
-  on a device without Device Protection, Android asks "Pin this app?" first) → tap Staff → admin
-  PIN. Also explain "Reconnecting didn't fix it" (Spotify still not running), that Up Next is kept,
-  and that the stopped song resumes. Cover the other entry point too: Admin → "Re-attach to
-  Spotify". No operator manual exists yet (only `docs/beta_tester_guide.md`); first screenshot
-  saved at `docs/admin_guide_assets/android_spotify_outage_screen.png` — capture the rest
-  (unpin gesture, pin prompt, Staff PIN dialog, recovered kiosk) with `adb exec-out screencap`.
+- **Done 2026-12-08 (user request 2026-12-05): staff guide for the Android Spotify outage** —
+  `docs/admin_guide_spotify_outage.md` (+ screenshots in `docs/admin_guide_assets/`): the
+  skip-to-local warning, the outage screen and each reason, unpinning, the pin prompt, Staff +
+  PIN, Remote Only (PIN alone opens Spotify; switch back to JukeBar), "Reconnecting didn't fix
+  it", Admin → Re-attach, "Start Spotify first". Keep it in step with the outage screen texts.
