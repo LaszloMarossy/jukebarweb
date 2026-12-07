@@ -297,7 +297,9 @@ assume the short form captures every edge case the original entry reasoned throu
   plus `DevicePolicyManager.lockNow()` from `Activity.onStop()` ("Device Protection", requires
   lightweight Device Administrator consent, not full Device Owner/MDM) whenever the kiosk is live
   in **any** display mode including `remoteOnly` — forces the OS's own lock screen the instant the
-  app leaves the foreground, for any reason. Has its own non-blocking wizard step. An earlier
+  app leaves the foreground, for any reason — one exception: the 6 s after a staff-authorised
+  Spotify-outage reconnect opens Spotify on an unpinned kiosk (B50, 2026-12-07). Has its own
+  non-blocking wizard step. An earlier
   polling-based "detect an unpin and show a PIN-recovery screen" layer was built, misfired twice,
   and was **removed entirely** in favor of Device Protection alone (a plain lifecycle callback beats
   polling `lockTaskModeState` on a timer). Screen Pinning re-asserts itself on Admin-panel close and
@@ -332,7 +334,10 @@ assume the short form captures every edge case the original entry reasoned throu
   ahead to the next **local** song (Spotify songs in between skipped too) and Spotify is retried
   after it. Only a queue with no local songs keeps the 2026-08-08 rule: 2nd consecutive failure
   trips the PIN-gated outage screen. At session start, a missing Spotify device shows the "Start
-  Spotify first" dialog instead (B46).
+  Spotify first" dialog instead (B46). While Spotify songs are being skipped, every screen shows a
+  "Spotify isn't responding" warning (`spotify_unavailable`, host push → relay `/nowplaying` +
+  `/display`). During the outage, Play **and Next/Prev** are refused (409) on every surface (B48);
+  a skipped requested song's request becomes "Couldn't play", never a stale "approved" (B47).
 - **End Session destroys everything session-scoped, immediately, on every transport**
   (2026-10-11): requests, Up Next/requested-song bookkeeping, bartender sessions, admin tokens,
   plus the relay's whole `BarSession` (unregister, retried up to 4x). The session-end report is

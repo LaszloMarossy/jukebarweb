@@ -4206,3 +4206,17 @@ Admin, LAN `/api/nowplaying` (admin/bartender/customer pages) and the relay now-
 sent on change) → relay `BarSession.spotify_unavailable` on `/nowplaying` (admin, bartender) and
 `/display` (customer). Staff wording explains the fix; customers are told Spotify songs may be skipped.
 iOS has no Spotify, so iOS pages don't carry it.
+
+## 2026-12-07 — Tablet-only outage testing batch (iPhone away): B47–B51
+
+User: "can you proceed with testing on the android tablet still?" and "I would like to ask you not
+to stop to get inputs from me, but go as far as you can with your testing; if you get stuck, get on
+a different issue". Ran the §8 Spotify-outage items on a Spotify-only queue. Fixed: B47 skipped
+requested songs left "approved" (now "Couldn't play" for a free request's last song), B48 Next/Prev
+live during the outage (now 409 + dimmed everywhere, coordinator ignores), B49 offline shown as
+"Spotify isn't running" (new OFFLINE reason), B50 Remote Only reconnect (wait up to 10 s for the
+device, no Device Protection lock during the staff-authorised Spotify launch, hint to switch back —
+JukeBar can't bring itself back: Android blocks background activity starts). Also the wizard's
+playlist step no longer mentions local tracks when no folder was picked. Logged open: B51 (a
+requested song current < 2 s never marked played). Mac↔tablet LAN traffic was blocked by the router
+mid-batch; LAN calls went through `adb forward` instead.

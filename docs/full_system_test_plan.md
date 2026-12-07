@@ -961,8 +961,9 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       "30 s cooldown / local filler" behaviour was replaced on 2026-08-08.)
       _2026-12-07 ✓ tablet: Spotify force-stopped during a local song, skipped to a Spotify song → `playTrack` 404, re-fetch 0 devices, "handling failure", advanced with nothing on screen. Note: the next song was also Spotify and failed 0.3 s later → outage — with back-to-back Spotify songs one blip trips the outage at once (no pause between attempts). Asked the user whether to wait/re-check before the 2nd attempt._
       _2026-12-07, changed per user ("We can skip on Spotify as these are personal playlist not paid ones"), Android `PlaybackCoordinator`: with local songs in the queue a Spotify failure now skips to the next local song. ✓ tablet: Spotify force-stopped → failures 1, 2, 3 in a row each went to a local song (one Spotify song skipped on the way), no outage; Spotify restarted → the next Spotify song played (`playTrack` succeeded) with no staff action._
-- [ ] 3 consecutive "no device" failures: breaker trips — **only when the queue has no local songs**
+- [X] 3 consecutive "no device" failures: breaker trips — **only when the queue has no local songs**
       (since 2026-12-07; with local songs, Spotify failures skip to local songs instead)
+      _2026-12-07 ✓ tablet, Spotify-only queue (no folder): Spotify force-stopped → 2 consecutive failures tripped the outage (sub-items as before). With local songs it skips instead (see item above)._
   - [X] Kiosk drops to the blocked "Temporarily Unavailable / ask staff" screen
         _2026-12-05, ✓ Android 2026-12-05 (2 consecutive failures now — see item 12)._
   - [X] **All** customer interaction is blocked — only the single Staff button is live
@@ -2150,20 +2151,42 @@ status. Any successful Spotify play resets the counter to 0.
   "Couldn't Play" summary card). A paid Spotify request can no longer exist — Spotify runs only in
   Personal mode (no payments) and Licensed mode has no Spotify. All four passed 2026-12-05 (bugs
   B27/B28 in Appendix B); the code is unchanged._
-- [ ] Confirm Play is disabled on LAN, render, and the kiosk's own admin screen while the outage
+- [X] Confirm Play is disabled on LAN, render, and the kiosk's own admin screen while the outage
       screen is active (2nd-strike trip only — 1st-strike skips should never disable Play anywhere),
       and that reconnecting via the existing PIN-gated flow clears it and resumes correctly
-- [ ] **(regression, 2026-11-26) No "App is pinned" loop on reconnect**: in Local + Remote (or Local
+      _2026-12-07 ✓ tablet: WiFi admin page showed the outage warning with Play dimmed; LAN and render `play` → 409. Found B48: Next/Prev were still live and restarted playback (render showed "playing" during the outage) — fixed, now next/prev/play all 409 on LAN and render, Prev/Next dimmed on both admin pages. Kiosk-native Admin: can't be open during an outage (the outage screen replaces the kiosk, Admin included — seen with Admin open when it tripped), so its Play guard is moot. Staff + PIN reconnect cleared it and resumed the failed song._
+- [X] **(regression, 2026-11-26) No "App is pinned" loop on reconnect**: in Local + Remote (or Local
       Only) mode, so the kiosk is Screen Pinned, trip the outage (e.g. force-stop Spotify, then let
       two songs fail). Enter the Staff PIN: there must be **no** "App is pinned" message, and if
       Spotify still can't be reached the screen comes back saying **"Reconnecting didn't fix it."**
       plus the reason — not a silent bounce back to the same screen. Then follow the on-screen
       fix (unpin, open Spotify, play a song, return), tap Staff + PIN again: playback resumes,
       the kiosk re-pins itself, and queued requests are still in Up Next.
-- [ ] **(new 2026-11-26) Outage screen shows why**: the box under "Please ask staff" names the
+      _2026-12-07 ✓ tablet, Local + Remote (pinned): Staff + PIN with Spotify still stopped → no "App is pinned", screen came back with "Reconnecting didn't fix it." + reason + unpin hint; unpin, Spotify play, back (pin prompt → Got it), Staff + PIN → playing again, re-pinned, the failed song resumed. (Requests in Up Next: see B47.)_
+- [X] **(new 2026-11-26) Outage screen shows why**: the box under "Please ask staff" names the
       cause — force-stopped Spotify → "Spotify isn't running on this device."; Wi-Fi off →
       "Spotify stopped responding." — and shows the pinned-screen hint only when the kiosk is
       actually pinned (not in Remote Only mode).
+      _2026-12-07 ✓ tablet: force-stopped → "Spotify isn't running on this device."; pinned hint shown when pinned, absent in Remote Only. Wi-Fi off first showed the same "isn't running" text (B49) — now "This device isn't connected to the internet. Reconnect it (check the Wi-Fi), then tap Staff and enter the PIN." (no unpin hint); Staff + PIN offline → "Reconnecting didn't fix it." + offline reason; Wi-Fi back + Staff + PIN → playing. Minor: if pinning is accepted after the outage screen appeared, the unpin hint shows only after the next redraw._
+- [X] **(new 2026-12-07, B48) Next/Prev refused during the outage**: while the outage screen is up,
+      LAN and render `next`/`prev`/`play` answer 409, Prev/Next are dimmed on both admin pages, and
+      the kiosk stays on the same song, not playing.
+      _2026-12-07 ✓ tablet: render and LAN next/prev/play → 409 ×3; 15 s later still the same song, `is_playing` false. Relay test `test_player_controls_refused_during_spotify_outage`._
+- [X] **(new 2026-12-07, B50) Remote Only: Staff + PIN alone fixes a stopped Spotify**: Remote Only
+      session, Spotify force-stopped, outage tripped. The outage screen says "Or just tap Staff and
+      enter the PIN: Spotify opens by itself — then switch back to JukeBar (Recents)." Staff + PIN →
+      Spotify opens, the failed song plays within ~10 s; switching back to JukeBar shows Now
+      Playing. (With Device Protection on, Spotify opening must not lock the device — code-read
+      only, Device Protection needs the user's consent on the tablet.)
+      _2026-12-07 ✓ tablet: Spotify registered after 5 s ("Reconnect: device after 5s"), `playTrack` succeeded, render `is_playing` true; JukeBar back via launcher → NOW PLAYING._
+- [X] **(new 2026-12-07, B47) A requested song skipped while Spotify is down shows "Couldn't play"**:
+      Personal, folder + Spotify, bartender approval off; two free requests for Spotify songs;
+      Spotify force-stopped; Next. Both requests → `unfulfilled` (⚠ Couldn't play), none left
+      "approved"; music continues with a local song.
+      _2026-12-07 ✓ tablet: Fred (failed in the failure handler) and Faye (skipped in `play()`) both `unfulfilled`, `up_next_count` 0, local song playing._
+- [X] **(new 2026-12-07) Wizard, no folder**: skip the folder step → the playlist step says "JukeBar
+      plays this playlist on shuffle." (not "mixed with your local tracks").
+      _2026-12-07 ✓ tablet._
 - [ ] Kiosk-native `AdminScreen.kt` has **no** request-status display at all — confirm this is
       still true and expected, not a missed spot (LAN/render admin.html are the intended surfaces
       for this)
@@ -3040,3 +3063,60 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   again → playback started, a Spotify song then played (`playTrack` 204).
 - **Regression test:** "Spotify not listed at session start" (§8).
 - **Status:** fixed.
+
+### B47 · 2026-12-07 · Android · A requested Spotify song skipped while Spotify is down stays "approved" forever
+- **Found during:** "(regression, 2026-11-26) No "App is pinned" loop on reconnect"
+- **What happens:** with Spotify down, a requested Spotify song that gets skipped (skip-to-local
+  in `play()`, or a free request's song failing) never resolves its request: `markUnfulfilled`
+  only marked paid requests, `play()`'s skip branch didn't call it at all, and `markPlayed` only
+  fires for a song the 2 s tracker sees playing. The request stays "approved" for the rest of the
+  session — a row in every admin/bartender Up Next list that will never play.
+- **Fix:** `play()`'s skip branch resolves the request like a failed song; a free request whose
+  last song is skipped is marked unfulfilled ("⚠ Couldn't play"), its other songs stay in Up
+  Next. Paid handling unchanged. (`ce33db8`)
+- **Regression test:** "A requested song skipped while Spotify is down shows "Couldn't play"" (§8).
+- **Status:** fixed.
+
+### B48 · 2026-12-07 · Android + relay · Next/Prev still worked during the Spotify outage
+- **Found during:** "Confirm Play is disabled on LAN, render, and the kiosk's own admin screen"
+- **What happens:** only Play was refused during the outage. A Next/Prev from render or LAN
+  started a Spotify attempt, set `is_playing` back to true (render admin showed the bar playing
+  while the kiosk showed "Temporarily Unavailable") and walked/reshuffled the playlist.
+- **Fix:** relay `bartender_control()` and Android `LocalServer.playerCmd()` answer 409 for
+  next/prev too; `PlaybackCoordinator.advance()`/`jumpTo()` ignore skips during the outage;
+  Prev/Next dimmed on render and LAN admin pages. (`ef1ae90`, `68a7981`)
+- **Regression test:** "Next/Prev refused during the outage" (§8).
+- **Status:** fixed.
+
+### B49 · 2026-12-07 · Android · Outage screen said "Spotify isn't running" when the device was offline
+- **Found during:** "(new 2026-11-26) Outage screen shows why"
+- **What happens:** with the Wi-Fi off, Spotify's device lookup returns nothing, as it does when
+  Spotify isn't running, so the screen said "Spotify isn't running on this device. Open
+  Spotify…" — no help.
+- **Fix:** new OFFLINE reason when there's no validated internet connection: "This device isn't
+  connected to the internet. Reconnect it (check the Wi-Fi), then tap Staff and enter the PIN."
+  (no unpin hint). (`b6a1eee`)
+- **Status:** fixed.
+
+### B50 · 2026-12-07 · Android · Remote Only: Staff + PIN reconnect left Spotify in front, often failed
+- **Found during:** "(new 2026-11-26) Outage screen shows why"
+- **What happens:** when the kiosk isn't pinned, the reconnect opens Spotify to wake it.
+  (1) The fixed 2 s wait was too short for a cold-started Spotify to register (~5 s on the
+  tablet), so it usually ended in "Reconnecting didn't fix it". (2) Spotify stayed in front of the
+  kiosk, and with Device Protection on, JukeBar leaving the foreground would lock the device.
+- **Fix:** checks for the device every second, up to 10 s; `onStop()` skips `lockNow()` for 6 s
+  after this staff-authorised launch; the unpinned outage screen says Staff + PIN opens Spotify
+  and to switch back to JukeBar. JukeBar can't return by itself: Android blocks background
+  activity starts, and starting Spotify behind JukeBar (`startActivities`) doesn't register it as
+  a device — both tried. (`2e3a714`)
+- **Regression test:** "Remote Only: Staff + PIN alone fixes a stopped Spotify" (§8).
+- **Status:** fixed (Device Protection part by code only).
+
+### B51 · 2026-12-07 · Android · A requested song current for under 2 s is never marked played
+- **Found during:** "(regression, 2026-11-26) No "App is pinned" loop on reconnect"
+- **What happens:** the LAN and relay trackers poll the current song every 2 s and mark a request
+  played when they see its song playing. If staff press Next within 2 s of a requested song
+  starting (or a chain of skips passes over it), the request stays "approved" with its song
+  gone from the queue. Seen once in testing (a scripted Next 0.2 s after the song started).
+- **Possible fix:** mark requests from the coordinator's own song-change event instead of polling.
+- **Status:** open (rare; B47 covers the Spotify-down case).
