@@ -543,7 +543,8 @@ see the IP-collision step below).
       _2026-12-04, both hosts, Bar WiFi: the admin `GET /api/requests` `up_next_count`, `/api/nowplaying` `up_next_count` and the Up Next list length all read 2 ✓. Kiosk/render captions on screen not compared._
       _2026-12-04, **Android host, internet ✓**: kiosk Up Next badge 2, kiosk "Up Next is full… (now 2)", render admin "Currently 2", render customer badge 2; earlier kiosk admin and render admin both read "Currently 1". WiFi admin caption and iOS not compared on screen._
       _2026-12-05, **iOS host, internet ✓**: kiosk Up Next badge 3, kiosk "Up Next is full — requests reopen once it's down to 1 song (now 3)", render admin "Currently 3", render customer badge 3 with the same line. WiFi admin caption still not compared on screen._
-- [ ] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
+      _2026-12-07, **iOS host, Bar WiFi ✓**: with 2 approved songs waiting, WiFi admin "Currently 2", kiosk admin "Currently 2", kiosk Up Next badge 2, `/api/nowplaying` `up_next_count` 2. iOS now done on both transports. Android WiFi admin caption still not compared on screen — the tablet is stuck on a Spotify quota outage today (B43)._
+- [X] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
       stale snapshot — toggle Auto back OFF (to Manual) at this point and confirm the plain
       Start/Stop control re-enables, showing whatever the current true value is, with the
       auto-mode number fields fading out (not disappearing from the DOM entirely on native, but
@@ -551,6 +552,7 @@ see the IP-collision step below).
       `CLAUDE.md`).
       _2026-12-04, **Android host ✓**: closed by Auto (last call 0/0), then switched to Manual from render admin → the Accepting toggle reappeared at once showing OFF (the true value); kiosk admin the same, with its explanation line. Auto fields hidden on both (see the item above). Copy differs: kiosk says "Request/Pay buttons are hidden on every customer screen…", render "Off — customers can't submit new requests; the device keeps shuffling…". iOS not run._
       _2026-12-05, **iOS host**: switched back to Manual after Auto had reopened → toggle showed ON (the true value) on render admin. The closed-then-Manual case not repeated on iOS._
+      _2026-12-07, **iOS host ✓** (the closed case): Auto set to last call (0/0) from WiFi admin closed requests (`accepting_requests` false); switching to Manual then showed the Accepting toggle **off** on WiFi admin and on kiosk admin, each with its "off" explanation. Both hosts done. The Auto number fields are hidden in Manual rather than faded — the current design (see the hidden-toggle item above)._
 - [X] **Server-side enforcement, not just UI convention**: using a bartender token (not an admin
       token), attempt `POST /api/bar/{id}/settings` with `auto_manage_requests`/`auto_manage_max`/
       `auto_manage_restart` directly (curl/Postman, bypassing bartender.html which never exposes
