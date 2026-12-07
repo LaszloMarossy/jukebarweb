@@ -2429,7 +2429,10 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       playlist"): the bar-name step shows "The JukeBar map and playlist listing are only for music you
       can play in public — your own licensed music, or a commercial music service…" (reworded 2026-12-07 per user) instead of the map toggle; starting the session removes an existing map entry; the relay's
       `/api/map/register` answers 409 for a Personal bar (also without `free_only` in the body, from the
-      live session's echo). Licensed mode keeps the opt-in.
+      live session's echo). Licensed mode keeps the opt-in. **No genre profiling either** (user:
+      "naturally, no genre profiling either for private jukebars"): only map-listed bars are
+      profiled, and leaving the map deletes the bar's stored profile — `/api/bar/{id}/genres`
+      answers 404 for it afterwards.
       _2026-12-07, both hosts ✓: the note on the name step; iPhone ("Iosbp") and tablet ("andy lan", Bar WiFi) both left `/api/map` when their Personal session started; a register without the flag for the iPhone's live Personal bar → 409. Relay pytest 71 pass (2 new in test_map.py)._
 
 **Licensed music mode** `[Both]`

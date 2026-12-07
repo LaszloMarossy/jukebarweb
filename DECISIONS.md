@@ -4149,3 +4149,11 @@ and a song that can't start fails with a new `QUOTA_EXCEEDED` outage reason ("re
 won't help"). Found on the way: a 429 body was parsed as a paused player. The quota had recovered
 by 14:04 (spent ~06:10). App Remote stays in reserve. The 429 path itself is untested until a real
 429 happens (or a test Client ID is made).
+
+## 2026-12-07 — No genre profiling for Personal-mode JukeBars
+
+User: "naturally, no genre profiling either for private jukebars". Profiling was already map-only
+(`profile_daemon.py` works from `map_entries.json`), so a Personal bar is never profiled. Added
+(`main.py`): leaving the map — `/api/map/unregister`, or the Personal-mode 409 on register — also
+deletes `map/{id}/profile.json` from GCS and the cached profile, so an earlier profile isn't kept.
+Both test devices' old profiles go on their next Personal session start. pytest 72.

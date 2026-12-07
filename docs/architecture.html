@@ -642,7 +642,7 @@
           <div class="route-item"><span class="verb post">POST</span>/api/bar/&#123;id&#125;/settings<span class="fn">bar_settings() - admin.html and bartender.html payment-toggle switches; writes desired_settings[field] (single latest-write-wins slot), does not patch BarSession itself (see flow B)</span></div>
           <div class="route-item"><span class="verb get">GET</span>/api/bar/&#123;id&#125;/history<span class="fn">bar_history() - admin.html Reports tab; every request this session regardless of status (unlike bartender_requests(), which only ever shows pending/approved), same enriched shape (song_details, payment_method, price) so both reuse the same requestCard() renderer</span></div>
           <div class="route-item"><span class="verb get">GET</span>/api/bar/&#123;id&#125;/genres<span class="fn">bar_genres() - customer.html colors band bubbles by genre; same data Home Mac Server profiled, served from the GCS cache instead of the host's memory</span></div>
-          <div class="route-item"><span class="verb post">POST</span>/api/map/register<span class="fn">map_register() - /discover listing; 409 for a Personal-mode (free_only) bar</span></div>
+          <div class="route-item"><span class="verb post">POST</span>/api/map/register<span class="fn">map_register() - /discover listing; 409 for a Personal-mode (free_only) bar (and its genre profile is deleted)</span></div>
           <div class="route-item"><span class="verb get">GET</span>/discover<span class="fn">discover() - community map page</span></div>
         </div>
       </div>

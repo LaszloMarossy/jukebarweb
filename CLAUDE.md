@@ -161,8 +161,9 @@ assume the short form captures every edge case the original entry reasoned throu
   fixes what's available for the session (changed only via End Session):
   - **Personal** — Spotify (+ local folder) on Android, any playlist incl. Apple Music songs on
     iOS. **No payments at all** (free auto-accept or free approval); a "personal use" note is
-    always shown on the kiosk and admin surfaces. **Never on the community map** (no listing, no
-    playlist profile; relay `/api/map/register` → 409 for a free_only bar). Fair-use example: a family trip where the kids
+    always shown on the kiosk and admin surfaces. **Never on the community map and never genre-profiled**
+    (relay `/api/map/register` → 409 for a free_only bar; leaving the map — unregister or that 409
+    — also deletes the bar's stored `map/{id}/profile.json`). Fair-use example: a family trip where the kids
     pick the next song. Wire: host-only `free_only = true` (register + every sync echo, no
     `desired_settings` slot); relay, both LAN servers and the hosts refuse Stripe while set (409).
   - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own
