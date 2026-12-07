@@ -1520,20 +1520,22 @@ wait, not a defense mechanism itself.
       stats/Configuration/Stripe) at the bottom, all loading correctly on tab open.
       _2026-12-05, iOS ✓: 4 tabs (Requests/Reports/Actions/Sessions); Sessions reads QR card → Active Bartender Sessions → Waiting to Retry → Server / Session stats / Configuration / Stripe. Android not run._
       _2026-12-05, Android ✓: 4 tabs; Sessions = QR card → Active Bartender Sessions → Waiting to Retry → Server / Session stats / Configuration. Both platforms ✓._
-- [ ] **New (2026-08-18): kiosk-set bartender PIN survives right after Launch Kiosk, Android only**
+- [X] **New (2026-08-18): kiosk-set bartender PIN survives right after Launch Kiosk, Android only**
       — from a fresh Android app restart, complete the wizard, tap Launch Kiosk, then *immediately*
       open the kiosk-native Admin screen and set a bartender PIN (as fast as possible, don't wait).
       Confirm the kiosk's own bartender QR scans to a working bartender login page (not "Bartender
       access unavailable"), and that the LAN admin page's Actions/Sessions tabs show bartender
       access on within a few seconds. Repeat a few times — this was a timing race, so a single pass
       isn't conclusive.
-- [ ] **New (2026-08-18): settings toggled from the wizard's Summary screen (before Launch Kiosk)**
+      _2026-12-08 ✓ tablet, 3 runs (fresh app start each time, Personal / Local + Remote / Bar WiFi, bartender access off beforehand): Launch Kiosk → kiosk Admin → bartender PIN 3333 saved (scripted: 27 s after Launch, the fastest the scripted long-press + PIN allows) → LAN pairing 200 and `/bartender` page 200 on the first check, all 3 runs. Note: with the on-screen keyboard up, the Save button sits under it._
+- [X] **New (2026-08-18): settings toggled from the wizard's Summary screen (before Launch Kiosk)**
       **propagate to LAN admin, Android only** — on the wizard's Summary screen (not yet tapped
       Launch Kiosk), open the LAN admin page on another device via its QR, then toggle Stripe/
       Bartender/AcceptingRequests and set a bartender PIN, all from the Summary screen. Confirm the
       LAN admin page picks up every one of these within a few seconds — no need to tap Launch
       Kiosk first. This was a genuinely missing propagate call, not a timing issue, so no need to
       rush or wait — should just work either way.
+      _2026-12-08 ✓ tablet (Bar WiFi, Personal — Stripe can't be on): on the Summary screen, before Launch Kiosk, LAN `/api/nowplaying` followed Bartender approval on→off within 4 s, Accepting requests off→on within 4 s, bartender access off (pairing 503) and a new bartender PIN (pairing 200). Found **B52**: the Summary screen's Accepting requests switch did nothing at all (callback never wired) — fixed `ae283bf`, re-verified._
 - [ ] **New (2026-08-18): Bartender Sessions list itself auto-refreshes, all 3 admin surfaces** —
       pair a bartender, open the Sessions tab and leave it open. From another device, pair a
       second bartender (or Kill one, or let a lockout clear). Without touching Refresh or
@@ -1564,12 +1566,13 @@ wait, not a defense mechanism itself.
       _2026-12-05, LAN Android on screen ✓: turned off from the tablet's kiosk → (1) your open bartender tab showed the message 4 s later, (2) the WiFi admin Sessions list emptied, (3) `/bartender` serves the styled "Bartender access unavailable" page._
       _2026-12-05, LAN iOS on screen ✓ (kiosk turn-off, item above). LAN both platforms ✓ on screen; render's own on-screen check not re-run today._
       _2026-12-05, Render on screen ✓ (Android host on Internet, you paired on the render bartender page, access turned off on the tablet's kiosk): (1) your render bartender tab showed "Your access ended…" ~5 s later; (2) render admin Sessions list emptied and QR card gone at the same time; (3) the render bartender URL now serves the styled "Bartender access unavailable" 404. All 3 surfaces ✓ on screen._
-- [ ] **New (2026-08-18): a genuine app-swipe-off restart actually kills the LAN admin session,**
+- [X] **New (2026-08-18): a genuine app-swipe-off restart actually kills the LAN admin session,**
       **Android only — the real regression test for this whole saga** — log into LAN admin, leave
       the tab open (don't reload). Swipe the Android app fully off from Recents, reopen it, walk
       through the wizard to Launch Kiosk. Without reloading the still-open tab, try toggling a
       setting. Confirm it now correctly kicks to the PIN screen — this was working *before* this
       fix (the stale tab kept succeeding), so this is the one that actually validates the fix.
+      _2026-12-08 ✓ tablet (API level): LAN admin token taken, JukeBar swiped off Recents (LAN server stopped at once), set up again on Bar WiFi → the old token gets 401 on `GET /api/requests` and `POST /api/admin/settings`; a fresh login 200. The page's own "session ended" prompt on 401 is covered by the LAN admin.html logout item._
 - [X] **New (2026-08-18): End Session invalidates existing LAN admin sessions, iOS** — log into
       LAN admin on iOS host, leave the tab open. On the kiosk, End Session and complete setup
       again (no need to force-quit the app). Without reloading the still-open tab, try toggling a
@@ -3136,4 +3139,14 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   · **Verified:** tablet 2026-12-08 — free request for a local song, two Nexts 0.4 s apart → `played`;
   B47 rerun on this build: both Spotify requests `unfulfilled`.
 - **Regression test:** "A requested song skipped within 2 s is still marked played" (§8).
+- **Status:** fixed.
+
+### B52 · 2026-12-08 · Android · Summary screen's "Accepting requests" switch did nothing
+- **Found during:** "New (2026-08-18): settings toggled from the wizard's Summary screen (before Launch Kiosk)"
+- **What happens:** on the wizard's Summary screen (before Launch Kiosk), tapping Accepting
+  requests left the switch where it was and the setting never changed — the Summary step's
+  `AdminScreen` call never passed `onToggleAcceptingRequests` (default no-op). Approval, bartender
+  PIN and auto-manage were wired; only this one was missing.
+- **Fix:** wired to the same save + propagate path as the other Summary settings (`ae283bf`).
+  · **Verified:** tablet 2026-12-08 — off and back on, LAN `/api/nowplaying` followed within 4 s.
 - **Status:** fixed.
