@@ -415,6 +415,12 @@
       ⚠ Spotify disconnected — the kiosk stopped itself rather than skip any songs. Someone needs
       to reconnect it at the kiosk (Admin → Re-attach to Spotify) before playback can resume.
     </div>
+    <!-- 2026-12-07: Spotify failed, so the kiosk skips Spotify songs and plays only its own
+         music files until Spotify works again (Android). -->
+    <div id="spotify-unavailable-warning" class="pay-warning" style="display:none; margin-bottom:8px">
+      ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music
+      files play. To fix it, open Spotify on the kiosk device and play any song.
+    </div>
     <div class="np-row">
       <img id="np-art" class="np-art" alt="Album art">
       <div id="now-playing" class="np-info"><div class="np-idle">Nothing playing</div></div>
@@ -1214,6 +1220,7 @@ async function fetchNowPlaying() {
     if (!res.ok) return;
     const data = await res.json();
     renderNowPlaying(data.now_playing, data.is_playing, data.spotify_outage_active);
+    $('spotify-unavailable-warning').style.display = data.spotify_unavailable ? 'block' : 'none';
   } catch {}
 }
 

@@ -499,6 +499,10 @@
     <div class="play-np-section">
       <div class="play-np-label">Now Playing</div>
       <div id="play-np"><div class="play-np-idle">Nothing playing right now</div></div>
+      <!-- 2026-12-07: Spotify failed on the kiosk (Android) — its Spotify songs are skipped. -->
+      <div id="spotify-unavailable-msg" style="display:none; font-size:12px; color:#fbbf24; margin-top:8px; text-align:center">
+        Spotify songs can't play right now — a request for one may be skipped.
+      </div>
     </div>
   </div>
 
@@ -882,6 +886,7 @@ async function fetchDisplay() {
     }
 
     const song = d.now_playing || null;
+    $('spotify-unavailable-msg').style.display = d.spotify_unavailable ? 'block' : 'none';
 
     // Browse header (small)
     $('now-playing').innerHTML = song

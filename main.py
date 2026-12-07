@@ -157,6 +157,9 @@ class BarSession:
     # Spotify disconnected" and disable/warn on the Play button instead of letting a remote
     # admin resume into an immediate re-failure. iOS has no equivalent, always False for it.
     spotify_outage_active: bool = False
+    # Android (2026-12-07): Spotify failed and Spotify songs are being skipped (only local files
+    # play) until the next successful Spotify play — a warning on every screen, not an outage.
+    spotify_unavailable: bool = False
     created_at: float = field(default_factory=time.time)
     last_seen: float = field(default_factory=time.time)
     requests: dict[str, SongRequest] = field(default_factory=dict)
@@ -843,6 +846,8 @@ async def host_nowplaying(body: dict[str, Any]):
         bar.is_playing = bool(body["is_playing"])
     if "spotify_outage_active" in body:
         bar.spotify_outage_active = bool(body["spotify_outage_active"])
+    if "spotify_unavailable" in body:
+        bar.spotify_unavailable = bool(body["spotify_unavailable"])
     return {"ok": True}
 
 
@@ -1327,6 +1332,7 @@ async def bar_nowplaying(jukebar_id: str, s: str = Query(..., alias="s")):
         "now_playing": bar.now_playing,
         "is_playing": bar.is_playing,
         "spotify_outage_active": bar.spotify_outage_active,
+        "spotify_unavailable": bar.spotify_unavailable,
     }
 
 
@@ -1361,6 +1367,7 @@ async def bar_display(jukebar_id: str, s: str = Query(None)):
     ]
     return {
         "now_playing":            bar.now_playing,
+        "spotify_unavailable":    bar.spotify_unavailable,
         "requests":               up_next,
         "session_valid":          session_valid,
         "require_approval":       bar.require_approval,

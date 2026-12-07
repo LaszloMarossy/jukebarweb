@@ -321,6 +321,11 @@
     <div class="refresh-badge" id="refresh-badge"></div>
     <div class="now-playing-card">
       <div class="np-label">Now Playing</div>
+      <!-- 2026-12-07: Spotify failed — the kiosk skips Spotify songs (Android), see admin.html. -->
+      <div id="spotify-unavailable-warning" style="display:none; font-size:11px; color:#fbbf24; margin-bottom:8px">
+        ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music
+        files play. To fix it, open Spotify on the kiosk device and play any song.
+      </div>
       <div class="np-row">
         <img id="np-art" class="np-art" alt="Album art">
         <div id="now-playing" class="np-info"><div class="np-idle">Nothing playing</div></div>
@@ -518,8 +523,9 @@ async function fetchNowPlaying() {
   try {
     const res = await fetch(`/api/bar/${S.jukebarId}/nowplaying?s=${enc(S.session)}`);
     if (!res.ok) return;
-    const { now_playing } = await res.json();
+    const { now_playing, spotify_unavailable } = await res.json();
     renderNowPlaying(now_playing);
+    $('spotify-unavailable-warning').style.display = spotify_unavailable ? 'block' : 'none';
   } catch {}
 }
 

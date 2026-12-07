@@ -227,3 +227,19 @@ def test_stripe_request_cannot_be_cancelled_even_before_the_host_saw_it(client, 
     assert by_id(admin_view(client, host, admin), rid)["status"] == "approved"
     assert client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": admin},
                        json={"request_id": rid}).status_code == 403
+
+
+def test_spotify_unavailable_reaches_every_page(client, host):
+    """Android's 'Spotify songs are being skipped' warning (2026-12-07): admin/bartender read
+    /nowplaying, customer reads /display."""
+    def push(flag):
+        client.post("/api/host/nowplaying", json={"jukebar_id": host.jukebar_id, "session": host.session,
+                                                 "now_playing": None, "is_playing": True,
+                                                 "spotify_unavailable": flag})
+    np = lambda: client.get(f"/api/bar/{host.jukebar_id}/nowplaying", params={"s": host.session}).json()
+    disp = lambda: client.get(f"/api/bar/{host.jukebar_id}/display", params={"s": host.session}).json()
+    assert np()["spotify_unavailable"] is False and disp()["spotify_unavailable"] is False
+    push(True)
+    assert np()["spotify_unavailable"] is True and disp()["spotify_unavailable"] is True
+    push(False)
+    assert np()["spotify_unavailable"] is False
