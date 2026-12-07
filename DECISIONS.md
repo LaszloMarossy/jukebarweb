@@ -4176,3 +4176,14 @@ app → playlists → Spotify song plays; End Session keeps the login). Gap foun
 Connect screen never shows, so the ID couldn't be changed — added "Use a different Spotify app
 (Client ID)" on the Spotify Device step (Android `e8e32c2`; logs out, keeps the ID pre-filled).
 Spotify's page for a wrong ID says "client_id: Invalid"; the how-to now uses that wording (`ed9c272`).
+
+## 2026-12-07 — B46: Spotify drops an idle tablet from its device list
+
+The first Spotify song of a session failed into the outage screen twice today although the wizard
+had just said "Spotify is ready" — an idle background Spotify drops off `/me/player/devices`. Tried
+first (reverted): binding to Spotify's media-browser service started its process but didn't
+register the device. Offered App Remote SDK (automatic, but every bar would register JukeBar's
+package name + signing fingerprint) vs. a check before start; **user chose the check**. Android
+`startQueue()` now holds playback behind a "Start Spotify first" dialog (Open Spotify / Check again)
+when the device is missing — before Launch Kiosk, so nothing is pinned yet. Mid-session long pauses
+still use the existing outage screen.

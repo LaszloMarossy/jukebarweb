@@ -986,6 +986,11 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       steps and links to jukebars.com/spotify-setup (opens in the browser); Connect is disabled until a
       32-character ID is entered, a wrong-length ID shows "A Client ID is 32 letters and numbers…";
 
+- [X] **(regression, Android, 2026-12-07) Spotify not listed at session start** (bug B46): with
+      Spotify stopped after the wizard's device step, Finish shows "Start Spotify first" instead of
+      the outage screen and nothing plays; Check again without Spotify → "Still not found…"; Open
+      Spotify, play a song, come back, Check again → playback starts, Spotify songs play.
+      _2026-12-07 ✓ tablet (Spotify force-stopped to reproduce)._
 - [ ] **(new 2026-12-07, B43) Spotify 429 / used-up quota**: when Spotify answers 429 the log says
       "no Spotify calls for N s" and no further Spotify request leaves the device until then; a
       playing song still moves on at its length; a song that can't start → after the 2nd failure the
@@ -3012,5 +3017,13 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   Spotify's player in the background); it needs each bar's Spotify app to also list JukeBar's
   Android package name and signing-certificate fingerprint (one fixed pair we'd publish on
   jukebars.com/spotify-setup).
-- **Status:** open — waiting on the user's choice (App Remote vs. an in-wizard "press play in
-  Spotify" check before the session starts).
+- **Fix:** user chose the check (2026-12-07) over App Remote. Android `startQueue()` checks
+  `/me/player/devices` before the first song; if this device is missing, playback waits behind a
+  "Start Spotify first" dialog (Open Spotify ↗ / Check again; "Still not found…" if still
+  missing) shown before Launch Kiosk, while nothing is pinned. A long pause mid-session still
+  ends in the existing outage screen, whose recovery steps are the same.
+  · **Verified:** tablet 2026-12-07 — Spotify force-stopped after the device step → Finish showed
+  the dialog, nothing played; Check again → "Still not found"; Open Spotify, play, back, Check
+  again → playback started, a Spotify song then played (`playTrack` 204).
+- **Regression test:** "Spotify not listed at session start" (§8).
+- **Status:** fixed.
