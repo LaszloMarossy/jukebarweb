@@ -4187,3 +4187,12 @@ package name + signing fingerprint) vs. a check before start; **user chose the c
 `startQueue()` now holds playback behind a "Start Spotify first" dialog (Open Spotify / Check again)
 when the device is missing — before Launch Kiosk, so nothing is pinned yet. Mid-session long pauses
 still use the existing outage screen.
+
+## 2026-12-07 — Spotify failures skip to local songs (Personal mode)
+
+Testing §8 showed that with back-to-back Spotify songs one blip tripped the outage within 0.3 s.
+Asked whether to wait/re-check before the 2nd attempt; user: "We can skip on Spotify as these are
+personal playlist not paid ones that we need to honor". Android `PlaybackCoordinator`: when the
+queue has local songs, every Spotify failure skips ahead to the next local song and Spotify is
+retried after it; Reconnect clears the skip. The outage stays for an all-Spotify queue. Verified
+on the tablet (3 failures in a row, no outage; Spotify back → plays again unaided).

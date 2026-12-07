@@ -960,7 +960,9 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       normally; the next *successful* Spotify play resets the count. (Reworded 2026-12-07: the old
       "30 s cooldown / local filler" behaviour was replaced on 2026-08-08.)
       _2026-12-07 ✓ tablet: Spotify force-stopped during a local song, skipped to a Spotify song → `playTrack` 404, re-fetch 0 devices, "handling failure", advanced with nothing on screen. Note: the next song was also Spotify and failed 0.3 s later → outage — with back-to-back Spotify songs one blip trips the outage at once (no pause between attempts). Asked the user whether to wait/re-check before the 2nd attempt._
-- [ ] 3 consecutive "no device" failures: breaker trips
+      _2026-12-07, changed per user ("We can skip on Spotify as these are personal playlist not paid ones"), Android `PlaybackCoordinator`: with local songs in the queue a Spotify failure now skips to the next local song. ✓ tablet: Spotify force-stopped → failures 1, 2, 3 in a row each went to a local song (one Spotify song skipped on the way), no outage; Spotify restarted → the next Spotify song played (`playTrack` succeeded) with no staff action._
+- [ ] 3 consecutive "no device" failures: breaker trips — **only when the queue has no local songs**
+      (since 2026-12-07; with local songs, Spotify failures skip to local songs instead)
   - [X] Kiosk drops to the blocked "Temporarily Unavailable / ask staff" screen
         _2026-12-05, ✓ Android 2026-12-05 (2 consecutive failures now — see item 12)._
   - [X] **All** customer interaction is blocked — only the single Staff button is live

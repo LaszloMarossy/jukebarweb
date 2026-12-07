@@ -325,11 +325,14 @@ assume the short form captures every edge case the original entry reasoned throu
 - `STRIPE_MINIMUMS` is a curated list, not the complete Stripe currency list.
 - `stripe_enabled` is derived from key presence only when not explicitly sent
   (`body.get("stripe_enabled", bool(pk))`).
-- Android's Spotify-failure handling (2026-08-08) never silently skips a song indefinitely: one
-  `consecutiveSpotifyFailures` counter covers both startup and mid-song failures; 1st failure marks
-  a **paid** request's remaining songs `UNFULFILLED` and advances; 2nd consecutive failure (any
-  type) trips a full-stop PIN-gated outage screen. Counter resets only on an actual successful
-  Spotify play, deliberately not inside a reconnect attempt.
+- Android's Spotify-failure handling: one `consecutiveSpotifyFailures` counter covers startup and
+  mid-song failures and resets only on a successful Spotify play. **Since 2026-12-07** (user: "We
+  can skip on Spotify as these are personal playlist not paid ones that we need to honor" —
+  Spotify is Personal-mode only): if the queue has any local songs, every Spotify failure skips
+  ahead to the next **local** song (Spotify songs in between skipped too) and Spotify is retried
+  after it. Only a queue with no local songs keeps the 2026-08-08 rule: 2nd consecutive failure
+  trips the PIN-gated outage screen. At session start, a missing Spotify device shows the "Start
+  Spotify first" dialog instead (B46).
 - **End Session destroys everything session-scoped, immediately, on every transport**
   (2026-10-11): requests, Up Next/requested-song bookkeeping, bartender sessions, admin tokens,
   plus the relay's whole `BarSession` (unregister, retried up to 4x). The session-end report is
