@@ -4136,3 +4136,16 @@ existing unregister call removes any entry), and the relay refuses `/api/map/reg
 free_only bar (body flag, or the live session's echo for older clients) and drops its entry.
 Internet transport itself stays available in Personal mode. Verified on both devices: the iPhone
 and tablet entries left the live map when their Personal sessions started.
+
+## 2026-12-07 — B43: Spotify polling fixed; quota recovered
+
+User earlier: "We should also try looking at our app, and not the web API for determining when the
+song is ending" and "once we complete our code to use less of the APi...". Done with polling
+rather than the App Remote SDK (smaller change, measurable at once): one check 3 s in, then sleep
+until ~2.5 s before the reported end (max 60 s), 2 s only while recovering — 7 calls in 6 minutes
+on the tablet instead of ~180. After any 429 a shared OkHttp interceptor sends nothing to Spotify
+until Retry-After (10 min default for a spent quota), playing songs advance on their known length,
+and a song that can't start fails with a new `QUOTA_EXCEEDED` outage reason ("restarting Spotify
+won't help"). Found on the way: a 429 body was parsed as a paused player. The quota had recovered
+by 14:04 (spent ~06:10). App Remote stays in reserve. The 429 path itself is untested until a real
+429 happens (or a test Client ID is made).

@@ -978,6 +978,15 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
         _2026-12-05, ✓ (see above)._
   - [X] Resumes whatever's currently selected if no specific song was pending retry
         _2026-12-05, ✓ replayed the current song (from the start)._
+- [X] **(regression, Android, 2026-12-07) Spotify polling stays light** (bug B43): during a Spotify
+      song the log shows one "Spotify poll" ~3 s in, then about one a minute and a last one ~2.5 s
+      before the end — not every 2 s. The next song starts on time.
+      _2026-12-07 ✓ tablet, Personal mode, "Fun": 4-min song polled at 230/170/110/49 s left, advanced at the end, next `playTrack` 204 — 7 Web API calls in 6 min (was ~180)._
+- [ ] **(new 2026-12-07, B43) Spotify 429 / used-up quota**: when Spotify answers 429 the log says
+      "no Spotify calls for N s" and no further Spotify request leaves the device until then; a
+      playing song still moves on at its length; a song that can't start → after the 2nd failure the
+      outage screen says "Spotify has temporarily stopped accepting requests…" with no unpin hint.
+      Needs a real 429 (a spent quota, or a test Client ID) — not yet run.
 - [ ] Long pause (multiple hours) then resume — confirm Spotify device lookup can fail on resume
       (same class of issue as backgrounding); "Re-attach to Spotify" resolves it
 - [ ] **iOS: confirmed gap, not just unverified (code audit 2026-08-01).** Full read of `MusicService.swift`
@@ -2948,3 +2957,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   tablet 2026-12-07 — Licensed session, 60 s of logcat: only "No playlist — local tracks only",
   no SpotifyApi lines (before: "Spotify devices (0)").
 - **Regression test:** the same §17 item (log check).
+
+### B43 · 2026-12-07 · Android · Spotify polling used up the Spotify API quota
+- **Found during:** "Personal mode" checks on the tablet (Spotify answered `429 QUOTA_EXCEEDED`)
+- **Cause:** `PlaybackCoordinator.pollSpotifyEnd()` called `GET /me/player` every 2 s during each
+  Spotify song (~1,800 calls an hour, ~20k on 2026-12-06 per the Spotify dashboard), which used up
+  the Client ID's Development Mode quota. A 429's error body was then parsed as a paused player and
+  set off more recovery calls, and the outage screen blamed "Spotify isn't running".
+- **Fix:** `52f499c` (Android): sleep until just before the reported end (≤60 s per check); a
+  shared interceptor blocks all Spotify calls until Retry-After after any 429; songs advance on
+  their known length meanwhile; new `QUOTA_EXCEEDED` outage reason; non-200 responses are never
+  parsed as player state. · **Verified:** tablet 2026-12-07 — 7 Web API calls in 6 min of
+  playback, songs change on time. 429 path not yet exercised (needs a real 429).
+- **Regression test:** "Spotify polling stays light" and "Spotify 429 / used-up quota" (§8).

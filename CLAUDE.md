@@ -382,13 +382,16 @@ assume the short form captures every edge case the original entry reasoned throu
 - **Spotify quota (user, 2026-12-07) — each bar brings its own Spotify Client ID.** Spotify's
   Development Mode quota is one pool per *developer account* (5 allowlisted users per app), and
   Extended Quota is out of reach (organisations with an established service only), so the shared
-  hard-coded `SpotifyConfig.CLIENT_ID` can't serve many bars. Plan: (1) B43 first — stop polling
-  `GET /me/player` every 2 s during a Spotify song (~1,800 calls/h; this exhausted our quota on
-  2026-12-07); detect song end via the Spotify App Remote SDK (already in `libs/`, unused), back
-  off on `QUOTA_EXCEEDED`, and make the outage screen name the real cause; (2) the wizard's
+  hard-coded `SpotifyConfig.CLIENT_ID` can't serve many bars. Plan: (1) **B43 done 2026-12-07**
+  (`52f499c`): `pollSpotifyEnd` sleeps until just before the reported end (≤60 s per check, ~6
+  calls per 4-min song instead of ~120); a shared OkHttp interceptor (`SpotifyRateLimit`) stops all
+  Spotify calls after a 429 until Retry-After, songs then advance on their known length, and the
+  outage screen has a `QUOTA_EXCEEDED` reason. Spotify App Remote SDK (`libs/`, unused) is still an
+  option if polling ever needs to go to zero; (2) the wizard's
   Spotify step explains that the bar needs its own Client ID and asks for it before continuing;
   (3) a public step-by-step how-to page on jukebars.com (room for other setup guides too).
-  Measure how long a spent quota takes to recover (hourly probe started 2026-12-07 ~08:30).
+  A spent quota recovered by 2026-12-07 14:04 (ran out ~06:10 the same day / late Dec 6: roughly
+  8–30 h; Spotify publishes no number).
 - **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,
   with pictures.** The steps confuse people: kiosk shows "Temporarily Unavailable" → unpin (hold
   Back + Recents, or swipe up and hold) → open Spotify, play any song → back to JukeBar (it re-pins;
