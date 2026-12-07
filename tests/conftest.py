@@ -82,6 +82,8 @@ class FakeHost:
             # Admin PIN hash, echoed every sync like the settings (2026-12-06, B38) — a kiosk
             # Forgot-PIN reset changes it mid-session.
             "pin_hash": sha(ADMIN_PIN),
+            # Music rights (2026-12-07): personal-use-only music → no paid requests; host-only.
+            "free_only": False,
         }
         self.requests = {}
         self.up_next = []
@@ -150,6 +152,8 @@ class FakeHost:
             elif a["type"] == "deny" and req:
                 req["status"] = "denied"
         for k, v in data["desired_settings"].items():
+            if k == "stripe_enabled" and self.settings["free_only"]:
+                v = False   # hosts never turn Stripe on for free-only music
             self.settings[k] = v
         return data
 

@@ -479,8 +479,9 @@
         <div class="toggle-track" id="tog-stripe" onclick="togglePayment('stripe')"><div class="toggle-thumb"></div></div>
       </div>
       <div class="pay-warning" id="stripe-localonly-warning" style="display:none">Not usable in Local Only mode — no customer page exists to pay from.</div>
+      <div class="pay-warning" id="stripe-freeonly-warning" style="display:none">Free mode — this playlist has music licensed for personal use only, so requests can't cost anything.</div>
       <div class="pay-row" id="row-bartender">
-        <span class="pay-label">Pay to bartender</span>
+        <span class="pay-label" id="bartender-pay-label">Pay to bartender</span>
         <div class="toggle-track" id="tog-bartender" onclick="togglePayment('bartender')"><div class="toggle-thumb"></div></div>
       </div>
       <div class="pay-warning show" id="pay-warning">Both off: all requests auto-accepted for free</div>
@@ -745,13 +746,19 @@ function switchTab(name) {
 // stays locked (see updatePaymentUI) until it drops out of that list.
 function updatePaymentUI() {
   const pending = S.settingsPending || [];
-  const stripeLocked = S.kioskMode === 'localOnly';
+  // Free-only music (2026-12-07): the host forbids Stripe, so the toggle is locked like in
+  // Local Only mode, and bartender pay becomes free bartender approval.
+  const stripeLocked = S.kioskMode === 'localOnly' || S.freeOnly;
   $('tog-stripe')?.classList.toggle('on', S.stripeEnabled);
   $('tog-stripe')?.classList.toggle('pending', pending.includes('stripe_enabled'));
   $('tog-stripe')?.classList.toggle('disabled', stripeLocked);
   $('row-stripe')?.classList.toggle('pending', pending.includes('stripe_enabled'));
   const stripeWarn = $('stripe-localonly-warning');
-  if (stripeWarn) stripeWarn.style.display = stripeLocked ? 'block' : 'none';
+  if (stripeWarn) stripeWarn.style.display = (S.kioskMode === 'localOnly' && !S.freeOnly) ? 'block' : 'none';
+  const freeWarn = $('stripe-freeonly-warning');
+  if (freeWarn) freeWarn.style.display = S.freeOnly ? 'block' : 'none';
+  const btLabel = $('bartender-pay-label');
+  if (btLabel) btLabel.textContent = S.freeOnly ? 'Bartender approval (free)' : 'Pay to bartender';
   $('tog-bartender')?.classList.toggle('on', S.bartenderEnabled);
   $('tog-bartender')?.classList.toggle('pending', pending.includes('bartender_enabled'));
   $('row-bartender')?.classList.toggle('pending', pending.includes('bartender_enabled'));
@@ -1004,7 +1011,7 @@ function stillLocallyPending(f, pollSentAt) {
 }
 
 async function togglePayment(which) {
-  if (which === 'stripe' && S.kioskMode === 'localOnly') return;  // disabled, not just visually
+  if (which === 'stripe' && (S.kioskMode === 'localOnly' || S.freeOnly)) return;  // disabled, not just visually
   if (which === 'accepting' && S.autoManageRequests) return;  // auto mode owns this field, not just visually
   const field   = which === 'stripe' ? 'stripe_enabled' : which === 'bartender' ? 'bartender_enabled' : 'accepting_requests';
   const current = which === 'stripe' ? S.stripeEnabled  : which === 'bartender' ? S.bartenderEnabled  : S.acceptingRequests;
@@ -1182,6 +1189,7 @@ async function poll() {
     if (!pendingNow.includes('auto_manage_max'))     S.autoManageMax      = d.auto_manage_max ?? 10;
     if (!pendingNow.includes('auto_manage_restart')) S.autoManageRestart  = d.auto_manage_restart ?? 5;
     S.kioskMode = d.kiosk_mode || 'localAndRemote';
+    S.freeOnly = !!d.free_only;
     // Songs still waiting in Up Next, as counted by the host itself (2026-10-11: the watermarks
     // count songs, not requests) - the same number it compares against the watermarks, so this
     // readout can't disagree with what's enforced. Pending requests aren't in Up Next, so they

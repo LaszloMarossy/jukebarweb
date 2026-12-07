@@ -114,3 +114,37 @@ def test_relay_never_flips_accepting_on_its_own(client, host):
     body["settings"] = dict(host.settings); body["up_next_count"] = 0
     client.post("/api/host/sync", json=body)
     assert admin_view(client, host, admin)["accepting_requests"] is False
+
+
+# ── Free-only music (2026-12-07) ──────────────────────────────────────────────
+# A host whose playlist has personal-use-only music (Apple Music subscription songs, Spotify)
+# reports free_only; no surface may then switch Stripe on, and requests never need payment.
+
+def test_free_only_refuses_stripe_and_reaches_admin(client, host):
+    host.settings["free_only"] = True
+    host.sync()
+    admin = token(client, host)
+    assert admin_view(client, host, admin)["free_only"] is True
+    r = post_settings(client, host, admin, stripe_enabled=True)
+    assert r.status_code == 409
+    assert admin_view(client, host, admin)["settings_pending"] == []   # nothing left locked
+    # Turning Stripe off and the other toggles still work.
+    assert post_settings(client, host, admin, stripe_enabled=False).status_code == 200
+    assert post_settings(client, host, admin, bartender_enabled=False).status_code == 200
+
+
+def test_free_only_never_counts_stripe_for_approval(client, host):
+    host.register(stripe_enabled=True, free_only=True, bartender_enabled=False)
+    bar = main._bars[host.jukebar_id]
+    assert bar.free_only is True
+    assert bar.require_approval is False   # free auto-accept, even with a stale Stripe flag
+
+
+def test_free_only_echo_clears(client, host):
+    host.settings["free_only"] = True
+    host.sync()
+    host.settings["free_only"] = False
+    host.sync()
+    admin = token(client, host)
+    assert admin_view(client, host, admin)["free_only"] is False
+    assert post_settings(client, host, admin, stripe_enabled=True).status_code == 200

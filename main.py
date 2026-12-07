@@ -143,6 +143,10 @@ class BarSession:
     currency: str = ""
     playlist_name: str = ""
     stripe_enabled: bool = False       # false = send empty key to customer (even if key is stored)
+    # Music rights (2026-12-07): the host's playlist has music licensed for personal use only
+    # (Apple Music subscription songs, Spotify), so no request may cost anything. Host-only —
+    # echoed every sync, no desired_settings slot; bar_settings() refuses Stripe while it's set.
+    free_only: bool = False
     stripe_publishable_key: str = ""
     stripe_secret_key: str = ""
     now_playing: dict | None = None    # full song dict pushed by host on song change
@@ -236,7 +240,8 @@ class BarSession:
         # Treating it as still "requiring approval" here would make a bar with Stripe on but
         # Bartender Pay just turned off look like it still needs approval, when it's actually
         # free/auto-accept now - hiding the kiosk's own Request button for no real reason.
-        effective_stripe = self.stripe_enabled and self.kiosk_mode != "localOnly"
+        effective_stripe = (self.stripe_enabled and self.kiosk_mode != "localOnly"
+                            and not self.free_only)
         return effective_stripe or self.bartender_enabled
 
     @property
@@ -746,6 +751,7 @@ async def host_register(body: dict[str, Any]):
         bar.price_for_three = body.get("price_for_three", 0.0)
         bar.currency = body.get("currency", "")
         bar.stripe_enabled = body.get("stripe_enabled", bool(pk))
+        bar.free_only = bool(body.get("free_only", False))
         bar.stripe_publishable_key = pk
         bar.stripe_secret_key = body.get("stripe_secret_key", "")
         bar.pin_hash = body.get("pin_hash", "")
@@ -770,6 +776,7 @@ async def host_register(body: dict[str, Any]):
             price_for_three=body.get("price_for_three", 0.0),
             currency=body.get("currency", ""),
             stripe_enabled=body.get("stripe_enabled", bool(pk)),
+            free_only=bool(body.get("free_only", False)),
             stripe_publishable_key=pk,
             stripe_secret_key=body.get("stripe_secret_key", ""),
             now_playing=body.get("now_playing"),
@@ -902,6 +909,10 @@ async def host_sync(body: dict[str, Any]):
         setattr(bar, field_name, value)
         if bar.desired_settings.get(field_name) == value:
             bar.desired_settings.pop(field_name, None)
+
+    # free_only (2026-12-07): host-only, like pin_hash below — no desired_settings slot.
+    if "free_only" in echoed:
+        bar.free_only = bool(echoed["free_only"])
 
     # auto_manage_max/auto_manage_restart: same self-healing echo pattern as the bools above, but
     # int-valued rather than bool-valued.
@@ -1582,6 +1593,7 @@ async def bartender_requests(jukebar_id: str, s: str = Query(..., alias="s"), to
             "price_per_song": bar.price_per_song, "price_for_three": bar.price_for_three,
             "currency": bar.currency, "require_approval": bar.require_approval,
             "stripe_enabled": bar.stripe_enabled, "bartender_enabled": bar.bartender_enabled,
+            "free_only": bar.free_only,
             "accepting_requests": bar.accepting_requests, "kiosk_mode": bar.kiosk_mode,
             "bartender_access_enabled": bool(bar.bartender_pin_hash),
             "auto_manage_requests": bar.auto_manage_requests,
@@ -1728,6 +1740,10 @@ async def bar_settings(jukebar_id: str, s: str = Query(..., alias="s"), token: s
     """
     bar = _customer_bar(jukebar_id, s)
     _require_bartender_token(bar, token)
+    # Free-only music (2026-12-07): Stripe can't be switched on — the page greys the toggle
+    # out; this refuses a direct call so no desired value sits pending forever.
+    if bar.free_only and body.get("stripe_enabled") is True:
+        raise HTTPException(status_code=409, detail="free_only")
     for field_name in ("bartender_enabled", "stripe_enabled", "accepting_requests"):
         if field_name in body:
             bar.desired_settings[field_name] = bool(body[field_name])
