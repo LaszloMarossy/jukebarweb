@@ -1250,6 +1250,10 @@ function renderNowPlaying(song, isPlayingFlag, spotifyOutageActive) {
   $('spotify-outage-warning').style.display = S.spotifyOutageActive ? 'block' : 'none';
   $('btn-play-pause').disabled = S.spotifyOutageActive && !S.isPlaying;
   $('btn-play-pause').classList.toggle('btn-disabled', S.spotifyOutageActive && !S.isPlaying);
+  // 2026-12-07: skipping is refused during the outage too (relay 409s next/prev).
+  document.querySelectorAll('.btn-prev, .btn-next').forEach(b => {
+    b.disabled = S.spotifyOutageActive; b.classList.toggle('btn-disabled', S.spotifyOutageActive);
+  });
 }
 
 // ── Player controls ──────────────────────────────────────────────────────────
@@ -1278,6 +1282,7 @@ async function togglePlayPause() {
 }
 
 function skipTrack(action) {
+  if (S.spotifyOutageActive) return;
   sendControl(action);
   // Skip always results in a playing track — show Pause immediately.
   S.isPlaying = true;

@@ -243,3 +243,20 @@ def test_spotify_unavailable_reaches_every_page(client, host):
     assert np()["spotify_unavailable"] is True and disp()["spotify_unavailable"] is True
     push(False)
     assert np()["spotify_unavailable"] is False
+
+
+def test_player_controls_refused_during_spotify_outage(client, host):
+    """Play, Next and Prev are refused while the kiosk shows its Spotify outage screen
+    (2026-12-07: Next/Prev used to restart playback and show 'playing' during the outage)."""
+    admin = token(client, host)
+    client.post("/api/host/nowplaying", json={"jukebar_id": host.jukebar_id, "session": host.session,
+                                             "now_playing": None, "is_playing": False,
+                                             "spotify_outage_active": True})
+    ctl = lambda a: client.post(f"/api/bar/{host.jukebar_id}/control", params={"s": host.session, "token": admin},
+                                json={"action": a}).status_code
+    assert [ctl(a) for a in ("play", "next", "prev")] == [409, 409, 409]
+    assert ctl("pause") == 200
+    client.post("/api/host/nowplaying", json={"jukebar_id": host.jukebar_id, "session": host.session,
+                                             "now_playing": None, "is_playing": True,
+                                             "spotify_outage_active": False})
+    assert ctl("next") == 200

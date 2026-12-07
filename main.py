@@ -1714,7 +1714,9 @@ async def bartender_control(jukebar_id: str, s: str = Query(..., alias="s"), tok
     # Spotify song. The host enforces this too (belt and suspenders), but rejecting here also
     # skips the optimistic is_playing flip below, so admin.html doesn't show a misleading
     # "now playing" state for the ~5s until the host's own echo corrects it.
-    if action == "play" and bar.spotify_outage_active:
+    # Next/Prev too (2026-12-07): the host ignores them during the outage, and the optimistic
+    # skipTrack() flip on admin.html showed "playing" while the kiosk was stopped.
+    if action in ("play", "next", "prev") and bar.spotify_outage_active:
         raise HTTPException(409, "Spotify is disconnected — reconnect at the kiosk first")
     bar.pending_actions.append({"type": "control", "action": action})
     # Optimistically update is_playing so fetchNowPlaying reflects the new state
