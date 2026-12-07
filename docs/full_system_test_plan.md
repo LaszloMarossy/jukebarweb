@@ -2405,6 +2405,7 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       _2026-12-07, both hosts ✓ "Personal use · requests are free" along the bottom edge (iOS fixed at 10 pt after it overlapped Up Next at large text size)._
 - [ ] Kiosk Admin, WiFi admin and render admin: Stripe greyed out with the personal-use caption,
       bartender row reads "Bartender approval (free)", no prices shown.
+      _2026-12-07 ✓ render admin (iPhone bar, user logged in): Stripe greyed out with "Personal mode — personal use only…", "Bartender approval (free)", a click on Stripe changes nothing; iPhone kiosk Admin same. Still to see: Android kiosk Admin and both WiFi admin pages on screen._
 - [ ] A request from each origin (kiosk, WiFi customer, render customer) is stored with price 0 and
       `payment_method` free (auto) or bartender-approved at price 0.
 - [X] Turning Stripe on is refused everywhere: render `POST /api/bar/{id}/settings` → 409, WiFi
