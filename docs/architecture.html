@@ -534,7 +534,7 @@
 
         <g class="edge" data-from="ios-appstate" data-to="relay-main"><path d="M 285,300 L 302,300 L 302,499 L 618,499 L 618,176 L 635,176" marker-end="url(#arrow)"></path></g>
         <g class="edge" data-from="and-relay" data-to="relay-main"><path d="M 585,300 L 607,300 L 607,505 L 627,505 L 627,182 L 635,182" marker-end="url(#arrow)"></path></g>
-        <text x="380" y="491" class="edge-caption" data-nodes="ios-appstate,and-relay,relay-main">register + sync, ~5s · + /api/map/register (playlist + bar metadata, opt-in)</text>
+        <text x="380" y="491" class="edge-caption" data-nodes="ios-appstate,and-relay,relay-main">register + sync, ~5s · + /api/map/register (playlist + bar metadata, opt-in, Licensed mode only)</text>
 
         <g class="edge" data-from="ios-music" data-to="ext-applemusic"><path d="M 285,362 L 302,362 L 302,511 L 885,511 L 885,168 L 900,168" marker-end="url(#arrow)"></path></g>
         <g class="edge" data-from="and-playback" data-to="ext-spotify"><path d="M 585,362 L 607,362 L 607,517 L 880,517 L 880,226 L 900,226" marker-end="url(#arrow)"></path></g>
@@ -642,7 +642,7 @@
           <div class="route-item"><span class="verb post">POST</span>/api/bar/&#123;id&#125;/settings<span class="fn">bar_settings() - admin.html and bartender.html payment-toggle switches; writes desired_settings[field] (single latest-write-wins slot), does not patch BarSession itself (see flow B)</span></div>
           <div class="route-item"><span class="verb get">GET</span>/api/bar/&#123;id&#125;/history<span class="fn">bar_history() - admin.html Reports tab; every request this session regardless of status (unlike bartender_requests(), which only ever shows pending/approved), same enriched shape (song_details, payment_method, price) so both reuse the same requestCard() renderer</span></div>
           <div class="route-item"><span class="verb get">GET</span>/api/bar/&#123;id&#125;/genres<span class="fn">bar_genres() - customer.html colors band bubbles by genre; same data Home Mac Server profiled, served from the GCS cache instead of the host's memory</span></div>
-          <div class="route-item"><span class="verb post">POST</span>/api/map/register<span class="fn">map_register() - /discover listing</span></div>
+          <div class="route-item"><span class="verb post">POST</span>/api/map/register<span class="fn">map_register() - /discover listing; 409 for a Personal-mode (free_only) bar</span></div>
           <div class="route-item"><span class="verb get">GET</span>/discover<span class="fn">discover() - community map page</span></div>
         </div>
       </div>
