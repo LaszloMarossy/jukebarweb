@@ -2400,7 +2400,9 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 - [X] Back walks: declaration → mode picker; the step after the declaration → declaration.
       _2026-12-07, Android ✓ declaration → mode picker; Licensed: name step → local folder ✓. iOS not walked yet._
       _2026-12-07, iOS ✓ mode ← declaration ← playlist picker, and Back from the mode screen → transport screen. Both hosts done._
-- [ ] Mode and declaration survive a force-quit / relaunch mid-wizard and in a running session.
+- [X] Mode survives a force-quit / relaunch mid-wizard and in a running session (the wizard
+      reopens with the same mode selected); the declaration must be ticked again, as above.
+      _2026-12-07 ✓ both hosts: force-quit in a running Personal session and mid-wizard (after ticking) → the wizard reopens on the mode screen with Personal selected, declaration unticked (tablet, iPhone). Reworded per the never-pre-ticked rule (B44)._
 
 **Personal mode** `[Both]`
 - [X] Android: both the local-folder step and the Spotify step are offered (either or both).
@@ -2417,13 +2419,15 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       bartender row reads "Bartender approval (free)", no prices shown.
       _2026-12-07 ✓ render admin (iPhone bar, user logged in): Stripe greyed out with "Personal mode — personal use only…", "Bartender approval (free)", a click on Stripe changes nothing; iPhone kiosk Admin same. Still to see: Android kiosk Admin and both WiFi admin pages on screen._
       _2026-12-07, Android kiosk Admin ✓ same caption and "Bartender approval (free)". Left: both WiFi admin pages on screen (need the user's login)._
-- [ ] A request from each origin (kiosk, WiFi customer, render customer) is stored with price 0 and
+- [X] A request from each origin (kiosk, WiFi customer, render customer) is stored with price 0 and
       `payment_method` free (auto) or bartender-approved at price 0.
+      _2026-12-07 ✓ both hosts, bartender approval (free): kiosk, WiFi customer (`POST /api/request`) and render customer requests all stored approved, price 0, `bartender`, paid — iPhone kiosk + render (relay record) and WiFi (host), tablet kiosk + WiFi (host) and render (relay record)._
 - [X] Turning Stripe on is refused everywhere: render `POST /api/bar/{id}/settings` → 409, WiFi
       `/api/admin/settings` → 409 on both hosts, a queued desired `stripe_enabled` is ignored by the
       host (relay pytest covers the relay half).
       _2026-12-07 ✓ WiFi `/api/admin/settings` 409 on both hosts, render `settings` 409 (iPhone bar, internet); bartender toggle still 200. Relay pytest 69 pass._
-- [ ] Render customer page never offers card payment (no Stripe button, no price shown).
+- [X] Render customer page never offers card payment (no Stripe button, no price shown).
+      _2026-12-07 ✓ both hosts (render page in Chrome): song selected → only "Your name" + "Submit to Bartender", no price, Pay Online hidden; the iPhone request went through ("Request submitted!")._
 - [X] **No community map in Personal mode** (user, 2026-12-07: "for personal mode, there is no reason
       to publish to jukebars.com ... the community aspect, being on the map and listing out the
       playlist"): the bar-name step shows "The JukeBar map and playlist listing are only for music you
@@ -2436,7 +2440,8 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       _2026-12-07, both hosts ✓: the note on the name step; iPhone ("Iosbp") and tablet ("andy lan", Bar WiFi) both left `/api/map` when their Personal session started; a register without the flag for the iPhone's live Personal bar → 409. Relay pytest 71 pass (2 new in test_map.py)._
 
 **Licensed music mode** `[Both]`
-- [ ] Declaration names the public-performance licence; the wording matches on both hosts.
+- [X] Declaration names the public-performance licence; the wording matches on both hosts.
+      _2026-12-07 ✓ checkbox sentences identical on both hosts (iOS `SetupView.swift`, Android `RightsStep.kt`); only the first line differs (Apple Music vs Spotify)._
 - [X] Android: no Spotify step at all; the local folder is required (Next without a folder is
       blocked, not an empty-queue session). No Spotify call is made during the session (log).
       _2026-12-07, Android ✓ folder step without Skip, "Use Folder" goes straight to the name step; Back from the name step returns to the folder. No-Spotify-call log check not done._
@@ -2451,7 +2456,8 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       _2026-12-07, both hosts ✓ Stripe and Pay to bartender offered on the approval step, `free_only` false on WiFi. Paid request not yet placed._
       _2026-12-07, iOS Licensed + Stripe on, 175 / 400 HUF: render catalog stripe on with the prices; a render request paid to the bartender → approved, price 175, `bartender`, paid, reached the kiosk's Up Next ✓. Still to do: an Android paid request; a Stripe card payment (A3, needs you on jukebars.com)._
       _2026-12-07, Android ✓ Licensed + Stripe on (stored test keys), 175 / 400 HUF on render; a render request paid to the bartender → approved, 175, `bartender`, paid, in the kiosk's Up Next. Both hosts done; the Stripe card walk-through stays in A3._
-- [ ] No "personal use" note anywhere.
+- [X] No "personal use" note anywhere.
+      _2026-12-07 ✓ both hosts, Licensed internet session: no note on the kiosk; Admin Payments shows "Stripe 💳", "Pay to bartender", "Both off: all requests auto-accepted for free" — no Personal caption._
 
 **Switching modes**
 - [X] Personal → End Session → Licensed: Stripe toggle usable again, prices editable, note gone,
