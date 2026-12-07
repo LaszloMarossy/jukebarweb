@@ -2988,3 +2988,21 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   parsed as player state. · **Verified:** tablet 2026-12-07 — 7 Web API calls in 6 min of
   playback, songs change on time. 429 path not yet exercised (needs a real 429).
 - **Regression test:** "Spotify polling stays light" and "Spotify 429 / used-up quota" (§8).
+
+### B46 · 2026-12-07 · Android · First Spotify song fails right after setup — Spotify no longer lists the tablet
+- **Found during:** "(new 2026-12-07, Android) Bar's own Spotify Client ID"
+- **What happens:** the wizard's Spotify Device step says "Spotify is ready", but by the time the
+  session's first Spotify song starts (a minute or two later, after the remaining wizard steps)
+  `GET /me/player/devices` lists 0 devices → `playTrack` 404 `NO_ACTIVE_DEVICE` twice → the
+  "Spotify isn't running" outage screen. Seen twice on 2026-12-07 (14:29, 19:01), both times
+  after Spotify had been opened and then left in the background, not playing. Recovery works
+  (open Spotify, play, back, Staff + PIN), but a fresh session shouldn't start in an outage.
+- **Likely cause:** Spotify drops an idle background player from its device list (the app
+  process is suspended); the Web API can only play on a listed device. Not caused by the
+  Client ID change.
+- **Possible fixes (not decided):** wake Spotify through the Spotify App Remote SDK (already in
+  `libs/`, unused) — but it needs each bar to also register the app's package name and signing
+  fingerprint in their Spotify app; or re-check the device on the wizard's last step / at session
+  start and ask staff to press play in Spotify first.
+- **Status:** open.
+
