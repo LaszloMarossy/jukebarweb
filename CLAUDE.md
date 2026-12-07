@@ -388,9 +388,12 @@ assume the short form captures every edge case the original entry reasoned throu
   calls per 4-min song instead of ~120); a shared OkHttp interceptor (`SpotifyRateLimit`) stops all
   Spotify calls after a 429 until Retry-After, songs then advance on their known length, and the
   outage screen has a `QUOTA_EXCEEDED` reason. Spotify App Remote SDK (`libs/`, unused) is still an
-  option if polling ever needs to go to zero; (2) the wizard's
-  Spotify step explains that the bar needs its own Client ID and asks for it before continuing;
-  (3) a public step-by-step how-to page on jukebars.com (room for other setup guides too).
+  option if polling ever needs to go to zero; (2)+(3) **done 2026-12-07**
+  (user: "I do not want to maintain my own client ID for potentially hundreds of clients"): the
+  shared ID is gone; Android's Connect Spotify screen (`SetupScreen.kt`) explains the steps, links
+  to `jukebars.com/spotify-setup` (`static/spotify-setup.html`), and requires the bar's Client ID
+  (32 hex), stored by `SpotifyAuthManager` — a changed ID drops the old login; a login without a
+  stored ID is never used, so existing installs re-connect once.
   A spent quota recovered by 2026-12-07 14:04 (ran out ~06:10 the same day / late Dec 6: roughly
   8–30 h; Spotify publishes no number).
 - **TODO (user request 2026-12-05): admin/operator guide for the Android Spotify-outage recovery,

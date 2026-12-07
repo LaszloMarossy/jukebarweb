@@ -470,7 +470,7 @@
         <g class="node lane-relay" data-id="relay-static" data-hoverable>
           <rect x="635" y="268" width="230" height="60" rx="6"></rect>
           <foreignObject x="635" y="268" width="230" height="60">
-            <div xmlns="http://www.w3.org/1999/xhtml" class="label" style="padding:6px 12px"><b>static/*.html</b><span class="sub"><br>admin, bartender, customer<br>discover, index</span></div>
+            <div xmlns="http://www.w3.org/1999/xhtml" class="label" style="padding:6px 12px"><b>static/*.html</b><span class="sub"><br>admin, bartender, customer<br>discover, index, spotify-setup</span></div>
           </foreignObject>
           <g class="info-badge" data-node="relay-static" onclick="event.stopPropagation(); showNodeInfo('relay-static')"><circle cx="854.0" cy="279.0" r="7.5"></circle><text x="854.0" y="282.0">i</text></g>
         </g>
@@ -644,6 +644,7 @@
           <div class="route-item"><span class="verb get">GET</span>/api/bar/&#123;id&#125;/genres<span class="fn">bar_genres() - customer.html colors band bubbles by genre; same data Home Mac Server profiled, served from the GCS cache instead of the host's memory</span></div>
           <div class="route-item"><span class="verb post">POST</span>/api/map/register<span class="fn">map_register() - /discover listing; 409 for a Personal-mode (free_only) bar (and its genre profile is deleted)</span></div>
           <div class="route-item"><span class="verb get">GET</span>/discover<span class="fn">discover() - community map page</span></div>
+          <div class="route-item"><span class="verb get">GET</span>/spotify-setup<span class="fn">spotify_setup() - how-to for a bar's own Spotify Client ID (linked from the Android wizard)</span></div>
         </div>
       </div>
       <div class="route-col">
@@ -884,9 +885,9 @@ const NODE_INFO = {
     keyMethods: '<ul><li><code>require_approval</code> (property) - derives approval mode from stripe_enabled/bartender_enabled, EXCEPT stripe_enabled is discounted whenever kiosk_mode == "localOnly" (2026-07-22 fix) - hosts report their raw stored Stripe preference (so admin.html/bartender.html can show it checked-but-greyed-out), but Stripe is functionally inert in that mode, so treating it as still active here made a bar with Stripe on but Bartender Pay just turned off look like it still needed approval</li><li><code>kiosk_mode</code> - "localOnly" | "localAndRemote" | "remoteOnly" (2026-07-22+), set once at host_register() time, fixed for a session\'s lifetime (no host_sync() echo - only changeable via End Session + re-setup); "localOnly" is enforced as a hard lockout on the relay\'s own customer-facing routes (bar_page(), bar_request(), bar_request_status(), bar_create_payment_intent(), bar_payment_confirmed()), not just a display flag</li><li><code>desired_settings</code> - single latest-write-wins slot per field (dict[str, bool]), not a queue and not versioned; bar_settings() only writes here, host_sync()\'s echo handling is what writes bar.stripe_enabled/bartender_enabled/accepting_requests themselves and pops the matching entry (see flow B)</li><li><code>requests</code> - dict[str, SongRequest], now upserted every host_sync() call from the host\'s own full requests echo (see flow A), not just mutated by narrower ID-list fields</li></ul>',
   },
   'relay-static': {
-    title: 'static/*.html', path: '/Users/laszlo/PycharmProjects/jukebarweb/static/{admin,bartender,customer,discover,index}.html',
+    title: 'static/*.html', path: '/Users/laszlo/PycharmProjects/jukebarweb/static/{admin,bartender,customer,discover,index,spotify-setup}.html',
     responsibility: 'The five public/internet-mode pages. customer.html has no iOS/Android branching - identical markup regardless of host platform.',
-    calledBy: 'Browser at jukebars.com - served by admin_page() / bartender_page() / bar_page() / discover() / index() in main.py.',
+    calledBy: 'Browser at jukebars.com - served by admin_page() / bartender_page() / bar_page() / discover() / index() / spotify_setup() in main.py.',
     keyMethods: '<ul><li>customer.html: <code>fetchDisplay()</code> - the poll loop that also drives the accepting_requests gate</li><li>admin.html / bartender.html: <code>togglePayment()</code> / <code>toggleBtPayment()</code> - lock the clicked toggle (dimmed, unclickable) immediately, don\'t predict the new value, unlock only once <code>settings_pending</code> (from bar_catalog()/bartender_requests()) drops that field (see flow B)</li><li>discover.html: <code>genreColor()</code> - the single color-lookup shared by pie chart and band bubbles</li></ul>',
   },
   'relay-gcsstore': {

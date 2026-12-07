@@ -4157,3 +4157,16 @@ User: "naturally, no genre profiling either for private jukebars". Profiling was
 (`main.py`): leaving the map — `/api/map/unregister`, or the Personal-mode 409 on register — also
 deletes `map/{id}/profile.json` from GCS and the cached profile, so an earlier profile isn't kept.
 Both test devices' old profiles go on their next Personal session start. pytest 72.
+
+## 2026-12-07 — Each bar brings its own Spotify Client ID (required, no fallback)
+
+User: "I would ask for the bar's own client ID, as I do not want to maintain my own client ID for
+potentially hundreds of clients". Spotify's Development Mode limits (quota, 5 users, Premium owner)
+are per app, and Extended Quota is organisations-only. Android `459a3d4`: `SpotifyConfig.CLIENT_ID`
+removed; the Connect Spotify screen lists the three steps (dashboard → create app with Redirect URI
+`spotonjukebar://callback` → copy Client ID), links to the new `jukebars.com/spotify-setup` page
+(`7fe1168`), and enables Connect only for a 32-hex ID. `SpotifyAuthManager` stores the ID; a new
+ID clears the old tokens; tokens without a stored ID (the old shared app) are ignored, so existing
+installs connect once more. Added a "Came back without connecting? Try again" link — backing out
+of Spotify's page (e.g. INVALID_CLIENT) used to leave the spinner forever. No fallback to a shared
+ID, by design. Tested on the tablet up to Spotify's consent page (the user grants it).
