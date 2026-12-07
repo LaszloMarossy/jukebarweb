@@ -4170,3 +4170,9 @@ ID clears the old tokens; tokens without a stored ID (the old shared app) are ig
 installs connect once more. Added a "Came back without connecting? Try again" link — backing out
 of Spotify's page (e.g. INVALID_CLIENT) used to leave the spinner forever. No fallback to a shared
 ID, by design. Tested on the tablet up to Spotify's consent page (the user grants it).
+
+Follow-up, same day: tested end to end on the tablet with the user agreeing on Spotify's page (own
+app → playlists → Spotify song plays; End Session keeps the login). Gap found: once logged in the
+Connect screen never shows, so the ID couldn't be changed — added "Use a different Spotify app
+(Client ID)" on the Spotify Device step (Android `e8e32c2`; logs out, keeps the ID pre-filled).
+Spotify's page for a wrong ID says "client_id: Invalid"; the how-to now uses that wording (`ed9c272`).

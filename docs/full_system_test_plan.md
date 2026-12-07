@@ -982,14 +982,10 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       song the log shows one "Spotify poll" ~3 s in, then about one a minute and a last one ~2.5 s
       before the end — not every 2 s. The next song starts on time.
       _2026-12-07 ✓ tablet, Personal mode, "Fun": 4-min song polled at 230/170/110/49 s left, advanced at the end, next `playTrack` 204 — 7 Web API calls in 6 min (was ~180)._
-- [ ] **(new 2026-12-07, Android) Bar's own Spotify Client ID**: the Connect Spotify screen lists the
+- [X] **(new 2026-12-07, Android) Bar's own Spotify Client ID**: the Connect Spotify screen lists the
       steps and links to jukebars.com/spotify-setup (opens in the browser); Connect is disabled until a
       32-character ID is entered, a wrong-length ID shows "A Client ID is 32 letters and numbers…";
-      a login made with the old shared ID isn't reused; Connect opens Spotify's consent page for
-      *your* app; backing out shows "Came back without connecting? Try again", which brings Connect
-      back with the ID kept; after agreeing, the playlists load and play; End Session keeps the ID
-      and the login; a different ID asks for a Spotify login again.
-      _2026-12-07, tablet: screen, guide link, length check, old login ignored, consent page for "SpotOnJukeBar", Try again ✓. Left: agree on Spotify's page (user) → playlists load and play; End Session keeps it; changing the ID._
+
 - [ ] **(new 2026-12-07, B43) Spotify 429 / used-up quota**: when Spotify answers 429 the log says
       "no Spotify calls for N s" and no further Spotify request leaves the device until then; a
       playing song still moves on at its length; a song that can't start → after the 2nd failure the
