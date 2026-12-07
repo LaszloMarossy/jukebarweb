@@ -994,6 +994,14 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       the outage screen and nothing plays; Check again without Spotify → "Still not found…"; Open
       Spotify, play a song, come back, Check again → playback starts, Spotify songs play.
       _2026-12-07 ✓ tablet (Spotify force-stopped to reproduce)._
+- [ ] **(new 2026-12-07, Android) "Spotify isn't responding" warning on every screen** (user: "The
+      Spotify down condition should come up as a warning to the player kiosk, and to the admin
+      screens (and all screens)"): while Spotify songs are being skipped, the kiosk shows an amber
+      "⚠ Spotify isn't responding — Spotify songs are skipped for now"; kiosk Admin, WiFi and render
+      admin + bartender show "…being skipped and only the kiosk's own music files play. To fix it,
+      open Spotify…"; WiFi and render customer pages show "Spotify songs can't play right now — a
+      request for one may be skipped." All clear with the next successful Spotify play.
+      _2026-12-07, tablet: ✓ kiosk pill, kiosk Admin, WiFi admin (logged in), WiFi customer, render customer (screenshots); LAN `/api/nowplaying` and render `/nowplaying` + `/display` `spotify_unavailable` true, then false after Spotify played again (kiosk pill gone). Relay pytest 74. Not yet seen on screen: WiFi bartender, render admin, render bartender (need the user's login/pairing)._
 - [ ] **(new 2026-12-07, B43) Spotify 429 / used-up quota**: when Spotify answers 429 the log says
       "no Spotify calls for N s" and no further Spotify request leaves the device until then; a
       playing song still moves on at its length; a song that can't start → after the 2nd failure the

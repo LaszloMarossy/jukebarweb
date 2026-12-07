@@ -4196,3 +4196,13 @@ personal playlist not paid ones that we need to honor". Android `PlaybackCoordin
 queue has local songs, every Spotify failure skips ahead to the next local song and Spotify is
 retried after it; Reconnect clears the skip. The outage stays for an all-Spotify queue. Verified
 on the tablet (3 failures in a row, no outage; Spotify back → plays again unaided).
+
+## 2026-12-07 — "Spotify isn't responding" warning on every screen
+
+User: "The Spotify down condition should come up as a warning to the player kiosk, and to the admin
+screens (and all screens)". Android `PlaybackCoordinator.spotifyUnavailable` (set when a failure
+skips to local songs, cleared by the next successful Spotify play or a new queue) → kiosk pill, kiosk
+Admin, LAN `/api/nowplaying` (admin/bartender/customer pages) and the relay now-playing push (also
+sent on change) → relay `BarSession.spotify_unavailable` on `/nowplaying` (admin, bartender) and
+`/display` (customer). Staff wording explains the fix; customers are told Spotify songs may be skipped.
+iOS has no Spotify, so iOS pages don't carry it.
