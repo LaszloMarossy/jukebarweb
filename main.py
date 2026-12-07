@@ -402,6 +402,16 @@ async def _save_map_entries() -> None:
     await asyncio.to_thread(_write_map_entries_sync)
 
 
+async def _forget_bar_profile(jukebar_id: str) -> None:
+    """A bar that leaves the map keeps no genre profile (user, 2026-12-07: "no genre profiling
+    either for private jukebars"). Only map-listed bars are ever profiled (profile_daemon reads
+    map_entries.json); this also deletes the profile already stored for this bar."""
+    _bar_profiles.pop(jukebar_id, None)
+    if _USE_GCS:
+        import gcs_store
+        await asyncio.to_thread(gcs_store.delete, f"map/{jukebar_id}/profile.json")
+
+
 def _load_bar_profiles_sync() -> None:
     global _bar_profiles, _profiles_loaded_at
     if not _USE_GCS:
@@ -556,6 +566,7 @@ async def map_register(body: dict[str, Any]):
     if body.get("free_only") or (live is not None and live.free_only):
         if _map_entries.pop(jukebar_id, None) is not None:
             await _save_map_entries()
+        await _forget_bar_profile(jukebar_id)
         raise HTTPException(409, "free_only")
 
     playlist_name         = body.get("playlist_name") or "Playlist"
@@ -624,6 +635,8 @@ async def map_unregister(body: dict[str, Any]):
     if jukebar_id and jukebar_id in _map_entries:
         del _map_entries[jukebar_id]
         await _save_map_entries()
+    if jukebar_id:
+        await _forget_bar_profile(jukebar_id)
     return {"ok": True}
 
 

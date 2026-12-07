@@ -66,3 +66,11 @@ def exists(path: str) -> bool:
         return _bucket().blob(path).exists()
     except Exception:
         return False
+
+
+def delete(path: str) -> None:
+    """Delete a GCS object if it exists (no error when it doesn't)."""
+    try:
+        _bucket().blob(path).delete()
+    except Exception:
+        pass

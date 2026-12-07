@@ -154,3 +154,13 @@ def test_live_personal_session_blocks_listing(client, host):
     })
     assert r.status_code == 409
     assert playlists(client, host.jukebar_id) == []
+
+
+def test_leaving_the_map_drops_the_genre_profile(client):
+    """No genre profile is kept for a bar that leaves the map (2026-12-07)."""
+    import main
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    main._bar_profiles["bar-map-1"] = {"playlists": {"Fun": {"genres": []}}}
+    client.post("/api/map/unregister", json={"jukebar_id": "bar-map-1"})
+    assert "bar-map-1" not in main._bar_profiles
+    assert client.get("/api/bar/bar-map-1/genres?playlist=Fun").status_code == 404
