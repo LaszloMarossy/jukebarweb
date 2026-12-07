@@ -1,6 +1,7 @@
 # Draft — inquiry to Soundtrack (2026-12-07, not sent)
 
-To: Soundtrack partner / API team (address via soundtrack.io developer or partner contact page)
+To: api.support@soundtrack.io (named in Soundtrack's API terms of use as the address for API access)
+Alternative: the partner form at https://www.soundtrack.io/partner/
 Subject: API use case check — staff-approved guest song requests in venues
 
 Hello,
