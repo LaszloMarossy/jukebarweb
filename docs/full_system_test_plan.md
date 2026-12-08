@@ -1427,11 +1427,12 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       sticky header, and instead appears at the top of the Requests pane, scrolling away with the
       rest of the content as expected rather than staying pinned.
       _2026-12-08 ✓ both bars: "Updated 07:23 PM" sits under the Requests/Actions tabs at the top of the Requests pane, not in the header._
-- [ ] **Propagation round-trip, render specifically**: set the bartender PIN from render admin.html
+- [X] **Propagation round-trip, render specifically**: set the bartender PIN from render admin.html
       while the host is running — confirm it lands in the relay's `desired_settings` immediately
       (control shows "pending"/greyed), then clears once the host's next sync echoes it back, and the
       bartender QR becomes live on the *host's own* Admin screen too (not just render's).
       _2026-12-08, **iOS host ✓** (Internet, user signed in to render admin; PIN set through render's settings endpoint by script, since PINs aren't typed into jukebars.com): Bartender Access showed "Updating..." (greyed) at once, the pending slot cleared after 7 s (host echo), then "On — …active"; new PIN pairs, old one 403; set back to the old PIN the same way (8 s). Bar already had a PIN, so "QR becomes live on the kiosk Admin" wasn't a change to observe. Android not run._
+      _2026-12-08, **Android host ✓** the same way: "Updating..." → cleared after 8 s → "On"; 4444 pairs, 3333 403; restored (5 s). Both platforms ✓ (the bars already had a PIN, so the kiosk-QR-appears part had nothing to show)._
 - [X] **Propagation round-trip, kiosk/LAN specifically**: set the bartender PIN from the kiosk Admin
       screen (or LAN admin.html) — confirm it's usable for LAN bartender pairing immediately (no
       relay round-trip needed for LAN), and separately confirm it reaches the relay's
