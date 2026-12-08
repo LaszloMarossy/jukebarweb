@@ -1198,6 +1198,7 @@ async function submitRequest() {
         jump:           false,
       }),
     });
+    if (await closedRefusal(res)) { btn.disabled = false; btn.textContent = !S.requireApproval ? 'Submit (free)' : 'Submit to Bartender'; showClosedNow(); return; }
     if (res.status === 403) { btn.disabled = false; btn.textContent = !S.requireApproval ? 'Submit (free)' : 'Submit to Bartender'; showError('Link expired', 'Please scan the current QR code at the bar to request songs.'); return; }
     if (res.status === 429) {
       // Not a dead-end like the 403/404 cases above (which use showError's full-screen state) -
@@ -1324,6 +1325,7 @@ async function reqPayOnline() {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ song_ids: S.selected.map(s => s.id), song_titles: S.selected.map(s => s.title), requester_name: name }),
     });
+    if (await closedRefusal(res)) { closePayOverlay(); showClosedNow(); return; }
     if (res.status === 403) { closePayOverlay(); showError('Link expired', 'Please scan the current QR code at the bar to request songs.'); return; }
     if (!res.ok) throw new Error(await res.text().catch(() => `HTTP ${res.status}`));
     const data = await res.json();
@@ -1583,6 +1585,22 @@ function closedReasonText(d) {
     default:
       return 'Not accepting requests right now';
   }
+}
+// B53 (2026-12-08): the relay answers 403 both for a dead session and for "Not accepting requests
+// right now" (closed a moment before the guest tapped Submit/Pay — pause, last call, manual stop).
+// Only the first is "Link expired"; the second shows the closed state in place, basket kept.
+async function closedRefusal(res) {
+  if (res.status !== 403) return false;
+  const t = await res.clone().text().catch(() => '');
+  return /not accepting/i.test(t);
+}
+function showClosedNow() {
+  S.acceptingRequests = false;
+  const reqBtn = $('play-req-btn'), reqMsg = $('play-req-closed-msg');
+  if (reqBtn) reqBtn.style.display = 'none';
+  if (reqMsg) reqMsg.style.display = '';
+  if ($('basket')?.classList.contains('show')) renderBasket();
+  fetchDisplay();   // picks up the reason text (paused / last call / …) right away
 }
 function applyClosedReason(d) {
   if (!d || !('closed_reason' in d)) return;   // older host build: keep the plain message
