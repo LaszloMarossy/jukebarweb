@@ -4269,3 +4269,13 @@ User: "I reconnected both devies; pls try to continue with them the test plan".
 - Blocked: the tablet's Device Protection locks it whenever JukeBar leaves the foreground, so the
   Spotify-based (Personal) runs weren't attempted; iOS 35-min pause inconclusive (another app came
   to the front on the phone).
+
+### 2026-12-08 (afternoon) — iOS long pause ✓, empty catalog live, B53
+User: "device protection is off right now on Android; ios has the jukebar up front - pls continue".
+- iOS 36-min pause passed (session/QR/Up Next kept, "paused" reason, Play reopens).
+- Android empty-catalog-while-running checked live (one-track test folder, deleted, Refresh
+  Catalog → "No music to play" portrait + landscape); "—" between songs confirmed.
+- **B53** fixed on all three customer pages + iOS status code: a request refused because the bar
+  just closed now shows the closed state (basket kept), not "session expired"/"Link expired".
+  Judged a bug without asking — the old message told guests to rescan a QR that was still valid.
+- Spotify 429 left open: forcing it means deliberately burning the bar's Spotify quota.
