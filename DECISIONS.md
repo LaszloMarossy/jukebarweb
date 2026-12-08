@@ -4253,3 +4253,19 @@ User: "go as far as you can with your testing; if you get stuck, get on a differ
   its kiosk End Session taps on a mid-wizard screen and hit "Use a different Spotify app (Client
   ID)", which clears the stored login. Re-connecting shows Spotify's consent page, which is left
   for the user. The script now only runs those taps when the kiosk is showing.
+
+### 2026-12-08 (midday) — both devices back: iOS halves, Local Only, PIN rotation
+User: "I reconnected both devies; pls try to continue with them the test plan".
+- iPhone rebuilt from `main` (B41 now on the phone: its WiFi bartender page formats with the bar's
+  currency; on-screen view needs the user's pairing).
+- §6 by origin on iOS (WiFi and render) — kiosk, LAN-web and render-born requests all end correctly
+  in Up Next and the reports. Parity note, not changed: the report's `device_id_prefix` is `HOST` /
+  `internet` on Android but the requester's name for iOS internet requests.
+- Local Only on both platforms: render customer page + the 4 customer-only endpoints 404 over the
+  internet; Stripe left on underneath → free auto-accept, Request button shown, caption in Summary
+  and live admin; back to Local + Remote restores Stripe. Local Only / Local And Remote ticked.
+- Bartender PIN rotation keeps the same bartender QR, new PIN works and the old one is refused (both).
+  Relay: Pay-to-bartender toggles work with the bartender PIN unset. Android first-bartender admin flow ✓.
+- Blocked: the tablet's Device Protection locks it whenever JukeBar leaves the foreground, so the
+  Spotify-based (Personal) runs weren't attempted; iOS 35-min pause inconclusive (another app came
+  to the front on the phone).
