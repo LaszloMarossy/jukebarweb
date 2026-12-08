@@ -721,6 +721,7 @@ see the IP-collision step below).
         not a bug (see §13.1)
         _2026-12-05, both hosts ✓: Android back 2 s after the deploy; iOS (3 pushes) back within 1–4 s, always under the same session id._
   - [ ] render customer reachable via `jukebars.com/bar/{id}?s={session}` URL, functional
+        _2026-12-08 **Android ✓**: jukebars.com customer page on an internet session — browse A–Z → band → album → song, Submit (free) → "Request submitted!", Up Next badge 1; paused state shown when closed (B53)._
   - [ ] render admin reachable, functional
   - [ ] render bartender reachable, functional
   - [ ] kiosk admin/customer still fully functional locally while on internet transport
@@ -2153,9 +2154,10 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       show up on render once the new session registers (same backfill mechanism as the restart
       case, since a new session also replaces the relay's `BarSession` object outright)
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): app reinstall → wizard → new Internet session: old reports listed on the relay again (15 / 7), newest first after the B18 fix ✓._
-- [ ] Confirm render's pre-existing "↓ Download CSV" button (the live history export, in the
+- [X] Confirm render's pre-existing "↓ Download CSV" button (the live history export, in the
       Reports tab above the new Kiosk Reports section) is **completely unaffected** by any of the
       above — it's a different, always-live mechanism, not reading from the file mirror at all
+      _2026-12-08 ✓ (Android host, Internet; relay-side, same for any host): the button builds its CSV in the browser from `/history` (`downloadCSV()` ← `S.historyData`). A render-born request, cancelled → `/history` had it (denied, song title); Generate Report + download from render → `/history` unchanged afterwards. The report's row now has band/album (B54 fix on the internet path too). Button not clicked on screen (needs a login on jukebars.com)._
 - [X] Confirm the new report endpoints reject a non-admin bartender token (403) — these are
       admin-only, stricter than the three payment toggles a bartender token can already touch
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): bartender token → list 403, generate 403, download 403 on both hosts ✓._

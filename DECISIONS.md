@@ -4279,3 +4279,13 @@ User: "device protection is off right now on Android; ios has the jukebar up fro
   just closed now shows the closed state (basket kept), not "session expired"/"Link expired".
   Judged a bug without asking — the old message told guests to rescan a QR that was still valid.
 - Spotify 429 left open: forcing it means deliberately burning the bar's Spotify quota.
+
+### 2026-12-08 (late afternoon) — tablet only: B54, report cleanup, LAN pause
+User: "continue testing on the android tablet" (iPhone disconnected).
+- **B54** (Android): report rows for a cancelled/denied song had no band/album and showed the
+  song's id — `ReportManager` looked songs up only in the live queue, which cancel/deny prunes.
+  Now uses `fullCatalog` first (`7b21eec`). iOS uses the saved session catalog (unaffected).
+  Side note, not changed: cancelling also removes that song's *filler* copy from the shuffle until
+  the next reshuffle.
+- Render download → kiosk-side report deleted too (Android ✓); WiFi customer page hides Request on
+  pause (Android ✓); render's live "Download CSV" data untouched by report generate/download ✓.
