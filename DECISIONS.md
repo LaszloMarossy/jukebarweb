@@ -4243,3 +4243,13 @@ User: "go as far as you can with your testing; if you get stuck, get on a differ
   shows the "App is pinned" box at every launch.
 - Admin PIN via wizard: blank keeps the old PIN; a new PIN (2468) took effect on kiosk, LAN and
   render, and the old one was refused everywhere; set back to 2222 the same way.
+- Later the same night (Licensed music mode, since the Spotify login was lost; see below):
+  "Currently N" on Android Bar WiFi matched everywhere (3). Free auto-accept played requests in
+  order. Pay to bartender: pending → the bartender's Approve sets `approved`/`bartender`/paid; the
+  price stays fixed. §6 by origin on Android: kiosk-native, LAN-web and render-born requests
+  reviewed from the WiFi admin and render admin API all ended correctly, both in Up Next and in the
+  reports. The Android kiosk admin has no request list, by design.
+- **Spotify login lost on the tablet (test-script fault, not an app bug):** the helper script ran
+  its kiosk End Session taps on a mid-wizard screen and hit "Use a different Spotify app (Client
+  ID)", which clears the stored login. Re-connecting shows Spotify's consent page, which is left
+  for the user. The script now only runs those taps when the kiosk is showing.
