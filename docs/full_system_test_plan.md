@@ -2023,6 +2023,7 @@ exists anymore, by design.
         `/api/nowplaying` poll, same as the internet/relay path already does
         _2026-12-05, iOS ✓ (Bar WiFi): paused from the WiFi admin API → the open WiFi customer page showed "The music is paused — requests open again once it's playing." ~2 s later and dropped it after resume. Android not run._
         _2026-12-05, Android ✓ (tablet, Bar WiFi): the open WiFi customer page showed "The music is paused…" ~2 s after pause and cleared after resume. Both platforms ✓._
+        _2026-12-08 **Android ✓** (Bar WiFi, Licensed): WiFi customer page in Chrome, paused from the WiFi admin API → Browse & Request gone and the paused message shown within one poll; Play → button back. (While paused the page shows no song — Android's `/api/nowplaying` omits it when not playing; the iPhone page also said "Nothing playing right now".)_
   - [X] Confirm LAN's cached full-catalog response (`preloadCatalog()`/`catalogJson()`) is
         deliberately **left untouched** (still raw, not effective) — this is correct, not a missed
         spot: the cache would go stale the instant play state changed if it baked in a live value,
@@ -2135,6 +2136,7 @@ to the kiosk at all**. The primary scenario below tests exactly that.
       _2026-12-04, Android host, Internet (driven over adb + render admin): downloading it from render removed it from render's list ✓ (kiosk-side list not looked at)._
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): download removed it from render's list ✓._
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): downloading from the relay removed it from the relay's list on both ✓ (kiosk's own list still not checked)._
+      _2026-12-08 **Android ✓ kiosk side** (Internet, Licensed): generate from render → downloaded `…15-29.csv` from render → gone from render's list and, after the next sync, from the kiosk's own Admin → Reports list (19 files). Found **B54** in that report (fixed). iOS kiosk side still not looked at._
 - [X] **Kiosk-side delete still propagates**: with a report showing on both kiosk and render, delete
       it directly from the kiosk's own admin screen (not via render) — confirm it disappears from
       render's list on the next sync too (via `report_filenames` reconciliation, not a
