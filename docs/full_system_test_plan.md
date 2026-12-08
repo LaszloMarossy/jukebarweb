@@ -1110,6 +1110,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 
 - [ ] Single currency field drives **both** bartender cash display and Stripe processing — no separate
       display-vs-processing currency drift
+      _2026-12-08 (code read, all 3 backends): relay `create-payment-intent` uses `bar.currency`, iOS `LocalServer` `cfg.currency`, Android `LocalServer` `d.currency` — the same single field the catalog sends to the bartender/admin pages (seen live today as HUF on both hosts' bartender data). No separate processing currency exists. Live card payment not run (needs a test card)._
 - [ ] Genre coloring: artist bubbles colored by genre; long-press shows raw Last.fm tags — both platforms
 - [X] QR code encodes the correct URL for the current transport + session, scans successfully
       _2026-12-04, both kiosks, Bar WiFi (driven by Claude: screenshot + zbarimg): QR decodes to `http://<host LAN IP>:8080/request?s=<current session>` (tablet 192.168.28.19, iPhone 192.168.28.228); the page loads and the session works ✓. An earlier session's `s` (and none/junk) is refused for submitting (403, both) — read-only catalog browsing doesn't check `s` on LAN, which matches the browse-without-requesting intent. Internet transport: QRs decoded earlier today were `https://jukebars.com/bar/{id}?s={session}` on both ✓._
