@@ -2001,6 +2001,7 @@ exists anymore, by design.
       paused), no app termination, no blocking screen. The kiosk should behave identically at 5
       minutes paused and 5 hours paused — the only way out is admin resuming or ending the session
       _2026-12-07, **Android ✓** (35 min): same session/QR (`session_valid` true), no blocking screen — kiosk shows "The music is paused — requests open again once it's playing.", new requests 403 while paused, Play from render resumed and requests reopened. iOS not run._
+      _2026-12-08, iOS attempt (Bar WiFi, 2 approved songs, paused via LAN admin): at 13 min the session, Up Next and closed reason "paused" were unchanged; at 36 min the LAN server didn't answer because another app was in front on the phone (JukeBar backgrounded) — **inconclusive**, re-run with the phone untouched._
 - [ ] Regression: End Session still works exactly as before and is unaffected by any of this —
       it's the one and only mechanism left for "wipe everything and start over"
       _2026-12-05, 2026-12-05, **Android ✓**: End Session after a pause/play cycle — see §2 End Session note._
