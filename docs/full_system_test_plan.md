@@ -659,9 +659,10 @@ see the IP-collision step below).
   - [X] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
         true before the redesign, `restartSession()`'s existing behavior, unchanged
         _2026-12-05, ✓ 2026-12-05: End Session → setup (plus two reinstalls → setup) on the tablet today: never asked to log in to Spotify; the playlists loaded each time (Spotify just had to be woken once, a device-presence thing, not a login)._
-  - [ ] iOS: Apple Music access is an OS-level authorization, not an app-managed token — there is
+  - [X] iOS: Apple Music access is an OS-level authorization, not an app-managed token — there is
         nothing to "keep or clear" here at all; confirm no re-auth prompt appears after End Session
         (should already hold true, structurally, with no code change needed for this specifically)
+        _2026-12-08 ✓ iPhone: five End Session → setup runs today; each went from the mode declaration straight to the playlist list — the "Allow Access" step (shown only when `MusicAuthorization.currentStatus != .authorized`) never appeared._
 - [ ] **(regression, iOS, fixed 2026-08-01) Pausing must never rotate the session/QR or wipe Up Next**
       — neither the manual admin play/pause toggle (already correct, calls `MusicService.pause()`
       directly) nor the automatic 30-minute idle timer (was calling `stopSession()`, which minted a
