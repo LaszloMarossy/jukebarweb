@@ -789,6 +789,7 @@ see the IP-collision step below).
         _2026-12-08 **iOS ✓** (Licensed, Local Only + Bar WiFi): Summary and live admin both show the Stripe switch with "Not usable in Local Only mode — no customer page exists to pay from…"; kiosk shows no QR. Both platforms ✓._
   - [ ] `effective_stripe_enabled` reads false regardless of the raw stored toggle value — kiosk Request
         button visibility and auto-approve logic both reflect this correctly
+        _2026-12-08 **iOS ✓** (Licensed, test key): Stripe on + Pay to bartender off in Local + Remote → kiosk Request button hidden (Stripe-only, by design); End Session → Local Only: Stripe still on underneath (admin shows it on, with the "Not usable" caption; LAN admin login reports `stripe_enabled` true), kiosk Request button shown, a kiosk request → `approved`, `free`, price 0, straight into Up Next. Android not re-run today._
   - [ ] Switching back out of Local Only later restores the operator's original Stripe preference
         (raw value was never mutated)
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): End Session → Local + Remote: Stripe on and enabled again, caption gone ✓._
@@ -838,6 +839,7 @@ see the IP-collision step below).
         treating "enforced" as already true.
 - [ ] `effective_stripe`: Stripe ON + Bartender OFF + Local Only kiosk mode → system behaves as free/auto-accept
       (kiosk Request button visible, no approval required) — this was a real bug, keep as regression check
+      _2026-12-08 **iOS ✓**: same run as the Local Only `effective_stripe_enabled` item — free and auto-accepted. Side note: iOS LAN responses still compute `require_approval` from the raw Stripe value, but in Local Only it only feeds the WiFi customer page, which is locked out (404), so no effect._
 
 ## 5. Settings Propagation (`desired_settings` single-slot mechanism)
 
