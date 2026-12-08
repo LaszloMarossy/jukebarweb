@@ -1439,11 +1439,12 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       _2026-12-04, both hosts, Bar WiFi: a bartender paired, then the PIN cleared from the LAN admin → `/bartender` 404, pairing refused, and that bartender's token now 401s — i.e. (d) has **changed by design** since this item was written: turning access off now purges paired sessions on all 3 backends (CLAUDE.md, 2026-08-18). (a) confirmation prompt and (b) the QR disappearing not looked at on screen._
       _2026-12-05, Android, on screen, from the tablet's kiosk admin with you paired: (a) "Save (turns off bartender access)" asks Cancel / Turn Off first ✓; (b) WiFi admin QR card gone and the session gone 7 s later ✓; (c) `/bartender` 404 "Bartender access unavailable" ✓; (d) your bartender tab showed "Your access ended…" 4 s later (purge, by design). iOS (a)/(b) on screen not done._
       _2026-12-05, iOS, on screen, you on the iPhone kiosk with your bartender tab paired: (a) asked to confirm ✓; (b) WiFi admin QR card + session gone ✓; (c) `/bartender` 404 "Bartender access unavailable", pairing refused with "Bartender access is not enabled for this bar." ✓; (d) your tab showed "Your access ended…" within one 15 s poll (purge by design). Both platforms ✓._
-- [ ] **Independence from "Pay to bartender"**: toggle the `bartender_enabled` payment-mode setting
+- [X] **Independence from "Pay to bartender"**: toggle the `bartender_enabled` payment-mode setting
       on/off with the bartender PIN unset the whole time — confirm this toggle still works exactly as
       before (it governs whether customers see a "pay at bar" option, unrelated to whether a
       bartender-role login exists) and doesn't itself gate or get gated by the PIN.
       _2026-12-04, both hosts, Bar WiFi: with the bartender PIN unset, `bartender_enabled` off and on from the LAN admin → applied each time (`/api/nowplaying`), while `/bartender` stayed 404 throughout ✓. Relay not run._
+      _2026-12-08 ✓ relay (Android host, Internet): bartender PIN cleared from render settings → bartender login 404; `bartender_enabled` on then off from render → host applied each (`bartender_enabled` / `require_approval` followed), bartender login stayed 404; PIN set back (3333 hash) → bartender login 200. With the 2026-12-04 LAN run, all surfaces ✓._
 - [ ] **Comparison is hash-based everywhere for this field** — matching Android's admin-PIN
       comparison (`BarDetails.pinHash`, itself hashed as of 2026-08-08; see the new section near
       the end of this file), the bartender field is also SHA-256-hashed on all three surfaces.
@@ -2265,10 +2266,11 @@ the on-device migration/UX-prefill tradeoffs).
       but the backend should still reject it explicitly, not just "never get called with one"
       _2026-12-05, **Android LAN ✓**: a paired bartender's token → 401 on all 8 calls. iOS not run._
       _2026-12-05, 2026-12-05, **iOS LAN ✓**: bartender token → 401 on all 8. Both platforms ✓._
-- [ ] iOS specifically: confirm `/api/player/*`'s pre-existing session-expired check (a stale/
+- [X] iOS specifically: confirm `/api/player/*`'s pre-existing session-expired check (a stale/
       wrong-network `s` param) still returns its own distinct message, separate from a missing/bad
       `token` returning a plain 401 — the two checks are independent, don't let a fix to one mask
       the other's distinct error message
+      _2026-12-08 ✓ iPhone (Bar WiFi): stale `s` + valid admin token → 403 `{"error":"session_expired"}`; valid `s` + junk token → 401; no token → 401 (empty body). Independent, distinct._
 
 **Android admin-PIN hashing + migration:**
 - [ ] **Existing install migration**: on a device with a pre-2026-08-08 build already set up (a
