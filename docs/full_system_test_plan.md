@@ -1996,12 +1996,13 @@ exists anymore, by design.
       existing ones
       _2026-12-05, 2026-12-05, **Android** (short pause only): Up Next 1 before and after the pause. The extended pause not run._
       _2026-12-07, **Android ✓ extended**: Remote Only internet session, two approved songs in Up Next, paused 35 min → same two Up Next entries, unchanged._
-- [ ] **Leave the app paused indefinitely (well past 30 minutes)** — confirm nothing automatically
+- [X] **Leave the app paused indefinitely (well past 30 minutes)** — confirm nothing automatically
       happens: no session/QR rotation, no forced re-pause action (redundant since it's already
       paused), no app termination, no blocking screen. The kiosk should behave identically at 5
       minutes paused and 5 hours paused — the only way out is admin resuming or ending the session
       _2026-12-07, **Android ✓** (35 min): same session/QR (`session_valid` true), no blocking screen — kiosk shows "The music is paused — requests open again once it's playing.", new requests 403 while paused, Play from render resumed and requests reopened. iOS not run._
       _2026-12-08, iOS attempt (Bar WiFi, 2 approved songs, paused via LAN admin): at 13 min the session, Up Next and closed reason "paused" were unchanged; at 36 min the LAN server didn't answer because another app was in front on the phone (JukeBar backgrounded) — **inconclusive**, re-run with the phone untouched._
+      _2026-12-08 **iOS ✓** (rerun, 36 min, phone left alone): same session and kiosk QR, Up Next unchanged (2 approved), closed reason "paused", new requests refused; Play reopened requests and new requests worked again. Found B53 along the way (iOS refused with 400 instead of 403; customer pages showed "session expired" for a just-closed bar)._
 - [ ] Regression: End Session still works exactly as before and is unaffected by any of this —
       it's the one and only mechanism left for "wipe everything and start over"
       _2026-12-05, 2026-12-05, **Android ✓**: End Session after a pause/play cycle — see §2 End Session note._
@@ -3195,4 +3196,21 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   PIN and auto-manage were wired; only this one was missing.
 - **Fix:** wired to the same save + propagate path as the other Summary settings (`ae283bf`).
   · **Verified:** tablet 2026-12-08 — off and back on, LAN `/api/nowplaying` followed within 4 s.
+- **Status:** fixed.
+
+### B53 · 2026-12-08 · iOS + all customer pages · Request refused for closing showed "session expired"
+- **Found during:** iOS 36-min pause rerun (§ long pause).
+- **What happens:** a guest who taps Submit/Pay just after the bar closes (pause, last call,
+  manual stop — before the page's 5 s poll hides the button) got the wrong message: render's page
+  said "Link expired — scan the current QR code", the LAN pages showed "session expired" (all treat
+  every 403 as a dead session). iOS's WiFi server also answered 400 instead of 403 (Android and
+  the relay: 403).
+- **Fix:** all three customer pages check the refusal text; "Not accepting requests" now shows the
+  closed state in place (reason text, basket and name kept) and only other 403s mean an expired
+  link. iOS returns 403. iOS `88f410f`, Android `f1af626`, relay `605fb2f`.
+  · **Verified:** 2026-12-08 on screen, real race (pause fired, Submit tapped before the next
+  poll): iPhone WiFi page and tablet WiFi page — POST 403, "The music is paused — requests open
+  again once it's playing.", basket kept. Render: real 403 body
+  `{"detail":"Not accepting requests right now"}` run through the page's new check → closed state;
+  an expired-session 403 → still "Link expired" (on-screen race not caught there).
 - **Status:** fixed.
