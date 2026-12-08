@@ -2391,10 +2391,11 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       platforms.
       _2026-12-05, 2026-12-05, **Android ✓**: Approval Mode → "Choose how you want to stop accepting more requests" → Pricing. iOS not run._
       _2026-12-05, 2026-12-05, **iOS ✓**: approval mode → "Manually / Automatically" → Guided Access → Pricing. Both platforms ✓._
-- [ ] Confirm Next is never blocked on this step regardless of what's entered — Manual (default)
+- [X] Confirm Next is never blocked on this step regardless of what's entered — Manual (default)
       and Auto-with-any-numbers (including 0/0) both let you proceed, matching the non-blocking
       advisory pattern already used for Device Protection/Guided Access.
       _2026-12-05, 2026-12-05, **Android ✓**: Next goes through with Manual and with Auto at 0/0 (Last call hint shown). iOS not run._
+      _2026-12-08 **iOS ✓**: Manual → Next (every scripted run); Automatically at 0 / 0 → "Last call…" hint shown, Next goes on to "Protect this device". Both platforms ✓. Observation: on iOS tapping the "Automatically"/"Manually" words does nothing — only the knob's track below them switches it._
 - [X] Confirm the wizard step only renders the controls for whichever mode is selected (it never
       had a plain Accepting-requests toggle to fade in the first place, unlike the live Admin
       screen's version of this card).
