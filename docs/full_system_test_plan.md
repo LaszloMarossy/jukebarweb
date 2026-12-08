@@ -782,10 +782,11 @@ see the IP-collision step below).
         _2026-12-04, iOS host, Local Only + Bar WiFi (driven by Claude via WebDriverAgent, LAN calls from the Mac): same four plus `GET /api/request/{id}` → 404 ✓; admin and pairing 200 ✓._
   - [ ] render customer page: same 404/503 behavior for the internet-transport case
         _2026-12-08 **iOS ✓** (Local Only + Internet, Personal): render `/bar/{id}` page, `POST request`, `create-payment-intent`, `payment-confirmed`, `GET request/{id}` → 404; catalog/display and admin login still 200 (only the 4 customer-exclusive endpoints are locked, per CLAUDE.md). Android: not run yet (tablet locked)._
-  - [ ] Stripe toggle **visible but disabled**, with explanatory caption, in both setup wizard and live
+  - [X] Stripe toggle **visible but disabled**, with explanatory caption, in both setup wizard and live
         Admin screen
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): wizard and live admin: switch on but disabled, caption "Not usable in Local Only mode — no customer page exists to pay from." ✓._
         _2026-12-04, iOS host, Local Only + Bar WiFi (driven by Claude via WebDriverAgent, LAN calls from the Mac): wizard: switch disabled with the same caption ✓ (live admin not looked at)._
+        _2026-12-08 **iOS ✓** (Licensed, Local Only + Bar WiFi): Summary and live admin both show the Stripe switch with "Not usable in Local Only mode — no customer page exists to pay from…"; kiosk shows no QR. Both platforms ✓._
   - [ ] `effective_stripe_enabled` reads false regardless of the raw stored toggle value — kiosk Request
         button visibility and auto-approve logic both reflect this correctly
   - [ ] Switching back out of Local Only later restores the operator's original Stripe preference
@@ -877,6 +878,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       _2026-12-08, **Android host, Bar WiFi** (Licensed music, Pay to bartender, HUF 400): a kiosk-native request (Request sheet → "Pay the bartender… KioskKim, HUF 400.00") and a LAN-web one (WebWes) both showed `pending` within 5 s on the LAN admin and the paired bartender's list. After the WiFi admin approved KioskKim: Up Next on the kiosk strip and the customer `/api/nowplaying` matched (3 songs). After play-through, the generated report has KioskKim `played` (device `HOST`), WebWes `denied`, Paula's 2 songs `played` (800 on the first row). The Android **kiosk admin has no Requests tab** — by design, reviewing happens on the WiFi/render admin and bartender pages (DECISIONS.md, "Approve/deny… happen here in Admin" correction). Render and Stripe origins not run (Spotify login needed for a Personal internet run; Stripe needs a card). Note: a denied row keeps its frozen price in the CSV; only `status` shows it wasn't paid._
       _2026-12-08, **Android host, Internet** (Licensed music, Pay to bartender, HUF 400; relay API from the Mac): kiosk-native KioskKai + render-born RenderRo both `pending` on render's admin and bartender `/requests` within 12 s; after render admin approved KioskKai, render `/display` Up Next and the kiosk strip both showed it (1 song); render Next ×2 → `played`; render-generated report (downloaded from render) has KioskKai `played` (device `HOST`), RenderRo `denied` (device `internet`). Render pages on screen not checked (your login)._
       _2026-12-08, **iOS host, Bar WiFi** (Licensed music, playlist M.J., Pay to bartender HUF 400): LAN-web WebWendy and kiosk-native KioskIvy both `pending` on the bartender list; WiFi admin approved KioskIvy → `approved`/`bartender`/paid, customer `/api/nowplaying` Up Next and the kiosk strip both showed it; played; report has KioskIvy `played` (device `HOST`), WebWendy `denied`._
+      _2026-12-08, **iOS host, Internet** (Licensed, M.J., HUF 400; relay API from the Mac): kiosk-native KioskIke + render-born RenderRay both `pending` on render admin and bartender lists; render admin approved KioskIke → render `/display` Up Next showed it → played via render Next; render report has KioskIke `played`, RenderRay `denied`. **Not checked anywhere yet: Stripe origin, and the render/LAN pages on screen** (need your login and a test card). Small parity note: the report's `device_id_prefix` is `HOST` / `internet` on Android but the requester's name on iOS over the internet (iOS WiFi says `HOST`)._
   - [ ] admin Requests tab (pending) — kiosk, wifi/hotspot, render
   - [ ] admin Up Next after approval — all three
   - [ ] admin Reports/Past Requests after played — all three
@@ -886,10 +888,12 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       _2026-12-08, Android, Bar WiFi: WiFi admin approve on a kiosk-native paid request → `approved`, `bartender`, paid ✓ (LAN-web origin: §4 Pay to Bartender item, same day). Kiosk admin: no approve UI by design._
       _2026-12-08, Android, Internet: render admin approve on a kiosk-native paid request → host `approved`, `bartender`, paid, played ✓._
       _2026-12-08, iOS, Bar WiFi: WiFi admin approve on a kiosk-native paid request ✓._
+      _2026-12-08, iOS, Internet: render admin approve on a kiosk-native request ✓._
 - [ ] Deny action from admin — every surface, every origin
       _2026-12-08, Android, Bar WiFi: WiFi admin deny on a LAN-web paid request → `denied`, unpaid, CSV row `denied` ✓._
       _2026-12-08, Android, Internet: render admin deny on a render-born paid request → `denied`, unpaid, report row `denied` ✓._
       _2026-12-08, iOS, Bar WiFi: WiFi admin deny on a LAN-web paid request ✓._
+      _2026-12-08, iOS, Internet: render admin deny on a render-born request ✓._
 - [X] Approve/Deny from bartender — wifi/hotspot and render
       _2026-12-04, WiFi, both hosts (driven by Claude, real bartender tokens from LAN pairing): the bartender's list shows both new requests pending; approve → `approved`, `payment_method` bartender, `paid` true, and in the customer Up Next; deny → `denied` (Android ✓ iOS ✓). Render: relay tests `test_bartender_approve_reaches_the_host_and_comes_back_approved` + `test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host` ✓; render bartender.html on screen not run here._
 - [ ] **Cancel (free requests only)**
