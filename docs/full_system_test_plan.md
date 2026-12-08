@@ -1716,17 +1716,20 @@ requires MDM/device-provisioning, explicitly out of scope this pass (see CLAUDE.
       attempt (Android) and no Guided Access warning (iOS) in this mode
       _2026-12-05, **Android ✓**: Remote Only kiosk stayed unpinned (lock task NONE, after touches too). iOS not run._
       _2026-12-05, 2026-12-05, **iOS ✓**: Remote Only kiosk shows no "Enable Guided Access!" warning (Local Only shows it). Both platforms ✓._
-- [ ] **Android, `localOnly` or `localAndRemote`**: launching the kiosk (tapping "Launch Kiosk" at
+- [X] **Android, `localOnly` or `localAndRemote`**: launching the kiosk (tapping "Launch Kiosk" at
       the end of setup) triggers `startLockTask()` — first time ever on a fresh device (Screen
       Pinning not pre-enabled in Settings), a one-time OS confirmation dialog appears; if the
       operator pre-enabled Settings → Security → Screen pinning beforehand, it pins silently with
       no dialog
-  - [ ] While pinned, confirm the standard Android exit gesture (back+overview held, or
+      _2026-12-08 ✓ tablet (Samsung SM-X210): Launch Kiosk in Local + Remote pins; this device shows Android's "App is pinned" box (No thanks / Got it) at **every** launch, not just the first. Remote Only never pins._
+  - [X] While pinned, confirm the standard Android exit gesture (back+overview held, or
         swipe-up-and-hold on gesture nav — varies by device/OS version) is required to leave the
         app; a plain back-button tap or app-switcher swipe does NOT escape
-  - [ ] End Session (both the kiosk-native button and, per the earlier "remote Stop/End Session
+        _2026-12-08 ✓ tablet: Back, Recents, Home and a swipe up from the bottom edge each left it PINNED with JukeBar on top; only the hold gesture (or `am task lock stop`) unpins._
+  - [X] End Session (both the kiosk-native button and, per the earlier "remote Stop/End Session
         removed" decision, there is no remote trigger to test) → `stopLockTask()` fires, device
         unpins cleanly, no crash, no dialog
+        _2026-12-08 ✓ tablet: kiosk Admin → End Session while pinned → lock state NONE, wizard's first screen, no crash._
   - [X] Cold app launch always shows the setup wizard first (never resumes directly into a pinned
         kiosk) — confirm pinning never fires before the operator explicitly launches the kiosk
         _2026-12-05, 2026-12-05, **Android ✓**: force-stop + launch → wizard step 1, not pinned._
@@ -2245,12 +2248,14 @@ the on-device migration/UX-prefill tradeoffs).
       required just from updating.
 - [ ] **Fresh install**: set a new admin PIN via the wizard, confirm kiosk-native unlock, LAN
       admin.html auth, and render admin.html auth all accept it
-- [ ] **Wizard re-run, leave PIN blank**: re-run setup on an existing bar, leave both PIN fields
+- [X] **Wizard re-run, leave PIN blank**: re-run setup on an existing bar, leave both PIN fields
       blank (now start empty, not prefilled — this is a deliberate UX change, confirm it's
       expected not a regression), tap Next — confirm the *previous* PIN still works afterward, not
       wiped
-- [ ] **Wizard re-run, set a new PIN**: type a new PIN + confirm, tap Next — confirm the *new* PIN
+      _2026-12-08 ✓ tablet: fields start empty with "Leave blank to keep your current PIN…"; dozens of wizard runs today left them blank and 2222 kept working on kiosk, LAN and render; with 2468 set, a blank re-run (internet) kept 2468 on render (2222 → 403)._
+- [X] **Wizard re-run, set a new PIN**: type a new PIN + confirm, tap Next — confirm the *new* PIN
       works and the *old* one no longer does, everywhere (kiosk-native, LAN, render)
+      _2026-12-08 ✓ tablet: set 2468 → kiosk 2468 opens Admin, 2222 "Incorrect PIN"; LAN auth 2468 token, 2222 `ok:false`; render 2468 200, 2222 403. Set back to 2222 the same way → render 2222 200, 2468 403; kiosk 2222 opens._
 - [ ] **Kiosk Forgot-PIN flow**: use the existing device-biometric-gated Forgot-PIN reset (from the
       admin-lockout screen) to set a new PIN — confirm it works and propagates the same way as a
       wizard-set PIN (kiosk-native, LAN, and — since this also calls `propagateBarDetails()` —
@@ -2259,6 +2264,7 @@ the on-device migration/UX-prefill tradeoffs).
       any of the above — this is the exact bug class that would recur if the register/sync payload
       ever re-hashed an already-hashed value (`RelayClient.kt` previously did `sha256(barDetails.
       pin)` on every call; now sends the already-hashed `barDetails.pinHash` directly)
+      _2026-12-08 ✓ tablet: after each wizard PIN change, render admin login accepted exactly the PIN the kiosk and LAN accepted (2468, then 2222). Forgot-PIN path not re-run (needs the user's biometric)._
 
 ### LAN bartender-credential exposure closed (new 2026-08-09) — both platforms, no relay involvement
 
