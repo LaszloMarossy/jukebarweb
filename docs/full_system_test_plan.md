@@ -3214,3 +3214,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `{"detail":"Not accepting requests right now"}` run through the page's new check → closed state;
   an expired-session 403 → still "Link expired" (on-screen race not caught there).
 - **Status:** fixed.
+
+### B54 · 2026-12-08 · Android · Report rows for cancelled/denied songs had no band/album and showed the song id
+- **Found during:** "Render list/download/cleanup" — the downloaded report's RaceRene row read
+  `,,1000000321` for band/album/song.
+- **What happens:** `ReportManager` looked songs up only in the live play queue
+  (`coordinator.queue`). Cancelling or denying a request removes that song's upcoming copies from
+  the queue, so the report couldn't find it and fell back to the raw id. (iOS uses the session's
+  saved catalog — not affected.)
+- **Fix:** look up the full playlist (`fullCatalog`) first, then the queue (`7b21eec`).
+  · **Verified:** tablet 2026-12-08, Bar WiFi — request, cancel, Generate Report → the row reads
+  "Samsung, Brand Music 2023, Over the Horizon".
+- **Status:** fixed.
