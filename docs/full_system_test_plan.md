@@ -781,6 +781,7 @@ see the IP-collision step below).
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): `/request` page, `POST /api/request`, `/api/create-payment-intent`, `/api/payment-confirmed` → 404 (JSON) ✓; admin, `/admin` and bartender pairing still 200 ✓._
         _2026-12-04, iOS host, Local Only + Bar WiFi (driven by Claude via WebDriverAgent, LAN calls from the Mac): same four plus `GET /api/request/{id}` → 404 ✓; admin and pairing 200 ✓._
   - [ ] render customer page: same 404/503 behavior for the internet-transport case
+        _2026-12-08 **iOS ✓** (Local Only + Internet, Personal): render `/bar/{id}` page, `POST request`, `create-payment-intent`, `payment-confirmed`, `GET request/{id}` → 404; catalog/display and admin login still 200 (only the 4 customer-exclusive endpoints are locked, per CLAUDE.md). Android: not run yet (tablet locked)._
   - [ ] Stripe toggle **visible but disabled**, with explanatory caption, in both setup wizard and live
         Admin screen
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): wizard and live admin: switch on but disabled, caption "Not usable in Local Only mode — no customer page exists to pay from." ✓._
@@ -791,8 +792,10 @@ see the IP-collision step below).
         (raw value was never mutated)
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): End Session → Local + Remote: Stripe on and enabled again, caption gone ✓._
 - [ ] **Local And Remote**
-  - [ ] QR + remote customer surface works
-  - [ ] Local Request button also works simultaneously
+  - [X] QR + remote customer surface works
+        _2026-12-08 ✓ both: Android (Licensed, Bar WiFi and Internet) and iOS (Licensed, Bar WiFi) — QR-side requests (LAN web / render) accepted and reviewed in the same Local + Remote sessions as kiosk requests._
+  - [X] Local Request button also works simultaneously
+        _2026-12-08 ✓ both: in the same sessions the kiosk Request button submitted KioskKim/KioskKai (Android) and KioskIvy (iOS) alongside the web requests._
 - [X] **Remote Only**
       _2026-12-05, **Android ✓** (Internet, Fun): see below. iOS not run._
       _2026-12-05, 2026-12-05, **iOS ✓** too. Both platforms ✓._
@@ -873,6 +876,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] For each origin: request appears correctly and promptly on —
       _2026-12-08, **Android host, Bar WiFi** (Licensed music, Pay to bartender, HUF 400): a kiosk-native request (Request sheet → "Pay the bartender… KioskKim, HUF 400.00") and a LAN-web one (WebWes) both showed `pending` within 5 s on the LAN admin and the paired bartender's list. After the WiFi admin approved KioskKim: Up Next on the kiosk strip and the customer `/api/nowplaying` matched (3 songs). After play-through, the generated report has KioskKim `played` (device `HOST`), WebWes `denied`, Paula's 2 songs `played` (800 on the first row). The Android **kiosk admin has no Requests tab** — by design, reviewing happens on the WiFi/render admin and bartender pages (DECISIONS.md, "Approve/deny… happen here in Admin" correction). Render and Stripe origins not run (Spotify login needed for a Personal internet run; Stripe needs a card). Note: a denied row keeps its frozen price in the CSV; only `status` shows it wasn't paid._
       _2026-12-08, **Android host, Internet** (Licensed music, Pay to bartender, HUF 400; relay API from the Mac): kiosk-native KioskKai + render-born RenderRo both `pending` on render's admin and bartender `/requests` within 12 s; after render admin approved KioskKai, render `/display` Up Next and the kiosk strip both showed it (1 song); render Next ×2 → `played`; render-generated report (downloaded from render) has KioskKai `played` (device `HOST`), RenderRo `denied` (device `internet`). Render pages on screen not checked (your login)._
+      _2026-12-08, **iOS host, Bar WiFi** (Licensed music, playlist M.J., Pay to bartender HUF 400): LAN-web WebWendy and kiosk-native KioskIvy both `pending` on the bartender list; WiFi admin approved KioskIvy → `approved`/`bartender`/paid, customer `/api/nowplaying` Up Next and the kiosk strip both showed it; played; report has KioskIvy `played` (device `HOST`), WebWendy `denied`._
   - [ ] admin Requests tab (pending) — kiosk, wifi/hotspot, render
   - [ ] admin Up Next after approval — all three
   - [ ] admin Reports/Past Requests after played — all three
@@ -881,9 +885,11 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Approve action from admin — every surface, every origin
       _2026-12-08, Android, Bar WiFi: WiFi admin approve on a kiosk-native paid request → `approved`, `bartender`, paid ✓ (LAN-web origin: §4 Pay to Bartender item, same day). Kiosk admin: no approve UI by design._
       _2026-12-08, Android, Internet: render admin approve on a kiosk-native paid request → host `approved`, `bartender`, paid, played ✓._
+      _2026-12-08, iOS, Bar WiFi: WiFi admin approve on a kiosk-native paid request ✓._
 - [ ] Deny action from admin — every surface, every origin
       _2026-12-08, Android, Bar WiFi: WiFi admin deny on a LAN-web paid request → `denied`, unpaid, CSV row `denied` ✓._
       _2026-12-08, Android, Internet: render admin deny on a render-born paid request → `denied`, unpaid, report row `denied` ✓._
+      _2026-12-08, iOS, Bar WiFi: WiFi admin deny on a LAN-web paid request ✓._
 - [X] Approve/Deny from bartender — wifi/hotspot and render
       _2026-12-04, WiFi, both hosts (driven by Claude, real bartender tokens from LAN pairing): the bartender's list shows both new requests pending; approve → `approved`, `payment_method` bartender, `paid` true, and in the customer Up Next; deny → `denied` (Android ✓ iOS ✓). Render: relay tests `test_bartender_approve_reaches_the_host_and_comes_back_approved` + `test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host` ✓; render bartender.html on screen not run here._
 - [ ] **Cancel (free requests only)**
@@ -3016,6 +3022,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `/api/catalog` it already polls and formats like the LAN admin pages (`currency || '$'`).
   · **Verified:** Android tablet 2026-12-06 (rebuilt app): the same request reads "HUF175.00".
   iOS: identical change, not yet on the phone (needs a rebuild).
+  · **iOS 2026-12-08:** rebuilt and installed; the phone's served `/bartender` has `priceStr(p) { return esc(barCurrency || '$') + … }` and its `/api/catalog` sends `HUF`; the pending pay-to-bartender request has price 400. Not looked at on screen (pairing in the page needs your PIN entry).
 - **Regression test:** the A1 WiFi branch item (bartender page).
 
 ### B42 · 2026-12-06 · Render (`/discover`) · Band popup closed only via its ✕
