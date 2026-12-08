@@ -869,12 +869,13 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
 - [X] Toggle from kiosk-native admin (Android) → applies
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Pay to bartender switch on the tablet's admin screen, off and on → LAN customer page followed each time ✓. Other two toggles not run._
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): Stripe, Pay to bartender and Accepting requests switches on the tablet admin, each off and on → relay showed it in 2.9–5.2 s ✓._
-- [ ] While a toggle is in-flight, the control shows **dimmed/locked** on every surface (`settings_pending`)
+- [X] While a toggle is in-flight, the control shows **dimmed/locked** on every surface (`settings_pending`)
       _Relay side automated 2026-12-04 (`tests/test_settings.py`, passing): a render toggle only parks the wanted value, stays in `settings_pending` until the host's echo matches, latest write wins, and an out-of-date echo doesn't clear a newer wish. LAN pages and the real apps still to check by hand._
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): relay side: every toggle sat in `settings_pending` until the host's echo matched ✓._
       _2026-12-04, Android host, Internet, render admin in Chrome (user logged in, Claude drove the page): each of the three toggles, off and on — flips at once, then dimmed (opacity .5), "…updating" by the label and clicks blocked (a 2nd click 1.5 s in was ignored) until the tablet's echo, 8–14.5 s; same "…updating" under the Manual/Automatic knob ✓. Render surface done; LAN pages and kiosk admins not looked at for the lock._
       _2026-12-08, **iOS host, Internet, render admin ✓**: Accepting requests off → flipped at once, dimmed with "…updating" for 8–14 s until the iPhone's echo, then clear; back on the same way._
       _2026-12-08 **Android WiFi admin**: no pending state by design (`/api/admin/settings` applies directly; code comment says so) — Pay to bartender off flipped 208 ms after the click, back on in 106 ms, opacity stayed 1 throughout; host `/api/nowplaying` and the WiFi bartender page's switch followed within one poll. So on LAN the "lock" is just the POST round trip. iOS WiFi admin not re-checked (phone on another network)._
+      _2026-12-08 **iOS WiFi admin ✓** (Bar WiFi, user signed in): same as Android — Pay to bartender off/on flipped 147 / 149 ms after the click, no dimmed phase, host `/api/nowplaying` followed. Result: render (the only surface that waits on an echo) dims until the host's echo on both hosts; LAN pages and the kiosk apps apply settings directly, so they have nothing to wait for._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
       _2026-12-04, Android host, Internet (render admin in Chrome + adb): Accepting requests off from render → render unlocked showing off, relay off at 9.6 s, tablet admin switch off, kiosk Request button gone ✓ (iPhone kiosk too, set from the relay). Bartender page and LAN admin not looked at (Internet transport). Both kiosk admins' caption said "…and QR codes are hidden on every customer screen" while both kiosks keep the SCAN TO REQUEST QR — the user confirmed the QR stays on purpose (see what's playing, browse), so the caption was fixed on both (spotonjukebar + JukeBar, 2026-12-04); new caption not yet seen on screen._
@@ -1089,8 +1090,9 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Past Requests overlay (admin, on-demand fetch) shows played/denied history with correct badges,
       correct status text (not hardcoded "In queue" for historical rows)
       _2026-12-08 **render ✓, both hosts**: Reports tab lists played and denied requests with "Free"/price badges and "Played"/"Denied" — no "In queue" on history rows. The iPhone bar's count showed "1 Approved" for a request that had in fact played → **B55**._
-- [ ] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
+- [X] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
       _2026-12-08 **Android ✓** (Bar WiFi, WiFi admin in Chrome): 2 approved requests played (LanLiz 2 songs, LanLou 1), a pending LanDan denied → Reports tab Past Requests: "LanDan Free ✗ Denied", "LanLou Free ▶ Played", "LanLiz Free ▶ Played" with their songs, newest first — same badges and labels as render's Reports tab (checked earlier today, both hosts). Side note: an approved Pay-to-bartender request can't be denied (403 "Paid requests cannot be denied or cancelled"), as designed. iOS LAN not checked (phone on another network)._
+      _2026-12-08 **iOS ✓** (Bar WiFi, Licensed, Pay to bartender HUF 400): WifiPia approved and played, WifiDov denied → Past Requests "WifiPia 💵 HUF400.00 ▶ Played" and "WifiDov 💵 HUF400.00 ✗ Denied" with their songs — same as render. Both platforms pass._
 - [X] **(regression, Android, 2026-12-04) LAN Generate Report answers 200** (bug B14): `POST /api/reports/generate`
       on the WiFi admin returns 200 with `created` and the report list (newest first).
       _2026-12-04, after the fix, tablet ✓._
@@ -1412,7 +1414,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       2026-08-17** — user confirmed names pass through to the remote admin screen correctly on
       render. LAN not separately re-confirmed this round (already covered by the original PIN-split
       field addition, not new this pass).
-- [ ] **New (2026-08-17): the bartender's own name now shows on their own bartender.html screen**,
+- [X] **New (2026-08-17): the bartender's own name now shows on their own bartender.html screen**,
       all 3 surfaces (render, LAN both platforms) — previously the typed name went to the server and
       showed on the admin Sessions tab, but the bartender never saw their own name reflected back on
       their own device at all. Log in/pair, confirm the header shows "[bar name] – [bartender name]"
@@ -1421,6 +1423,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       just the fresh-login path).
       _2026-12-08 **render ✓, both hosts** (user signed in, Claude read the pages): header "JukeBarTender andy lan" / "… Iosbp" with "– ge" / "– fe" under it in a different colour; same after a reload. LAN pages not checked (Android on internet transport, iPhone on another WiFi)._
       _2026-12-08 **LAN Android ✓**: WiFi bartender page header "andy lan – fe" right after pairing and again after a reload. iOS WiFi page still to check (phone on another network)._
+      _2026-12-08 **LAN iOS ✓**: WiFi bartender page "JukeBar Tender Iosbp" / "– gf" right after pairing and after a reload. Render and both LAN pages now pass._
   - [X] Render specifically: confirm this also survives the sessionStorage-cached-token reload path
         (close and reopen the tab without a fresh PIN entry) — the name is cached alongside the
         token, not re-fetched from the server on reconnect.

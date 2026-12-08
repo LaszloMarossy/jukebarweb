@@ -4310,3 +4310,7 @@ User: "pls continue" / "entered it" (signed in on the tablet's WiFi admin and ba
 - WiFi admin toggles have no dimmed phase — by design, LAN applies settings synchronously and the
   switch flips when the POST returns (~0.1–0.2 s). Logged as the LAN answer for the dimming item.
 - iOS WiFi checks still parked: the iPhone is on a different WiFi network than the Mac.
+- Later the same night (user: "phone … is back on the original one" / "phone is connected over USB"):
+  iPhone moved to a Bar WiFi session (Licensed, Local + Remote) and the user signed in on its WiFi
+  pages → bartender name + reload, Past Requests (💵 HUF400 Played/Denied) and switch behaviour all
+  match Android; ticked the bartender-name, Played/Denied and dimming items.
