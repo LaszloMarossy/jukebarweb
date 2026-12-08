@@ -871,13 +871,16 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 (card and Apple/Google Pay).
 
 - [ ] For each origin: request appears correctly and promptly on —
+      _2026-12-08, **Android host, Bar WiFi** (Licensed music, Pay to bartender, HUF 400): a kiosk-native request (Request sheet → "Pay the bartender… KioskKim, HUF 400.00") and a LAN-web one (WebWes) both showed `pending` within 5 s on the LAN admin and the paired bartender's list. After the WiFi admin approved KioskKim: Up Next on the kiosk strip and the customer `/api/nowplaying` matched (3 songs). After play-through, the generated report has KioskKim `played` (device `HOST`), WebWes `denied`, Paula's 2 songs `played` (800 on the first row). The Android **kiosk admin has no Requests tab** — by design, reviewing happens on the WiFi/render admin and bartender pages (DECISIONS.md, "Approve/deny… happen here in Admin" correction). Render and Stripe origins not run (Spotify login needed for a Personal internet run; Stripe needs a card). Note: a denied row keeps its frozen price in the CSV; only `status` shows it wasn't paid._
   - [ ] admin Requests tab (pending) — kiosk, wifi/hotspot, render
   - [ ] admin Up Next after approval — all three
   - [ ] admin Reports/Past Requests after played — all three
   - [ ] bartender pending list — wifi/hotspot, render (no kiosk-native bartender)
   - [ ] customer-facing Up Next — kiosk strip, wifi/hotspot customer, render customer
 - [ ] Approve action from admin — every surface, every origin
+      _2026-12-08, Android, Bar WiFi: WiFi admin approve on a kiosk-native paid request → `approved`, `bartender`, paid ✓ (LAN-web origin: §4 Pay to Bartender item, same day). Kiosk admin: no approve UI by design._
 - [ ] Deny action from admin — every surface, every origin
+      _2026-12-08, Android, Bar WiFi: WiFi admin deny on a LAN-web paid request → `denied`, unpaid, CSV row `denied` ✓._
 - [X] Approve/Deny from bartender — wifi/hotspot and render
       _2026-12-04, WiFi, both hosts (driven by Claude, real bartender tokens from LAN pairing): the bartender's list shows both new requests pending; approve → `approved`, `payment_method` bartender, `paid` true, and in the customer Up Next; deny → `denied` (Android ✓ iOS ✓). Render: relay tests `test_bartender_approve_reaches_the_host_and_comes_back_approved` + `test_deny_before_the_host_ever_saw_the_request_still_reaches_the_host` ✓; render bartender.html on screen not run here._
 - [ ] **Cancel (free requests only)**
