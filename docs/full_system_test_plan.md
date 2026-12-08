@@ -548,6 +548,7 @@ see the IP-collision step below).
       _2026-12-04, **Android host, internet ✓**: kiosk Up Next badge 2, kiosk "Up Next is full… (now 2)", render admin "Currently 2", render customer badge 2; earlier kiosk admin and render admin both read "Currently 1". WiFi admin caption and iOS not compared on screen._
       _2026-12-05, **iOS host, internet ✓**: kiosk Up Next badge 3, kiosk "Up Next is full — requests reopen once it's down to 1 song (now 3)", render admin "Currently 3", render customer badge 3 with the same line. WiFi admin caption still not compared on screen._
       _2026-12-07, **iOS host, Bar WiFi ✓**: with 2 approved songs waiting, WiFi admin "Currently 2", kiosk admin "Currently 2", kiosk Up Next badge 2, `/api/nowplaying` `up_next_count` 2. iOS now done on both transports. Android WiFi admin caption still not compared on screen — the tablet is stuck on a Spotify quota outage today (B43)._
+      _2026-12-08, **Android host, Bar WiFi ✓** (Licensed music, local folder): auto-manage 5 / 1, 3 songs requested from the LAN customer API (a 2-song and a 1-song request) → kiosk Up Next badge 3, kiosk admin "Currently 3.", LAN admin `GET /api/requests` `up_next_count` 3, `/api/nowplaying` `up_next_count` 3. WiFi admin caption on screen not checked (needs your LAN login), but it shows that same `up_next_count`._
 - [X] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
       stale snapshot — toggle Auto back OFF (to Manual) at this point and confirm the plain
       Start/Stop control re-enables, showing whatever the current true value is, with the
@@ -807,9 +808,11 @@ see the IP-collision step below).
 
 ## 4. Payment / Approval Modes
 
-- [ ] Free / auto-accept: request needs no approval tap, plays automatically
-- [ ] Pay to Bartender: request sits pending until bartender taps Approve; `payment_method="bartender"`,
+- [X] Free / auto-accept: request needs no approval tap, plays automatically
+      _2026-12-08 ✓ Android, Bar WiFi, Licensed music, both payment methods off: a 2-song and a 1-song request from the LAN customer API → `approved` at once, Up Next 3, then played in order (Over the Horizon, don't mess with Texas, exacerbating…) and both turned `played`. iOS: auto-accept used throughout the 2026-12-04/05/07 batches (e.g. Currently N, §6)._
+- [X] Pay to Bartender: request sits pending until bartender taps Approve; `payment_method="bartender"`,
       `paid=true` set at that moment
+      _2026-12-08 ✓ Android, Bar WiFi, Licensed music, HUF 400 / 1000: 2-song request → `pending`, price 800, not in Up Next; a paired bartender's Approve → `approved`, `payment_method` bartender, `paid` true, Up Next 2. A pending one denied → `denied`, unpaid. iOS: same on 2026-12-04 (§6 Approve/Deny from bartender). Note: the pricing step's "3.00" / "7.00" are placeholders — left as they are, requests are free._
 - [ ] Stripe
   - [ ] Card payment completes, request auto-injects via `new_requests`, no approve tap needed
   - [ ] **Apple Pay (iOS)** — confirmed reachable with the Stripe **test** key; completes as a success in
