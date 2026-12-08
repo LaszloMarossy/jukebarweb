@@ -939,6 +939,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       confirm the request's Reports-tab price is unchanged (reflects what was actually charged)
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): prices can only be set in the setup wizard, which needs End Session (clears all requests), so a live price change can't meet an existing request. Tested the live equivalent instead — switching payment mode: a request made under pay-to-bartender kept 175 through free mode and back, a free-mode one kept 0, and approving the first then set "bartender" at 175 ✓._
 - [ ] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
+      _2026-12-08, render, both hosts: 💵 + price (HUF400.00) on a bartender-pay bar's requests on admin and bartender; muted "Free" + "In queue" + Cancel on a free bar's Up Next row (admin; bartender pages have no Up Next list on any surface). 💳 Stripe not seen (no test card)._
 - [X] **(gap found by code audit 2026-08-01)** Multi-song request (2–3 songs): deny or Cancel it
       **after** song 1 has already played but before the remaining song(s) have. `markPlayed()` only
       flips the request's overall status once the *last* song plays (both platforms), so at this point
@@ -1430,6 +1431,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       while the host is running — confirm it lands in the relay's `desired_settings` immediately
       (control shows "pending"/greyed), then clears once the host's next sync echoes it back, and the
       bartender QR becomes live on the *host's own* Admin screen too (not just render's).
+      _2026-12-08, **iOS host ✓** (Internet, user signed in to render admin; PIN set through render's settings endpoint by script, since PINs aren't typed into jukebars.com): Bartender Access showed "Updating..." (greyed) at once, the pending slot cleared after 7 s (host echo), then "On — …active"; new PIN pairs, old one 403; set back to the old PIN the same way (8 s). Bar already had a PIN, so "QR becomes live on the kiosk Admin" wasn't a change to observe. Android not run._
 - [X] **Propagation round-trip, kiosk/LAN specifically**: set the bartender PIN from the kiosk Admin
       screen (or LAN admin.html) — confirm it's usable for LAN bartender pairing immediately (no
       relay round-trip needed for LAN), and separately confirm it reaches the relay's
