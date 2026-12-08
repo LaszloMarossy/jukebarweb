@@ -670,7 +670,8 @@ see the IP-collision step below).
       renaming to `stopPlaying()` and stripping those side effects). Test: let a session sit idle
       past 30 minutes with 1+ approved requests in Up Next — confirm the QR code is unchanged and
       Up Next is intact when it auto-pauses.
-- [ ] Re-pairing host device to IDE for deployment doesn't require a fresh setup (sanity, not a product test)
+- [X] Re-pairing host device to IDE for deployment doesn't require a fresh setup (sanity, not a product test)
+      _2026-12-08 ✓ both: Android `adb install -r` (B52 build) kept everything — the running session's settings, PINs and Spotify login; iOS `devicectl` reinstall relaunches into the wizard (a new session, as with End Session) but with every previous value kept (bar name, PINs, prices, Stripe test key) — no fresh setup._
 - [X] **(Android, gap found by code audit 2026-08-01)** Skip **both** the Spotify device step and the
       local folder step in the same setup run — confirm the resulting empty queue doesn't crash
       playback (`PlaybackCoordinator.play()` guards against a null `currentSong`), and note there's
