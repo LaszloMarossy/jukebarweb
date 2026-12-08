@@ -1532,9 +1532,10 @@ wait, not a defense mechanism itself.
       _2026-12-05, render ✓ (iOS host): the QR decodes to `https://jukebars.com/bartender/{id}?s={session}` for the iPhone's live session. LAN pages still not run._
       _2026-12-05, LAN iOS ✓: the WiFi admin's QR decodes to `http://192.168.28.228:8080/bartender`; access turned off by another admin → card hidden within one refresh, back on → shown again (4.5 s / ≤5 s). Android LAN not run._
       _2026-12-05, LAN Android ✓: QR decodes to `http://192.168.28.19:8080/bartender`; access off → card gone within one refresh, on → back. All 3 surfaces ✓._
-  - [ ] Rotate the PIN while access stays on — confirm the QR still displays (its encoded URL
+  - [X] Rotate the PIN while access stays on — confirm the QR still displays (its encoded URL
         doesn't change on rotation, only the PIN does) and still scans/logs in successfully with
         the new PIN.
+        _2026-12-08 ✓ both: Android (Local Only + Internet) kiosk admin bartender PIN 3333 → 4444: Bartender URL QR still shown, same URL; render bartender login 4444 200, 3333 "Incorrect PIN"; back to 3333 the same way. iOS (Bar WiFi): same — QR still shown with the same URL, LAN pairing 4444 200 / 3333 403, then back to 3333 (200 / 4444 403)._
   - [X] Confirm the QR endpoint itself is admin-token-gated on all 3 surfaces — a request with no
         token or a bartender (non-admin) token gets rejected, not just hidden client-side.
         _2026-12-04, both hosts, Bar WiFi (LAN calls from the Mac) + relay test: `bartender_qr.png` with no token / junk / the first (is_admin) bartender / a second bartender → 401 on Android and iOS; admin token → 200 and a real PNG ✓. Relay: unknown token 401, bartender token 403, admin 200 PNG (`test_bartender_sessions_tab`) ✓._
