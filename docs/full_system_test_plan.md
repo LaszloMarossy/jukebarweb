@@ -2061,15 +2061,17 @@ exists anymore, by design.
       unrelated reason (they share the same `AdminScreen` composable but the check only wraps the
       setup-completion call site)
       _2026-12-05, ✓ the live kiosk admin's Done closed the overlay with no empty-catalog check, many times today on the tablet (including while the catalog was the 7-song playlist)._
-- [ ] If a catalog somehow does end up empty while the kiosk is already running (e.g. a playlist
+- [X] If a catalog somehow does end up empty while the kiosk is already running (e.g. a playlist
       gets emptied out from Spotify's side after setup) — confirm the now-playing tile shows "No
       music to play" instead of the previous ambiguous "—" placeholder, in both portrait and
       landscape kiosk layouts
       _2026-12-07, Android code read: only the landscape layout showed "No music to play"; portrait (the tablet's normal layout) always showed "—" — fixed (`d12e6d7`), both layouts now use `fullCatalog.isEmpty()`. Live case not run: it needs one of the user's Spotify playlists emptied after setup (the wizard blocks an empty catalog at Done)._
-- [ ] Confirm the ordinary "—" placeholder still shows correctly for a normal brief no-current-song
+      _2026-12-08 **Android ✓ live**: Licensed session on a one-track test folder I made (copy of a track), then deleted the copy and tapped Refresh Catalog → catalog 0, kiosk tile "No music to play" in portrait and in landscape (rotation forced, then restored); test folder removed. Side notes: the Up Next strip still says "Shuffling…" and the Request button stays visible with nothing to request._
+- [X] Confirm the ordinary "—" placeholder still shows correctly for a normal brief no-current-song
       moment (e.g. between songs) when the catalog is NOT empty — only the genuinely-empty-catalog
       case should show the new message
       _2026-12-07, Android code read: both layouts show "—" when nothing is current and the catalog isn't empty._
+      _2026-12-08 **Android ✓ live**: in a normal 9-song Licensed session the kiosk briefly showed "NOW PLAYING —" (seen in a screen dump), not "No music to play"._
 - [x] **iOS: confirmed not needed, no code change (2026-08-08).** iOS doesn't have Android's
       two-source setup shape (a separate Spotify-device step and a separate local-folder step, either
       of which can be independently skipped) — so there's no equivalent "skipped both, silently ended
