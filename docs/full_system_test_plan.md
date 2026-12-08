@@ -1300,10 +1300,11 @@ session; test it like a real security fix, not a UI nicety.
       above **succeeds** once the token from a successful `/authenticate` (render) or
       `/api/admin/auth`/`/api/bartender/pair` (LAN) is included
       _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: the admin token gets 200 on every one of the LAN endpoints above (deny re-checked on a fresh request) ✓._
-- [ ] **The "first bartender becomes admin" nuance** — both platforms' LAN: pair as the *first*
+- [X] **The "first bartender becomes admin" nuance** — both platforms' LAN: pair as the *first*
       bartender (no admin PIN ever entered), confirm you can still toggle Stripe/Bartender-pay/
       Accepting-requests from bartender.html using only your `bartenderId` — this must keep working,
       it's a legitimate flow, not a bug to close
+      _2026-12-08 **Android ✓** (fresh Bar WiFi session): first paired bartender `is_admin` true → `accepting_requests` off via `/api/admin/settings` with only its `bartender_id` → 200 and applied; second bartender → 401, nothing changed. iOS ✓ 2026-12-04. Both platforms ✓._
   - [X] A *second* (non-first, non-admin) paired bartender should be **rejected** (401) attempting
         the same settings toggle — only the first/admin bartender or a real admin token should work
         _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: iOS fresh session: first bartender `is_admin` → settings 200; second → settings 401 (GET requests still 200) ✓. Android: later bartenders → settings 401 ✓ (its first of the session had paired earlier, `is_admin: true`)._
