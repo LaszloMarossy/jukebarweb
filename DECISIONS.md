@@ -4314,3 +4314,17 @@ User: "pls continue" / "entered it" (signed in on the tablet's WiFi admin and ba
   iPhone moved to a Bar WiFi session (Licensed, Local + Remote) and the user signed in on its WiFi
   pages → bartender name + reload, Past Requests (💵 HUF400 Played/Denied) and switch behaviour all
   match Android; ticked the bartender-name, Played/Denied and dimming items.
+
+### 2026-12-08 (late night, unattended) — tablet-only bartender-PIN and leftover checks
+User: "for now I will disconnect the iphone for the night; if you can do something on the android,
+pls proceed, but I wont be able to assist you".
+- Android bartender PIN from unset: kiosk Admin clear → no Bartender URL QR, WiFi admin "Off…",
+  LAN `/bartender` 404 / pairing 503, the open bartender page says access ended; kiosk Admin set
+  3333 → QR back at once (decodes to the LAN bartender URL); the WiFi admin's own settings call
+  off/on → page status and the still-open kiosk Admin QR both followed. Plan's old claim that LAN
+  admin.html never shows a QR image corrected (its Sessions tab has one since 2026-08-17).
+- Ticked: bartender-PIN hashing (code read, all three), render admin/bartender + kiosk-local items
+  under the internet-transport section, WiFi `LocalServer` parent item.
+- Old End Session routes answer 404 on a live Android LAN session.
+- Genre colouring needs List on JukeBar Map (genre poll runs only then) → parked with the map items.
+- Not done without the user: a true fresh install (would wipe the tablet's setup).

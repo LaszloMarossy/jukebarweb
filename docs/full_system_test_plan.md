@@ -655,6 +655,7 @@ see the IP-collision step below).
   - [ ] Confirm the button/control is genuinely gone from wifi/hotspot admin AND render admin on both
         platforms — not just hidden, actually unreachable (no working endpoint left to call directly)
         _2026-12-04, Android host, Internet (driven over adb + render admin): render's old `/api/bar/{id}/stop` answers 404; no End Session control in render, Android LAN or iOS LAN `admin.html` (only the "Start/Stop on the Admin screens" note); neither LAN server has an `/api/admin/stop` route ✓ (source + render check; LAN endpoints not called on a live LAN session)._
+        _2026-12-08 **Android LAN live ✓**: with a valid admin token on a running Bar WiFi session, `POST /api/admin/stop`, `/api/stop`, `/api/admin/end_session`, `/api/session/end` all 404 and the session kept playing. iOS LAN live call not made (phone disconnected); iOS source has no such route._
   - [X] Confirm kiosk admin's End Session still works normally, full wizard wipe, on both platforms
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — confirm prompt, then render's display/catalog/admin endpoints went 404 at once and the wizard opened with every previous value filled in. iOS still to check._
   - [X] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
@@ -698,8 +699,9 @@ see the IP-collision step below).
 
 ## 2. Transport Modes (WiFi and Hotspot = one test case each)
 
-- [ ] WiFi/Hotspot: `LocalServer` starts, correct LAN IP shown, QR encodes that IP
+- [X] WiFi/Hotspot: `LocalServer` starts, correct LAN IP shown, QR encodes that IP
       _2026-12-04 (driven by Claude, kiosk QRs decoded from screenshots): both hosts on Bar WiFi — REQUEST QR = `http://<device LAN IP>:8080/request?s=…` ✓ (iPhone .228, tablet .19)._
+      _2026-12-08 tablet: kiosk Admin's Bar WiFi section lists "LAN IP" and its Bartender URL / Admin URL QRs decode to `http://192.168.28.19:8080/bartender` / `/admin`. All sub-items ticked on both hosts._
   - [X] wifi/hotspot customer page reachable and functional
         _2026-12-04, both hosts, Bar WiFi: browsing, requesting, closed-reason text, Up Next — exercised all day from Chrome and scripts ✓._
   - [X] wifi/hotspot admin page reachable and functional
@@ -723,9 +725,12 @@ see the IP-collision step below).
         _2026-12-05, both hosts ✓: Android back 2 s after the deploy; iOS (3 pushes) back within 1–4 s, always under the same session id._
   - [ ] render customer reachable via `jukebars.com/bar/{id}?s={session}` URL, functional
         _2026-12-08 **Android ✓**: jukebars.com customer page on an internet session — browse A–Z → band → album → song, Submit (free) → "Request submitted!", Up Next badge 1; paused state shown when closed (B53)._
-  - [ ] render admin reachable, functional
-  - [ ] render bartender reachable, functional
-  - [ ] kiosk admin/customer still fully functional locally while on internet transport
+  - [X] render admin reachable, functional
+        _2026-12-08 **both hosts ✓** (user signed in, Claude drove the pages): render admin for the Android and the iPhone bar — Requests/Reports/Actions/Sessions tabs, approve/deny, settings toggles with dimming, PIN round-trip, report download, Sessions auto-refresh._
+  - [X] render bartender reachable, functional
+        _2026-12-08 **both hosts ✓**: render bartender page signed in for each bar — name in the header (survives reload), pending list, approve/deny calls, Updated time._
+  - [X] kiosk admin/customer still fully functional locally while on internet transport
+        _2026-12-08 **both hosts ✓**: on internet sessions the kiosk Request sheet created requests (KioskKai / KioskIke, §6), the kiosk strip showed them after render approval, and the kiosk Admin set the bartender PIN (§15, render login followed)._
 
 - [X] **(regression, 2026-10-11, Android)** Session leftovers don't cross sessions: run a
       WiFi/Hotspot session, leave at least one request **pending** and one **approved** (not yet
@@ -894,6 +899,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       _2026-12-08, **Android host, Internet** (Licensed music, Pay to bartender, HUF 400; relay API from the Mac): kiosk-native KioskKai + render-born RenderRo both `pending` on render's admin and bartender `/requests` within 12 s; after render admin approved KioskKai, render `/display` Up Next and the kiosk strip both showed it (1 song); render Next ×2 → `played`; render-generated report (downloaded from render) has KioskKai `played` (device `HOST`), RenderRo `denied` (device `internet`). Render pages on screen not checked (your login)._
       _2026-12-08, **iOS host, Bar WiFi** (Licensed music, playlist M.J., Pay to bartender HUF 400): LAN-web WebWendy and kiosk-native KioskIvy both `pending` on the bartender list; WiFi admin approved KioskIvy → `approved`/`bartender`/paid, customer `/api/nowplaying` Up Next and the kiosk strip both showed it; played; report has KioskIvy `played` (device `HOST`), WebWendy `denied`._
       _2026-12-08, **iOS host, Internet** (Licensed, M.J., HUF 400; relay API from the Mac): kiosk-native KioskIke + render-born RenderRay both `pending` on render admin and bartender lists; render admin approved KioskIke → render `/display` Up Next showed it → played via render Next; render report has KioskIke `played`, RenderRay `denied`. **Not checked anywhere yet: Stripe origin, and the render/LAN pages on screen** (need your login and a test card). Small parity note: the report's `device_id_prefix` is `HOST` / `internet` on Android but the requester's name on iOS over the internet (iOS WiFi says `HOST`)._
+      _2026-12-08 night: the render and WiFi admin/bartender pages are now checked on screen for both hosts (Past Requests badges/status, Sessions, Actions — see §10/§14/§15 notes). Only the Stripe origin is still missing here._
   - [ ] admin Requests tab (pending) — kiosk, wifi/hotspot, render
   - [ ] admin Up Next after approval — all three
   - [ ] admin Reports/Past Requests after played — all three
@@ -1121,6 +1127,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       display-vs-processing currency drift
       _2026-12-08 (code read, all 3 backends): relay `create-payment-intent` uses `bar.currency`, iOS `LocalServer` `cfg.currency`, Android `LocalServer` `d.currency` — the same single field the catalog sends to the bartender/admin pages (seen live today as HUF on both hosts' bartender data). No separate processing currency exists. Live card payment not run (needs a test card)._
 - [ ] Genre coloring: artist bubbles colored by genre; long-press shows raw Last.fm tags — both platforms
+      _2026-12-08, Android (Bar WiFi, not listed on the map): kiosk Request sheet → A–Z → C → long-press on the "Cloacus Maximus" bubble → yellow panel "Cloacus Maximus / Not yet categorized"; bubble in the default colour. Expected: genre data is fetched only while List on JukeBar Map is on (`MainActivity.startGenrePoll`), so the coloured case needs a map listing — parked with the map items (your permission)._
 - [X] QR code encodes the correct URL for the current transport + session, scans successfully
       _2026-12-04, both kiosks, Bar WiFi (driven by Claude: screenshot + zbarimg): QR decodes to `http://<host LAN IP>:8080/request?s=<current session>` (tablet 192.168.28.19, iPhone 192.168.28.228); the page loads and the session works ✓. An earlier session's `s` (and none/junk) is refused for submitting (403, both) — read-only catalog browsing doesn't check `s` on LAN, which matches the browse-without-requesting intent. Internet transport: QRs decoded earlier today were `https://jukebars.com/bar/{id}?s={session}` on both ✓._
 
@@ -1380,6 +1387,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       (iOS host) — with no PIN set, the status text correctly read "off." Kiosk-native (iOS/Android
       — these are the only two surfaces with a real bartender QR image) and LAN admin.html not yet
       tested; wizard-never-prompts not yet tested either.
+      _2026-12-08 **Android, PIN unset (not a fresh install — app data not wiped)**: bartender PIN cleared from the kiosk Admin (Tap to change → empty → "Save (turns off bartender access)" → Turn Off) → kiosk Admin shows no Bartender URL QR (only the Admin URL one), WiFi admin "Off — no bartender QR code or bartender page exists…" with its Sessions QR card hidden, LAN `/bartender` 404, pairing 503; the open WiFi bartender page switched to "Your access ended…". Wizard: code read of both — no bartender PIN step on either (Android's Summary screen embeds the Admin panel, so the optional Bartender Access card is there, never required). A true fresh install not run (would wipe the tablet's setup)._
 - [X] With bartender PIN unset: `GET /bartender/{id}` (render) returns a real 404, not the bartender
       page shell. LAN `/bartender` (both platforms) also 404s. `POST /api/bartender/pair` (LAN, both
       platforms) and the relay's `/api/bar/{id}/authenticate` with `role: "bartender"` both reject
@@ -1403,6 +1411,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       this was has not been recorded yet, so no surface is ticked off from it.
       _2026-12-05, Android kiosk-native ✓ (tablet, Bar WiFi): PIN set to 3333 on the kiosk admin → access on at once, a pairing with it succeeded, the WiFi admin's Sessions showed the QR card and the new bartender ~6 s later. iOS kiosk-native not done (its PIN field couldn't be driven reliably)._
       _2026-12-05, iOS kiosk-native ✓ (you set 3333 on the iPhone kiosk admin): the WiFi admin showed status On + QR card within ≤5 s and your WiFi bartender pairing worked. Both kiosk-native surfaces ✓; the two LAN admin.html pages were driven through their settings API (same call the page makes), not the page's own PIN field._
+      _2026-12-08 **Android ✓, kiosk-native and WiFi admin** (Bar WiFi): from unset, kiosk Admin PIN 3333 → Save → Bartender URL QR appears at once (zbarimg: `http://192.168.28.19:8080/bartender`), LAN `/bartender` 200, pairing 200. WiFi admin's own call (`/api/admin/settings` `bartender_pin`, what its Save sends; PIN not typed into the page) off then 3333 → page "Off…" then "On — bartender QR code and bartender page are active." within 5 s, pairing 200, and the kiosk Admin left open dropped and re-showed its QR without reopening. **Correction to the note above:** LAN admin.html *does* now show a real bartender QR image — on its Sessions tab (`lan-bt-qr-card`, 480 px, added 2026-08-17 per the code comment). iOS kiosk/LAN not re-run tonight (phone disconnected)._
 - [X] **New (2026-08-17): render `bartender.html` now asks for a name before the PIN**, matching
       LAN's existing "Your name" field — previously it only sent `{pin_hash, role}`, so every
       internet-authenticated bartender showed up identically as the literal string "Bartender" on
@@ -1465,7 +1474,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       bartender-role login exists) and doesn't itself gate or get gated by the PIN.
       _2026-12-04, both hosts, Bar WiFi: with the bartender PIN unset, `bartender_enabled` off and on from the LAN admin → applied each time (`/api/nowplaying`), while `/bartender` stayed 404 throughout ✓. Relay not run._
       _2026-12-08 ✓ relay (Android host, Internet): bartender PIN cleared from render settings → bartender login 404; `bartender_enabled` on then off from render → host applied each (`bartender_enabled` / `require_approval` followed), bartender login stayed 404; PIN set back (3333 hash) → bartender login 200. With the 2026-12-04 LAN run, all surfaces ✓._
-- [ ] **Comparison is hash-based everywhere for this field** — matching Android's admin-PIN
+- [X] **Comparison is hash-based everywhere for this field** — matching Android's admin-PIN
       comparison (`BarDetails.pinHash`, itself hashed as of 2026-08-08; see the new section near
       the end of this file), the bartender field is also SHA-256-hashed on all three surfaces.
       Render admin.html hashes client-side
@@ -1474,6 +1483,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       network capture of the LAN admin.html save request shows the raw PIN in flight (expected, LAN
       already requires physical network presence) but never leaves the LAN as anything but a hash on
       the wire to relay.
+      _2026-12-08 code read ✓, all three: render admin.html hashes with Web Crypto and posts only `bartender_pin_hash`; Android `LocalServer.kt` and iOS `LocalServer.swift` take the raw `bartender_pin` from the LAN page and hash it on arrival (SHA-256); both hosts send only `bartender_pin_hash` to the relay (register + every sync echo; Android `RelayClient.kt`, iOS `AppState.swift`). Live: today's render PIN round-trips (both hosts) and tonight's LAN set/clear all behaved accordingly. A packet capture was not taken._
 - [ ] Admin PIN's own wizard-only-change behavior and its progressive-backoff lockout are completely
       unaffected by any of the above — regression-check a normal admin PIN entry still works
       identically to before this change.
