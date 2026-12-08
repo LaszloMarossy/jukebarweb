@@ -1726,8 +1726,9 @@ wait, not a defense mechanism itself.
       an easy shortcut to accidentally take (reusing `isValidSettingsToken` instead of
       `isValidAdminToken`) since the two checks look similar everywhere else in this codebase.
       _2026-12-04, both hosts: the first (is_admin) bartender's token → 401 on the sessions list, Kill and the QR ✓ (a second bartender too); relay: bartender token → 403 ✓._
-- [ ] Kiosk-native admin (iOS `AdminView.swift`, Android `AdminScreen.kt`) has **no** Sessions tab —
+- [X] Kiosk-native admin (iOS `AdminView.swift`, Android `AdminScreen.kt`) has **no** Sessions tab —
       confirm this is still true (deliberately out of scope, not an oversight)
+      _2026-12-08 ✓ both: full scrolls of both kiosk admins today (Payments, Requests, Bartender Access, Device Protection / Guided Access, Session, Setup with QRs, Playlist) — no Sessions list or tab; neither file has one._
 - [ ] **Closed 2026-08-09 — LAN now matches render's opaque-id split, see the new section near the**
       **end of this file for full test coverage of the fix.** `bartenderId`/`BartenderRecord.id`
       is still the real bearer token used for approve/deny/list, unchanged — but LAN's
