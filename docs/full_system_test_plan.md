@@ -1885,7 +1885,8 @@ mode including `remoteOnly`. No iOS equivalent — see CLAUDE.md.
 - [X] Confirm granting/toggling this has no effect on Screen Pinning itself (the two are independent
       mechanisms) — pinning still needs to be separately engaged per the section above.
       _2026-12-06, **Android ✓**: with it On the L+R kiosk still pinned on first touch; Remote Only stayed unpinned; turning it Off didn't change pinning (restored L+R kiosk pinned)._
-  - [ ] Remote Only's card has no such advisory on either platform
+  - [X] Remote Only's card has no such advisory on either platform
+        _2026-12-08 ✓ both: the kiosk-mode cards seen on both today — Remote Only reads only "Device can be secured behind glass, or projected to a screen…"; the pinning (Android) / Guided Access (iOS `guidedAccessWarning`) advisory is attached only to Local Only and Local + Remote._
 
 ### Screen Pinning re-establishes itself after being exited (new 2026-08-17) — Android only
 
