@@ -4298,3 +4298,15 @@ User: "let me log in; pls open the tabs" / "done".
 - **B55** (iOS): a request for the currently playing song never flipped to played — fixed.
 - Seen, not changed: approving (via API) a request the page already shows as auto-approved
   re-labels it `payment_method: "bartender"`; the page never offers Approve for such a request.
+
+### 2026-12-08 (night) — render PIN round-trip, Android WiFi admin/bartender on screen
+User: "pls continue" / "entered it" (signed in on the tablet's WiFi admin and bartender pages).
+- Render bartender-PIN round-trip passed on both hosts.
+- Android WiFi pages: token survives reload (admin + bartender), bartender name "andy lan – fe",
+  Sessions auto-refresh (pair/kill by script), "Currently 3" = kiosk badge 3, Past Requests
+  Played/Denied badges match render, Actions tab followed 8 scripted Accepting/mode changes in
+  1–6 s with no flicker (the unexplained 2026-12-05 miss did not recur). Ticked those that now
+  pass everywhere.
+- WiFi admin toggles have no dimmed phase — by design, LAN applies settings synchronously and the
+  switch flips when the POST returns (~0.1–0.2 s). Logged as the LAN answer for the dimming item.
+- iOS WiFi checks still parked: the iPhone is on a different WiFi network than the Mac.

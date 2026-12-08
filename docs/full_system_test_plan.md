@@ -541,7 +541,7 @@ see the IP-collision step below).
       finishes.
       _Tested 2026-10-11, both hosts, using two 3-song requests: second one accepted, then
       requests closed. **iOS host ✓** (per-song drop explicitly confirmed) · **Android host ✓**._
-- [ ] **New (2026-10-11): "Currently N" matches everywhere.** While songs are waiting, confirm the
+- [X] **New (2026-10-11): "Currently N" matches everywhere.** While songs are waiting, confirm the
       "Currently N" caption reads the same song count on kiosk admin, wifi/hotspot admin and
       render admin, and that it equals the kiosk's Up Next badge.
       _2026-12-04, both hosts, Bar WiFi: the admin `GET /api/requests` `up_next_count`, `/api/nowplaying` `up_next_count` and the Up Next list length all read 2 ✓. Kiosk/render captions on screen not compared._
@@ -549,6 +549,7 @@ see the IP-collision step below).
       _2026-12-05, **iOS host, internet ✓**: kiosk Up Next badge 3, kiosk "Up Next is full — requests reopen once it's down to 1 song (now 3)", render admin "Currently 3", render customer badge 3 with the same line. WiFi admin caption still not compared on screen._
       _2026-12-07, **iOS host, Bar WiFi ✓**: with 2 approved songs waiting, WiFi admin "Currently 2", kiosk admin "Currently 2", kiosk Up Next badge 2, `/api/nowplaying` `up_next_count` 2. iOS now done on both transports. Android WiFi admin caption still not compared on screen — the tablet is stuck on a Spotify quota outage today (B43)._
       _2026-12-08, **Android host, Bar WiFi ✓** (Licensed music, local folder): auto-manage 5 / 1, 3 songs requested from the LAN customer API (a 2-song and a 1-song request) → kiosk Up Next badge 3, kiosk admin "Currently 3.", LAN admin `GET /api/requests` `up_next_count` 3, `/api/nowplaying` `up_next_count` 3. WiFi admin caption on screen not checked (needs your LAN login), but it shows that same `up_next_count`._
+      _2026-12-08 **Android host, Bar WiFi, on screen ✓** (WiFi admin in Chrome, auto-manage 5 / 1): 3 songs approved (a 2-song and a 1-song LAN request) → WiFi admin Actions caption "Currently 3." and the kiosk Up Next badge 3 with the same three songs listed. Every surface now compared on both hosts._
 - [X] Confirm the raw `accepting_requests` value shown by the toggle always reflects truth, not a
       stale snapshot — toggle Auto back OFF (to Manual) at this point and confirm the plain
       Start/Stop control re-enables, showing whatever the current true value is, with the
@@ -873,6 +874,7 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): relay side: every toggle sat in `settings_pending` until the host's echo matched ✓._
       _2026-12-04, Android host, Internet, render admin in Chrome (user logged in, Claude drove the page): each of the three toggles, off and on — flips at once, then dimmed (opacity .5), "…updating" by the label and clicks blocked (a 2nd click 1.5 s in was ignored) until the tablet's echo, 8–14.5 s; same "…updating" under the Manual/Automatic knob ✓. Render surface done; LAN pages and kiosk admins not looked at for the lock._
       _2026-12-08, **iOS host, Internet, render admin ✓**: Accepting requests off → flipped at once, dimmed with "…updating" for 8–14 s until the iPhone's echo, then clear; back on the same way._
+      _2026-12-08 **Android WiFi admin**: no pending state by design (`/api/admin/settings` applies directly; code comment says so) — Pay to bartender off flipped 208 ms after the click, back on in 106 ms, opacity stayed 1 throughout; host `/api/nowplaying` and the WiFi bartender page's switch followed within one poll. So on LAN the "lock" is just the POST round trip. iOS WiFi admin not re-checked (phone on another network)._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
       _2026-12-04, Android host, Internet (render admin in Chrome + adb): Accepting requests off from render → render unlocked showing off, relay off at 9.6 s, tablet admin switch off, kiosk Request button gone ✓ (iPhone kiosk too, set from the relay). Bartender page and LAN admin not looked at (Internet transport). Both kiosk admins' caption said "…and QR codes are hidden on every customer screen" while both kiosks keep the SCAN TO REQUEST QR — the user confirmed the QR stays on purpose (see what's playing, browse), so the caption was fixed on both (spotonjukebar + JukeBar, 2026-12-04); new caption not yet seen on screen._
@@ -1088,6 +1090,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       correct status text (not hardcoded "In queue" for historical rows)
       _2026-12-08 **render ✓, both hosts**: Reports tab lists played and denied requests with "Free"/price badges and "Played"/"Denied" — no "In queue" on history rows. The iPhone bar's count showed "1 Approved" for a request that had in fact played → **B55**._
 - [ ] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
+      _2026-12-08 **Android ✓** (Bar WiFi, WiFi admin in Chrome): 2 approved requests played (LanLiz 2 songs, LanLou 1), a pending LanDan denied → Reports tab Past Requests: "LanDan Free ✗ Denied", "LanLou Free ▶ Played", "LanLiz Free ▶ Played" with their songs, newest first — same badges and labels as render's Reports tab (checked earlier today, both hosts). Side note: an approved Pay-to-bartender request can't be denied (403 "Paid requests cannot be denied or cancelled"), as designed. iOS LAN not checked (phone on another network)._
 - [X] **(regression, Android, 2026-12-04) LAN Generate Report answers 200** (bug B14): `POST /api/reports/generate`
       on the WiFi admin returns 200 with `created` and the report list (newest first).
       _2026-12-04, after the fix, tablet ✓._
@@ -1312,12 +1315,13 @@ session; test it like a real security fix, not a UI nicety.
   - [X] A *second* (non-first, non-admin) paired bartender should be **rejected** (401) attempting
         the same settings toggle — only the first/admin bartender or a real admin token should work
         _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN calls from the Mac) + relay test suite: iOS fresh session: first bartender `is_admin` → settings 200; second → settings 401 (GET requests still 200) ✓. Android: later bartenders → settings 401 ✓ (its first of the session had paired earlier, `is_admin: true`)._
-- [ ] Token survives a page refresh (sessionStorage on render; re-derived from cached PIN on LAN) —
+- [X] Token survives a page refresh (sessionStorage on render; re-derived from cached PIN on LAN) —
       confirm you're not silently kicked back to the PIN screen or losing action capability on reload
       _2026-12-04, render ✓ (Android host): reload kept the admin logged in, actions still 200. LAN not re-checked on this run._
       _2026-12-05, LAN iOS ✓: reload of the WiFi admin page → still logged in, calls 200. Android LAN not re-checked._
       _2026-12-05, LAN Android ✓: reload → still logged in, calls 200._
       _2026-12-08 **render ✓** (both bars): admin and bartender pages reloaded → still signed in, actions still work (sessions list, settings). LAN not checked this time._
+      _2026-12-08 **LAN Android ✓** (user signed in on the WiFi admin and bartender pages): both reloaded → still signed in, Sessions/Actions/settings calls worked afterwards. Render and both LAN pages now all passed._
 - [X] Render admin.html: confirm the 429 lockout message now displays correctly (it was previously
       missing here — bartender.html had it, admin.html didn't, both share the same backend endpoint)
       _2026-12-05, ✓ (iOS host; you typed the PINs in Chrome): 3 × "Incorrect PIN — try again.", 4th → "Too many attempts — try again in 895s" with Enter disabled. The right PIN over the same IPv6 address → 429 "try again in 842s"; over IPv4 from the same Mac → logged in (the per-address gap, decision pending). Admin lockouts aren't listed under Waiting to Retry and can't be cleared there (by design: only bartender lockouts are) — wait 15 min or a relay restart._
@@ -1416,6 +1420,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       in, and that it persists correctly across a page reload (cached-session reconnect path, not
       just the fresh-login path).
       _2026-12-08 **render ✓, both hosts** (user signed in, Claude read the pages): header "JukeBarTender andy lan" / "… Iosbp" with "– ge" / "– fe" under it in a different colour; same after a reload. LAN pages not checked (Android on internet transport, iPhone on another WiFi)._
+      _2026-12-08 **LAN Android ✓**: WiFi bartender page header "andy lan – fe" right after pairing and again after a reload. iOS WiFi page still to check (phone on another network)._
   - [X] Render specifically: confirm this also survives the sessionStorage-cached-token reload path
         (close and reopen the tab without a fresh PIN entry) — the name is cached alongside the
         token, not re-fetched from the server on reconnect.
@@ -1579,7 +1584,7 @@ wait, not a defense mechanism itself.
       Kiosk first. This was a genuinely missing propagate call, not a timing issue, so no need to
       rush or wait — should just work either way.
       _2026-12-08 ✓ tablet (Bar WiFi, Personal — Stripe can't be on): on the Summary screen, before Launch Kiosk, LAN `/api/nowplaying` followed Bartender approval on→off within 4 s, Accepting requests off→on within 4 s, bartender access off (pairing 503) and a new bartender PIN (pairing 200). Found **B52**: the Summary screen's Accepting requests switch did nothing at all (callback never wired) — fixed `ae283bf`, re-verified._
-- [ ] **New (2026-08-18): Bartender Sessions list itself auto-refreshes, all 3 admin surfaces** —
+- [X] **New (2026-08-18): Bartender Sessions list itself auto-refreshes, all 3 admin surfaces** —
       pair a bartender, open the Sessions tab and leave it open. From another device, pair a
       second bartender (or Kill one, or let a lockout clear). Without touching Refresh or
       switching tabs, confirm the list updates on its own within ~5s. Test render, then both LAN
@@ -1589,7 +1594,8 @@ wait, not a defense mechanism itself.
       _2026-12-05, LAN iOS ✓: a wrong pairing showed under Waiting to Retry at 5 s, a good pairing replaced it at 10 s, Kill removed the row in 1.5 s, all without Refresh. Android LAN not run._
       _2026-12-05, LAN Android ✓: wrong pairing under Waiting to Retry at ~4 s, good pairing listed at ~4 s, access off removed it — no Refresh clicks._
       _2026-12-08 **render ✓, both hosts**: Sessions tab left open; a bartender "AutoAl" paired by script appeared within 7 s, and after a scripted Kill was gone within 7 s — no Refresh, no tab switch. LAN pages not checked._
-- [ ] **New (2026-08-18): LAN admin.html's Actions/Sessions tabs stay live without re-navigating,**
+      _2026-12-08 **LAN Android ✓**: WiFi admin Sessions tab left open; "zed" paired by script was listed by the next read, and after a scripted Kill the row was gone ~4 s later — no Refresh. Render (both hosts) and both LAN pages have now all passed._
+- [X] **New (2026-08-18): LAN admin.html's Actions/Sessions tabs stay live without re-navigating,**
       **both platforms** — on LAN transport, open the LAN admin page and land on (or stay on) the
       Actions or Sessions tab. From the kiosk-native Admin screen on the same device, toggle
       bartender access on (or off). Without switching tabs or reloading, confirm within ~5s: the
@@ -1599,6 +1605,7 @@ wait, not a defense mechanism itself.
       _2026-12-05, iOS: accepting off/on from the kiosk → the WiFi admin toggle followed within ≤5 s both ways ✓; bartender access off/on (from a second admin — the kiosk's PIN field couldn't be driven reliably) → status text and Sessions QR card followed ≤5 s ✓; **Stripe from the kiosk did not follow → bug B26**, fixed and checked by loading the fix into the live page; the installed build has it, an on-screen check of it needs a fresh WiFi admin login. Android not run._
       _2026-12-05, Android: Stripe (B26 fix) ✓, bartender access + QR card ✓, Accepting ✓ in 3 runs (6 changes) — **but in the first run the page never showed Accepting off/on, and once it briefly flashed ON for 0.2 s before settling OFF**. A follow-up with every toggle write traced showed only the normal 5 s refresh writing it and no miss; couldn't reproduce. Not ticked — for the user to decide whether to chase._
       _2026-12-05, Android re-check from the tablet's own kiosk admin: Stripe on/off and Accepting off/on all showed within ≤5 s, no flicker (the earlier one-off miss still unexplained)._
+      _2026-12-08 **Android re-check ✓** (Bar WiFi, WiFi admin Actions tab left open, every state change recorded every 50 ms): Manual mode, then Accepting off/on 3 times and back to Auto, all from a second admin token → the page followed all 8 changes on its own in 1–6 s, no flicker, no misses. With the 2026-12-05 iOS run, both platforms pass._
 - [X] **New (2026-08-18): turning off bartender access kills existing sessions + shows a friendly**
       **404, all 3 surfaces** — pair a bartender, then turn bartender access off from admin (any
       surface). Confirm: (1) within one poll cycle, the bartender's own open tab shows the
