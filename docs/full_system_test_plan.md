@@ -872,6 +872,7 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
       _Relay side automated 2026-12-04 (`tests/test_settings.py`, passing): a render toggle only parks the wanted value, stays in `settings_pending` until the host's echo matches, latest write wins, and an out-of-date echo doesn't clear a newer wish. LAN pages and the real apps still to check by hand._
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): relay side: every toggle sat in `settings_pending` until the host's echo matched ✓._
       _2026-12-04, Android host, Internet, render admin in Chrome (user logged in, Claude drove the page): each of the three toggles, off and on — flips at once, then dimmed (opacity .5), "…updating" by the label and clicks blocked (a 2nd click 1.5 s in was ignored) until the tablet's echo, 8–14.5 s; same "…updating" under the Manual/Automatic knob ✓. Render surface done; LAN pages and kiosk admins not looked at for the lock._
+      _2026-12-08, **iOS host, Internet, render admin ✓**: Accepting requests off → flipped at once, dimmed with "…updating" for 8–14 s until the iPhone's echo, then clear; back on the same way._
 - [ ] Once host's echo matches, the lock clears and the new value shows consistently everywhere:
       render admin, wifi/hotspot admin, kiosk admin, bartender pages, kiosk Request-button visibility
       _2026-12-04, Android host, Internet (render admin in Chrome + adb): Accepting requests off from render → render unlocked showing off, relay off at 9.6 s, tablet admin switch off, kiosk Request button gone ✓ (iPhone kiosk too, set from the relay). Bartender page and LAN admin not looked at (Internet transport). Both kiosk admins' caption said "…and QR codes are hidden on every customer screen" while both kiosks keep the SCAN TO REQUEST QR — the user confirmed the QR stays on purpose (see what's playing, browse), so the caption was fixed on both (spotonjukebar + JukeBar, 2026-12-04); new caption not yet seen on screen._
@@ -1084,6 +1085,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): ✓ played request listed. With nothing played yet the report is skipped (no file), as designed. **Difference from Android:** iOS wrote pending/approved rows straight after the played ones, no "Snapshot" section — fixed in `LocalStorage.swift` to match Android (not yet installed/verified). **Finding:** `device_id_prefix` for internet requests is the requester's name on iOS and "internet" on Android — the relay's `new_requests` never sends `customer_id`, so neither host has it. Not fixed._
 - [ ] Past Requests overlay (admin, on-demand fetch) shows played/denied history with correct badges,
       correct status text (not hardcoded "In queue" for historical rows)
+      _2026-12-08 **render ✓, both hosts**: Reports tab lists played and denied requests with "Free"/price badges and "Played"/"Denied" — no "In queue" on history rows. The iPhone bar's count showed "1 Approved" for a request that had in fact played → **B55**._
 - [ ] LAN admin's Played/Denied sections (always-fetched, client-grouped) match relay's on-demand overlay
 - [X] **(regression, Android, 2026-12-04) LAN Generate Report answers 200** (bug B14): `POST /api/reports/generate`
       on the WiFi admin returns 200 with `created` and the report list (newest first).
@@ -1314,6 +1316,7 @@ session; test it like a real security fix, not a UI nicety.
       _2026-12-04, render ✓ (Android host): reload kept the admin logged in, actions still 200. LAN not re-checked on this run._
       _2026-12-05, LAN iOS ✓: reload of the WiFi admin page → still logged in, calls 200. Android LAN not re-checked._
       _2026-12-05, LAN Android ✓: reload → still logged in, calls 200._
+      _2026-12-08 **render ✓** (both bars): admin and bartender pages reloaded → still signed in, actions still work (sessions list, settings). LAN not checked this time._
 - [X] Render admin.html: confirm the 429 lockout message now displays correctly (it was previously
       missing here — bartender.html had it, admin.html didn't, both share the same backend endpoint)
       _2026-12-05, ✓ (iOS host; you typed the PINs in Chrome): 3 × "Incorrect PIN — try again.", 4th → "Too many attempts — try again in 895s" with Enter disabled. The right PIN over the same IPv6 address → 429 "try again in 842s"; over IPv4 from the same Mac → logged in (the per-address gap, decision pending). Admin lockouts aren't listed under Waiting to Retry and can't be cleared there (by design: only bartender lockouts are) — wait 15 min or a relay restart._
@@ -1411,15 +1414,18 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       (the bartender name in a visually distinct color from the bar name/title) right after signing
       in, and that it persists correctly across a page reload (cached-session reconnect path, not
       just the fresh-login path).
-  - [ ] Render specifically: confirm this also survives the sessionStorage-cached-token reload path
+      _2026-12-08 **render ✓, both hosts** (user signed in, Claude read the pages): header "JukeBarTender andy lan" / "… Iosbp" with "– ge" / "– fe" under it in a different colour; same after a reload. LAN pages not checked (Android on internet transport, iPhone on another WiFi)._
+  - [X] Render specifically: confirm this also survives the sessionStorage-cached-token reload path
         (close and reopen the tab without a fresh PIN entry) — the name is cached alongside the
         token, not re-fetched from the server on reconnect.
-- [ ] **New (2026-08-17): the "Updated [time]" timestamp moved into the scrollable content area**,
+        _2026-12-08 ✓ both bars: reloaded both bartender pages — still signed in, name still shown._
+- [X] **New (2026-08-17): the "Updated [time]" timestamp moved into the scrollable content area**,
       off the fixed header, render `bartender.html` only (LAN's was already correctly placed there,
       confirmed by reading the code, not moved — see CLAUDE.md for why LAN didn't need this fix).
       Confirm on render: the timestamp no longer appears next to the bar/bartender name in the
       sticky header, and instead appears at the top of the Requests pane, scrolling away with the
       rest of the content as expected rather than staying pinned.
+      _2026-12-08 ✓ both bars: "Updated 07:23 PM" sits under the Requests/Actions tabs at the top of the Requests pane, not in the header._
 - [ ] **Propagation round-trip, render specifically**: set the bartender PIN from render admin.html
       while the host is running — confirm it lands in the relay's `desired_settings` immediately
       (control shows "pending"/greyed), then clears once the host's next sync echoes it back, and the
@@ -1579,6 +1585,7 @@ wait, not a defense mechanism itself.
       _2026-12-05, render ✓ (iOS host): a wrong-PIN attempt showed under Waiting to Retry within 1 s, a scripted pairing appeared on its own, Kill removed "fred" in 0.26 s. LAN pages still not run._
       _2026-12-05, LAN iOS ✓: a wrong pairing showed under Waiting to Retry at 5 s, a good pairing replaced it at 10 s, Kill removed the row in 1.5 s, all without Refresh. Android LAN not run._
       _2026-12-05, LAN Android ✓: wrong pairing under Waiting to Retry at ~4 s, good pairing listed at ~4 s, access off removed it — no Refresh clicks._
+      _2026-12-08 **render ✓, both hosts**: Sessions tab left open; a bartender "AutoAl" paired by script appeared within 7 s, and after a scripted Kill was gone within 7 s — no Refresh, no tab switch. LAN pages not checked._
 - [ ] **New (2026-08-18): LAN admin.html's Actions/Sessions tabs stay live without re-navigating,**
       **both platforms** — on LAN transport, open the LAN admin page and land on (or stay on) the
       Actions or Sessions tab. From the kiosk-native Admin screen on the same device, toggle
