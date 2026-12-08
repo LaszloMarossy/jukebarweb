@@ -769,9 +769,10 @@ see the IP-collision step below).
 
 ## 3. Kiosk Display Mode (orthogonal to transport — test against both WiFi/Hotspot and Internet)
 
-- [ ] **Local Only**
+- [X] **Local Only**
       _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): all sub-items below ✓ on Android; iOS still to run._
       _2026-12-04, iOS host, Local Only + Bar WiFi (driven by Claude via WebDriverAgent, LAN calls from the Mac): no QR, Request button works, all customer endpoints 404, admin/bartender fine, Stripe caption shown ✓. Not testable here: Stripe's stored value was already off on this iPhone, so "stays on underneath" wasn't seen on iOS._
+      _2026-12-08: all sub-items now ✓ on both platforms._
   - [X] No customer-facing QR shown anywhere on kiosk
       _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): no QR/CONNECT block, only now playing + Request ✓ (Local + Remote afterwards showed the CONNECT/REQUEST QRs again)._
   - [X] Local Request button is the only way to submit — present and working
@@ -796,7 +797,8 @@ see the IP-collision step below).
         (raw value was never mutated)
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): End Session → Local + Remote: Stripe on and enabled again, caption gone ✓._
         _2026-12-08 **iOS ✓**: Local Only (Stripe on underneath) → End Session → Local + Remote: Stripe on and usable again (test key shown), caption gone. Both platforms ✓. (iPhone then set back to Stripe off / Pay to bartender on.)_
-- [ ] **Local And Remote**
+- [X] **Local And Remote**
+      _2026-12-08: both sub-items ✓ on both platforms._
   - [X] QR + remote customer surface works
         _2026-12-08 ✓ both: Android (Licensed, Bar WiFi and Internet) and iOS (Licensed, Bar WiFi) — QR-side requests (LAN web / render) accepted and reviewed in the same Local + Remote sessions as kiosk requests._
   - [X] Local Request button also works simultaneously
