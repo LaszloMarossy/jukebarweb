@@ -4229,3 +4229,17 @@ also catches a song that failed within 15 s of starting. Verified on the tablet,
 (Up Next, session and QR unchanged; new requests 403 until Play), wrong/empty kiosk PIN rejected,
 kiosk portrait "No music to play" (code). Wrote the CLAUDE.md TODO staff guide
 `docs/admin_guide_spotify_outage.md` with fresh tablet screenshots.
+
+### 2026-12-08 — Android tablet batch: B52, Summary settings, pinning, admin-PIN wizard
+User: "go as far as you can with your testing; if you get stuck, get on a different issue" (iPhone away).
+- Bartender PIN set from the kiosk ~27 s after Launch Kiosk: pairing + `/bartender` 200 on the first
+  check, 3 of 3 runs.
+- App swipe-off: an old LAN admin token gets 401, a fresh login works.
+- **B52 (fixed, spotonjukebar `ae283bf`):** the wizard's Summary screen reuses `AdminScreen` but never
+  passed `onToggleAcceptingRequests`, so the switch did nothing. Wired to the same save + propagate
+  path. iOS isn't affected (its Summary uses the live `AdminView`). Other Summary settings
+  (approval, bartender off / new PIN) reached LAN within 4 s.
+- Pinning: Back/Recents/Home/swipe-up all stay pinned; End Session unpins cleanly. This Samsung
+  shows the "App is pinned" box at every launch.
+- Admin PIN via wizard: blank keeps the old PIN; a new PIN (2468) took effect on kiosk, LAN and
+  render, and the old one was refused everywhere; set back to 2222 the same way.
