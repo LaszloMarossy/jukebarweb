@@ -4289,3 +4289,12 @@ User: "continue testing on the android tablet" (iPhone disconnected).
   the next reshuffle.
 - Render download → kiosk-side report deleted too (Android ✓); WiFi customer page hides Request on
   pause (Android ✓); render's live "Download CSV" data untouched by report generate/download ✓.
+
+### 2026-12-08 (evening) — render on-screen checks with the user's logins; B55
+User: "let me log in; pls open the tabs" / "done".
+- Render admin + bartender, both hosts: bartender name in the header (survives reload), "Updated"
+  time in the pane, Sessions list auto-refresh both ways, Past Requests badges/status, toggle
+  dimming (iOS host). LAN pages not reachable this round (iPhone on another WiFi).
+- **B55** (iOS): a request for the currently playing song never flipped to played — fixed.
+- Seen, not changed: approving (via API) a request the page already shows as auto-approved
+  re-labels it `payment_method: "bartender"`; the page never offers Approve for such a request.

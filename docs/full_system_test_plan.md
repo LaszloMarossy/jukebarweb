@@ -3240,3 +3240,18 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   · **Verified:** tablet 2026-12-08, Bar WiFi — request, cancel, Generate Report → the row reads
   "Samsung, Brand Music 2023, Over the Horizon".
 - **Status:** fixed.
+
+### B55 · 2026-12-08 · iOS · A request for the song already playing stayed "approved" forever
+- **Found during:** "Past Requests overlay" on render — PlayPia's request for "Beat It", made while
+  "Beat It" was playing, was approved, its copy played, but it never became "played" (render's
+  Reports said "1 Approved"; it would also be missing from the report's played rows).
+- **What happens:** the kiosk ticker marked requests played only when the now-playing song's id
+  *changed*. The requested copy of the current song has the same id, so nothing fired. (Up Next
+  itself was right — `MusicService.handleNowPlayingChanged()` did see the copy start.) Android
+  marks it correctly (checked: same scenario → "played").
+- **Fix:** `MusicService` counts each requested copy that starts (`requestedStartCount`); the
+  ticker also marks played when that count moves (JukeBar `9615918`).
+  · **Verified:** iPhone 2026-12-08, Internet — request for the playing "Bad", approve, Next →
+  "played"; regression: a 2-song request stays "approved" after song 1 and is "played" when song 2
+  starts.
+- **Status:** fixed.
