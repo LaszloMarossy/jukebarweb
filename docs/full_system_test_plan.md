@@ -780,19 +780,22 @@ see the IP-collision step below).
         request status) return real 404/503, not a friendly error page
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): `/request` page, `POST /api/request`, `/api/create-payment-intent`, `/api/payment-confirmed` → 404 (JSON) ✓; admin, `/admin` and bartender pairing still 200 ✓._
         _2026-12-04, iOS host, Local Only + Bar WiFi (driven by Claude via WebDriverAgent, LAN calls from the Mac): same four plus `GET /api/request/{id}` → 404 ✓; admin and pairing 200 ✓._
-  - [ ] render customer page: same 404/503 behavior for the internet-transport case
+  - [X] render customer page: same 404/503 behavior for the internet-transport case
         _2026-12-08 **iOS ✓** (Local Only + Internet, Personal): render `/bar/{id}` page, `POST request`, `create-payment-intent`, `payment-confirmed`, `GET request/{id}` → 404; catalog/display and admin login still 200 (only the 4 customer-exclusive endpoints are locked, per CLAUDE.md). Android: not run yet (tablet locked)._
+        _2026-12-08 **Android ✓** (Licensed, Local Only + Internet): same result — customer page and the 4 customer-only endpoints 404, catalog/display/admin login 200. Both platforms ✓._
   - [X] Stripe toggle **visible but disabled**, with explanatory caption, in both setup wizard and live
         Admin screen
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): wizard and live admin: switch on but disabled, caption "Not usable in Local Only mode — no customer page exists to pay from." ✓._
         _2026-12-04, iOS host, Local Only + Bar WiFi (driven by Claude via WebDriverAgent, LAN calls from the Mac): wizard: switch disabled with the same caption ✓ (live admin not looked at)._
         _2026-12-08 **iOS ✓** (Licensed, Local Only + Bar WiFi): Summary and live admin both show the Stripe switch with "Not usable in Local Only mode — no customer page exists to pay from…"; kiosk shows no QR. Both platforms ✓._
-  - [ ] `effective_stripe_enabled` reads false regardless of the raw stored toggle value — kiosk Request
+  - [X] `effective_stripe_enabled` reads false regardless of the raw stored toggle value — kiosk Request
         button visibility and auto-approve logic both reflect this correctly
         _2026-12-08 **iOS ✓** (Licensed, test key): Stripe on + Pay to bartender off in Local + Remote → kiosk Request button hidden (Stripe-only, by design); End Session → Local Only: Stripe still on underneath (admin shows it on, with the "Not usable" caption; LAN admin login reports `stripe_enabled` true), kiosk Request button shown, a kiosk request → `approved`, `free`, price 0, straight into Up Next. Android not re-run today._
-  - [ ] Switching back out of Local Only later restores the operator's original Stripe preference
+        _2026-12-08 **Android ✓** (Licensed, Local Only + Internet, bartender off): Stripe switched on from render's admin settings → host echoed `stripe_enabled` true in ~12 s while render's `require_approval` stayed false; kiosk Request button still shown; kiosk request "Your songs are in the queue" → `approved`, `free`, price 0. Both platforms ✓._
+  - [X] Switching back out of Local Only later restores the operator's original Stripe preference
         (raw value was never mutated)
         _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): End Session → Local + Remote: Stripe on and enabled again, caption gone ✓._
+        _2026-12-08 **iOS ✓**: Local Only (Stripe on underneath) → End Session → Local + Remote: Stripe on and usable again (test key shown), caption gone. Both platforms ✓. (iPhone then set back to Stripe off / Pay to bartender on.)_
 - [ ] **Local And Remote**
   - [X] QR + remote customer surface works
         _2026-12-08 ✓ both: Android (Licensed, Bar WiFi and Internet) and iOS (Licensed, Bar WiFi) — QR-side requests (LAN web / render) accepted and reviewed in the same Local + Remote sessions as kiosk requests._
@@ -837,9 +840,10 @@ see the IP-collision step below).
         — and it's only discoverable at payment time, not caught at setup. Decide if this needs a real
         validation fix (wizard-side floor check, or a friendlier customer-facing error) rather than
         treating "enforced" as already true.
-- [ ] `effective_stripe`: Stripe ON + Bartender OFF + Local Only kiosk mode → system behaves as free/auto-accept
+- [X] `effective_stripe`: Stripe ON + Bartender OFF + Local Only kiosk mode → system behaves as free/auto-accept
       (kiosk Request button visible, no approval required) — this was a real bug, keep as regression check
       _2026-12-08 **iOS ✓**: same run as the Local Only `effective_stripe_enabled` item — free and auto-accepted. Side note: iOS LAN responses still compute `require_approval` from the raw Stripe value, but in Local Only it only feeds the WiFi customer page, which is locked out (404), so no effect._
+      _2026-12-08 **Android ✓**: same run — free and auto-accepted. Both platforms ✓._
 
 ## 5. Settings Propagation (`desired_settings` single-slot mechanism)
 
