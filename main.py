@@ -1660,8 +1660,10 @@ async def bartender_approve(jukebar_id: str, s: str = Query(..., alias="s"), tok
     jump = body.get("jump", req.jump)
     req.jump = jump
     # A bartender manually approving a pending request IS the payment confirmation (cash/card
-    # collected in person) - mark it paid unless it somehow already came through Stripe.
-    if req.payment_method != "stripe":
+    # collected in person) - mark it paid unless it somehow already came through Stripe. B59
+    # (2026-12-09): only when there was something to pay — a free-approval request (Personal mode,
+    # price 0) stays "free", unpaid and cancellable from Up Next.
+    if req.payment_method != "stripe" and req.price > 0:
         req.paid = True
         req.payment_method = "bartender"
     # Don't mark approved here — host confirms via up_next on next sync

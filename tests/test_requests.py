@@ -28,6 +28,26 @@ def test_bartender_approve_reaches_the_host_and_comes_back_approved(client, host
     assert r["price"] == 2.0
 
 
+def test_approving_a_free_request_keeps_it_free_and_cancellable(client, host):
+    """B59 (2026-12-09): free approval (Personal mode, price 0) — approving is not a payment, so
+    the request stays "free", unpaid, and Up Next's Cancel still works on it."""
+    rid = customer_request(client, host, ["song1"]).json()["request_id"]
+    main._bars[host.jukebar_id].requests[rid].price = 0.0
+    host.sync()
+    host.requests[rid]["price"] = 0.0
+    bt = token(client, host, role="bartender")
+    client.post(f"/api/bar/{host.jukebar_id}/approve", params={"s": host.session, "token": bt},
+                json={"request_id": rid})
+    host.sync()
+    host.sync()
+    r = by_id(admin_view(client, host, bt), rid)
+    assert r["status"] == "approved"
+    assert r["paid"] is False and r["payment_method"] == "free"
+    resp = client.post(f"/api/bar/{host.jukebar_id}/deny", params={"s": host.session, "token": bt},
+                       json={"request_id": rid})
+    assert resp.status_code == 200
+
+
 def test_three_songs_use_the_bundle_price_and_free_mode_charges_nothing(client, host):
     rid = customer_request(client, host, ["song1", "song2", "song3"]).json()["request_id"]
     assert main._bars[host.jukebar_id].requests[rid].price == 5.0

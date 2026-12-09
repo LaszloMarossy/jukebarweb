@@ -147,8 +147,9 @@ class FakeHost:
             self.actions_seen.append(a)
             req = self.requests.get(a.get("request_id", ""))
             if a["type"] == "approve" and req:
-                req.update(status="approved_jump" if a.get("jump") else "approved", paid=True,
-                           approved_at=1.0)
+                # B59: approval is the payment only when there was something to pay.
+                req.update(status="approved_jump" if a.get("jump") else "approved",
+                           paid=req.get("paid") or req.get("price", 0) > 0, approved_at=1.0)
             elif a["type"] == "deny" and req:
                 req["status"] = "denied"
         for k, v in data["desired_settings"].items():
