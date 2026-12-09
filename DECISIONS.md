@@ -4405,3 +4405,5 @@ User: "start a fresh session and do A7".
   requests; nothing was paid). Fix: mark paid only when price > 0.
 - B60 (Android): `isPlaying` set after starting the song overwrote a synchronous outage trip →
   requests accepted during a rate-limit outage. Fixed by setting it before.
+- B59 verified on the iPhone the same day (user: "do the B59"): Personal-mode sessions on Internet
+  (render approve → host) and Bar WiFi (LAN approve) — approved free requests stay free and Cancel works.

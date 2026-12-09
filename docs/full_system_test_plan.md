@@ -3389,8 +3389,10 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `LocalRequestManager.approveRequest()` (`2315410`), iOS `AppState` relay approve + `LocalServer`
   LAN approve (`2f3871c`).
   · **Verified:** tablet/render 2026-12-09 — approved free request stays `free`, unpaid, price 0;
-  Cancel → 200, left Up Next. iOS built, not yet run on the iPhone.
-- **Status:** fixed (iOS live check pending).
+  Cancel → 200, left Up Next. iPhone 2026-12-09 (Personal, free approval, M.J.): render approve
+  (Internet session) and LAN `/api/request/approve` (Bar WiFi session) — both stay `free`, unpaid,
+  price 0; Cancel → 200, Up Next back to 0.
+- **Status:** fixed and verified on all three backends.
 
 ### B60 · 2026-12-09 · Android · Requests still accepted during a Spotify rate-limit outage
 - **Found during:** A7 re-run — a new request was accepted (pending) while the kiosk showed the
