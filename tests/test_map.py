@@ -221,3 +221,15 @@ def test_visitor_calls_do_not_keep_a_silent_host_live(client, host):
     assert main._bars[host.jukebar_id].last_seen == stale
     host.sync()
     assert entry(client, host.jukebar_id)["is_live"] is True
+
+
+def test_pie_folds_genres_past_the_top_ten_into_other():
+    # Dropping genres past the top 10 left an empty wedge on /discover's pie.
+    from lastfm import combine_playlist_pies, compute_playlist_pie
+    many = {f"g{i}": 1.0 for i in range(12)} | {"other": 3.0}
+    for pie in (compute_playlist_pie([many]), combine_playlist_pies([(many, 5)])):
+        assert len(pie) == 10
+        assert abs(sum(pie.values()) - 1) < 0.001
+        assert pie["other"] == round(6 / 15, 4)   # its own 3 + the 3 smallest genres
+    small = {"rock": 2.0, "pop": 1.0}
+    assert compute_playlist_pie([small]) == {"rock": 0.6667, "pop": 0.3333}

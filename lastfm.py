@@ -88,6 +88,19 @@ def resolve_artist(
     return {"band_color": band_color, "pie_category": pie_category, "pie_scores": pie_scores}
 
 
+def _top_n_pie(totals: dict[str, float], top_n: int) -> dict[str, float]:
+    """Top-N slices of a whole pie. Genres past the top N are folded into "other" instead of
+    dropped, so the slices still add up to the whole circle (dropping them left an empty wedge on
+    /discover, 2026-12-09)."""
+    total = sum(totals.values()) or 1.0
+    ranked = sorted(totals.items(), key=lambda x: -x[1])
+    if len(ranked) > top_n:
+        keep = [kv for kv in ranked if kv[0] != "other"][:top_n - 1]
+        rest = total - sum(v for _, v in keep)
+        ranked = sorted(keep + [("other", rest)], key=lambda x: -x[1])
+    return {k: round(v / total, 4) for k, v in ranked}
+
+
 def compute_playlist_pie(
     all_pie_scores: list[dict[str, float]],
     top_n: int = 10,
@@ -97,9 +110,7 @@ def compute_playlist_pie(
     for scores in all_pie_scores:
         for cat, val in scores.items():
             totals[cat] = totals.get(cat, 0.0) + val
-    total = sum(totals.values()) or 1.0
-    top = sorted(totals.items(), key=lambda x: -x[1])[:top_n]
-    return {k: round(v / total, 4) for k, v in top}
+    return _top_n_pie(totals, top_n)
 
 
 def combine_playlist_pies(
@@ -115,9 +126,7 @@ def combine_playlist_pies(
         total_weight += weight
     if not total_weight:
         return {}
-    total = sum(totals.values()) or 1.0
-    top = sorted(totals.items(), key=lambda x: -x[1])[:top_n]
-    return {k: round(v / total, 4) for k, v in top}
+    return _top_n_pie(totals, top_n)
 
 
 async def profile_artists(
