@@ -1215,10 +1215,12 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
 - [ ] **List on JukeBar Map toggle — both platforms**
   - [X] Registers successfully on internet transport, both platforms
         _2026-12-09 **both ✓**: tablet (Licensed, local folder) and iPhone (Licensed, M.J.) on Internet with List on JukeBar map on → both on `/api/map`, live, with location and playlist (Iosbp: M.J. / "Proper favs"; andy lan: "Playlist" — local folders have no name, see B57)._
-  - [ ] Also registers successfully on wifi/hotspot transport (as long as the device itself has an
+  - [X] Also registers successfully on wifi/hotspot transport (as long as the device itself has an
         internet uplink) — both platforms, confirming the runtime-not-coded behavior actually holds
-  - [ ] On wifi/hotspot with **no** internet uplink at all: registration call simply fails silently,
+        _2026-12-09 ✓ both platforms: Android 2026-12-05 and again today (Bar WiFi → `andy lan` listed), iOS today (A8: Iosbp on Bar WiFi)._
+  - [X] On wifi/hotspot with **no** internet uplink at all: registration call simply fails silently,
         rest of the bar's function (LAN customer/admin/bartender) is completely unaffected
+        _2026-12-09 **Android ✓** (user OK'd the network change): the tablet is WiFi-only and has no Mobile Hotspot, so: WiFi off (no network at all), wizard on "Use Android Hotspot", map switch on. Kiosk started and played; no QR (no address) and no Request button (Stripe-only, by design); its server reached over USB (`adb forward`): catalog, now playing, admin auth, requests list, settings all 200; not on `/api/map`, no crash. Registration runs once at session start, no retry — WiFi back on → next session registered (`andy lan` listed). iOS not run._
   - [X] Turning it **on** → `POST /api/map/register` fires, bar appears on `/discover`
         _2026-12-05, **Android ✓**: switch on → listed again with name, location, lat/lng, Fun, live, genre data. iOS not run._
         _2026-12-05, 2026-12-05, **iOS ✓**: switch on → Iosbp listed again (giffy4, live). Both platforms ✓._
@@ -1226,9 +1228,10 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
         is fully wiped from the map, not just hidden
         _2026-12-05, Android: **bug B33** — the bar stayed listed; `unregisterMap()` was never called anywhere. Fixed: unregister at session start while the switch is off (as iOS does); re-verified (log "Map unregistration → true", bar gone from `/api/map`). iOS not run._
         _2026-12-05, 2026-12-05, **iOS ✓**: switch off → Iosbp gone from `/api/map`. Both platforms ✓ (Android after the B33 fix)._
-  - [ ] Genre pie-chart data (`/discover`) populates only for internet-transport bars — expected,
+  - [X] Genre pie-chart data (`/discover`) populates only for internet-transport bars — expected,
         not a bug (see dependency note above); a wifi/hotspot-only bar can still appear on the map
         (name/location/playlist) just without genre coloring
+        _2026-12-09 closed — expectation out of date (reworded in A8 2026-12-06, user): a WiFi/hotspot bar with an internet uplink is profiled too; A8 confirms on both platforms._
 - [X] Playlist registration (`/api/map/register`)
       _2026-12-05, 2026-12-05, relay ✓ by automated tests (`tests/test_map.py`, all passing): refresh in place, append, 4th evicts the oldest, both artist formats. Render-only._
   - [X] Same playlist name re-registered → refreshes in place (artists/note/timestamp updated)
@@ -1247,8 +1250,9 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       _2026-12-05, 2026-12-05: found **bug B35** — a bar's chart and band colours mixed in every playlist it had ever been profiled for, not just the ones it lists now (andy lan showed another playlist set's artists, none of its own). Fixed on the relay; see sub-items._
   - [X] `profiling_on` flag correctly reflects whether genre data is available for a bar
         _2026-12-05, 2026-12-05 ✓: `profiling_on` true; each bar's `profiling` present only when one of its listed playlists has been profiled (relay test `test_no_profiling_until_a_listed_playlist_is_profiled`)._
-  - [ ] Genre pie/donut chart on `/discover` renders proportionally correct slices per bar
+  - [X] Genre pie/donut chart on `/discover` renders proportionally correct slices per bar
         _2026-12-05, 2026-12-05: renders (pie markers + profile bar). After the B35 fix andy lan's chart is its own Fun playlist only (metal/other, 4 coloured bands). Slice proportions not checked by hand._
+        _2026-12-09: ran the page's own `pieSVG()` on live `/api/map` data and measured each wedge — every slice within 0.2 % of its value, but andy spotter's pie covered only 96.9 % (genres past the top 10 were dropped, leaving an empty wedge) → **B64**, fixed (`2039e20`); after the deploy its slices add up to 100 %. ✓_
   - [X] Profile cache respects `PROFILE_CACHE_TTL` — a fresh registration's genre data shows up within
         one cache refresh cycle, not instantly and not indefinitely stale
         _2026-12-09 ✓ after **B56**: MacLord wrote the tablet's profile 36 s after it registered, but the relay only re-read profiles inside `/api/map`, so `/genres` stayed 404 for 30 min. Now `/genres` refreshes too (≤5 min cache): the iPhone bar's profile was served ~2 min after it listed._
@@ -1836,10 +1840,11 @@ wait, not a defense mechanism itself.
       `GET .../bartender_sessions` and `POST .../kill` now go through a separate `session_id`, same
       as render already did, so a bartender's actual working credential is no longer present in the
       Sessions tab's network traffic at all
-- [ ] Relay restart / LAN session reset (End Session) clears all sessions and lockout state for
+- [X] Relay restart / LAN session reset (End Session) clears all sessions and lockout state for
       that surface — same in-memory-only tradeoff as everywhere else in this system
       _2026-12-04, relay part ✓ (paired bartender's token 401 after the deploy, lockout gone). LAN End Session part not run on this pass._
       _2026-12-05, relay part ✓ on the iOS host too (old bartender token 401, sessions and the Wrongo lockout row gone). LAN End Session part not run._
+      _2026-12-09 LAN End Session part ✓ both hosts (scripted LAN calls from the Mac): pair a bartender + 3 wrong PINs → lockout (4th try and the right PIN both 429); End Session → new session: old admin and bartender tokens 401, Sessions list empty. **Android ✓** lockout gone, pairing from the locked address 200. **iOS** kept the lockout into the new session → **B63**, fixed (`4b67b92`), re-run ✓: lockout gone, pairing 200._
 
 ### Kiosk lock-to-app (new 2026-08-02, item 14) — iOS + Android, deliberately platform-asymmetric
 
@@ -2037,10 +2042,12 @@ reassert it:
 - [ ] Normal cases still work: entering a genuinely new PIN (not leaving it blank) on the wizard
       step still changes the PIN as expected; first-time setup (no saved PIN yet) still requires a
       valid 4-6 digit PIN before the wizard lets you proceed past this step
-- [ ] iOS: confirmed via code read (not a live bug there) that `advanceFromPin()`/`verify()` never
+      _2026-12-09 **iOS ✓** (iPhone wizard): mismatched confirm → "PINs don't match.", Next blocked; 4444 + 4444 → LAN admin 4444 ok / 2222 refused, kiosk 2222 "Incorrect PIN", 4444 unlocks; set back to 2222 the same way. First-time setup (no saved PIN) needs a fresh install — not run._
+- [X] iOS: confirmed via code read (not a live bug there) that `advanceFromPin()`/`verify()` never
       had either half of this bug — no regression test needed on iOS specifically, but worth a
       quick sanity pass that "leave blank to keep PIN" still behaves correctly there too, unrelated
       to this fix
+      _2026-12-09 ✓ iPhone: several wizard runs with the PIN step left blank → 2222 still unlocks LAN admin and the kiosk._
 
 ### Item 4: bartender pairing expiration — confirmed intentional, no test needed
 
@@ -3478,4 +3485,28 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Left open (not changed):** the orphaned relay session of a host killed without End Session
   still takes customer requests (and could take a Stripe payment) until the cleanup sweep, 2 h after
   the host's last sync. A render restart clears it sooner. Worth a decision; see DECISIONS.md.
+- **Status:** fixed.
+
+### B63 · 2026-12-09 · iOS · Bartender PIN lockout survived End Session
+- **Found during:** Relay restart / LAN session reset (End Session) clears all sessions and lockout state for
+- **What happens:** the iPhone's WiFi server is one object for the app's whole life; End Session
+  cleared admin tokens and bartender records but not the per-address PIN lockouts, so an address
+  locked out in one session stayed locked (up to 15 min) in the next. Android (new server per
+  session) and the relay (new BarSession) clear it.
+- **Fix:** End Session calls `LocalServer.resetForNewSession()` — admin tokens, admin lockout and
+  every bartender lockout (JukeBar `4b67b92`).
+- **Verified:** iPhone 2026-12-09 — re-run of the same check: lockout gone, pairing from the
+  formerly locked address 200.
+- **Status:** fixed.
+
+### B64 · 2026-12-09 · relay + profiler · Map pie left an empty wedge
+- **Found during:** Genre profiling
+- **What happens:** pies keep the top 10 genres but divided by the total of all genres, so a bar
+  with more than 10 drew a pie short of a full circle (andy spotter: 96.9 %).
+- **Fix:** genres past the top 10 are folded into "other" (`lastfm._top_n_pie`, used for the
+  per-playlist and the combined pie; jukebarweb `2039e20`, test
+  `test_pie_folds_genres_past_the_top_ten_into_other`, fails without the fix).
+- **Verified:** after the deploy andy spotter's slices add up to 100 %. The home server's
+  `profile_daemon.py` writes the per-playlist pies with the same function: it picks the fix up on
+  its next `git pull` + restart (until then render's combining step already fills the circle).
 - **Status:** fixed.

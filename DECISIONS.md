@@ -4439,3 +4439,14 @@ User: "ok; phone is connected again; pls continue".
 User: "ok; turn it off" (the iPhone's network). Personal mode, Favorite Songs, Airplane Mode for
 16 min: everything kept playing, including Apple Music songs (downloaded to the phone). A
 non-downloaded stream offline wasn't reached; left open, no code change. Network restored.
+
+### 2026-12-09 — End Session lockouts (B63), map pie (B64), no-uplink map registration
+User: "go, and 6 too" (items 1–4 + the no-internet map test).
+- §15 LAN End Session: both hosts drop logins; iOS kept bartender PIN lockouts into the next
+  session (B63) — fixed to match Android/relay without asking (the plan item expects a clear).
+- iOS wizard PIN: blank keeps it, mismatch blocked, change works; set back to 2222.
+- Map pie (B64): genres past the top 10 now go to "other", so the pie is a full circle. The home
+  server's profile_daemon needs a pull + restart to use it for new per-playlist pies.
+- No-uplink map registration (tablet has no hotspot hardware: WiFi off + "Use Android Hotspot"):
+  fails quietly, everything else works; no retry until the next session — left as is.
+- §13 "genre colour only on Internet" closed as outdated (A8 rewording).
