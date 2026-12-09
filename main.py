@@ -1312,6 +1312,9 @@ async def bar_genres(jukebar_id: str, playlist: str | None = Query(default=None)
     playlist param is optional — if omitted, falls back to the bar's currently
     registered playlist_name (so the customer page can call this without knowing it).
     """
+    # B56 (2026-12-09): refresh here too — only /api/map did, so a kiosk/customer page polling
+    # this endpoint never saw a new profile unless someone happened to open /discover.
+    await _maybe_refresh_profiles()
     raw_profile = _bar_profiles.get(jukebar_id)
     if not raw_profile:
         raise HTTPException(404, "No profile for this bar yet")

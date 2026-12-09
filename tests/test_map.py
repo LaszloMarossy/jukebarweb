@@ -166,6 +166,24 @@ def test_leaving_the_map_drops_the_genre_profile(client):
     assert client.get("/api/bar/bar-map-1/genres?playlist=Fun").status_code == 404
 
 
+def test_genres_endpoint_picks_up_a_new_profile(client, monkeypatch):
+    """B56 (2026-12-09): the profile cache was refreshed only by /api/map, so a kiosk polling
+    /genres never saw a freshly written profile unless someone opened /discover."""
+    import main
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
+    monkeypatch.setattr(main, "_bar_profiles", {})
+    monkeypatch.setattr(main, "_profiles_loaded_at", 0)   # cache stale
+
+    def fake_load():
+        main._bar_profiles = {"bar-map-1": {"playlists": {"Fun": {"pie": {"death metal": 1.0},
+            "artists": [{"name": "Dismember", "band_color": "death metal", "tags": []}]}}}}
+        main._profiles_loaded_at = 1e18
+    monkeypatch.setattr(main, "_load_bar_profiles_sync", fake_load)
+    r = client.get("/api/bar/bar-map-1/genres?playlist=Fun")
+    assert r.status_code == 200
+    assert r.json()["pie"] == {"death metal": 1.0}
+
+
 def test_spotify_setup_page(client):
     r = client.get("/spotify-setup")
     assert r.status_code == 200 and "spotonjukebar://callback" in r.text
