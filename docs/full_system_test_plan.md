@@ -431,10 +431,12 @@ genre-coloring assertion is meaningless if there's no profile data to ever popul
       _(Reworded 2026-12-06, user: profiling is an opt-in community bonus — "if they sign up, even if they are on hotspot, if they have internet connection, the playlist info will be profiled". The old wording, "no genre colouring until internet transport", was never the intent.)_
       _2026-12-05, Android: **not testable with this bar** — it still had genre data cached from its earlier Internet sessions (profiling present). Needs a bar that has never been on Internet._
       _2026-12-06, Android — **expectation out of date**: tablet on Bar WiFi only (no relay session, `is_live` false) with "Shazam tracks", never profiled for this bar. `/api/map` listed it at once, uncoloured; at 22:18:41, ~5 min later, all 5 bands had colours (Kontroll Csoport alternative, The Beatles classic rock, The Magnetic Fields indie pop, 2 × other). Code: `/api/map` colours come only from MacLord's `profile.json`, fed by `map_entries.json` — no `BarSession` involved. So a WiFi-only bar *does* get genre colouring within one profiler + map-cache cycle. Reworded per the user (above); **Android ✓**._
-- [ ] Switch the same bar to internet transport (new session/setup) with `listOnMap` still ON.
+- [X] Switch the same bar to internet transport (new session/setup) with `listOnMap` still ON.
       _2026-12-05, **Android ✓**. iOS not run._
-- [ ] Confirm genre colouring still shows on `/discover` after the switch (same profile, any transport).
+      _2026-12-09 **iOS ✓**: iPhone set up on Internet with the map switch on → listed, live. Both platforms pass._
+- [X] Confirm genre colouring still shows on `/discover` after the switch (same profile, any transport).
       _2026-12-05, **Android ✓** (profiling present at once — already cached for this bar, so not a real first-time test). iOS not run._
+      _2026-12-09 **iOS ✓**: `/api/map` profiling for Iosbp — combined pie pop 49 % / other 24 % / electronic 14 % / r&b 13 %, Michael Jackson → pop with tags. Both platforms pass._
 
 ### A9. Turning off both Stripe and Bartender Pay transitions a live bar to free/auto-accept
 
@@ -1134,8 +1136,9 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Single currency field drives **both** bartender cash display and Stripe processing — no separate
       display-vs-processing currency drift
       _2026-12-08 (code read, all 3 backends): relay `create-payment-intent` uses `bar.currency`, iOS `LocalServer` `cfg.currency`, Android `LocalServer` `d.currency` — the same single field the catalog sends to the bartender/admin pages (seen live today as HUF on both hosts' bartender data). No separate processing currency exists. Live card payment not run (needs a test card)._
-- [ ] Genre coloring: artist bubbles colored by genre; long-press shows raw Last.fm tags — both platforms
+- [X] Genre coloring: artist bubbles colored by genre; long-press shows raw Last.fm tags — both platforms
       _2026-12-08, Android (Bar WiFi, not listed on the map): kiosk Request sheet → A–Z → C → long-press on the "Cloacus Maximus" bubble → yellow panel "Cloacus Maximus / Not yet categorized"; bubble in the default colour. Expected: genre data is fetched only while List on JukeBar Map is on (`MainActivity.startGenrePoll`), so the coloured case needs a map listing — parked with the map items (your permission)._
+      _2026-12-09 **both ✓** (bars listed on the map with the user's permission, Internet): iPhone — "Michael Jackson" bubble in the pop colour, long-press → "pop  (pop 100, 80s 48, dance 28, soul 27)". Tablet — after **B56** (relay) and **B57** (Android) were fixed: log "fetchGenres → 2 artists profiled / Genre poll complete" right after registering, long-press on "Cloacus Maximus" → "Genre: Other" (the band has no Last.fm tags; before the fixes it said "Not yet categorized" forever)._
 - [X] QR code encodes the correct URL for the current transport + session, scans successfully
       _2026-12-04, both kiosks, Bar WiFi (driven by Claude: screenshot + zbarimg): QR decodes to `http://<host LAN IP>:8080/request?s=<current session>` (tablet 192.168.28.19, iPhone 192.168.28.228); the page loads and the session works ✓. An earlier session's `s` (and none/junk) is refused for submitting (403, both) — read-only catalog browsing doesn't check `s` on LAN, which matches the browse-without-requesting intent. Internet transport: QRs decoded earlier today were `https://jukebars.com/bar/{id}?s={session}` on both ✓._
 
@@ -1163,7 +1166,8 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
 - [X] `/ios` and `/android` doc pages load
       _2026-12-05, 2026-12-05 ✓: both 200, render, no console errors._
 - [ ] **List on JukeBar Map toggle — both platforms**
-  - [ ] Registers successfully on internet transport, both platforms
+  - [X] Registers successfully on internet transport, both platforms
+        _2026-12-09 **both ✓**: tablet (Licensed, local folder) and iPhone (Licensed, M.J.) on Internet with List on JukeBar map on → both on `/api/map`, live, with location and playlist (Iosbp: M.J. / "Proper favs"; andy lan: "Playlist" — local folders have no name, see B57)._
   - [ ] Also registers successfully on wifi/hotspot transport (as long as the device itself has an
         internet uplink) — both platforms, confirming the runtime-not-coded behavior actually holds
   - [ ] On wifi/hotspot with **no** internet uplink at all: registration call simply fails silently,
@@ -1198,8 +1202,9 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
         _2026-12-05, 2026-12-05 ✓: `profiling_on` true; each bar's `profiling` present only when one of its listed playlists has been profiled (relay test `test_no_profiling_until_a_listed_playlist_is_profiled`)._
   - [ ] Genre pie/donut chart on `/discover` renders proportionally correct slices per bar
         _2026-12-05, 2026-12-05: renders (pie markers + profile bar). After the B35 fix andy lan's chart is its own Fun playlist only (metal/other, 4 coloured bands). Slice proportions not checked by hand._
-  - [ ] Profile cache respects `PROFILE_CACHE_TTL` — a fresh registration's genre data shows up within
+  - [X] Profile cache respects `PROFILE_CACHE_TTL` — a fresh registration's genre data shows up within
         one cache refresh cycle, not instantly and not indefinitely stale
+        _2026-12-09 ✓ after **B56**: MacLord wrote the tablet's profile 36 s after it registered, but the relay only re-read profiles inside `/api/map`, so `/genres` stayed 404 for 30 min. Now `/genres` refreshes too (≤5 min cache): the iPhone bar's profile was served ~2 min after it listed._
 - [X] Lat/lng location data persists across a re-registration that omits it (falls back to existing
       stored value rather than nulling it out)
       _2026-12-05, 2026-12-05 ✓ (`test_lat_lng_kept_when_a_later_register_omits_them`)._
@@ -3306,5 +3311,21 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix:** `/genres` runs the same `_maybe_refresh_profiles()` first (jukebarweb `main.py`); test
   `test_genres_endpoint_picks_up_a_new_profile`.
   · **Verified:** relay, 2026-12-09 — opening `/api/map` once made `/genres` answer 200 at once
-  (diagnosis); after the deploy, see the Genre coloring item.
-- **Status:** fixed (deployed, live check pending).
+  (diagnosis); after the deploy the iPhone bar's new profile came through `/genres` ~2 min after
+  it listed, with no map visit.
+- **Status:** fixed (jukebarweb `40b647f`).
+
+### B57 · 2026-12-09 · Android + relay · Local-folder bar never got its genre colours
+- **Found during:** "Genre coloring" on the tablet, after B56 — the profile was on the relay, but
+  the kiosk still said "Not yet categorized" and logged no genre fetch at all.
+- **What happens:** a Licensed (local folder) session has no playlist name. Android registered the
+  map entry with "" (the relay files that as "Playlist"), but its genre poll starts only with a
+  non-empty name, so it never ran; the relay session also carried a stale Spotify name from prefs
+  ("Fun"), so render's `/genres` without a playlist (customer page) looked up "Fun" → 404.
+- **Fix:** Android `MainActivity.mapPlaylistName()` — one name ("Playlist" when there is none) for
+  the map entry, the relay session and the genre poll (spotonjukebar `f79f5f1`); relay `/genres`
+  defaults to "Playlist" too (jukebarweb `98960ff`, test
+  `test_genres_without_a_playlist_name_uses_the_map_default`).
+  · **Verified:** tablet 2026-12-09 — new session with the map on: "fetchGenres → 2 artists
+  profiled", long-press "Genre: Other"; render `/genres` with no playlist → 200.
+- **Status:** fixed.

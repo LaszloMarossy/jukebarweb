@@ -4328,3 +4328,25 @@ pls proceed, but I wont be able to assist you".
 - Old End Session routes answer 404 on a live Android LAN session.
 - Genre colouring needs List on JukeBar Map (genre poll runs only then) → parked with the map items.
 - Not done without the user: a true fresh install (would wipe the tablet's setup).
+
+### 2026-12-09 — with the user: Forgot-PIN, Stripe, map + genres, iPhone bartender PIN; B56, B57
+User: "I just reconnected the devices and I am here to assist in proceeding" — picked all four
+blocked groups (Stripe test payments, kiosk Forgot-PIN, map listing + genre colours with
+permission to list and then unlist, iPhone bartender-PIN round).
+- Forgot-PIN, both hosts (user did the device check / Face ID): new PIN works on kiosk, LAN and
+  render (render within ~3 s); admin tokens from before the reset → 401 on LAN and render; the open
+  WiFi admin page dropped to "Your session ended…". Ticked.
+- Stripe, both hosts (user paid on render with the Stripe test card in Link; Claude never typed card
+  data): auto-approved/paid with no approve tap, deny/cancel 403, kiosk strip, played, report rows;
+  a payment completed after the bar paused still went through. 💳 badge seen on render admin.
+- iPhone bartender-PIN round + old End Session routes 404 — same results as the tablet.
+- **B56** (relay): profiles were re-read from GCS only inside `/api/map`, so `/genres` never saw a
+  new profile unless someone opened /discover. Found because MacLord's daemon (checked by the
+  user: running) had written the profile 36 s after listing. Fixed; judged a bug without asking.
+- **B57** (Android + relay): a local-folder bar has no playlist name — map entry "", genre poll
+  never started, relay session carried a stale Spotify name. One `mapPlaylistName()` ("Playlist"
+  default) on Android; relay `/genres` defaults to "Playlist".
+- Both bars unlisted again afterwards (switch off in each setup → unregister), as agreed.
+- Seen, not changed: unpinning the tablet kiosk by adb locks it (Android's own "PIN before
+  unpinning"), so my End-Session script no longer unpins first; MacLord is reachable from the dev
+  Mac at 10.171.38.139, not 192.168.0.108.
