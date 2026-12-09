@@ -184,6 +184,22 @@ def test_genres_endpoint_picks_up_a_new_profile(client, monkeypatch):
     assert r.json()["pie"] == {"death metal": 1.0}
 
 
+def test_genres_without_a_playlist_name_uses_the_map_default(client, monkeypatch):
+    """B57 (2026-12-09): an Android local-folder bar registers no playlist name; map_register()
+    files it as "Playlist", and /genres with no name (customer page) must find it there."""
+    import main
+    r = client.post("/api/map/register", json={
+        "jukebar_id": "bar-map-1", "bar_name": "Map Bar", "playlist_name": "",
+        "artists": [{"name": "Dismember", "song_count": 2}]})
+    assert r.status_code == 200
+    assert playlists(client) == ["Playlist"]
+    monkeypatch.setattr(main, "_profiles_loaded_at", 1e18)
+    monkeypatch.setattr(main, "_bar_profiles", {"bar-map-1": {"playlists": {"Playlist": {
+        "pie": {"death metal": 1.0}, "artists": [{"name": "Dismember", "band_color": "death metal"}]}}}})
+    r = client.get("/api/bar/bar-map-1/genres")
+    assert r.status_code == 200 and r.json()["pie"] == {"death metal": 1.0}
+
+
 def test_spotify_setup_page(client):
     r = client.get("/spotify-setup")
     assert r.status_code == 200 and "spotonjukebar://callback" in r.text

@@ -1319,9 +1319,9 @@ async def bar_genres(jukebar_id: str, playlist: str | None = Query(default=None)
     if not raw_profile:
         raise HTTPException(404, "No profile for this bar yet")
     bar = _bars.get(jukebar_id)
-    resolved = playlist or (bar.playlist_name if bar else "")
-    if not resolved:
-        raise HTTPException(404, "Playlist not specified and bar has no registered playlist")
+    # B57 (2026-12-09): an Android local-folder session registers no playlist name; map_register()
+    # files that under "Playlist", so default the same way (the customer page sends no playlist).
+    resolved = playlist or (bar.playlist_name if bar else "") or "Playlist"
     pl_data = raw_profile.get("playlists", {}).get(resolved)
     if not pl_data:
         raise HTTPException(404, f"Playlist '{resolved}' not found in profile")
