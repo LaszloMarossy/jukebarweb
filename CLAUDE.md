@@ -199,6 +199,18 @@ assume the short form captures every edge case the original entry reasoned throu
   never recomputed from current bar settings. A bartender's Approve tap **is** the payment
   confirmation for the bartender-pay path (`paid=True`, `payment_method="bartender"`).
 - Single ISO currency field for both bartender cash display and Stripe.
+- **Every Stripe payment is taken on jukebars.com** (2026-12-09, user: "I would involve our
+  jukebars.com site for https payments"). The LAN customer pages are plain `http://192.168…`,
+  where Apple Pay/Google Pay never appear and Stripe expects HTTPS with live keys, so after the
+  host creates the PaymentIntent (bar's own secret key, unchanged) they hand the phone to
+  `jukebars.com/pay` with the bar's pk, the client secret, bar name and return URL in the
+  `#fragment` (never sent to the server — render keeps no state). Stripe returns the phone to the
+  LAN page, which calls the host's `payment-confirmed` as before. `/pay` returns only to
+  private-network `http://` addresses (no open redirect) and shows the amount/description read
+  from Stripe, not from the link. Accepted risk: anyone could build a `/pay` link charging into
+  their *own* Stripe account under our domain. Money always goes to the bar's own Stripe account;
+  the one owner step is adding `jukebars.com` under Stripe Dashboard → Settings → Payment method
+  domains, for Apple Pay only — said in both wizards' Stripe step and `static/{ios,android}.html`.
 - "Cancel" on Up Next (`bartender_deny()`) only works on `payment_method == "free"` requests,
   unconditionally (checked regardless of status, since a Stripe request's `payment_method` is set
   at creation, before `status` even reflects it).
@@ -376,7 +388,7 @@ assume the short form captures every edge case the original entry reasoned throu
 ## Planned next
 - Song counts from iOS/Android on register: `artists: [{name, song_count}]` instead of `[String]` — improves pie chart accuracy
 - Stripe live key: apply under own business account to validate payment flow end-to-end before bar rollout
-- Apple Pay domain file is served; needs Stripe dashboard domain registration to activate
+- Apple Pay: domain file is served and `/pay` covers every transport; each owner adds `jukebars.com` in their own Stripe dashboard (wizard says so). Not yet tested end to end — needs it added in the test Stripe account
 - LLM fallback for obscure artists (no Last.fm data): deferred — needs API cost/rate infrastructure first
 - **Band-lookup efficiency task (user, 2026-12-06, deferred):** retry no-Last.fm-data bands (today
   cached as "other" forever), case-insensitive names, split multi-artist credits, and consider

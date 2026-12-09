@@ -847,6 +847,11 @@ see the IP-collision step below).
         the system without an actual charge. Good repeatable manual test path — re-verify after any
         Stripe-related change. *Do not use a live key for this test.*
   - [ ] Google Pay (Android) — equivalent check
+  - [X] **(2026-12-09) LAN pages pay on jukebars.com/pay** — on WiFi/Hotspot the customer page's
+        "Pay … securely →" opens `https://jukebars.com/pay` (card form there, HTTPS); after paying,
+        Stripe returns the phone to the LAN page, which shows "Request submitted!" and the host
+        adds the request paid, no approve tap.
+        _2026-12-09 **both ✓** (user paid, Stripe test card): tablet (Bar WiFi, HUF 175, "financial problems", WifiWes) — pay page showed "to andy lan", HUF 175.00 and the Stripe description; back on the LAN page "Request submitted!"; tablet log "Injected 1 songs (requester='WifiWes' paid=true)", kiosk Up Next listed it. iPhone (Bar WiFi, HUF 400, "Beat It", IosWendy) — same, kiosk strip "Michael Jackson – Beat It". The address bar never kept the client secret (fragment dropped on load). Return-address check unit-tested (12 cases: only private-network http)._
   - [X] Apple Pay domain file served correctly (`/.well-known/apple-developer-merchantid-domain-association`
         or equivalent) — full end-to-end Apple Pay activation is still blocked on Stripe dashboard domain
         registration per project notes; confirm current status before assuming this is fully live

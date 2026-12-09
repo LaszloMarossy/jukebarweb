@@ -4350,3 +4350,22 @@ permission to list and then unlist, iPhone bartender-PIN round).
 - Seen, not changed: unpinning the tablet kiosk by adb locks it (Android's own "PIN before
   unpinning"), so my End-Session script no longer unpins first; MacLord is reachable from the dev
   Mac at 10.171.38.139, not 192.168.0.108.
+
+### 2026-12-09 — Stripe on the WiFi pages moves to jukebars.com/pay
+User, on Apple Pay needing the domain registered: "what about the wifi modes??", then "I would
+involve our jukebars.com site for https payments - through an api perhaps?" and "yup! I guess this
+is a major catch..". Then: "so basically, we just need to instruct the owners how to do this so
+they can accept Apple Pay options over their network into their stripe, through our site."
+- Problem: the LAN customer pages are `http://192.168…` — Apple Pay/Google Pay never show there,
+  and Stripe expects HTTPS with live keys (test keys only warn, which is why tests passed).
+- Built `/pay` on render: a static page; the LAN page passes the bar's pk, PaymentIntent client
+  secret, bar name and return URL in the `#fragment` (never reaches the server). Hosts unchanged —
+  they still create and verify the payment with the bar's own key. Return URL limited to
+  private-network http; amount shown from Stripe. Accepted risk noted in CLAUDE.md (a stranger's
+  /pay link can only charge into their own Stripe account).
+- Rejected: turning Stripe off on WiFi (loses the feature); routing WiFi bars through the relay
+  (WiFi mode has no relay session); HTTPS on the LAN (no trusted cert for a local IP).
+- Owner step (Apple Pay only): add `jukebars.com` under Stripe Dashboard → Settings → Payment
+  method domains — in both wizards' Stripe step and the ios/android doc pages.
+- Verified on both hosts with the user paying; Apple Pay itself still untested (needs the domain
+  added in the test Stripe account).
