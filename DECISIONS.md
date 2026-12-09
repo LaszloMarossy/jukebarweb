@@ -4434,3 +4434,8 @@ User: "ok; phone is connected again; pls continue".
   Session) still accepts customer requests, Stripe included, until the cleanup sweep 2 h after the
   host's last sync. Option: refuse new requests (and Stripe) once the host hasn't synced for
   `BAR_TIMEOUT_SECONDS` (5 min).
+
+### 2026-12-09 — §8 iOS offline test
+User: "ok; turn it off" (the iPhone's network). Personal mode, Favorite Songs, Airplane Mode for
+16 min: everything kept playing, including Apple Music songs (downloaded to the phone). A
+non-downloaded stream offline wasn't reached; left open, no code change. Network restored.
