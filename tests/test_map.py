@@ -203,3 +203,21 @@ def test_genres_without_a_playlist_name_uses_the_map_default(client, monkeypatch
 def test_spotify_setup_page(client):
     r = client.get("/spotify-setup")
     assert r.status_code == 200 and "spotonjukebar://callback" in r.text
+
+
+def test_visitor_calls_do_not_keep_a_silent_host_live(client, host):
+    # B62: a customer page polls /display every 5 s; that must not count as the host being alive,
+    # or a host that died without End Session stays "live" (and is never cleaned up) while a
+    # customer tab is open.
+    import main, time
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}], jid=host.jukebar_id)
+    host.sync()
+    stale = time.time() - main.BAR_TIMEOUT_SECONDS - 5
+    main._map_entries[host.jukebar_id].last_seen = stale
+    main._bars[host.jukebar_id].last_seen = stale
+    assert client.get(f"/api/bar/{host.jukebar_id}/display?s={host.session}").status_code == 200
+    assert client.get(f"/api/bar/{host.jukebar_id}/catalog?s={host.session}").status_code == 200
+    assert entry(client, host.jukebar_id)["is_live"] is False
+    assert main._bars[host.jukebar_id].last_seen == stale
+    host.sync()
+    assert entry(client, host.jukebar_id)["is_live"] is True

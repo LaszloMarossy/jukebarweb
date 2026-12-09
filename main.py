@@ -558,6 +558,9 @@ def _validate_session(bar: BarSession, session: str) -> None:
 
 
 def _touch(bar: BarSession) -> None:
+    # Host calls only (sync, now-playing push). A customer page polls /display every 5 s, so
+    # touching on visitor calls kept a host that died without End Session "live" on the map and
+    # out of the cleanup sweep for as long as one customer tab stayed open (B62, 2026-12-09).
     bar.last_seen = time.time()
     if bar.jukebar_id in _map_entries:
         _map_entries[bar.jukebar_id].last_seen = time.time()
@@ -1111,7 +1114,6 @@ async def host_report_upload(body: dict[str, Any]):
 def _customer_bar(jukebar_id: str, session: str) -> BarSession:
     bar = _get_bar(jukebar_id)
     _validate_session(bar, session)
-    _touch(bar)
     return bar
 
 
@@ -1238,7 +1240,6 @@ async def bar_authenticate(jukebar_id: str, request: Request, s: str = Query(...
     bar = _get_bar(jukebar_id)
     if bar.session != s:
         raise HTTPException(404, "This session has ended — scan the current QR code")
-    _touch(bar)
     role = body.get("role") or "admin"
     if role not in ("admin", "bartender"):
         raise HTTPException(400, "role must be admin or bartender")
@@ -1356,7 +1357,6 @@ async def bar_nowplaying(jukebar_id: str, s: str = Query(..., alias="s")):
 async def bar_display(jukebar_id: str, s: str = Query(None)):
     """Session-agnostic kiosk endpoint: now-playing + approved requests. No session required."""
     bar = _get_bar(jukebar_id)
-    _touch(bar)
     session_valid = s is None or bar.session == s
     up_next = [
         {
