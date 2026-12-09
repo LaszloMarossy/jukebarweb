@@ -213,7 +213,7 @@ assume the short form captures every edge case the original entry reasoned throu
   any foreign payment fails the host's own Stripe check on return (song never plays → staff see
   it). Tampering on the bar's own plain-http WiFi is accepted. Only leftover: `/pay` links sent
   elsewhere borrowing our domain's name (can only return to a LAN address). Money always goes to the bar's own Stripe account;
-  the one owner step is adding `jukebars.com` under Stripe Dashboard → Settings → Payment method
+  the one owner step is adding `jukebars.com` under Stripe Dashboard → Settings → Payments → Payment method
   domains, for Apple Pay only — said in both wizards' Stripe step and `static/{ios,android}.html`.
 - "Cancel" on Up Next (`bartender_deny()`) only works on `payment_method == "free"` requests,
   unconditionally (checked regardless of status, since a Stripe request's `payment_method` is set
@@ -392,7 +392,7 @@ assume the short form captures every edge case the original entry reasoned throu
 ## Planned next
 - Song counts from iOS/Android on register: `artists: [{name, song_count}]` instead of `[String]` — improves pie chart accuracy
 - Stripe live key: apply under own business account to validate payment flow end-to-end before bar rollout
-- Apple Pay: domain file is served and `/pay` covers every transport; each owner adds `jukebars.com` in their own Stripe dashboard (wizard says so). Not yet tested end to end — needs it added in the test Stripe account
+- Apple Pay: domain file is served and `/pay` covers every transport; each owner adds `jukebars.com` in their own Stripe dashboard (wizard says so). Already added in the test Stripe account (Enabled, Apple Pay enabled, since 2026-06-14); Apple Pay itself not yet tested
 - LLM fallback for obscure artists (no Last.fm data): deferred — needs API cost/rate infrastructure first
 - **Band-lookup efficiency task (user, 2026-12-06, deferred):** retry no-Last.fm-data bands (today
   cached as "other" forever), case-insensitive names, split multi-artist credits, and consider

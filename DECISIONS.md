@@ -4365,7 +4365,7 @@ they can accept Apple Pay options over their network into their stripe, through 
   /pay link can only charge into their own Stripe account).
 - Rejected: turning Stripe off on WiFi (loses the feature); routing WiFi bars through the relay
   (WiFi mode has no relay session); HTTPS on the LAN (no trusted cert for a local IP).
-- Owner step (Apple Pay only): add `jukebars.com` under Stripe Dashboard → Settings → Payment
+- Owner step (Apple Pay only): add `jukebars.com` under Stripe Dashboard → Settings → Payments → Payment
   method domains — in both wizards' Stripe step and the ios/android doc pages.
 - Verified on both hosts with the user paying; Apple Pay itself still untested (needs the domain
   added in the test Stripe account).
