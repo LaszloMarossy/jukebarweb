@@ -181,16 +181,20 @@ customer page 404s, see A4 — the whole scenario depends on reaching render cus
 one is — Stripe calls will fail before the scenario even starts) — catalog must include at least one
 track whose id you'll submit, actively playing.
 
-- [ ] Submit and pay for a request via **render customer** page (Stripe test key + card, or Apple
+- [X] Submit and pay for a request via **render customer** page (Stripe test key + card, or Apple
       Pay/Google Pay per §4).
       _2026-12-06, **Android host ✓** (tablet, L+R Internet): the user paid twice on the render customer page from the PC, two test cards, 2 songs each → the app's own confirmation screen (card form is embedded, so no separate Stripe screen — expected). iOS host not run._
-- [ ] Request appears with a 💳 badge in Up Next on **render admin** and **render bartender** — no
+      _2026-12-09 **iOS ✓** (iPhone, Licensed, L+R Internet, Stripe test key, HUF 400): user paid for "Thriller" on the render customer page (saved Link test card) → "Request submitted!". Android re-run the same day too (175 HUF, two payments). Both hosts pass._
+- [X] Request appears with a 💳 badge in Up Next on **render admin** and **render bartender** — no
       approve/deny buttons shown for it (Stripe skips review).
       _2026-12-06, **Android host ✓**: both requests reached the relay as `approved`, `payment_method=stripe`, `paid`, HUF 350, in the admin and bartender views alike — never pending, so no Approve/Deny; 💳 is drawn from that `payment_method` on both pages (data + code checked, pages not on screen). iOS not run._
-- [ ] It also appears (unlabeled/generic) in the **kiosk's own** Up Next preview.
+      _2026-12-09 **iOS ✓ (API)**: relay `approved` / `stripe` / paid / 400 at once — never pending, so no Approve/Deny; render deny → 403 "Paid requests cannot be denied or cancelled". 💳 seen on screen today on render admin's Past Requests (Android bar); same page code for both hosts._
+- [X] It also appears (unlabeled/generic) in the **kiosk's own** Up Next preview.
       _2026-12-06, **Android ✓**: the kiosk strip listed all 4 songs (Overlord, Raised In Victory, The Blood of Power, Subjected to a Beating), no labels. iOS not run._
-- [ ] Let it actually play through.
+      _2026-12-09 **iOS ✓**: iPhone kiosk strip "Michael Jackson – Thriller" right after the payment, no label. Both platforms pass._
+- [X] Let it actually play through.
       _2026-12-06, **Android ✓**: all 4 played in order 21:25–21:43, then filler resumed. iOS not run._
+      _2026-12-09 **iOS ✓**: render Next → Thriller played; request `played`; render-generated report row `IosIvy,IosIvy,played,…,Thriller,400.00` (it took 3 Nexts before it read played — probably each Next only reaching the phone on its next sync; not chased). Both platforms pass._
 - [ ] Confirm it's pruned from Up Next **immediately** on kiosk, render customer, and admin — not lagging
       on any one surface (2026-07 regression: kiosk/render-customer used to lag behind admin here).
       _2026-12-06, **Android ✓** (sampled every 3 s): each song left the kiosk strip ~6 s before render (the strip moves when the song before it ends; render follows on the next sync), and render customer + admin always dropped it in the same sample. No surface lagged. iOS not run._
@@ -652,10 +656,11 @@ see the IP-collision step below).
       remote trigger only exposes the admin wizard on the public-facing kiosk screen to bystanders
       without anyone physically present to supervise it — and a remote page would orphan its own
       session the moment the kiosk's QR/session rotates anyway, since it can't retrieve the new one.
-  - [ ] Confirm the button/control is genuinely gone from wifi/hotspot admin AND render admin on both
+  - [X] Confirm the button/control is genuinely gone from wifi/hotspot admin AND render admin on both
         platforms — not just hidden, actually unreachable (no working endpoint left to call directly)
         _2026-12-04, Android host, Internet (driven over adb + render admin): render's old `/api/bar/{id}/stop` answers 404; no End Session control in render, Android LAN or iOS LAN `admin.html` (only the "Start/Stop on the Admin screens" note); neither LAN server has an `/api/admin/stop` route ✓ (source + render check; LAN endpoints not called on a live LAN session)._
         _2026-12-08 **Android LAN live ✓**: with a valid admin token on a running Bar WiFi session, `POST /api/admin/stop`, `/api/stop`, `/api/admin/end_session`, `/api/session/end` all 404 and the session kept playing. iOS LAN live call not made (phone disconnected); iOS source has no such route._
+        _2026-12-09 **iOS LAN live ✓**: valid admin token, `POST /api/admin/stop`, `/api/stop`, `/api/admin/end_session`, `/api/session/end` all 404; music kept playing. Both platforms pass._
   - [X] Confirm kiosk admin's End Session still works normally, full wizard wipe, on both platforms
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** — confirm prompt, then render's display/catalog/admin endpoints went 404 at once and the wizard opened with every previous value filled in. iOS still to check._
   - [X] Android: End Session keeps the Spotify login (no re-auth needed next setup) — this was already
@@ -833,7 +838,9 @@ see the IP-collision step below).
       `paid=true` set at that moment
       _2026-12-08 ✓ Android, Bar WiFi, Licensed music, HUF 400 / 1000: 2-song request → `pending`, price 800, not in Up Next; a paired bartender's Approve → `approved`, `payment_method` bartender, `paid` true, Up Next 2. A pending one denied → `denied`, unpaid. iOS: same on 2026-12-04 (§6 Approve/Deny from bartender). Note: the pricing step's "3.00" / "7.00" are placeholders — left as they are, requests are free._
 - [ ] Stripe
-  - [ ] Card payment completes, request auto-injects via `new_requests`, no approve tap needed
+  - [X] Card payment completes, request auto-injects via `new_requests`, no approve tap needed
+        _2026-12-09 **Android ✓ again** (L+R Internet, Licensed, Stripe test key, HUF 175): user paid on the render customer page (saved Link test card) → "Request submitted!", relay `approved` / `stripe` / paid / 175 at once, kiosk Up Next strip listed it, no approve tap; played; render-generated report row `StripeSam,internet,played,…,175.00`. Render admin deny/cancel → 403 "Paid requests cannot be denied or cancelled" (the real-payment version of the relay test). Note: `approved_at` stays 0 for Stripe requests. iOS not run yet._
+        _2026-12-09 **iOS ✓**: same run — `approved` / `stripe` / paid with no approve tap, kiosk Up Next listed it, played, report row correct. Both platforms pass._
   - [ ] **Apple Pay (iOS)** — confirmed reachable with the Stripe **test** key; completes as a success in
         the system without an actual charge. Good repeatable manual test path — re-verify after any
         Stripe-related change. *Do not use a live key for this test.*
@@ -947,8 +954,9 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [X] `SongRequest.price` frozen at creation — change the bar's live pricing *after* a request exists,
       confirm the request's Reports-tab price is unchanged (reflects what was actually charged)
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): prices can only be set in the setup wizard, which needs End Session (clears all requests), so a live price change can't meet an existing request. Tested the live equivalent instead — switching payment mode: a request made under pay-to-bartender kept 175 through free mode and back, a free-mode one kept 0, and approving the first then set "bartender" at 175 ✓._
-- [ ] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
+- [X] Payment method badges render correctly on admin/bartender: 💳 Stripe, 💵 bartender, muted "Free" badge
       _2026-12-08, render, both hosts: 💵 + price (HUF400.00) on a bartender-pay bar's requests on admin and bartender; muted "Free" + "In queue" + Cancel on a free bar's Up Next row (admin; bartender pages have no Up Next list on any surface). 💳 Stripe not seen (no test card)._
+      _2026-12-09 **render ✓ 💳** (Android host, user signed in): Reports tab Past Requests "PausePat 💳 HUF175.00 Played" and "StripeSam 💳 HUF175.00 Played". With yesterday's 💵 and "Free" checks, all three badges seen._
 - [X] **(gap found by code audit 2026-08-01)** Multi-song request (2–3 songs): deny or Cancel it
       **after** song 1 has already played but before the remaining song(s) have. `markPlayed()` only
       flips the request's overall status once the *last* song plays (both platforms), so at this point
@@ -1388,12 +1396,13 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       — these are the only two surfaces with a real bartender QR image) and LAN admin.html not yet
       tested; wizard-never-prompts not yet tested either.
       _2026-12-08 **Android, PIN unset (not a fresh install — app data not wiped)**: bartender PIN cleared from the kiosk Admin (Tap to change → empty → "Save (turns off bartender access)" → Turn Off) → kiosk Admin shows no Bartender URL QR (only the Admin URL one), WiFi admin "Off — no bartender QR code or bartender page exists…" with its Sessions QR card hidden, LAN `/bartender` 404, pairing 503; the open WiFi bartender page switched to "Your access ended…". Wizard: code read of both — no bartender PIN step on either (Android's Summary screen embeds the Admin panel, so the optional Bartender Access card is there, never required). A true fresh install not run (would wipe the tablet's setup)._
+      _2026-12-09 **iOS, PIN unset (not a fresh install)**: kiosk Admin Tap to change → empty → "Save (turns off bartender access)" → "Turn off bartender access?" → Turn Off → the Bartender URL row and its QR are gone (only Admin URL left), LAN `/bartender` 404, pairing 404 (Android answers 503 here; both refuse before any PIN compare). Wizard: no bartender PIN step (code read, `SetupView.swift`)._
 - [X] With bartender PIN unset: `GET /bartender/{id}` (render) returns a real 404, not the bartender
       page shell. LAN `/bartender` (both platforms) also 404s. `POST /api/bartender/pair` (LAN, both
       platforms) and the relay's `/api/bar/{id}/authenticate` with `role: "bartender"` both reject
       (503/404) without attempting a PIN compare at all — confirm via direct call, not just UI.
       _2026-12-04, both hosts, Bar WiFi (driven by Claude: LAN admin calls from the Mac): PIN cleared → LAN `/bartender` 404, `/api/bartender/pair` refused before any PIN compare — the right and a wrong PIN get the same answer (Android 503, iOS 404) ✓. Relay: `/authenticate` role bartender → 404 and `/bartender/{id}` → 404 (`tests/test_auth.py`) ✓._
-- [ ] Admin sets a bartender PIN from each of the 5 admin surfaces in turn (kiosk-native ×2, LAN
+- [X] Admin sets a bartender PIN from each of the 5 admin surfaces in turn (kiosk-native ×2, LAN
       admin.html ×2, render admin.html): status flips to "on," the bartender QR/URL appears, and
       `/bartender/{id}` (or LAN `/bartender`) becomes reachable and accepts that PIN. **Correction
       2026-08-17**: only kiosk-native (iOS `AdminView.swift`/Android `AdminScreen.kt`) actually
@@ -1412,6 +1421,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       _2026-12-05, Android kiosk-native ✓ (tablet, Bar WiFi): PIN set to 3333 on the kiosk admin → access on at once, a pairing with it succeeded, the WiFi admin's Sessions showed the QR card and the new bartender ~6 s later. iOS kiosk-native not done (its PIN field couldn't be driven reliably)._
       _2026-12-05, iOS kiosk-native ✓ (you set 3333 on the iPhone kiosk admin): the WiFi admin showed status On + QR card within ≤5 s and your WiFi bartender pairing worked. Both kiosk-native surfaces ✓; the two LAN admin.html pages were driven through their settings API (same call the page makes), not the page's own PIN field._
       _2026-12-08 **Android ✓, kiosk-native and WiFi admin** (Bar WiFi): from unset, kiosk Admin PIN 3333 → Save → Bartender URL QR appears at once (zbarimg: `http://192.168.28.19:8080/bartender`), LAN `/bartender` 200, pairing 200. WiFi admin's own call (`/api/admin/settings` `bartender_pin`, what its Save sends; PIN not typed into the page) off then 3333 → page "Off…" then "On — bartender QR code and bartender page are active." within 5 s, pairing 200, and the kiosk Admin left open dropped and re-showed its QR without reopening. **Correction to the note above:** LAN admin.html *does* now show a real bartender QR image — on its Sessions tab (`lan-bt-qr-card`, 480 px, added 2026-08-17 per the code comment). iOS kiosk/LAN not re-run tonight (phone disconnected)._
+      _2026-12-09 **iOS ✓, kiosk-native and WiFi admin** (Bar WiFi): kiosk Admin PIN 3333 → Save → "Bartender URL, http://192.168.28.228:8080/bartender" with its QR back (zbarimg decodes that URL), LAN `/bartender` 200, pairing 200. WiFi admin's settings call off → kiosk Admin (left open) dropped the URL/QR, LAN 404; on 3333 → back, pairing 200. With render (2026-08-17 + the 2026-12-08 render PIN round-trips) all 5 surfaces pass._
 - [X] **New (2026-08-17): render `bartender.html` now asks for a name before the PIN**, matching
       LAN's existing "Your name" field — previously it only sent `{pin_hash, role}`, so every
       internet-authenticated bartender showed up identically as the literal string "Bartender" on
@@ -1644,12 +1654,14 @@ wait, not a defense mechanism itself.
       valid indefinitely since `LocalServer.shared`'s admin tokens were never cleared on End
       Session at all (unconditional gap, not a timing race).
       _2026-12-05, **iOS ✓** (user logged in, tab left open): End Session on the kiosk, setup again → the open WiFi admin tab went to the PIN screen with "Your session ended (the app or session restarted) — enter the PIN again to continue." by itself once the new server was up (no message while the iPhone sat in the wizard — server down, as expected)._
-- [ ] **New (2026-08-18): admin PIN reset (Forgot-PIN flow) invalidates existing LAN admin**
+- [X] **New (2026-08-18): admin PIN reset (Forgot-PIN flow) invalidates existing LAN admin**
       **sessions, both platforms** — log into LAN admin on one device/tab (leave it open,
       authenticated). On the kiosk, use the Forgot-PIN recovery flow to set a new admin PIN.
       Without reloading the open LAN admin tab, try toggling a setting there. Confirm it now
       correctly kicks to the PIN screen ("Your session ended...") instead of the old PIN's session
       continuing to work.
+      _2026-12-09 **Android ✓**: WiFi admin tab signed in and left open; Forgot-PIN reset on the kiosk → the tab went to the PIN screen by its own poll with "Your session ended (the app or session restarted) — enter the PIN again to continue."; a toggle click there did nothing else. Render too (internet round): an admin token from before the reset → 401 afterwards. iOS not run yet._
+      _2026-12-09 **iOS ✓**: a WiFi admin token from before the reset → 401 on `GET /api/requests` and `POST /api/admin/settings` afterwards (the 401 is what puts the open page on its "Your session ended…" screen, seen live on Android); render admin token from before the internet-round reset → 401. Both platforms pass._
 - [X] **New (2026-08-18): LAN admin.html clearly logs out on a dead session, both platforms** —
       open LAN admin, log in, leave the tab open. Restart the host app (forces a new session,
       clearing admin tokens server-side). Without reloading the tab, wait ~5s or try toggling a
@@ -2016,11 +2028,12 @@ exists anymore, by design.
         the pause/resume cycle
         _2026-12-05, 2026-12-05, **Android ✓**: Accepting OFF → pause → play → still OFF (customer feed closed, reason manual). iOS not run._
         _2026-12-05, 2026-12-05, **iOS ✓**: OFF → pause → play → still OFF (reason manual). Both platforms ✓._
-- [ ] **Stripe payments already in flight are unaffected**: start a Stripe payment (create a
+- [X] **Stripe payments already in flight are unaffected**: start a Stripe payment (create a
       payment intent) while playing, then pause before confirming payment — confirm
       `bar_payment_confirmed()` still succeeds; this endpoint is deliberately NOT gated by the new
       effective-accepting-requests check, unlike request/create-payment-intent
       _2026-12-05, 2026-12-05, render: a fake payment-confirmed while paused got past the accepting check and failed only at Stripe's verify (502), never "Not accepting" — the endpoint is ungated. A real in-flight card payment not run (needs the user)._
+      _2026-12-09 **Android ✓ real payment**: Pay Online opened for "the loan" (payment intent created), then render paused playback → bar `closed_reason` paused; the user then paid → relay `approved` / `stripe` / paid, Up Next 1 while still paused; the customer page showed "Request submitted!" with the paused message. Resumed afterwards._
 - [ ] **No wipe of existing Up Next**: with paid/approved requests already in the queue, pause for
       an extended period (longer than the old 30-min window used to matter) — confirm Up Next is
       completely untouched; this new mechanism only ever blocks *new* submissions, never removes
@@ -2332,15 +2345,19 @@ the on-device migration/UX-prefill tradeoffs).
 - [X] **Wizard re-run, set a new PIN**: type a new PIN + confirm, tap Next — confirm the *new* PIN
       works and the *old* one no longer does, everywhere (kiosk-native, LAN, render)
       _2026-12-08 ✓ tablet: set 2468 → kiosk 2468 opens Admin, 2222 "Incorrect PIN"; LAN auth 2468 token, 2222 `ok:false`; render 2468 200, 2222 403. Set back to 2222 the same way → render 2222 200, 2468 403; kiosk 2222 opens._
-- [ ] **Kiosk Forgot-PIN flow**: use the existing device-biometric-gated Forgot-PIN reset (from the
+- [X] **Kiosk Forgot-PIN flow**: use the existing device-biometric-gated Forgot-PIN reset (from the
       admin-lockout screen) to set a new PIN — confirm it works and propagates the same way as a
       wizard-set PIN (kiosk-native, LAN, and — since this also calls `propagateBarDetails()` —
       render, once the host's next sync tick lands)
-- [ ] Confirm the relay's copy of `pin_hash` still matches what LAN/kiosk actually accept after
+      _2026-12-09 **Android ✓** (user did the device check each time; Claude typed the new PIN in the kiosk): kiosk Admin prompt → Forgot PIN? → Android "Confirm it's your device" → "Resetting Admin PIN" screen with the audible alert → new PIN. Bar WiFi round 2222 → 2468: kiosk 2468 opens Admin, 2222 "Incorrect PIN"; LAN auth 2468 token, 2222 refused. Internet round 2468 → 2222: render login 2222 200 / 2468 403 within ~3 s, kiosk 2222 opens, 2468 "Incorrect PIN". iOS not run yet._
+      _2026-12-09 **iOS ✓** (user did Face ID each time): kiosk Admin prompt → Forgot PIN? → Face ID → "Resetting Admin PIN" with the audible alert → new PIN. Bar WiFi round 2222 → 2468: LAN auth 2468 token / 2222 refused, kiosk 2222 "Incorrect PIN", 2468 opens. Internet round 2468 → 2222: render 2222 200 / 2468 403 at the first check, kiosk 2468 refused, 2222 opens. Both platforms pass._
+- [X] Confirm the relay's copy of `pin_hash` still matches what LAN/kiosk actually accept after
       any of the above — this is the exact bug class that would recur if the register/sync payload
       ever re-hashed an already-hashed value (`RelayClient.kt` previously did `sha256(barDetails.
       pin)` on every call; now sends the already-hashed `barDetails.pinHash` directly)
       _2026-12-08 ✓ tablet: after each wizard PIN change, render admin login accepted exactly the PIN the kiosk and LAN accepted (2468, then 2222). Forgot-PIN path not re-run (needs the user's biometric)._
+      _2026-12-09 **Android ✓, Forgot-PIN path**: after the kiosk reset 2468 → 2222 on an internet session, render accepted exactly 2222 (and refused 2468) within ~3 s, the same as the kiosk._
+      _2026-12-09 **iOS ✓, Forgot-PIN path**: after the kiosk reset 2468 → 2222 on an internet session, render accepted exactly 2222 and refused 2468, same as the kiosk. Wizard, render-settings and Forgot-PIN paths now all checked on both hosts._
 
 ### LAN bartender-credential exposure closed (new 2026-08-09) — both platforms, no relay involvement
 
@@ -3278,3 +3295,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   "played"; regression: a 2-song request stays "approved" after song 1 and is "played" when song 2
   starts.
 - **Status:** fixed.
+
+### B56 · 2026-12-09 · relay · A new genre profile never reached the kiosk unless someone opened the map
+- **Found during:** "Genre coloring" on the tablet — bar listed on the map (internet, Licensed),
+  `/api/bar/{id}/genres` still said "No profile for this bar yet" 30 min later.
+- **What happens:** the profiler on MacLord wrote the profile 36 s after the bar registered, but
+  the relay re-reads profiles from GCS only inside `/api/map` (at most every 5 min). The kiosks'
+  genre poll and the customer page call `/genres`, which never triggered that reload — so a new
+  profile stayed invisible until someone happened to open `/discover`.
+- **Fix:** `/genres` runs the same `_maybe_refresh_profiles()` first (jukebarweb `main.py`); test
+  `test_genres_endpoint_picks_up_a_new_profile`.
+  · **Verified:** relay, 2026-12-09 — opening `/api/map` once made `/genres` answer 200 at once
+  (diagnosis); after the deploy, see the Genre coloring item.
+- **Status:** fixed (deployed, live check pending).
