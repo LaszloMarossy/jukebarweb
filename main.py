@@ -496,6 +496,15 @@ async def android_docs():
     return (Path("static") / "android.html").read_text(encoding="utf-8")
 
 
+@app.get("/pay", response_class=HTMLResponse)
+async def pay_page():
+    """HTTPS payment page for the bar-WiFi/Hotspot customer pages (2026-12-09) — see the comment
+    at the top of static/pay.html. Everything it needs is in the URL #fragment, which never
+    reaches this server; render keeps no state for it."""
+    return HTMLResponse((Path("static") / "pay.html").read_text(encoding="utf-8"), headers={
+        "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex"})
+
+
 @app.get("/spotify-setup", response_class=HTMLResponse)
 async def spotify_setup():
     """How-to for a bar's own Spotify Client ID (linked from the Android wizard, 2026-12-07)."""

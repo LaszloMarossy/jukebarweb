@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>JukeBar · Pay for your song request</title>
+<!--
+  Secure (HTTPS) payment page for the bar-WiFi / Hotspot customer pages (2026-12-09).
+  The LAN customer.html is plain http://192.168…, where Apple Pay / Google Pay never appear and
+  Stripe expects HTTPS with live keys. The host creates the PaymentIntent with the bar's own
+  secret key as before and sends the phone here with everything in the URL #fragment, which the
+  browser never sends to any server: render stores and sees nothing. Stripe then returns the phone
+  to the LAN page, which confirms the payment with its host as it always did.
+  #fragment: pk (bar's publishable key), cs (PaymentIntent client secret), bar (bar name, display
+  only), ret (LAN page URL to return to — only private-network http addresses are accepted).
+-->
+<style>
+  :root { --bg:#141414; --card:#1e1e1e; --fg:#f0ece8; --dim:#9a948e; --accent:#a78bfa; --err:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system, Helvetica, Arial, sans-serif;
+         min-height:100vh; display:flex; justify-content:center; padding:24px 16px 40px; }
+  main { width:100%; max-width:460px; }
+  .brand { font-size:0.85rem; color:var(--dim); letter-spacing:0.04em; margin-bottom:18px; }
+  .brand b { color:var(--fg); }
+  h1 { font-size:1.3rem; margin:0 0 4px; }
+  .to { color:var(--dim); font-size:0.92rem; margin-bottom:18px; }
+  .amount { font-size:2rem; font-weight:700; margin:6px 0 4px; }
+  .desc { color:var(--dim); font-size:0.88rem; margin-bottom:20px; white-space:pre-line; }
+  .card { background:var(--card); border-radius:14px; padding:18px; }
+  button { width:100%; margin-top:18px; padding:15px; border:0; border-radius:12px; background:var(--accent);
+           color:#140e24; font-size:1.05rem; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:0.5; cursor:default; }
+  .err { color:var(--err); font-size:0.9rem; margin-top:12px; display:none; }
+  .err.show { display:block; }
+  .back { display:block; text-align:center; margin-top:16px; color:var(--dim); font-size:0.9rem; }
+  .fine { color:var(--dim); font-size:0.78rem; margin-top:22px; line-height:1.5; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><b>JukeBar</b> · secure payment by Stripe</div>
+  <div id="bad" class="hidden">
+    <h1>This payment link isn't valid</h1>
+    <p class="to">Go back to the bar's song request page and try again.</p>
+  </div>
+  <div id="ok" class="hidden">
+    <h1>Pay for your song request</h1>
+    <div class="to" id="to"></div>
+    <div class="amount" id="amount">…</div>
+    <div class="desc" id="desc"></div>
+    <div class="card"><div id="payment-element"></div></div>
+    <div class="err" id="err"></div>
+    <button id="pay" disabled>Loading…</button>
+    <a class="back" id="back" href="#">← Back without paying</a>
+    <p class="fine">Your payment goes straight to the bar through Stripe. JukeBar never sees your card
+      details. Questions about a charge? Ask the bar's staff.</p>
+  </div>
+</main>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const p = new URLSearchParams(location.hash.slice(1));
+  // Drop the fragment from the address bar and history: it holds the payment's client secret.
+  history.replaceState(null, '', location.pathname);
+  const pk = p.get('pk') || '', cs = p.get('cs') || '', bar = (p.get('bar') || '').slice(0, 80);
+  const ret = safeReturnUrl(p.get('ret') || '');
+
+  // Only a JukeBar host's own page on the local network may be returned to — never an arbitrary
+  // site, so this page can't be used to bounce people somewhere else.
+  function safeReturnUrl(s) {
+    let u; try { u = new URL(s); } catch { return null; }
+    if (u.protocol !== 'http:' || u.username || u.password) return null;
+    const m = u.hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (!m) return null;
+    const [a, b] = [+m[1], +m[2]];
+    const priv = a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+    return priv && m.slice(1).every(x => +x <= 255) ? u : null;
+  }
+  const validPk = /^pk_(test|live)_[A-Za-z0-9]+$/.test(pk);
+  const validCs = /^pi_[A-Za-z0-9]+_secret_[A-Za-z0-9]+$/.test(cs);
+  if (!validPk || !validCs || !ret) { $('bad').classList.remove('hidden'); return; }
+
+  $('ok').classList.remove('hidden');
+  $('to').textContent = bar ? `to ${bar}` : 'to the bar';
+  const back = new URL(ret); back.searchParams.set('pay_cancelled', '1');
+  $('back').href = back.href;
+
+  // Smallest-unit → display. Stripe's zero-decimal currencies; every other one has 2 decimals.
+  const ZERO_DEC = ['bif','clp','djf','gnf','jpy','kmf','krw','mga','pyg','rwf','ugx','vnd','vuv','xaf','xof','xpf'];
+  function money(amount, cur) {
+    const v = ZERO_DEC.includes(cur) ? amount : amount / 100;
+    return `${cur.toUpperCase()} ${v.toFixed(ZERO_DEC.includes(cur) ? 0 : 2)}`;
+  }
+  function showErr(m) { $('err').textContent = m; $('err').classList.add('show'); }
+
+  const s = document.createElement('script');
+  s.src = 'https://js.stripe.com/v3/';
+  s.onerror = () => showErr('Could not reach Stripe — check your internet connection.');
+  s.onload = async () => {
+    const stripe = Stripe(pk);
+    // The amount shown comes from Stripe itself, not from the link.
+    const { paymentIntent: pi, error } = await stripe.retrievePaymentIntent(cs);
+    if (error || !pi) { showErr((error && error.message) || 'This payment could not be found.'); $('pay').textContent = 'Pay'; return; }
+    if (pi.status === 'succeeded') { location.replace(withStatus(pi.id, 'succeeded')); return; }
+    const amt = money(pi.amount, pi.currency);
+    $('amount').textContent = amt;
+    if (pi.description) $('desc').textContent = pi.description;
+    const elements = stripe.elements({ clientSecret: cs, appearance: {
+      theme: 'night', variables: { colorPrimary: '#a78bfa', colorBackground: '#1e1e1e', colorText: '#f0ece8' } } });
+    const el = elements.create('payment');
+    el.mount('#payment-element');
+    el.on('ready', () => { $('pay').disabled = false; $('pay').textContent = `Pay ${amt}`; });
+    $('pay').onclick = async () => {
+      $('pay').disabled = true; $('pay').textContent = 'Processing…'; $('err').classList.remove('show');
+      // Always redirect: Stripe sends the phone back to the bar's page with payment_intent and
+      // redirect_status, which that page already handles (handleStripeReturn).
+      const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: ret.href } });
+      if (error) { showErr(error.message || 'Payment failed — please try again.'); $('pay').disabled = false; $('pay').textContent = `Pay ${amt}`; }
+    };
+  };
+  document.head.appendChild(s);
+
+  function withStatus(piId, status) {
+    const u = new URL(ret); u.searchParams.set('payment_intent', piId); u.searchParams.set('redirect_status', status);
+    return u.href;
+  }
+})();
+</script>
+</body>
+</html>
