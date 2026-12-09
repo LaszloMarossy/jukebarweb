@@ -354,6 +354,12 @@ assume the short form captures every edge case the original entry reasoned throu
   "Spotify isn't responding" warning (`spotify_unavailable`, host push → relay `/nowplaying` +
   `/display`). During the outage, Play **and Next/Prev** are refused (409) on every surface (B48);
   a skipped requested song's request becomes "Couldn't play", never a stale "approved" (B47).
+  **B58 (2026-12-09):** on Android 14+ a Spotify that sits idle in the background can't restart
+  its foreground service when JukeBar tells it to play ("Background started FGS: Disallowed") —
+  silent, then it drops off Spotify Connect. Spotify keeps it ~10 min after a pause. So session
+  start requires Spotify to be actually **playing** (the "Start Spotify first" dialog, not just
+  listed), and a pause over ~10 min ends in the outage screen on resume (fast, not silent) →
+  manual recovery, as in the staff guide. User chose this "light" fix over the App Remote SDK.
 - **End Session destroys everything session-scoped, immediately, on every transport**
   (2026-10-11): requests, Up Next/requested-song bookkeeping, bartender sessions, admin tokens,
   plus the relay's whole `BarSession` (unregister, retried up to 4x). The session-end report is

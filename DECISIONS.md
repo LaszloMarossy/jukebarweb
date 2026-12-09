@@ -4377,3 +4377,21 @@ they can accept Apple Pay options over their network into their stripe, through 
 - **Google Pay** paid too (user, Chrome on the Mac, tablet host on Bar WiFi). Not offered in
   iPhone Chrome (Apple's engine → Apple Pay only) and hidden while the browser was logged in to
   Link (Stripe shows Link's one-click view instead) — Stripe behaviour, left as is.
+
+### 2026-12-09 — Spotify: B43 tested without spending quota; B58 light fix
+User: "push the docs and lets tackle spotify"; after the B58 diagnosis: "I found the error
+condition, I unpinned the app, went to spotify started playing a song, then back to our app, and it
+continued playing spotify - isnt this our steps for healing the situation?" → "go with the light
+option".
+- A debug-build-only switch (`adb shell setprop debug.jukebar.fake429 rate:60:1|quota:N:x`) fakes
+  one Spotify 429 on the device, so B43 could be verified without burning the quota. All of B43
+  passed (silence for Retry-After, advance on known length, quota outage text).
+- B58: Android 14+ won't let a background Spotify restart its foreground service when told to play
+  remotely — silent, then gone from Connect. Likely root cause of the 2026-12-07 outages too.
+  Light fix: session start requires Spotify actually playing; long-pause (>~10 min, measured) and
+  quota recoveries are the documented manual step. Rejected for now: Spotify App Remote SDK
+  (bigger change; Spotify is Personal mode only), JukeBar sending a media Play key (tested: Spotify
+  got audio focus but stayed paused and off Connect).
+- Also answered (no code): paying Artisjus/EJI doesn't permit Spotify/Apple Music/YouTube Music in
+  a venue — their consumer terms forbid it; CDs and owned files are fine; iTunes purchases are
+  "personal use" under Apple's terms (offered to reword the iOS Licensed-mode text — pending).

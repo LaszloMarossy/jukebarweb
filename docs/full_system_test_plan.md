@@ -1062,12 +1062,13 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       open Spotify…"; WiFi and render customer pages show "Spotify songs can't play right now — a
       request for one may be skipped." All clear with the next successful Spotify play.
       _2026-12-07, tablet: ✓ kiosk pill, kiosk Admin, WiFi admin (logged in), WiFi customer, render customer (screenshots); LAN `/api/nowplaying` and render `/nowplaying` + `/display` `spotify_unavailable` true, then false after Spotify played again (kiosk pill gone). Relay pytest 74. Not yet seen on screen: WiFi bartender, render admin, render bartender (need the user's login/pairing)._
-- [ ] **(new 2026-12-07, B43) Spotify 429 / used-up quota**: when Spotify answers 429 the log says
+- [X] **(new 2026-12-07, B43) Spotify 429 / used-up quota**: when Spotify answers 429 the log says
       "no Spotify calls for N s" and no further Spotify request leaves the device until then; a
       playing song still moves on at its length; a song that can't start → after the 2nd failure the
       outage screen says "Spotify has temporarily stopped accepting requests…" with no unpin hint.
       Needs a real 429 (a spent quota, or a test Client ID) — not yet run.
       _2026-12-09, tablet, **partly ✓** with a new debug-build switch (`adb shell setprop debug.jukebar.fake429 rate:60:1` / `quota:120:N` — the next Spotify call gets a 429 answered on the device, nothing reaches Spotify; release builds aren't debuggable): "Spotify 429 (quota=false) — no Spotify calls for 60 s", and the next Spotify call left exactly 62 s later ✓. "A playing song moves on at its length" and the quota outage text not judged yet — Spotify itself had stopped playing in the same minute (**B58**)._
+      _2026-12-09 ✓ (rest, debug switch `quota:150:2`, Spotify-only queue): "Spotify 429 (quota=true) — no Spotify calls for 150 s"; "Spotify rate-limited — advancing on the song's known length"; the next 2 songs failed on the device without contacting Spotify → outage (QUOTA_EXCEEDED): "Spotify has temporarily stopped accepting requests…", no unpin hint. After the block, Staff + PIN → "Spotify isn't running" (Spotify had stopped when the last song ended — B58); quota text now says so._
 - [X] Long pause (multiple hours) then resume — Spotify device lookup can fail on resume (same class
       as B46); recovery is open Spotify + play, then Staff + PIN / "Re-attach to Spotify" — re-attach
       alone can't help while Spotify isn't listed. (Reworded 2026-12-07.)
@@ -3351,4 +3352,17 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Seen:** an adb Play media key makes Android temp-allowlist Spotify (credited to JukeBar, the
   foreground app) and its audio request then succeeds — but Spotify stayed paused and still listed
   no Connect device, so the kiosk's Staff + PIN reconnect failed ("Reconnecting didn't fix it").
-- **Status:** open — fix direction to decide with the user.
+- **Measured:** Spotify keeps its foreground service ~10 min after JukeBar pauses it (16:29→16:39),
+  then drops off Connect — a resume after that fails at once (no device → outage in ~10 s, not
+  silent). A song that runs to its end (no next command, e.g. during a quota block) drops it at once.
+  The manual recovery works (user, 16:18: unpin, open Spotify, play, back → "Reconnect: device after
+  1s", Spotify's FGS "Allowed").
+- **Fix (user chose the light option over the App Remote SDK):** session start requires Spotify to
+  be actually **playing**, not only listed — `MainActivity.spotifyReadyToPlay()` drives the
+  existing "Start Spotify first" dialog; the quota outage text adds "if it then says Spotify isn't
+  running, open Spotify and play any song first"; staff guide: "After a long pause" + why the
+  dialog appears with Spotify open. (spotonjukebar, see git log.)
+  · **Verified:** tablet 2026-12-09 — session started with Spotify not playing → dialog (log
+  "B46/B58: Spotify not playing…"); Open Spotify, play, Check again → `playTrack` 204, Spotify FGS
+  "Allowed", no AudioHardening lines, still PLAYING 2.5 min later.
+- **Status:** fixed (pauses over ~10 min still need the manual step — documented, accepted).

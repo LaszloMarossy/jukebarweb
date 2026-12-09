@@ -50,7 +50,7 @@ The grey box says **why** and what to do:
 | **This device isn't connected to the internet.** | Fix the Wi-Fi (or mobile data) — Spotify itself is fine. Then tap **Staff** and enter the PIN. |
 | **Spotify stopped responding.** | Check the internet connection, then restart Spotify: open it, play any song, come back, **Staff** + PIN. |
 | **Spotify won't switch to the next song.** / **Spotify keeps pausing itself.** | Make sure no other phone or speaker is using the same Spotify account, then restart Spotify as above. |
-| **Spotify has temporarily stopped accepting requests from JukeBar…** | Nothing to fix on the tablet — Spotify's limit for your Spotify app clears by itself, often within an hour or more. Wait, then **Staff** + PIN. |
+| **Spotify has temporarily stopped accepting requests from JukeBar…** | Nothing to fix on the tablet — Spotify's limit for your Spotify app clears by itself, often within an hour or more. Wait, then **Staff** + PIN. If the screen then says Spotify isn't running, do the Spotify steps below (Spotify stops once the last song ends). |
 
 ### Opening Spotify on a pinned tablet (Local Only / Local + Remote)
 
@@ -101,8 +101,20 @@ the Staff button. Make sure Spotify is running first (open it, play any song).
 
 ---
 
+### After a long pause
+
+If the music has been **paused for more than about 10 minutes**, Spotify stops listening in the
+background (measured on the tablet, 9 December 2026). Pressing Play then shows **Temporarily
+Unavailable — Spotify isn't running** within a few seconds. That's expected: do the steps above
+(open Spotify, play any song, come back, Staff + PIN). Pauses shorter than that resume normally.
+
 ## 4. Before the first song: "Start Spotify first"
 
 When you finish the setup, JukeBar checks that Spotify is ready. If it isn't, it shows **Start
 Spotify first** before anything plays: tap **Open Spotify ↗**, play any song, come back, tap
 **Check again**.
+
+Since 9 December 2026 it also appears when Spotify is open but **not playing** — for example if you
+started a song in Spotify, then spent a few minutes in the setup. Spotify must be actually playing
+when JukeBar takes over: a Spotify that sits idle in the background can't start playing again by
+itself (Android doesn't let it), it would play silently for about two minutes and then drop off.
