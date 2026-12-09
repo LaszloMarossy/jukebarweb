@@ -373,6 +373,16 @@ playing.
 > **2026-12-07, modes of operation (§17):** Spotify now runs only in **Personal** mode, which takes
 > no payments — "paid" below now means approved free requests. The 2026-12-05 results (with paid
 > Spotify requests) stay as history; re-run with free requests when Spotify's quota allows.
+>
+> **2026-12-09 re-run with free requests ✓** (tablet, Personal, Internet, Spotify-only, free
+> approval; outage made with the debug 429 switch + render Next, so Spotify itself never went idle
+> and Staff + PIN recovered it without unpinning): FreeFay + FreeFred approved into Up Next,
+> PendPia + PendPete pending. Next → FreeFay's song failed (skipped, "Couldn't play" — B47 design),
+> FreeFred's tripped the outage; kiosk showed only Staff. During it render bartender approved PendPia
+> (host applied it) and denied PendPete. Staff + PIN → the same song (Overlord) resumed; afterwards
+> PendPia in Up Next on kiosk and render customer, PendPete denied, settings unchanged. Found
+> **B59** (approved free requests turned "paid", couldn't be cancelled) and **B60** (new requests
+> still accepted during a rate-limit outage) — both fixed and re-verified the same day.
 
 Proves the 2026-07-30/31 outage-recovery feature end-to-end, including the surface split. Inherently an
 internet-transport scenario — the interesting part is render admin staying in control while the kiosk
@@ -3367,3 +3377,28 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   "B46/B58: Spotify not playing…"); Open Spotify, play, Check again → `playTrack` 204, Spotify FGS
   "Allowed", no AudioHardening lines, still PLAYING 2.5 min later.
 - **Status:** fixed (pauses over ~10 min still need the manual step — documented, accepted).
+
+### B59 · 2026-12-09 · relay + Android + iOS · Approving a free request made it "paid"
+- **Found during:** A7 re-run (Personal mode, free approval).
+- **What happens:** approving is treated as the bartender collecting the payment, on all three
+  backends — even at price 0. The request became `paid`, `payment_method` "bartender", so Up Next's
+  Cancel refused it ("Paid requests cannot be denied or cancelled").
+- **Fix:** mark paid on approval only when the request's price is above 0 — relay
+  `bartender_approve()` (jukebarweb `7e26a0f`, test
+  `test_approving_a_free_request_keeps_it_free_and_cancellable`; FakeHost updated), Android
+  `LocalRequestManager.approveRequest()` (`2315410`), iOS `AppState` relay approve + `LocalServer`
+  LAN approve (`2f3871c`).
+  · **Verified:** tablet/render 2026-12-09 — approved free request stays `free`, unpaid, price 0;
+  Cancel → 200, left Up Next. iOS built, not yet run on the iPhone.
+- **Status:** fixed (iOS live check pending).
+
+### B60 · 2026-12-09 · Android · Requests still accepted during a Spotify rate-limit outage
+- **Found during:** A7 re-run — a new request was accepted (pending) while the kiosk showed the
+  outage; the host was sending `playing=true outage=true`.
+- **What happens:** `playSong()` set `isPlaying = true` after starting the song; while Spotify is
+  rate-limited the start fails synchronously and trips the outage (`isPlaying = false`) first, so
+  it was overwritten. (A no-device outage happens later, after the network call, so it was fine.)
+- **Fix:** set `isPlaying = true` before starting the song (spotonjukebar `2315410`).
+  · **Verified:** tablet 2026-12-09 — same outage: host `playing=false`, customer page closed
+  ("paused"), new request → 403 "Not accepting requests right now"; Staff + PIN recovered it.
+- **Status:** fixed.

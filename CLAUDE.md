@@ -197,7 +197,9 @@ assume the short form captures every edge case the original entry reasoned throu
 **Requests & payments:**
 - `SongRequest.price` and `payment_method` (`"free"|"bartender"|"stripe"`) are frozen at creation,
   never recomputed from current bar settings. A bartender's Approve tap **is** the payment
-  confirmation for the bartender-pay path (`paid=True`, `payment_method="bartender"`).
+  confirmation for the bartender-pay path (`paid=True`, `payment_method="bartender"`) — only when
+  the request's price is above 0 (B59, 2026-12-09: a free-approval request stays "free" and
+  cancellable).
 - Single ISO currency field for both bartender cash display and Stripe.
 - **Every Stripe payment is taken on jukebars.com** (2026-12-09, user: "I would involve our
   jukebars.com site for https payments"). The LAN customer pages are plain `http://192.168…`,

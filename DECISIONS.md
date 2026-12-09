@@ -4395,3 +4395,13 @@ option".
 - Also answered (no code): paying Artisjus/EJI doesn't permit Spotify/Apple Music/YouTube Music in
   a venue — their consumer terms forbid it; CDs and owned files are fine; iTunes purchases are
   "personal use" under Apple's terms (offered to reword the iOS Licensed-mode text — pending).
+
+### 2026-12-09 — A7 re-run with free requests; B59, B60
+User: "start a fresh session and do A7".
+- A7 passed with free requests (Personal mode). The outage was made with the debug 429 switch +
+  render Next instead of force-stopping Spotify, so recovery needed no device PIN.
+- B59 (all three backends): approval = payment, even at price 0 → approved free requests became
+  "paid" and couldn't be cancelled. Judged a bug without asking (CLAUDE.md: Cancel exists for free
+  requests; nothing was paid). Fix: mark paid only when price > 0.
+- B60 (Android): `isPlaying` set after starting the song overwrote a synchronous outage trip →
+  requests accepted during a rate-limit outage. Fixed by setting it before.
