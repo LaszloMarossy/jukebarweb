@@ -259,7 +259,9 @@ assume the short form captures every edge case the original entry reasoned throu
   Resume at (e.g. back to 10 the next day) reopens. Every place with the controls (7) shows a
   "Last call…" hint saying so. Replaced the old "both zero = inert" valve, and removes the
   close/reopen flapping an equal or inverted pair used to cause. Wire contract: `auto_manage_requests`/`auto_manage_max`/
-  `auto_manage_restart`, same self-healing echo pattern as other settings. Evaluation is entirely
+  `auto_manage_restart`, same self-healing echo pattern as other settings. A manual `accepting_requests`
+  while in Auto is refused (409 `auto_manage`, relay + both LAN servers) unless the same call
+  switches to Manual, and the bartender pages grey their toggle out (B61, 2026-12-09). Evaluation is entirely
   host-side. The watermarks count **songs still waiting in Up Next, not requests** (2026-10-11 —
   a request holds up to 3 songs, so the old request count let "stop at 5" reach 7+ songs), read
   from each host's live queue (iOS `MusicService.upNextSongIds`, Android

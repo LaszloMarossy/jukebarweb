@@ -4407,3 +4407,16 @@ User: "start a fresh session and do A7".
   requests accepted during a rate-limit outage. Fixed by setting it before.
 - B59 verified on the iPhone the same day (user: "do the B59"): Personal-mode sessions on Internet
   (render approve → host) and Bar WiFi (LAN approve) — approved free requests stay free and Cancel works.
+
+### 2026-12-09 — unattended batch: §6/§7/§11 closed, Stripe minimum enforced, B61
+User: "pls" (go through the open items unattended).
+- §6/§7/§11 and End Session/pause (iOS) closed with today's runs; Past Requests (B55) and render's
+  "No report created" feedback confirmed.
+- STRIPE_MINIMUMS: decided without asking (a price Stripe can't charge is never useful) — both
+  wizards now refuse it while Stripe is on. Found and fixed with it: iOS keyboard Done vanished once
+  the currency row scrolled off, so the price fields' number pad couldn't be closed.
+- B61: manual Accepting toggle on the bartender pages in Auto mode stuck pending and closed requests
+  every sync — now refused in Auto (409) everywhere, toggle greyed out; WiFi bartender pages read
+  settings from /api/catalog instead of the customer-facing /api/nowplaying.
+- Parked for the user: iOS Apple Music offline test (§8, needs the phone's network switched off);
+  A8/§13 iOS on WiFi (phone unplugged); a few looks on screen.
