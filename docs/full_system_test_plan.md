@@ -1067,6 +1067,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       playing song still moves on at its length; a song that can't start → after the 2nd failure the
       outage screen says "Spotify has temporarily stopped accepting requests…" with no unpin hint.
       Needs a real 429 (a spent quota, or a test Client ID) — not yet run.
+      _2026-12-09, tablet, **partly ✓** with a new debug-build switch (`adb shell setprop debug.jukebar.fake429 rate:60:1` / `quota:120:N` — the next Spotify call gets a 429 answered on the device, nothing reaches Spotify; release builds aren't debuggable): "Spotify 429 (quota=false) — no Spotify calls for 60 s", and the next Spotify call left exactly 62 s later ✓. "A playing song moves on at its length" and the quota outage text not judged yet — Spotify itself had stopped playing in the same minute (**B58**)._
 - [X] Long pause (multiple hours) then resume — Spotify device lookup can fail on resume (same class
       as B46); recovery is open Spotify + play, then Staff + PIN / "Re-attach to Spotify" — re-attach
       alone can't help while Spotify isn't listed. (Reworded 2026-12-07.)
@@ -3337,3 +3338,17 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   · **Verified:** tablet 2026-12-09 — new session with the map on: "fetchGenres → 2 artists
   profiled", long-press "Genre: Other"; render `/genres` with no playlist → 200.
 - **Status:** fixed.
+
+### B58 · 2026-12-09 · Android 16 tablet · Spotify started in the background plays nothing and drops off
+- **Found during:** the B43 429 test (Personal, Internet, Spotify-only queue). The setup's Spotify
+  login detour took ~3 min; Spotify stopped playing and lost its foreground service (16:09:56).
+- **What happens:** JukeBar's first `playTrack` → 204, but Spotify (a background app) may not
+  restart its foreground service — Android: "Background started FGS: Disallowed" — and every audio
+  focus request is refused ("AudioHardening focus request … ignored for com.spotify.music", every
+  5 s). Probably silent; ~2 min later Spotify reports nothing playing and no Connect devices →
+  outage "Spotify isn't running" after 2 failures (correct reaction). The same AudioHardening lines
+  were logged on 2026-12-07, during the outages of that day — likely their common root cause.
+- **Seen:** an adb Play media key makes Android temp-allowlist Spotify (credited to JukeBar, the
+  foreground app) and its audio request then succeeds — but Spotify stayed paused and still listed
+  no Connect device, so the kiosk's Staff + PIN reconnect failed ("Reconnecting didn't fix it").
+- **Status:** open — fix direction to decide with the user.
