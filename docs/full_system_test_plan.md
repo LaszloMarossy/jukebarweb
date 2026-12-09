@@ -848,6 +848,7 @@ see the IP-collision step below).
         Stripe-related change. *Do not use a live key for this test.*
         _2026-12-09 ✓ (user, iPhone Safari as the customer; tablet host on Bar WiFi, test key, HUF 175): scanned the tablet's QR, Pay Online → jukebars.com/pay offered Apple Pay, paid with Face ID → back on the tablet's page, "Request submitted!"; tablet log "Injected 1 songs (… paid=true)", kiosk Up Next listed it. Test account has jukebars.com under Settings → Payments → Payment method domains (Apple Pay enabled). Only possible since /pay — the LAN page itself is http._
   - [ ] Google Pay (Android) — equivalent check
+        _2026-12-09: iPhone **Chrome** on the tablet's WiFi page → jukebars.com/pay offered Apple Pay, a new card and saved-card prefill, **no Google Pay** — expected: every iOS browser runs on Apple's engine, where Stripe offers Apple Pay instead. Google Pay still to test in Chrome on Android or a computer._
   - [X] **(2026-12-09) LAN pages pay on jukebars.com/pay** — on WiFi/Hotspot the customer page's
         "Pay … securely →" opens `https://jukebars.com/pay` (card form there, HTTPS); after paying,
         Stripe returns the phone to the LAN page, which shows "Request submitted!" and the host
