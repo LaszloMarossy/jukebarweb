@@ -843,9 +843,10 @@ see the IP-collision step below).
   - [X] Card payment completes, request auto-injects via `new_requests`, no approve tap needed
         _2026-12-09 **Android ✓ again** (L+R Internet, Licensed, Stripe test key, HUF 175): user paid on the render customer page (saved Link test card) → "Request submitted!", relay `approved` / `stripe` / paid / 175 at once, kiosk Up Next strip listed it, no approve tap; played; render-generated report row `StripeSam,internet,played,…,175.00`. Render admin deny/cancel → 403 "Paid requests cannot be denied or cancelled" (the real-payment version of the relay test). Note: `approved_at` stays 0 for Stripe requests. iOS not run yet._
         _2026-12-09 **iOS ✓**: same run — `approved` / `stripe` / paid with no approve tap, kiosk Up Next listed it, played, report row correct. Both platforms pass._
-  - [ ] **Apple Pay (iOS)** — confirmed reachable with the Stripe **test** key; completes as a success in
+  - [X] **Apple Pay (iOS)** — confirmed reachable with the Stripe **test** key; completes as a success in
         the system without an actual charge. Good repeatable manual test path — re-verify after any
         Stripe-related change. *Do not use a live key for this test.*
+        _2026-12-09 ✓ (user, iPhone Safari as the customer; tablet host on Bar WiFi, test key, HUF 175): scanned the tablet's QR, Pay Online → jukebars.com/pay offered Apple Pay, paid with Face ID → back on the tablet's page, "Request submitted!"; tablet log "Injected 1 songs (… paid=true)", kiosk Up Next listed it. Test account has jukebars.com under Settings → Payments → Payment method domains (Apple Pay enabled). Only possible since /pay — the LAN page itself is http._
   - [ ] Google Pay (Android) — equivalent check
   - [X] **(2026-12-09) LAN pages pay on jukebars.com/pay** — on WiFi/Hotspot the customer page's
         "Pay … securely →" opens `https://jukebars.com/pay` (card form there, HTTPS); after paying,

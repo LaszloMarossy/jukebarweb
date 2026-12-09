@@ -4369,3 +4369,8 @@ they can accept Apple Pay options over their network into their stripe, through 
   method domains — in both wizards' Stripe step and the ios/android doc pages.
 - Verified on both hosts with the user paying; Apple Pay itself still untested (needs the domain
   added in the test Stripe account).
+- Later the same day: the user paid with **Apple Pay** on the iPhone (Safari, scanning the tablet
+  host's QR on Bar WiFi) — offered on jukebars.com/pay, request added paid on the tablet. The test
+  Stripe account already had jukebars.com registered (since 2026-06-14). User pointed out the
+  iPhone can't be both host and payer (can't scan its own QR; the app is suspended in the
+  background), so the tablet hosted.

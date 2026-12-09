@@ -392,7 +392,7 @@ assume the short form captures every edge case the original entry reasoned throu
 ## Planned next
 - Song counts from iOS/Android on register: `artists: [{name, song_count}]` instead of `[String]` — improves pie chart accuracy
 - Stripe live key: apply under own business account to validate payment flow end-to-end before bar rollout
-- Apple Pay: domain file is served and `/pay` covers every transport; each owner adds `jukebars.com` in their own Stripe dashboard (wizard says so). Already added in the test Stripe account (Enabled, Apple Pay enabled, since 2026-06-14); Apple Pay itself not yet tested
+- Apple Pay: domain file is served and `/pay` covers every transport; each owner adds `jukebars.com` in their own Stripe dashboard (wizard says so). Already added in the test Stripe account (Enabled, Apple Pay enabled, since 2026-06-14); Apple Pay paid end to end on 2026-12-09 (iPhone Safari → tablet's WiFi page → /pay)
 - LLM fallback for obscure artists (no Last.fm data): deferred — needs API cost/rate infrastructure first
 - **Band-lookup efficiency task (user, 2026-12-06, deferred):** retry no-Last.fm-data bands (today
   cached as "other" forever), case-insensitive names, split multi-artist credits, and consider
