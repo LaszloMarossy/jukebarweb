@@ -4420,3 +4420,17 @@ User: "pls" (go through the open items unattended).
   settings from /api/catalog instead of the customer-facing /api/nowplaying.
 - Parked for the user: iOS Apple Music offline test (§8, needs the phone's network switched off);
   A8/§13 iOS on WiFi (phone unplugged); a few looks on screen.
+
+### 2026-12-09 — iPhone back: B61 on iOS, A8 on WiFi, B62
+User: "ok; phone is connected again; pls continue".
+- B61 verified on the iPhone's WiFi server (409 in Auto, Manual + off in one call applies).
+- A8 iOS on Bar WiFi: listed and coloured. The first read showed it "live" from a stale relay
+  session (phone unplugged mid Internet session → app restarted into the wizard, no End Session).
+- B62 (relay), fixed without asking — the docstring already says live means "polled within 5
+  minutes" by the host: `/display` polls (every open customer page, every 5 s), customer calls and
+  PIN logins refreshed `last_seen`, so a dead host stayed live and escaped the 2 h cleanup while a
+  customer tab was open. Now only host sync / now-playing push count.
+- Not changed, for the user to decide: an orphaned relay session (host killed without End
+  Session) still accepts customer requests, Stripe included, until the cleanup sweep 2 h after the
+  host's last sync. Option: refuse new requests (and Stripe) once the host hasn't synced for
+  `BAR_TIMEOUT_SECONDS` (5 min).

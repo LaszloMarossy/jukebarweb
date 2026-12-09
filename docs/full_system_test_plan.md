@@ -431,16 +431,19 @@ connectivity to reach the relay) — **catalog should be a real, already-profile
 an existing Last.fm genre profile), not a synthetic test catalog with made-up artist names — the
 genre-coloring assertion is meaningless if there's no profile data to ever populate.
 
-- [ ] Host on wifi/hotspot transport (device has a real internet uplink), `listOnMap` **ON**.
+- [X] Host on wifi/hotspot transport (device has a real internet uplink), `listOnMap` **ON**.
       _2026-12-05, **Android ✓** (Bar WiFi). iOS not run._
-- [ ] Confirm the bar appears on `/discover` — name, location, playlist visible.
+      _2026-12-09 **iOS ✓** (iPhone, Licensed, Bar WiFi, Local + Remote, map switch on). Both platforms pass._
+- [X] Confirm the bar appears on `/discover` — name, location, playlist visible.
       _2026-12-05, **Android ✓** via `/api/map`: andy lan, its location, Fun; is_live false. iOS not run._
-- [ ] Confirm its playlist gets **genre colouring** on `/discover` within one profiler + map-cache cycle
+      _2026-12-09 **iOS ✓** via `/api/map`: Iosbp, M.J. First read showed is_live true from a stale relay session (phone had been unplugged mid Internet session) kept alive by `/display` polls → **B62**, fixed; after the deploy is_live false as expected. Both platforms pass._
+- [X] Confirm its playlist gets **genre colouring** on `/discover` within one profiler + map-cache cycle
       (~5–10 min), even though the bar is on wifi/hotspot, not internet transport — profiling only needs
       the opt-in (`listOnMap`) and an internet uplink, not a relay session.
       _(Reworded 2026-12-06, user: profiling is an opt-in community bonus — "if they sign up, even if they are on hotspot, if they have internet connection, the playlist info will be profiled". The old wording, "no genre colouring until internet transport", was never the intent.)_
       _2026-12-05, Android: **not testable with this bar** — it still had genre data cached from its earlier Internet sessions (profiling present). Needs a bar that has never been on Internet._
       _2026-12-06, Android — **expectation out of date**: tablet on Bar WiFi only (no relay session, `is_live` false) with "Shazam tracks", never profiled for this bar. `/api/map` listed it at once, uncoloured; at 22:18:41, ~5 min later, all 5 bands had colours (Kontroll Csoport alternative, The Beatles classic rock, The Magnetic Fields indie pop, 2 × other). Code: `/api/map` colours come only from MacLord's `profile.json`, fed by `map_entries.json` — no `BarSession` involved. So a WiFi-only bar *does* get genre colouring within one profiler + map-cache cycle. Reworded per the user (above); **Android ✓**._
+      _2026-12-09 **iOS ✓** (coloured on WiFi: pop 49 % / other 24 % / electronic 14 % / r&b 13 %; already profiled from today's Internet run, so like Android's first try not a first-time profile — Android's 2026-12-06 run covers that). Both platforms pass._
 - [X] Switch the same bar to internet transport (new session/setup) with `listOnMap` still ON.
       _2026-12-05, **Android ✓**. iOS not run._
       _2026-12-09 **iOS ✓**: iPhone set up on Internet with the map switch on → listed, live. Both platforms pass._
@@ -3453,4 +3456,25 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   admin tokens), nothing pending; paused → `/api/catalog` accepting true (the page's source now),
   `/api/nowplaying` false; Manual + off in one call → applied; back to Auto → open. iOS built, not
   run (phone unplugged); the bartender pages on screen not seen (needs your pairing).
-- **Status:** fixed (iOS live check and on-screen look pending).
+  · **iOS verified** 2026-12-09 (iPhone, Licensed, Bar WiFi, Auto 10/5, playing): manual off → 409
+  `auto_manage`, `/api/catalog` stays accepting true; Manual + off in one call → applied; back to
+  Auto → open. The served `bartender.html` has the Auto caption. On-screen look still not seen.
+- **Status:** fixed (on-screen look pending).
+
+### B62 · 2026-12-09 · relay · Customer pages kept a dead host "live" on the map
+- **Found during:** Confirm the bar appears on `/discover`
+- **Context:** A8, iPhone, Bar WiFi. The phone had been unplugged mid Internet session,
+  so the app restarted into the wizard without End Session. On WiFi it never syncs, yet `/api/map`
+  showed the bar `is_live` true with a song from the old session.
+- **What happens:** `/display` (polled every 5 s by every open customer page), the customer calls
+  and the PIN login all refreshed the bar's `last_seen`. So a host that died without End Session
+  stayed "live" on the map, and out of the 2-hour cleanup, as long as one customer tab was open
+  (my own `/display` checks kept it live too).
+- **Fix:** only the host's sync and now-playing push count (jukebarweb `f7d47b8`, test
+  `test_visitor_calls_do_not_keep_a_silent_host_live`, fails without the fix).
+- **Verified:** after the deploy the iPhone bar reads `is_live` false (listed, coloured, WiFi), and
+  the old session is gone.
+- **Left open (not changed):** the orphaned relay session of a host killed without End Session
+  still takes customer requests (and could take a Stripe payment) until the cleanup sweep, 2 h after
+  the host's last sync. A render restart clears it sooner. Worth a decision; see DECISIONS.md.
+- **Status:** fixed.
