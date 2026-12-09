@@ -315,6 +315,7 @@
       <div class="lan-toggle" id="lan-tog-accepting" onclick="toggleBtPayment('accepting')"><div class="lan-thumb"></div></div>
     </div>
     <div class="lan-pay-warn" id="lan-accepting-warn" style="display:none">Off — customers can't submit new requests; the device keeps shuffling its current playlist.</div>
+    <div class="lan-pay-warn" id="lan-accepting-auto" style="display:none">Auto mode: requests open and close by themselves as Up Next fills and empties. To switch them by hand, set Requests to Manual on the admin page.</div>
   </div>
 
   <div id="requests-pane">
@@ -348,6 +349,7 @@ let currentTab = 'requests';
 let btStripeEnabled     = false;
 let btBartenderEnabled  = true;
 let btAcceptingRequests = true;
+let btAutoManage = false;   // Auto mode: the host opens/closes requests itself (B61)
 let btSettingsPending   = []; // field names still awaiting the host's confirmation - see updatePaymentToggleUI
 let btKioskMode         = 'localAndRemote';
 
@@ -510,6 +512,7 @@ async function poll() {
     if (!pendingNow.includes('stripe_enabled'))     btStripeEnabled     = !!d.stripe_enabled;
     if (!pendingNow.includes('bartender_enabled'))  btBartenderEnabled  = d.bartender_enabled !== false;
     if (!pendingNow.includes('accepting_requests')) btAcceptingRequests = d.accepting_requests !== false;
+    btAutoManage        = d.auto_manage_requests === true;
     btSettingsPending   = pendingNow;
     btKioskMode         = d.kiosk_mode || 'localAndRemote';
     updatePaymentToggleUI();
@@ -670,17 +673,21 @@ function updatePaymentToggleUI() {
   $('lan-row-bartender')?.classList.toggle('pending', btSettingsPending.includes('bartender_enabled'));
   $('lan-tog-accepting')?.classList.toggle('on', btAcceptingRequests);
   $('lan-tog-accepting')?.classList.toggle('pending', btSettingsPending.includes('accepting_requests'));
+  $('lan-tog-accepting')?.classList.toggle('disabled', btAutoManage);
+  const autoCap = $('lan-accepting-auto');
+  if (autoCap) autoCap.style.display = btAutoManage ? '' : 'none';
   $('lan-row-accepting')?.classList.toggle('pending', btSettingsPending.includes('accepting_requests'));
   // lan-pay-warn ("Both off: requests are free and auto-accepted.") is always visible now
   // (2026-08-17) -- was previously conditional on stripe/bartender both being off.
   const acceptWarn = $('lan-accepting-warn');
-  if (acceptWarn) acceptWarn.style.display = btAcceptingRequests ? 'none' : '';
+  if (acceptWarn) acceptWarn.style.display = (btAcceptingRequests || btAutoManage) ? 'none' : '';
 }
 
 const btLocalPending = {};   // field -> time its POST returned (Infinity while in flight)
 
 async function toggleBtPayment(which) {
   if (which === 'stripe' && btKioskMode === 'localOnly') return;  // disabled, not just visually
+  if (which === 'accepting' && btAutoManage) return;   // Auto mode owns it (B61)
   const field = which === 'stripe' ? 'stripe_enabled' : which === 'bartender' ? 'bartender_enabled' : 'accepting_requests';
   if (btSettingsPending.includes(field)) return;   // already locked, ignore extra clicks
   const togEl = $('lan-tog-' + which);

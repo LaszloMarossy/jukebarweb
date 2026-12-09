@@ -950,6 +950,10 @@ async def host_sync(body: dict[str, Any]):
         setattr(bar, field_name, value)
         if bar.desired_settings.get(field_name) == value:
             bar.desired_settings.pop(field_name, None)
+    # B61: once the host is in Auto mode a manual accepting_requests can never match its echo —
+    # drop it rather than re-sending it every sync (it would close requests each time).
+    if bar.auto_manage_requests and "auto_manage_requests" not in bar.desired_settings:
+        bar.desired_settings.pop("accepting_requests", None)
 
     # free_only (2026-12-07): host-only, like pin_hash below — no desired_settings slot.
     if "free_only" in echoed:
@@ -1794,6 +1798,13 @@ async def bar_settings(jukebar_id: str, s: str = Query(..., alias="s"), token: s
     # out; this refuses a direct call so no desired value sits pending forever.
     if bar.free_only and body.get("stripe_enabled") is True:
         raise HTTPException(status_code=409, detail="free_only")
+    # B61 (2026-12-09): in Auto mode the host opens/closes requests itself, so a manual
+    # accepting_requests never matched its echo — it sat pending forever and flipped requests
+    # shut every sync. Refused unless the same call switches to Manual.
+    auto_after = bool(body.get("auto_manage_requests",
+                               bar.desired_settings.get("auto_manage_requests", bar.auto_manage_requests)))
+    if "accepting_requests" in body and auto_after:
+        raise HTTPException(status_code=409, detail="auto_manage")
     for field_name in ("bartender_enabled", "stripe_enabled", "accepting_requests"):
         if field_name in body:
             bar.desired_settings[field_name] = bool(body[field_name])
@@ -1803,6 +1814,8 @@ async def bar_settings(jukebar_id: str, s: str = Query(..., alias="s"), token: s
     if "auto_manage_requests" in body:
         _require_admin_token(bar, token)
         bar.desired_settings["auto_manage_requests"] = bool(body["auto_manage_requests"])
+        if body["auto_manage_requests"]:
+            bar.desired_settings.pop("accepting_requests", None)   # Auto owns it now (B61)
     for field_name in ("auto_manage_max", "auto_manage_restart"):
         if field_name in body:
             _require_admin_token(bar, token)

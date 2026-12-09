@@ -148,3 +148,35 @@ def test_free_only_echo_clears(client, host):
     admin = token(client, host)
     assert admin_view(client, host, admin)["free_only"] is False
     assert post_settings(client, host, admin, stripe_enabled=True).status_code == 200
+
+
+def test_manual_accepting_is_refused_in_auto_mode(client, host):
+    """B61 (2026-12-09): in Auto mode the host opens/closes requests itself — a manual toggle
+    (render bartender page) never matched the echo, stayed pending forever and flipped requests
+    shut every sync. Now 409 unless the same call switches to Manual."""
+    host.settings.update(auto_manage_requests=True)
+    host.sync()
+    bt = token(client, host, role="bartender")
+    resp = post_settings(client, host, bt, accepting_requests=False)
+    assert resp.status_code == 409 and resp.json()["detail"] == "auto_manage"
+    admin = token(client, host)
+    assert admin_view(client, host, admin)["settings_pending"] == []
+    # switching to Manual in the same call is fine
+    assert post_settings(client, host, admin, auto_manage_requests=False, accepting_requests=False).status_code == 200
+
+
+def test_switching_to_auto_drops_a_pending_manual_accepting(client, host):
+    """B61: a manual wish still pending when the bar goes Auto must not linger — it can never
+    match the host's echo once Auto owns the field."""
+    admin = token(client, host)
+    post_settings(client, host, admin, accepting_requests=False)       # Manual, not yet applied
+    post_settings(client, host, admin, auto_manage_requests=True)      # then Auto
+    assert admin_view(client, host, admin)["settings_pending"] == ["auto_manage_requests"]
+    # and if the host goes Auto by itself (kiosk) with a manual wish pending, sync drops it
+    post_settings(client, host, admin, auto_manage_requests=False)
+    host.sync(); host.sync()
+    post_settings(client, host, admin, accepting_requests=False)
+    host.settings.update(auto_manage_requests=True)
+    body = {"jukebar_id": host.jukebar_id, "session": host.session, "settings": dict(host.settings)}
+    client.post("/api/host/sync", json=body)
+    assert "accepting_requests" not in admin_view(client, host, admin)["settings_pending"]
