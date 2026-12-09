@@ -207,8 +207,12 @@ assume the short form captures every edge case the original entry reasoned throu
   `#fragment` (never sent to the server — render keeps no state). Stripe returns the phone to the
   LAN page, which calls the host's `payment-confirmed` as before. `/pay` returns only to
   private-network `http://` addresses (no open redirect) and shows the amount/description read
-  from Stripe, not from the link. Accepted risk: anyone could build a `/pay` link charging into
-  their *own* Stripe account under our domain. Money always goes to the bar's own Stripe account;
+  from Stripe, not from the link. Risk reviewed with the user (2026-12-09): a customer in one of
+  our bars can't be handed a foreign `/pay` link by our system (the link is built from the bar
+  device's own PaymentIntent); a QR sticker would need a working copy of the bar's live page, and
+  any foreign payment fails the host's own Stripe check on return (song never plays → staff see
+  it). Tampering on the bar's own plain-http WiFi is accepted. Only leftover: `/pay` links sent
+  elsewhere borrowing our domain's name (can only return to a LAN address). Money always goes to the bar's own Stripe account;
   the one owner step is adding `jukebars.com` under Stripe Dashboard → Settings → Payment method
   domains, for Apple Pay only — said in both wizards' Stripe step and `static/{ios,android}.html`.
 - "Cancel" on Up Next (`bartender_deny()`) only works on `payment_method == "free"` requests,
