@@ -4374,3 +4374,6 @@ they can accept Apple Pay options over their network into their stripe, through 
   Stripe account already had jukebars.com registered (since 2026-06-14). User pointed out the
   iPhone can't be both host and payer (can't scan its own QR; the app is suspended in the
   background), so the tablet hosted.
+- **Google Pay** paid too (user, Chrome on the Mac, tablet host on Bar WiFi). Not offered in
+  iPhone Chrome (Apple's engine → Apple Pay only) and hidden while the browser was logged in to
+  Link (Stripe shows Link's one-click view instead) — Stripe behaviour, left as is.
