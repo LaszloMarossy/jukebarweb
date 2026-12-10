@@ -4467,3 +4467,8 @@ on the popup I selected View and not download) … this could be documented: do 
 also download for your records". Any fetch of a render report is the one-time pickup (relay copy
 deleted, `delete_report` queued for the kiosk), so View leaves no copy. Render admin's Kiosk
 Reports caption now says to save the file (Download, not View). Behaviour unchanged.
+
+### 2026-12-10 — iOS kiosk without WiFi at session start (B66)
+User: "should be fixed" (about the stuck "Starting up…" cover). First attempt only changed the cover's
+text to "Waiting for the network…"; replaced by the real fix: a Bar WiFi session started without a
+network runs the kiosk without QR (like a fresh launch) and the server starts when the WiFi returns.

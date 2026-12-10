@@ -3538,3 +3538,18 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   hidden too (user: "since nothing is playing"): `/display` sends no `now_playing` while the host
   is silent, so the page reads "Nothing playing right now" (same test).
 - **Status:** fixed and verified.
+
+### B66 · 2026-12-10 · iOS · Bar WiFi session without WiFi stuck on "Starting up…"
+- **Found during:** Customer: kiosk-native, wifi/hotspot, render (setting up the §10 screenshots)
+- **Context:** iPhone's WiFi still off after the report test; End Session of an Internet session,
+  then a new Bar WiFi session.
+- **What happens:** the kiosk sat behind "Starting up… Web server is starting, hang tight" for
+  minutes (the 8 s give-up never ran): session setup only starts the server when there's a network,
+  and KioskView's own start doesn't run again after End Session (same gap as B36). It cleared by
+  itself only when the WiFi came back.
+- **Fix:** with no network at session start the kiosk runs as a fresh launch does — music and
+  on-screen requests work, no QR — and the existing network watcher starts the server when the
+  WiFi returns (JukeBar `bf0c3bb`). Android has no such cover.
+- **Verified:** iPhone, WiFi off: Internet session → End Session → Bar WiFi → normal kiosk, no
+  cover, no QR; WiFi on → server answers and both QR codes appear within seconds.
+- **Status:** fixed and verified.
