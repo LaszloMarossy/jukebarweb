@@ -4450,3 +4450,10 @@ User: "go, and 6 too" (items 1–4 + the no-internet map test).
 - No-uplink map registration (tablet has no hotspot hardware: WiFi off + "Use Android Hotspot"):
   fails quietly, everything else works; no retry until the next session — left as is.
 - §13 "genre colour only on Internet" closed as outdated (A8 rewording).
+
+### 2026-12-10 — Silent host closes its relay session to new requests (B65)
+User: "yes, build the stale-session block". After 5 min (`BAR_TIMEOUT_SECONDS`) without a host
+sync/now-playing push, the relay refuses new requests and payment intents (403 "Not accepting",
+`closed_reason: "offline"`, customer.html explains). A payment that already succeeded is still
+recorded, like the paused rule. Raw `accepting_requests` (admin toggle) untouched; a sync reopens.
+Relay-only: a LAN host is never silent to itself, so the LAN pages and kiosks need nothing.

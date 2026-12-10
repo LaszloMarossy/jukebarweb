@@ -394,7 +394,7 @@ assume the short form captures every edge case the original entry reasoned throu
   mode only since 2026-12-07): an
   experimental bonus, not part of what's sold, and may be dropped later. A bar with `listOnMap` on
   is profiled whenever its device has internet, on **any** transport (wifi/hotspot included) — the
-  profiler works from `map_entries.json`, never from a relay `BarSession`. `is_live` (and the relay's stale-session cleanup) counts only the host's own sync and now-playing calls, never customer/kiosk page polls (B62, 2026-12-09).
+  profiler works from `map_entries.json`, never from a relay `BarSession`. `is_live` (and the relay's stale-session cleanup) counts only the host's own sync and now-playing calls, never customer/kiosk page polls (B62, 2026-12-09). After 5 min of host silence the relay also refuses new requests and payment intents (`effective_accepting_requests`, `closed_reason: "offline"`); an already-succeeded payment is still recorded (B65, 2026-12-10).
 - `discover.html`'s CARTO map tiles need an API key (keyless requests get a placeholder tile):
   Render env var `CARTO_API_KEY`, injected into the page by `discover()`. It's a browser-visible
   key, not a secret — the env var only keeps it out of git and rotatable.

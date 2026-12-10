@@ -1571,6 +1571,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function closedReasonText(d) {
   const x = d.resume_at, n = d.up_next_count;
   switch (d.closed_reason) {
+    case 'offline':
+      return 'The bar\'s jukebox isn\'t connected right now — requests open again once it\'s back.';
     case 'paused':
       return 'The music is paused — requests open again once it\'s playing.';
     case 'last_call':

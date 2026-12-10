@@ -3510,3 +3510,18 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `profile_daemon.py` writes the per-playlist pies with the same function: it picks the fix up on
   its next `git pull` + restart (until then render's combining step already fills the circle).
 - **Status:** fixed.
+
+### B65 · 2026-12-10 · relay · A dead host's relay session kept taking requests and payments
+- **Found during:** Confirm the bar appears on `/discover`
+- **Context:** found with B62: a host killed without End Session leaves its relay session in place
+  until the cleanup sweep, 2 h after its last sync.
+- **What happens:** until then the internet customer page still took requests and Stripe payments
+  for that session; nothing would ever play them (and a card payment needed a manual refund).
+- **Fix (user, 2026-12-10: "yes, build the stale-session block"):** after `BAR_TIMEOUT_SECONDS`
+  (5 min) without a host sync or now-playing push, `effective_accepting_requests` is false — new
+  requests and new payment intents get the usual 403 "Not accepting requests right now", and the
+  customer page shows "The bar's jukebox isn't connected right now" (`closed_reason: "offline"`).
+  A payment that had already succeeded is still recorded. The admin toggle still shows the real
+  setting; the next host sync reopens. Test
+  `test_silent_host_stops_new_requests_and_payments_but_honours_a_paid_one` (fails without the fix).
+- **Status:** fixed, live check pending.

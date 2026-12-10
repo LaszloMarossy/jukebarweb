@@ -280,3 +280,28 @@ def test_player_controls_refused_during_spotify_outage(client, host):
                                              "now_playing": None, "is_playing": True,
                                              "spotify_outage_active": False})
     assert ctl("next") == 200
+
+
+def test_silent_host_stops_new_requests_and_payments_but_honours_a_paid_one(client, host, monkeypatch):
+    # 2026-12-10: a host that died without End Session leaves its relay session up to 2 h; after
+    # 5 min of silence nothing new (request or card payment) may be taken for it. A payment that
+    # already succeeded is still recorded (the guest paid; the host picks it up if it returns).
+    import time
+    fake_stripe(monkeypatch, host)
+    bar = main._bars[host.jukebar_id]
+    bar.price_per_song, bar.currency = 1.0, "EUR"
+    bar.last_seen = time.time() - main.BAR_TIMEOUT_SECONDS - 5
+    d = client.get(f"/api/bar/{host.jukebar_id}/display", params={"s": host.session}).json()
+    assert (d["accepting_requests"], d["closed_reason"]) == (False, "offline")
+    r = customer_request(client, host, ["song1"])
+    assert r.status_code == 403 and "Not accepting" in r.json()["detail"]
+    r = client.post(f"/api/bar/{host.jukebar_id}/create-payment-intent", params={"s": host.session},
+                    json={"song_ids": ["song1"]})
+    assert r.status_code == 403
+    r = client.post(f"/api/bar/{host.jukebar_id}/payment-confirmed", params={"s": host.session},
+                    json={"payment_intent_id": "pi_late", "song_ids": ["song1"], "requester_name": "Card"})
+    assert r.status_code == 200
+    # The admin toggle keeps the operator's real setting; one sync reopens.
+    assert admin_view(client, host, token(client, host))["accepting_requests"] is True
+    host.sync()
+    assert customer_request(client, host, ["song1"]).status_code == 200

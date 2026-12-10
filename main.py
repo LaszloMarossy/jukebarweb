@@ -266,16 +266,27 @@ class BarSession:
         # bar_catalog()'s echo to customer.html so the Request button doesn't even show as usable)
         # read this property; bar_payment_confirmed() deliberately does not — a payment intent that
         # already succeeded must still be honored even if playback paused in the meantime.
-        return self.accepting_requests and self.is_playing
+        #
+        # A silent host (no sync/now-playing for BAR_TIMEOUT_SECONDS) closes requests too
+        # (2026-12-10): its relay session can outlive it by up to 2 h before the cleanup sweep, and
+        # a request or Stripe payment taken then would never reach anything that plays it.
+        return self.accepting_requests and self.is_playing and not self.host_silent
+
+    @property
+    def host_silent(self) -> bool:
+        return time.time() - self.last_seen > BAR_TIMEOUT_SECONDS
 
     def closed_info(self) -> dict:
         """Why new requests are closed, for the customer pages' explanation (2026-12-04, user:
         "requesting is temporarily off, try later or ask bartender … in case of auto option, we can
         even tell: once the outstanding songs drop below X, requesting should resume"). Same rule
-        on both LAN hosts (LocalServer) and both kiosks: "" (open) | "paused" | "last_call" (Auto
+        on both LAN hosts (LocalServer) and both kiosks: "" (open) | "offline" (relay only: host silent,
+        see effective_accepting_requests) | "paused" | "last_call" (Auto
         with Stop at <= Resume at) | "auto" (closed by the watermarks; reopens at up_next_count <=
         resume_at) | "manual"."""
-        if self.accepting_requests:
+        if self.host_silent:
+            reason = "offline"   # relay-only: a LAN host is never silent to itself
+        elif self.accepting_requests:
             reason = "" if self.is_playing else "paused"
         elif self.auto_manage_requests:
             reason = "last_call" if self.auto_manage_max <= self.auto_manage_restart else "auto"
