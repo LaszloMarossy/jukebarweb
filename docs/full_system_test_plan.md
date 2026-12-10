@@ -1139,8 +1139,11 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 ## 10. UI Look-and-Feel Consistency (13-surface matrix)
 
 - [ ] Admin: kiosk-native, wifi/hotspot, render — visually/functionally consistent across iOS and Android
+      _2026-12-10 screenshots of every surface (comparison page in the session's artifacts): kiosk-native same section order on both (Android adds Spotify re-attach + Device Protection); WiFi admin iOS = Android except button colours (Android's PIN Save green, Turn Off Bartender Access filled red vs iOS outlined). **Fixed:** the WiFi pages' "Both off" note was reactive-only with other wording → always visible, render's wording (JukeBar `1bb8698`, spotonjukebar `a214bc5`). **Open for the user:** render vs WiFi Now Playing card, Reports tab content, Turn Off button colour, render header growing/wrapping when Actions is scrolled._
 - [ ] Bartender: wifi/hotspot, render — consistent across iOS and Android (no kiosk-native to compare)
+      _2026-12-10: iOS WiFi = render; Android WiFi header was all caps with the bar name on line 2 → "JukeBar Tender <bar>" + name underneath (user: "prefer mixed case, not all caps"; spotonjukebar `3108cdd`), verified on the iPhone. "Both off" note fixed as for admin._
 - [ ] Customer: kiosk-native, wifi/hotspot, render — consistent across iOS and Android
+      _2026-12-10: WiFi pages iOS = Android. **Open for the user:** render's main screen (centred cover, "Request a Song" full width) differs from the WiFi pages (edge-to-edge cover, left-aligned, "Browse & Request →")._
 
 ## 11. Reports & History
 

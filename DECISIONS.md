@@ -4472,3 +4472,10 @@ Reports caption now says to save the file (Download, not View). Behaviour unchan
 User: "should be fixed" (about the stuck "Starting up…" cover). First attempt only changed the cover's
 text to "Waiting for the network…"; replaced by the real fix: a Bar WiFi session started without a
 network runs the kiosk without QR (like a fresh launch) and the server starts when the WiFi returns.
+
+### 2026-12-10 — §10 look and feel pass
+Screenshots of all 13 surfaces (both hosts; web pages all in iPhone Safari). Fixed without asking
+(standing rules): Android WiFi bartender header all caps → mixed case like iOS/render (user: "prefer
+mixed case, not all caps"); "Both off" payments note always visible on the 4 WiFi pages (CLAUDE.md
+rule; they still hid it reactively). Left for the user: render vs WiFi customer main screen, admin
+Now Playing card, Reports tab layout, Turn Off Bartender Access colour, render admin header wrap.
