@@ -3524,4 +3524,8 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   A payment that had already succeeded is still recorded. The admin toggle still shows the real
   setting; the next host sync reopens. Test
   `test_silent_host_stops_new_requests_and_payments_but_honours_a_paid_one` (fails without the fix).
-- **Status:** fixed, live check pending.
+- **Verified (2026-12-10):** scripted host on render — open while syncing, 403 + `offline` after
+  5 min silent, reopened by one sync. On devices: tablet Internet session force-stopped at
+  08:19:56; at 08:25 the iPhone's customer page showed "The bar's jukebox isn't connected right
+  now" in place of Request a Song. (The dead bar's last song still shows under Now Playing.)
+- **Status:** fixed and verified.
