@@ -3470,6 +3470,10 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   · **iOS verified** 2026-12-09 (iPhone, Licensed, Bar WiFi, Auto 10/5, playing): manual off → 409
   `auto_manage`, `/api/catalog` stays accepting true; Manual + off in one call → applied; back to
   Auto → open. The served `bartender.html` has the Auto caption. On-screen look still not seen.
+  · **Render page on screen** 2026-12-10 (user paired on the iPhone over mobile data; tablet,
+  Internet, Auto 5/1): Actions tab shows "Accepting requests" greyed out with the "Auto mode:
+  requests open and close by themselves…" caption; a tap changed nothing (relay accepting true,
+  Auto, nothing pending). WiFi bartender pages on screen still not seen.
 - **Status:** fixed (on-screen look pending).
 
 ### B62 · 2026-12-09 · relay · Customer pages kept a dead host "live" on the map
