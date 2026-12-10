@@ -1199,6 +1199,9 @@ async function poll() {
     if (!pendingNow.includes('auto_manage_restart')) S.autoManageRestart  = d.auto_manage_restart ?? 5;
     S.kioskMode = d.kiosk_mode || 'localAndRemote';
     S.freeOnly = !!d.free_only;
+    // Personal mode makes no reports (2026-12-10) — no Reports tab.
+    $('tab-btn-reports').style.display = S.freeOnly ? 'none' : '';
+    if (S.freeOnly && S.activeTab === 'reports') switchTab('requests');
     // Songs still waiting in Up Next, as counted by the host itself (2026-10-11: the watermarks
     // count songs, not requests) - the same number it compares against the watermarks, so this
     // readout can't disagree with what's enforced. Pending requests aren't in Up Next, so they

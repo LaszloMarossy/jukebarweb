@@ -2700,6 +2700,14 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       _2026-12-07, iOS ✓ render at once: stripe off, prices 0, no publishable key, `free_only` true, Stripe off in the wizard. Android not yet run with Stripe on._
       _2026-12-07, Android ✓ render straight after: stripe off, prices 0, no publishable key, `free_only` true; wizard shows Stripe disabled. Both hosts done._
 
+**Personal mode limits (added 2026-12-10, user)**
+- [ ] Android Personal: the wizard's network step offers Internet and Hotspot only, with the note
+      "Bar WiFi isn't offered in Personal mode…"; Licensed still offers Bar WiFi. iOS Personal still
+      offers WiFi. (Test with the local folder only — no Spotify content in front of Claude.)
+- [ ] No reports in Personal mode, both hosts: kiosk Admin has no Reports section; render admin
+      and the WiFi admin page have no Reports tab; End Session writes no report file; render's
+      Generate is refused (relay test `test_free_only_makes_no_reports` ✓). Licensed shows them all again.
+
 ---
 
 ## Appendix B — Bugs found during testing

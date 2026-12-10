@@ -133,6 +133,19 @@ def test_free_only_refuses_stripe_and_reaches_admin(client, host):
     assert post_settings(client, host, admin, bartender_enabled=False).status_code == 200
 
 
+def test_free_only_makes_no_reports(client, host):
+    """Personal mode makes no reports (user, 2026-12-10): render won't queue generate_report."""
+    host.settings["free_only"] = True
+    host.sync()
+    admin = token(client, host)
+    url = f"/api/bar/{host.jukebar_id}/reports/generate?s={host.session}&token={admin}"
+    assert client.post(url).status_code == 409
+    assert main._bars[host.jukebar_id].pending_actions == []
+    host.settings["free_only"] = False
+    host.sync()
+    assert client.post(url).status_code == 200
+
+
 def test_free_only_never_counts_stripe_for_approval(client, host):
     host.register(stripe_enabled=True, free_only=True, bartender_enabled=False)
     bar = main._bars[host.jukebar_id]

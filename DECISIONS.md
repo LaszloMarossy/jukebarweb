@@ -4490,3 +4490,14 @@ makes the per-bar Client ID a grey area. User: "Remember that bars would never u
 personal setting. And for this hotspot and internet are fine. We could even drop the wifi option."
 So Spotify (Personal mode) on hotspot (the device's own WPA2 network, not a shared bar network) and
 internet (HTTPS) is accepted; dropping the WiFi transport for Personal/Spotify is under consideration.
+
+### 2026-12-10 — Personal mode: no Bar WiFi on Android, no reports anywhere
+User: "Drop wifi on android only for personal use. Also no reports are needed for personal use on
+any platform." Android wizard's network step hides the Bar WiFi card in Personal mode with a note
+(hotspot = the device's own network, internet = HTTPS; see the Spotify terms entry above). Reports:
+one gate per platform in the generation function (Android `ReportManager.generateReport`, iOS
+`LocalStorage.archiveSession`) so every trigger — button, session end, render's generate_report —
+makes nothing; relay refuses `reports/generate` with 409 `free_only`
+(`test_free_only_makes_no_reports`); kiosk Admin Reports section and the Reports tab on render +
+both WiFi admin pages are hidden. Report files left from an earlier Licensed session stay on the
+device and show again in the next Licensed session.

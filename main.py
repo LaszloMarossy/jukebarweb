@@ -2001,5 +2001,7 @@ async def bar_reports_generate(jukebar_id: str, s: str = Query(..., alias="s"), 
     up-to-~5s latency as every other relay-mediated action, nothing special-cased for this one."""
     bar = _customer_bar(jukebar_id, s)
     _require_admin_token(bar, token)
+    if bar.free_only:   # Personal mode makes no reports (user, 2026-12-10)
+        raise HTTPException(409, "free_only")
     bar.pending_actions.append({"type": "generate_report"})
     return {"ok": True}

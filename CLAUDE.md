@@ -166,6 +166,15 @@ assume the short form captures every edge case the original entry reasoned throu
     — also deletes the bar's stored `map/{id}/profile.json`). Fair-use example: a family trip where the kids
     pick the next song. Wire: host-only `free_only = true` (register + every sync echo, no
     `desired_settings` slot); relay, both LAN servers and the hosts refuse Stripe while set (409).
+    **No reports** in Personal mode on any platform (user, 2026-12-10): Android
+    `ReportManager.generateReport` / iOS `LocalStorage.archiveSession` return nothing (covers
+    every trigger incl. session end), the relay refuses `reports/generate` (409 `free_only`), and
+    the kiosk Admin Reports section and all three admin pages' Reports tab are hidden.
+    **Android Personal mode has no Bar WiFi transport** (user, 2026-12-10) — hotspot or internet
+    only: Spotify's Developer Terms (8 Dec 2026) want its content encrypted in transit and the LAN
+    pages are plain http on a shared network. iOS keeps WiFi. Spotify's terms also forbid putting
+    Spotify content (track names, cover art, playlists) into AI coding tools, so Claude tests
+    Android with the local-folder songs, never Spotify screens or logs.
   - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own
     (`!MPMediaItem.hasProtectedAsset`) songs, catalog and queue both filtered. Full payments, after
     a declaration that the owner owns/has the rights incl. a **public-performance licence**.
