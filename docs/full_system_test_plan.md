@@ -185,6 +185,7 @@ track whose id you'll submit, actively playing.
       Pay/Google Pay per §4).
       _2026-12-06, **Android host ✓** (tablet, L+R Internet): the user paid twice on the render customer page from the PC, two test cards, 2 songs each → the app's own confirmation screen (card form is embedded, so no separate Stripe screen — expected). iOS host not run._
       _2026-12-09 **iOS ✓** (iPhone, Licensed, L+R Internet, Stripe test key, HUF 400): user paid for "Thriller" on the render customer page (saved Link test card) → "Request submitted!". Android re-run the same day too (175 HUF, two payments). Both hosts pass._
+      _2026-12-10 iOS re-run ✓ (iPhone, Licensed, L+R Internet, 175 HUF; customer = tablet Chrome on render): user paid for "Beat It" while the shuffle happened to be playing "Beat It" → approved/`stripe`/paid at once, in the kiosk strip and customer Up Next; the paid copy started right after the shuffled one (09:51:42, ran its full 4:18) and only then flipped to played — a same-song request isn't credited to the copy already playing._
 - [X] Request appears with a 💳 badge in Up Next on **render admin** and **render bartender** — no
       approve/deny buttons shown for it (Stripe skips review).
       _2026-12-06, **Android host ✓**: both requests reached the relay as `approved`, `payment_method=stripe`, `paid`, HUF 350, in the admin and bartender views alike — never pending, so no Approve/Deny; 💳 is drawn from that `payment_method` on both pages (data + code checked, pages not on screen). iOS not run._
