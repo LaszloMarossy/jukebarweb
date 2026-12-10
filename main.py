@@ -1393,7 +1393,9 @@ async def bar_display(jukebar_id: str, s: str = Query(None)):
         for item in bar.up_next_queue
     ]
     return {
-        "now_playing":            bar.now_playing,
+        # A silent host isn't playing anything we know of: its last song would sit on the
+        # customer page for up to 2 h (2026-12-10, user, with B65).
+        "now_playing":            None if bar.host_silent else bar.now_playing,
         "spotify_unavailable":    bar.spotify_unavailable,
         "requests":               up_next,
         "session_valid":          session_valid,

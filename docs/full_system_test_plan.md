@@ -3528,5 +3528,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Verified (2026-12-10):** scripted host on render — open while syncing, 403 + `offline` after
   5 min silent, reopened by one sync. On devices: tablet Internet session force-stopped at
   08:19:56; at 08:25 the iPhone's customer page showed "The bar's jukebox isn't connected right
-  now" in place of Request a Song. (The dead bar's last song still shows under Now Playing.)
+  now" in place of Request a Song. The dead bar's last song still showed under Now Playing →
+  hidden too (user: "since nothing is playing"): `/display` sends no `now_playing` while the host
+  is silent, so the page reads "Nothing playing right now" (same test).
 - **Status:** fixed and verified.

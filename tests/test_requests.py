@@ -290,9 +290,11 @@ def test_silent_host_stops_new_requests_and_payments_but_honours_a_paid_one(clie
     fake_stripe(monkeypatch, host)
     bar = main._bars[host.jukebar_id]
     bar.price_per_song, bar.currency = 1.0, "EUR"
+    bar.now_playing = {"id": "song1", "title": "Old song"}
     bar.last_seen = time.time() - main.BAR_TIMEOUT_SECONDS - 5
     d = client.get(f"/api/bar/{host.jukebar_id}/display", params={"s": host.session}).json()
     assert (d["accepting_requests"], d["closed_reason"]) == (False, "offline")
+    assert d["now_playing"] is None   # no stale song on the customer page
     r = customer_request(client, host, ["song1"])
     assert r.status_code == 403 and "Not accepting" in r.json()["detail"]
     r = client.post(f"/api/bar/{host.jukebar_id}/create-payment-intent", params={"s": host.session},

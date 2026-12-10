@@ -4457,3 +4457,6 @@ sync/now-playing push, the relay refuses new requests and payment intents (403 "
 `closed_reason: "offline"`, customer.html explains). A payment that already succeeded is still
 recorded, like the paused rule. Raw `accepting_requests` (admin toggle) untouched; a sync reopens.
 Relay-only: a LAN host is never silent to itself, so the LAN pages and kiosks need nothing.
+- Follow-up (user, 2026-12-10: "If the customer page knows the bar is offline … we should hide
+  the currently playing song, since nothing is playing"): `/display` sends `now_playing: null`
+  while the host is silent. Up Next is left as is (the host's queue, back when it returns).
