@@ -1344,6 +1344,7 @@ into the admin panel with the new PIN active — no need to re-type it immediate
       resumes if it was playing before, admin panel opens directly (no re-entry required)
       _2026-12-06, **iOS ✓**: Set PIN → admin panel opened directly, music resumed, tone stopped; PIN set to a test PIN and later back to the usual one the same way._
       _2026-12-06, **Android ✓**: Set PIN → admin panel directly, Spotify back to PLAYING; the new PIN survived an app reinstall (wizard keeps it). Both ✓. **B38 found here:** jukebars.com kept accepting the old PIN — fixed, see Appendix B._
+      _2026-12-10 iOS re-run ✓ (user; iPhone hosting Internet + Stripe): Forgot PIN? → Face ID → "Resetting Admin PIN" with the tone, music paused → set 2222 → admin panel directly, music playing again, render admin auth with 2222 OK. Note: the user first looked for "Forgot PIN?" on the render admin sign-in in Safari — it's kiosk-only by design (physical presence + device unlock)._
 - [X] The *new* PIN is what's required on the next normal kiosk PIN entry — old PIN no longer works
       _2026-12-06, **iOS ✓**: kiosk entry: old PIN → "Incorrect PIN", new PIN → admin panel; LAN `/api/admin/auth` the same._
       _2026-12-06, **Android ✓**: tablet PIN dialog old → "Incorrect PIN", new → admin. After B38's fix, jukebars.com too: new accepted, old rejected within ~11 s, and an admin session opened with the old PIN got 401. Both ✓._
