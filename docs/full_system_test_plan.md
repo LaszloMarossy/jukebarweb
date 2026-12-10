@@ -3540,7 +3540,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Status:** fixed and verified.
 
 ### B66 · 2026-12-10 · iOS · Bar WiFi session without WiFi stuck on "Starting up…"
-- **Found during:** Customer: kiosk-native, wifi/hotspot, render (setting up the §10 screenshots)
+- **Found during:** Customer: kiosk-native, wifi/hotspot, render
 - **Context:** iPhone's WiFi still off after the report test; End Session of an Internet session,
   then a new Bar WiFi session.
 - **What happens:** the kiosk sat behind "Starting up… Web server is starting, hang tight" for
