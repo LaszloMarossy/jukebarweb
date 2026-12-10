@@ -168,10 +168,11 @@
     .aq-empty { color: rgba(255,255,255,.5); font-size: 17px; padding: 20px 0; font-family: 'Bubblegum Sans', cursive; }
 
     .play-footer { padding: 0 20px 40px; display: flex; flex-direction: column; gap: 16px; }
+    /* Same pill and wording as the WiFi pages' "Browse & Request →" (2026-12-10, user) */
     .play-req-btn {
-      width: 100%; background: var(--accent); color: #000;
-      font-size: 18px; font-weight: 800; padding: 18px;
-      border-radius: 16px; transition: opacity .15s;
+      align-self: center; width: min(70%, 320px); background: var(--accent); color: #000;
+      font-size: 18px; font-weight: 800; padding: 0 20px; height: 54px;
+      border-radius: 50px; transition: opacity .15s;
     }
     .play-req-btn:active { opacity: .8; }
     .not-accepting-msg {
@@ -507,7 +508,7 @@
   </div>
 
   <div class="play-footer">
-    <button class="play-req-btn" id="play-req-btn" onclick="startRequest()">Request a Song</button>
+    <button class="play-req-btn" id="play-req-btn" onclick="startRequest()">Browse &amp; Request →</button>
     <div class="not-accepting-msg" id="play-req-closed-msg" style="display:none">Not accepting requests right now</div>
     <div class="play-upnext">
       <svg viewBox="-10 -10 120 120" class="upnext-badge" id="un-badge-main" onclick="toggleApprovedQueueOverlay()"></svg>
