@@ -4479,3 +4479,14 @@ Screenshots of all 13 surfaces (both hosts; web pages all in iPhone Safari). Fix
 mixed case, not all caps"); "Both off" payments note always visible on the 4 WiFi pages (CLAUDE.md
 rule; they still hid it reactively). Left for the user: render vs WiFi customer main screen, admin
 Now Playing card, Reports tab layout, Turn Off Bartender Access colour, render admin header wrap.
+
+### 2026-12-10 — Spotify Developer Terms (8 Dec 2026) review
+User pasted the new terms and asked whether they make development harder or easier. New or sharper
+points: personal use only (III.1, already our Personal-mode rule); no Spotify Content (track names,
+cover art, playlists) into AI coding tools (IV.4), so Claude no longer reads Spotify screens/logs;
+TLS for content in transit and tokens encrypted at rest (Annex II); easy disconnect + delete within
+5 days (V.8); end-user agreement + privacy policy (V.11–12); "one Security Code per SDA" (VI.1.2)
+makes the per-bar Client ID a grey area. User: "Remember that bars would never use spotify - only
+personal setting. And for this hotspot and internet are fine. We could even drop the wifi option."
+So Spotify (Personal mode) on hotspot (the device's own WPA2 network, not a shared bar network) and
+internet (HTTPS) is accepted; dropping the WiFi transport for Personal/Spotify is under consideration.
