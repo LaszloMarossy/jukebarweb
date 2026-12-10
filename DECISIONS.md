@@ -4460,3 +4460,10 @@ Relay-only: a LAN host is never silent to itself, so the LAN pages and kiosks ne
 - Follow-up (user, 2026-12-10: "If the customer page knows the bar is offline … we should hide
   the currently playing song, since nothing is playing"): `/display` sends `now_playing: null`
   while the host is silent. Up Next is left as is (the host's queue, back when it returns).
+
+### 2026-12-10 — Report pickup from another network; View deletes too
+User (after downloading on the iPhone over mobile data): "report disappears from list (even though
+on the popup I selected View and not download) … this could be documented: do not just view, but
+also download for your records". Any fetch of a render report is the one-time pickup (relay copy
+deleted, `delete_report` queued for the kiosk), so View leaves no copy. Render admin's Kiosk
+Reports caption now says to save the file (Download, not View). Behaviour unchanged.

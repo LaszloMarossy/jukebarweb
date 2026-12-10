@@ -2199,12 +2199,13 @@ transport, same as everywhere else in this system) — it's specifically so an a
 transport can pull a report down to their own phone/device **without needing physical or LAN access
 to the kiosk at all**. The primary scenario below tests exactly that.
 
-- [ ] **Primary use case — genuinely remote download**: with the bar on internet transport, from a
+- [X] **Primary use case — genuinely remote download**: with the bar on internet transport, from a
       device that is NOT on the same network as the kiosk (a different WiFi, cellular data, etc.) —
       open render admin.html, generate and/or download a report. Confirm this works end-to-end with
       zero physical/LAN proximity to the kiosk required at any point — this is the actual reason the
       feature exists, not just "list some files"
       _2026-12-04, both hosts, Internet (driven by Claude: relay API calls from the Mac + adb / WebDriverAgent): generate + download over the relay works end to end on both hosts (below), but the Mac was on the same WiFi as the kiosks, so "from a different network" itself is still for a manual check (e.g. a phone on cellular)._
+      _2026-12-10 **✓ from another network** (Android host, Internet; user on the iPhone with WiFi off, Safari, render admin): report `andy_lan_2026-12-10_10-09.csv` (one cancelled "ReportTest") downloaded, opened with the row, and left the list. iOS Safari offers View or Download; choosing View also counts as the pickup — the relay and kiosk copies are deleted — so the Reports caption now says to save the file, not just view it (user's suggestion). Render admin showed this bar's own saved Auto 5/1 (the 10/5 defaults apply only to a fresh install)._
 - [X] **No-op, empty session**: fresh session, no requests at all — generate a report (any
       trigger) — confirm no file is written and "No report created — no unreported requests yet"
       shows on the button that triggered it
