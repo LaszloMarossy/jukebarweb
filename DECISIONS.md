@@ -4657,3 +4657,8 @@ own wifi." Decided:
   Personal mixes Spotify + own files), bartender approval + voluntary tips, no song payments;
   map listing optional. Own files in Commercial still need the venue's own performance licence
   (declaration step), since Soundtrack's licence covers only its catalogue.
+- Addendum (user, same day): Personal keeps **auto-accept** as well as admin approval, and the
+  auto-manage Stop at / Resume at limits apply there too. Venue keeps admin **and** bartender
+  pages, and keeps WiFi/hotspot (e.g. a cellar party with no internet: own MP3s free or pay the
+  bartender; card payments need internet). Soundtrack dev token goes in
+  `~/.config/jukebar/soundtrack_token` (chmod 600, outside every repo), never in chat or git.
