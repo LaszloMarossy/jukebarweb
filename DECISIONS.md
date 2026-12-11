@@ -4587,3 +4587,15 @@ call now outweigh the JSON, so trimming field names isn't worth it. What helped 
 pages' second 5 s poll (/nowplaying) is folded into /requests (halves their calls), and all three
 pages poll once a minute while hidden, at once when shown again (commit bce47d6). iOS Admin and
 wizard on/off switches made coral too ("yes, have the buttons the same color - coral", b0d2bab).
+
+### 2026-12-11 — Fingerprint + long poll; hidden tabs stop
+User proposed per-bar incrementing version IDs so unchanged polls get no data. Agreed in principle
+("Fingerprint I agree"), built as a hash of the answer instead of a counter (no path can forget a
+bump; restarts can't confuse it), plus long polling (user: "build both"): `/display` and
+`/requests` with `?v=…&wait=1` hold up to 25 s and answer 204 when nothing changed; host
+sync/now-playing, register/unregister and any POST under `/api/bar/{id}/` wake them. Hidden tabs
+send nothing (user: "stop polling completely when hidden"). Verified locally in the browser
+(customer + admin update instantly, idle hold ends 204 at 25 s) and on production (204 at 25.2 s).
+Commits 279ea0d, b10f692. Scale estimate given to the user: ~0.55 KB relay memory per catalog
+song (measured), ~1,000 live internet-mode bars fit the 512 MB Starter plan; beyond a few thousand
+the single-process in-memory relay needs sharding (see the reply on multiple servers).
