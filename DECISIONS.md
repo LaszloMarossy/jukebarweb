@@ -4682,3 +4682,9 @@ artists, album, durationMs, explicit, 300×300 art URL on i.soundcdn.com; `marke
   no "Soundtrack" in our app name, no "Powered by Soundtrack". Docs say "don't let visitors
   control the music directly" — staff approval still to be confirmed by Soundtrack (inquiry of
   2026-12-07 pending).
+- **Verified end to end (same day, user's browser player playing "Favorite Songs"):**
+  `nowPlaying` works once the player is actually playing (title, artists, startedAt; the earlier
+  nulls were a silent leftover web player). Queued "Brasileirinho" (Nilze Carvalho) with
+  `immediate:false` at 18:28:06Z; it started at 18:30:18Z right after the current song ended, as
+  reported by `nowPlaying`. Playlist read (20 songs) worked too. The core Commercial flow
+  (list bar playlist → staff approve → queue next → see it playing) works with the API.
