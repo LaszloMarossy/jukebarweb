@@ -177,7 +177,8 @@ assume the short form captures every edge case the original entry reasoned throu
     Android with the local-folder songs, never Spotify screens or logs. The Spotify login is
     stored encrypted (`EncryptedSharedPreferences` "spotify_auth_secure", migrated once from the
     old plain file; both encrypted pref files are excluded from Auto Backup, 2026-12-11). The
-    wizard's Spotify step has **Disconnect Spotify** (confirm; deletes login, Client ID and chosen
+    wizard's Spotify step has **Remove JukeBar's Spotify access** (confirm; the Spotify app stays
+    logged in; deletes JukeBar's token, Client ID and chosen
     playlist, points to spotify.com/account/apps), and a cleared playlist is removed from
     `setup_state` instead of coming back on the next launch.
   - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own

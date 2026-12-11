@@ -4538,3 +4538,10 @@ skipped Spotify). Not played: the app always restarts at the wizard, whose every
 shows it. Now removed on save; verified (relaunch → empty). Disconnect itself not tapped on the
 tablet (it would drop the user's real login; reconnecting needs the Client ID + Spotify login).
 spotonjukebar `f088cac`.
+
+### 2026-12-11 — "Disconnect Spotify" renamed
+User: "why would I need to ever log out of spotify on the device that I have jukebar installed
+on? The owner can independently have spotify and use it..?" — right: the button only removes
+JukeBar's own permission (token + Client ID + playlist), never the Spotify app's login. Renamed to
+"Remove JukeBar's Spotify access"; the dialog starts "Your Spotify app stays logged in." User:
+"yes pls". Checked on the tablet (dialog opened and cancelled). spotonjukebar commit after f088cac.
