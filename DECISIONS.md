@@ -4599,3 +4599,12 @@ send nothing (user: "stop polling completely when hidden"). Verified locally in 
 Commits 279ea0d, b10f692. Scale estimate given to the user: ~0.55 KB relay memory per catalog
 song (measured), ~1,000 live internet-mode bars fit the 512 MB Starter plan; beyond a few thousand
 the single-process in-memory relay needs sharding (see the reply on multiple servers).
+
+### 2026-12-11 — Map live dot: session start → End Session, every transport
+User: "do it now; we should let bars on wifi/hotspot put themselves on the map too" (after
+"for a crashed kiosk, we can assume it to remain live… Map only hears of starting sessions and
+ending sessions"). Before, `is_live` came from relay syncs, so WiFi/hotspot bars were never live.
+Now `MapEntry.live` (persisted) is set by map register (both apps call it at every session start)
+and cleared by `POST /api/map/session_end` (new; iOS `resetSetup()`, Android `restartSession()`/
+`resetSetup()` → `endMapSession()`, only when listed, 3 tries) or host unregister. No bandwidth
+change (liveness was in-memory before too). Relay c969ad8, Android 2f25551, iOS fe85081.
