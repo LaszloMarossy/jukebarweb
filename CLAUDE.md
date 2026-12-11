@@ -416,6 +416,13 @@ assume the short form captures every edge case the original entry reasoned throu
   `static/jb-type.css`; WiFi pages embed the font; Android `ui/theme/StaffType.kt`; iOS
   `DMSansFont.swift` (Dynamic Type). Customer screens keep their own look. New staff text should
   use these styles, not small grey captions. Bartender Actions mirror admin's (cards, wording).
+- **Render pages long-poll** (2026-12-11, Render bandwidth): `/display` (customer) and
+  `/requests` (admin/bartender, now also carrying now-playing) take `?v=<fingerprint>&wait=1`;
+  same state → held up to 25 s, then 204. The fingerprint is a hash of the answer, never a
+  counter. Held polls wake on `_poke(bar)`: host sync/now-playing, register/unregister, and every
+  POST under `/api/bar/{id}/` (middleware); re-checked every 5 s anyway. Hidden tabs don't poll
+  at all. Album art is served once per song at `/api/bar/{id}/art/{hash}`, never inside a poll.
+  The relay keeps every bar in one process's memory (~0.55 KB per catalog song).
 - `discover.html`'s CARTO map tiles need an API key (keyless requests get a placeholder tile):
   Render env var `CARTO_API_KEY`, injected into the page by `discover()`. It's a browser-visible
   key, not a secret — the env var only keeps it out of git and rotatable.

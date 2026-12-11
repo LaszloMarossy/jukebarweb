@@ -614,6 +614,7 @@ function colorize(el, text) {
 
 function logout() {
   if (S.pollTimer) clearInterval(S.pollTimer);
+  S.pollTimer = null;
   sessionStorage.removeItem(`jb_auth_${S.jukebarId}_${S.session}`);
   S.token = '';
   showScreen('s-pin');
@@ -720,12 +721,13 @@ async function startMain() {
     sp.textContent = ' · ' + S.barName;
     titleEl.appendChild(sp);
   }
-  S.pollTimer = setInterval(poll, 5000);
+  S.pollTimer = 'loop';
+  pollLoop();
   acquireWakeLock();
   // Refresh data and re-acquire wake lock when tab becomes visible again.
   // (Browser releases the wake lock whenever the page is hidden.)
   document.addEventListener('visibilitychange', async () => {
-    if (!document.hidden) { fetchNowPlaying(); poll(); acquireWakeLock(); }
+    if (!document.hidden) { pollLoop(); acquireWakeLock(); }
   });
 }
 
@@ -1182,18 +1184,41 @@ async function clearBartenderLockout(ip) {
 }
 
 // ── Poll (requests) ──────────────────────────────────────────────────────────
-async function poll() {
-  // Hidden tab (phone in pocket, forgotten browser tab): no polling at all (2026-12-11, Render
-  // bandwidth). Coming back to the tab polls at once (visibilitychange).
-  if (document.hidden) return;
+
+// Long poll (2026-12-11, Render bandwidth): send back the fingerprint of the last answer ("v");
+// the relay answers at once if anything changed, else holds the request up to 25 s and answers
+// 204. Stops while the tab is hidden and restarts when it's shown. At least 1 s between calls
+// (5 s after an error) so a misbehaving answer can never turn into a tight loop.
+async function pollLoop() {
+  if (S.looping) return;
+  S.looping = true;
   try {
-    const pollSentAt = Date.now();
-    const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}`);
+    while (S.pollTimer && S.token && !document.hidden) {
+      const t = Date.now();
+      S.lastStatus = 0;   // stays 0 if the call throws (offline) → 5 s back-off
+      await poll(true);
+      const gap = (S.lastStatus === 200 || S.lastStatus === 204) ? 1000 : 5000;
+      const left = gap - (Date.now() - t);
+      if (left > 0) await new Promise(r => setTimeout(r, left));
+    }
+  } finally { S.looping = false; }
+}
+
+async function poll(wait = false) {
+  try {
+    let pollSentAt = Date.now();
+    const lp = wait && S.pollV ? `&v=${enc(S.pollV)}&wait=1` : '';
+    const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}${lp}`);
+    S.lastStatus = res.status;
+    // A held answer reflects the state when it was sent back, not when we asked.
+    if (wait) pollSentAt = Date.now() - 2000;
     if (res.status === 401) return adminKicked();
     if (res.status === 403) return showError('Session expired', 'The session has expired — ask the host to rescan the QR code.');
     if (res.status === 404) return showError('Session ended or bar offline', 'This session is no longer active, or the JukeBar is temporarily unreachable. Ask the host to start a new session and/or scan the fresh QR code.');
+    if (res.status === 204) return;   // nothing changed
     if (!res.ok) return;
     const d = await res.json();
+    if (d.v) S.pollV = d.v;
     // Now playing rides this poll (2026-12-11) — the separate 5 s /nowplaying poll is gone.
     renderNowPlaying(d.now_playing, d.is_playing, d.spotify_outage_active);
     $('spotify-unavailable-warning').style.display = d.spotify_unavailable ? 'block' : 'none';

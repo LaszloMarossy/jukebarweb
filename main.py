@@ -471,6 +471,7 @@ async def _cleanup_loop():
         ]
         for jid in stale:
             del _bars[jid]
+            _poke(jid)
         if stale:
             print(f"[cleanup] purged {len(stale)} stale session(s): {stale}")
 
@@ -491,6 +492,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.middleware("http")
+async def _poke_after_post(request: Request, call_next):
+    """Any POST under /api/bar/{id}/ (request, settings, approve, deny, control, payment…) may
+    change what the held long polls show: wake them once it's done (see _versioned)."""
+    response = await call_next(request)
+    parts = request.url.path.split("/")
+    if request.method == "POST" and len(parts) > 4 and parts[1] == "api" and parts[2] == "bar":
+        _poke(parts[3])
+    return response
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
@@ -574,6 +586,50 @@ def _validate_session(bar: BarSession, session: str) -> None:
         raise HTTPException(403, "Invalid session")
 
 
+# ── Fingerprint + long poll (2026-12-11, Render bandwidth) ─────────────────────────────────
+# The pages send back the fingerprint ("v") of the last answer they got. Same state → 204 with
+# no body; with wait=1 the relay holds the request until something changes or LONG_POLL_SECONDS
+# pass. A fingerprint of the answer itself, not a counter, so no code path can forget to bump it
+# and a restart can't confuse it. Waiters wake on _poke(bar) (every host sync/now-playing call
+# and every POST under /api/bar/{id}/, see _poke_after_post) and re-check every
+# LONG_POLL_RECHECK seconds regardless (time-based state such as host_silent).
+LONG_POLL_SECONDS = 25.0
+LONG_POLL_RECHECK = 5.0
+_bar_wake: dict[str, asyncio.Event] = {}
+
+
+def _poke(jukebar_id: str) -> None:
+    ev = _bar_wake.pop(jukebar_id, None)
+    if ev is not None:
+        ev.set()
+
+
+def _fingerprint(payload: dict) -> str:
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha1(raw.encode()).hexdigest()[:12]
+
+
+async def _versioned(jukebar_id: str, build, v: str | None, wait: int):
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + LONG_POLL_SECONDS
+    while True:
+        payload = build()          # raises 401/403/404 as usual, also after a wait
+        fp = _fingerprint(payload)
+        if not v or fp != v:
+            payload["v"] = fp
+            return payload
+        remaining = deadline - loop.time()
+        if not wait or remaining <= 0:
+            return Response(status_code=204)
+        ev = _bar_wake.get(jukebar_id)
+        if ev is None:
+            ev = _bar_wake[jukebar_id] = asyncio.Event()
+        try:
+            await asyncio.wait_for(ev.wait(), min(LONG_POLL_RECHECK, remaining))
+        except asyncio.TimeoutError:
+            pass
+
+
 def _touch(bar: BarSession) -> None:
     # Host calls only (sync, now-playing push). A customer page polls /display every 5 s, so
     # touching on visitor calls kept a host that died without End Session "live" on the map and
@@ -581,6 +637,7 @@ def _touch(bar: BarSession) -> None:
     bar.last_seen = time.time()
     if bar.jukebar_id in _map_entries:
         _map_entries[bar.jukebar_id].last_seen = time.time()
+    _poke(bar.jukebar_id)
 
 
 # ---------------------------------------------------------------------------
@@ -856,6 +913,7 @@ async def host_register(body: dict[str, Any]):
     if jukebar_id in _map_entries:
         _map_entries[jukebar_id].last_seen = time.time()
 
+    _poke(jukebar_id)
     return {"ok": True, "reports_needed": reports_needed}
 
 
@@ -896,6 +954,7 @@ async def host_unregister(body: dict[str, Any]):
     if bar.session != session:
         raise HTTPException(403, "Invalid session")
     del _bars[jukebar_id]
+    _poke(jukebar_id)   # held polls answer 404 at once
     return {"ok": True}
 
 
@@ -1409,8 +1468,13 @@ async def bar_nowplaying(jukebar_id: str, s: str = Query(..., alias="s")):
 
 
 @app.get("/api/bar/{jukebar_id}/display")
-async def bar_display(jukebar_id: str, s: str = Query(None)):
-    """Session-agnostic kiosk endpoint: now-playing + approved requests. No session required."""
+async def bar_display(jukebar_id: str, s: str = Query(None), v: str = Query(None), wait: int = Query(0)):
+    """Session-agnostic kiosk endpoint: now-playing + approved requests. No session required.
+    v/wait: fingerprint + long poll, see _versioned()."""
+    return await _versioned(jukebar_id, lambda: _display_payload(jukebar_id, s), v, wait)
+
+
+def _display_payload(jukebar_id: str, s: str | None) -> dict:
     bar = _get_bar(jukebar_id)
     session_valid = s is None or bar.session == s
     up_next = [
@@ -1648,7 +1712,14 @@ async def bar_payment_confirmed(
 # ---------------------------------------------------------------------------
 
 @app.get("/api/bar/{jukebar_id}/requests")
-async def bartender_requests(jukebar_id: str, s: str = Query(..., alias="s"), token: str = Query(..., alias="token")):
+async def bartender_requests(jukebar_id: str, s: str = Query(..., alias="s"), token: str = Query(..., alias="token"),
+                             v: str = Query(None), wait: int = Query(0)):
+    """v/wait: fingerprint + long poll, see _versioned(). The token is re-checked on every
+    wake-up, so a Kill or End Session ends a held request with 401/404 at once."""
+    return await _versioned(jukebar_id, lambda: _requests_payload(jukebar_id, s, token), v, wait)
+
+
+def _requests_payload(jukebar_id: str, s: str, token: str) -> dict:
     """
     Feeds admin.html/bartender.html's Requests (needs a bartender tap) and Up Next (already
     resolved) sections. "status" here is a DISPLAY status, not always bar.requests[rid].status

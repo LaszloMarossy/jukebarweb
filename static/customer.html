@@ -720,7 +720,7 @@ async function boot() {
       d = JSON.parse(cached);
     } else {
       const res = await fetch(`/api/bar/${S.jukebarId}/catalog?s=${enc(S.session)}`);
-      if (res.status === 403) { showScreen('s-play'); fetchDisplay(); setInterval(fetchDisplay, 5_000); showError('Link expired', 'The bar session has changed. Please re-scan the QR code to browse and request songs.'); return; }
+      if (res.status === 403) { showScreen('s-play'); displayLoop(); showError('Link expired', 'The bar session has changed. Please re-scan the QR code to browse and request songs.'); return; }
       if (res.status === 404) return showError('Bar offline', 'This JukeBar is not reachable right now. Try again in a moment.');
       if (!res.ok)            return showError('Error', 'Could not load the playlist. Check your connection and try again.');
       d = await res.json();
@@ -751,9 +751,8 @@ async function boot() {
     renderBrowse();
     showScreen('s-play');
 
-    fetchDisplay();
-    setInterval(fetchDisplay, 5_000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchDisplay(); });
+    displayLoop();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) displayLoop(); });
     fetchGenres();
   } catch {
     showError('Network error', 'Check your connection and try again.');
@@ -864,14 +863,35 @@ function colorize(el, text) {
 }
 
 // ── Display (now-playing + up-next, session-agnostic) ────────────────────────
-async function fetchDisplay() {
-  // Hidden tab (phone in pocket, forgotten browser tab): no polling at all (2026-12-11, Render
-  // bandwidth). Coming back to the tab polls at once (visibilitychange).
-  if (document.hidden) return;
+
+// Long poll (2026-12-11, Render bandwidth): send back the fingerprint of the last answer ("v");
+// the relay answers at once if anything changed, else holds the request up to 25 s and answers
+// 204. Stops while the tab is hidden and restarts when it's shown. At least 1 s between calls
+// (5 s after an error) so a misbehaving answer can never turn into a tight loop.
+async function displayLoop() {
+  if (S.looping) return;
+  S.looping = true;
   try {
-    const res = await fetch(`/api/bar/${S.jukebarId}/display?s=${enc(S.session)}`);
+    while (true && !document.hidden) {
+      const t = Date.now();
+      S.lastStatus = 0;   // stays 0 if the call throws (offline) → 5 s back-off
+      await fetchDisplay(true);
+      const gap = (S.lastStatus === 200 || S.lastStatus === 204) ? 1000 : 5000;
+      const left = gap - (Date.now() - t);
+      if (left > 0) await new Promise(r => setTimeout(r, left));
+    }
+  } finally { S.looping = false; }
+}
+
+async function fetchDisplay(wait = false) {
+  try {
+    const lp = wait && S.dispV ? `&v=${enc(S.dispV)}&wait=1` : '';
+    const res = await fetch(`/api/bar/${S.jukebarId}/display?s=${enc(S.session)}${lp}`);
+    S.lastStatus = res.status;
+    if (res.status === 204) return;   // nothing changed
     if (!res.ok) return;
     const d = await res.json();
+    if (d.v) S.dispV = d.v;
 
     if (d.session_valid === false) return showError('Link expired', 'Please scan the current QR code at the bar to continue.');
 

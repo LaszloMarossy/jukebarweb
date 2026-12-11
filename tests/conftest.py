@@ -54,6 +54,7 @@ def fresh_relay_state():
     main._bartender_lockouts.clear()
     main._network_lockouts.clear()
     main._map_entries.clear()
+    main._bar_wake.clear()
     yield
     main._bars.clear()
     main._bartender_lockouts.clear()
