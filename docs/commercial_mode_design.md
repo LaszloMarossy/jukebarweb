@@ -76,6 +76,19 @@ Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `
 `skipTrack` is never retried blindly (Soundtrack warns a retry can skip two songs) — re-read
 `nowPlaying` first.
 
+### Staff add songs (new, all modes — user, 2026-12-11)
+
+The owner/staff can put songs into the mix themselves: an **Add songs** action on the admin
+surfaces (kiosk-native, WiFi, render) browses the same catalog and adds the songs straight to
+Up Next as approved, free requests (requester "Staff"), not counted by the per-requester throttle.
+Not limited to Commercial — every mode gets it. Open: bartender pages too? end of Up Next or first?
+
+### Visitor control
+
+User's position (2026-12-11): staff choosing which requests play and in what order, the playlist
+shuffle when there are no requests, and the owner adding songs is **not** guests directly
+controlling playback. Building goes ahead; Soundtrack's written answer is still welcome.
+
 ## 3. Setup wizard (Commercial)
 
 1. **Mode** — Licensed music / Commercial (Soundtrack).
@@ -87,11 +100,12 @@ Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `
    iOS Keychain), excluded from backups, **never sent to the relay or any web page**.
    A **Disconnect Soundtrack** button deletes it (Soundtrack requires an easy disconnect).
 4. **Zone** — a zone is a Soundtrack *player location* (one per subscription), not a playlist.
-   Picked automatically when the company has one; a list only when it has several. Shows
+   A company can have several (user, 2026-12-11: must be pickable): a list of all zones across the
+   company's locations, picked automatically only when there is exactly one. Shows
    online/offline and "Open the Soundtrack app on this device and connect it to this zone" if no
    player is running. Refuse a zone whose plan can't queue ("needs Unlimited Music Control").
-5. **Choose the playlist** — like choosing a playlist today: the company's Soundtrack library
-   playlists (e.g. "Happy Hour Hits", "Favorite Songs"). JukeBar sets it on the zone
+5. **Choose the playlist** — like choosing a playlist today. Playlists live in the company's
+   library and any zone can play any of them: the company's Soundtrack library playlists (e.g. "Happy Hour Hits", "Favorite Songs"). JukeBar sets it on the zone
    (`setPlayFrom`) at session start, so guests browse exactly what plays (user, 2026-12-11).
 6. **Own music files** (optional) — same folder/playlist picker as Licensed.
 7. Network, kiosk display mode, bartender PIN, map listing — as today. The payments step is

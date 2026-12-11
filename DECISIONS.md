@@ -4711,3 +4711,9 @@ instead of separate Licensed/Commercial modes. `docs/commercial_mode_design.md` 
   zone is a player location, not a playlist — the wizard auto-picks the zone and lets the owner
   pick a library playlist, which JukeBar sets on the zone; the kiosk device must also run a
   Soundtrack player (their app) because the API only controls a player, it can't stream audio.
+- Same day, user: zones are a new concept — a company may have several and we must be able to
+  pick one (wizard lists all, auto-picks only one; playlists come from the company library and
+  any zone plays any of them). New feature for every mode: **staff add songs** into the mix
+  (straight to Up Next, approved, free). User is not concerned about Soundtrack's visitor-control
+  rule: staff approval/ordering + playlist shuffle + owner-added songs is not guests directly
+  controlling playback — build goes ahead without waiting for Soundtrack's reply.
