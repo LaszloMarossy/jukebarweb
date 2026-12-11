@@ -4671,3 +4671,14 @@ artists, album, durationMs, explicit, 300×300 art URL on i.soundcdn.com; `marke
 `trackStatistics`). `soundZoneQueueTracks(immediate:false)` with one track → `status: ok`.
 `nowPlaying` returned null track/startedAt for the web player even while playing — to check
 (another player type, or the `nowPlayingUpdate` subscription) before relying on it.
+- Follow-up (same day, user shared developer.soundtrack.io): `nowPlaying` and `playbackHistory`
+  both empty for the web-player zone while it reports "playing" — undocumented; check with the
+  phone/desktop player. Live updates: `nowPlayingUpdate` subscription over
+  `wss://api.soundtrack.io/v2/graphql-transport-ws` (token in `connection_init`), re-query on
+  reconnect. No documented way to read the upcoming queue. Queueing needs Unlimited Music
+  Control. Brand rules that shape the Commercial UI: Soundtrack full logo on now-playing screens,
+  the Soundtrack symbol on each Soundtrack song in a mixed list (our own-MP3 mix), artwork shown
+  untouched (4 px corners on phones/tablets, no crop/tint/overlay), "song" not "track", E badge for explicit,
+  no "Soundtrack" in our app name, no "Powered by Soundtrack". Docs say "don't let visitors
+  control the music directly" — staff approval still to be confirmed by Soundtrack (inquiry of
+  2026-12-07 pending).
