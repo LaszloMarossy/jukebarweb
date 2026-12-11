@@ -4688,3 +4688,8 @@ artists, album, durationMs, explicit, 300×300 art URL on i.soundcdn.com; `marke
   `immediate:false` at 18:28:06Z; it started at 18:30:18Z right after the current song ended, as
   reported by `nowPlaying`. Playlist read (20 songs) worked too. The core Commercial flow
   (list bar playlist → staff approve → queue next → see it playing) works with the API.
+- **Queue reordering verified (same day):** `soundZoneQueueTracks` with `clearQueuedTracks:true`
+  and the full ordered list puts a new song first without interrupting the current one (user saw
+  Broncho, then The Bug Club, at the top of Upcoming). Design: JukeBar keeps Up Next as truth and
+  re-sends the whole ordered list to Soundtrack whenever it changes; `immediate:true` (cut the
+  current song) not used.
