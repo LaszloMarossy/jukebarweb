@@ -4611,3 +4611,21 @@ change (liveness was in-memory before too). Relay c969ad8, Android 2f25551, iOS 
 Tested on the iPhone the same day (user asked): Licensed mode, Bar WiFi, playlist M.J., "List on
 JukeBar map" on → jukebars.com/api/map showed "Iosbp" LIVE right after setup; kiosk Admin → End
 Session → offline within seconds, still listed (last seen 15:30). Android not run on the device.
+
+### 2026-12-11 — Commercial (Soundtrack) mode: start building
+User signed up for Soundtrack (trial, account "jukebars.com") for development and wants the
+bartender-approved flow built and ready, without waiting for Soundtrack's email answer. Queueing
+and "play songs in any order" come with Soundtrack **Unlimited** (EUR 26/zone/month), not
+Essential (checkout page, not changed). Decisions (user): customers browse **the bar's chosen
+Soundtrack playlist(s)**, not all of Soundtrack; **iOS and Android together** with all web surfaces.
+API facts (developer.soundtrack.io, read 2026-12-11): GraphQL `https://api.soundtrack.io/v2`,
+`Authorization: Basic <token>` (token from app Settings → API, must stay secret — so it lives on
+the host device, never in web pages); `soundZoneQueueTracks(input: {soundZone, tracks, immediate,
+clearQueuedTracks})`; `nowPlaying(soundZone)` / `nowPlayingUpdate` subscription; `Playlist.tracks`;
+`SoundZone.playback.upcoming` (experimental); rate limit 200 burst then 30/s. Docs: staff may
+change a zone's music, visitors may not control playback, showing what's playing is fine.
+Terms (13 Sep 2024): no separate charge for Soundtrack content (→ no paid requests; tips stay
+separate), cache metadata/cover art only as needed, link metadata back to Soundtrack and carry a
+Soundtrack trademark, register the app via api.support@soundtrack.io, users must be able to
+disconnect their Soundtrack account. Open: whether a visitor request form feeding staff approval
+is OK (asked in the 2026-12-07 email).
