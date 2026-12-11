@@ -176,7 +176,10 @@ assume the short form captures every edge case the original entry reasoned throu
     Spotify content (track names, cover art, playlists) into AI coding tools, so Claude tests
     Android with the local-folder songs, never Spotify screens or logs. The Spotify login is
     stored encrypted (`EncryptedSharedPreferences` "spotify_auth_secure", migrated once from the
-    old plain file; both encrypted pref files are excluded from Auto Backup, 2026-12-11).
+    old plain file; both encrypted pref files are excluded from Auto Backup, 2026-12-11). The
+    wizard's Spotify step has **Disconnect Spotify** (confirm; deletes login, Client ID and chosen
+    playlist, points to spotify.com/account/apps), and a cleared playlist is removed from
+    `setup_state` instead of coming back on the next launch.
   - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own
     (`!MPMediaItem.hasProtectedAsset`) songs, catalog and queue both filtered. Full payments, after
     a declaration that the owner owns/has the rights incl. a **public-performance licence**.

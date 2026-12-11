@@ -4525,3 +4525,16 @@ User: "pls do" (§10 item 5). The bar name was sized `clamp(…, 3.2dvh, …)`; 
 visible viewport, which grows as iPhone Safari's toolbar collapses on scroll, so the title grew and
 wrapped. Now width-based like the WiFi pages (admin `clamp(14px, 3.5vw, 19px)`, bartender
 `clamp(15px, 4vw, 21px)`). Customer pages keep `dvh` — full-screen layouts, same as the WiFi pages.
+
+### 2026-12-11 — Disconnect Spotify (Android); cleared playlist deleted
+User: "next task pls" (from the Spotify-terms follow-ups: an easy disconnect with the data
+deleted, Developer Terms V.8). The wizard's Spotify device step gets "Disconnect Spotify" (red,
+confirm dialog): `SpotifyAuthManager.disconnect()` clears the whole encrypted file (tokens, PKCE
+verifier, Client ID), the chosen playlist is dropped, and the dialog points to
+spotify.com/account/apps for removing access on Spotify's side. Found on the way: a cleared
+playlist (Skip Spotify, picking Licensed, now Disconnect) was only cleared in memory and came back
+from `setup_state` on every launch — verified on the tablet (restored "set" after a session that
+skipped Spotify). Not played: the app always restarts at the wizard, whose every path clears or
+shows it. Now removed on save; verified (relaunch → empty). Disconnect itself not tapped on the
+tablet (it would drop the user's real login; reconnecting needs the Client ID + Spotify login).
+spotonjukebar `f088cac`.
