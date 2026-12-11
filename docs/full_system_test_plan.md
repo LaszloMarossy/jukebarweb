@@ -2701,15 +2701,16 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       _2026-12-07, Android ✓ render straight after: stripe off, prices 0, no publishable key, `free_only` true; wizard shows Stripe disabled. Both hosts done._
 
 **Personal mode limits (added 2026-12-10, user)**
-- [ ] Android Personal: the wizard's network step offers Internet and Hotspot only, with the note
+- [X] Android Personal: the wizard's network step offers Internet and Hotspot only, with the note
       "Bar WiFi isn't offered in Personal mode…"; Licensed still offers Bar WiFi. iOS Personal still
       offers WiFi. (Test with the local folder only — no Spotify content in front of Claude.)
       _2026-12-11 **Android ✓** (tablet, local folder, Spotify skipped): Personal → network step shows Internet / Relay and Android Hotspot only, plus "Bar WiFi isn't offered in Personal mode — use the hotspot (your own network) or Internet."; Licensed → Bar WiFi card back. iOS Personal still offers Bar WiFi (iPhone wizard, same day)._
-- [ ] No reports in Personal mode, both hosts: kiosk Admin has no Reports section; render admin
+- [X] No reports in Personal mode, both hosts: kiosk Admin has no Reports section; render admin
       and the WiFi admin page have no Reports tab; End Session writes no report file; render's
       Generate is refused (relay test `test_free_only_makes_no_reports` ✓). Licensed shows them all again.
       _2026-12-11 **iOS ✓** (iPhone, Personal, internet): kiosk shows "Personal use · requests are free", Admin has the Personal caption under Stripe and no Reports section; render `reports/generate` → 409 `free_only`; End Session with a pending request (PersonalTest) wrote no file — the next Licensed session's list still ended at 2026-12-10_11-13. Found and fixed on the way (JukeBar `b58b366`): iOS saved the new config before `startNewSession()` archived a leftover session, so a Licensed session left over from an app restart lost its report if the next one was Personal. Verified: request LeftoverTest in a Licensed session → reinstall (no End Session) → Personal session start wrote `Iosbp_2026-12-11_08-15.csv`. Render admin's and the WiFi admin page's hidden Reports tab not yet seen (needs your sign-in)._
       _2026-12-11 **Android ✓** (tablet, Personal, internet, local folder): kiosk Admin has the Personal caption and no Reports card; render `reports/generate` → 409 `free_only`; End Session with an approved request (PersonalTestA) wrote no file — the Licensed session after it lists andy_lan_2026-12-09_18-38.csv as newest._
+      _2026-12-11 ✓ web admin tabs (Chrome on the Mac, user signed in): render admin of the tablet's Personal internet session and the iPhone's Personal Bar WiFi admin page both show only Requests / Actions / Sessions (Reports tab hidden; render `S.freeOnly` true). Android's LAN admin page has the same code but no Personal WiFi session to show it in (hotspot only, not run). All done → ticked._
 
 ---
 
