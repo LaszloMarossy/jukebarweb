@@ -335,6 +335,15 @@
       font-size: 15px; padding: 13px 18px; border-radius: 10px;
     }
     .basket-submit:disabled { opacity: .45; pointer-events: none; }
+    /* Staff "Add songs" mode (2026-12-11): the same page, opened from admin/bartender. */
+    .staff-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: #ffd47a; color: #1a1000; padding: 8px 14px; font-weight: 700; font-size: 15px;
+    }
+    .staff-bar.show { display: flex; }
+    .staff-bar button { background: #1a1000; color: #ffd47a; border-radius: 8px; padding: 7px 12px; font-weight: 800; font-size: 14px; }
+    .staff-next { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--text, #fff); }
+    .staff-next input { width: 20px; height: 20px; accent-color: var(--accent); }
     .basket-pay {
       width: 100%; background: #a78bfa; color: #000; font-weight: 800;
       font-size: 15px; padding: 13px 18px; border-radius: 10px;
@@ -420,6 +429,7 @@
   </style>
 </head>
 <body>
+<div class="staff-bar" id="staff-bar"><span id="staff-who">Staff · adding songs</span><button onclick="leaveStaff()">← Back</button></div>
 
 <!-- ── LOADING ───────────────────────────────────────────────────────────── -->
 <div id="s-loading" class="screen active">
@@ -602,6 +612,7 @@
     <div class="basket-total" id="basket-total"></div>
     <div class="basket-footer">
       <input class="basket-name" id="requester-name" type="text" placeholder="Your name" maxlength="40">
+      <label class="staff-next" id="staff-next-row" style="display:none"><input type="checkbox" id="staff-next"> Play next (otherwise at the end of Up Next)</label>
       <button class="basket-pay" id="rb-pay-btn" onclick="reqPayOnline()" style="display:none">💳 Pay Online</button>
       <button class="basket-submit" id="submit-btn" onclick="submitRequest()">Submit to Bartender</button>
       <div class="not-accepting-msg" id="basket-closed-msg" style="display:none">Not accepting requests right now</div>
@@ -712,6 +723,18 @@ async function boot() {
   if (!S.jukebarId || !S.session)
     return showError('Invalid link', 'Please scan the QR code at the bar to get a fresh link.');
 
+  // Staff "Add songs" (2026-12-11): opened from admin/bartender in the same tab, whose sign-in
+  // token is already in this tab's sessionStorage — never in the link.
+  if (new URLSearchParams(location.search).get('staff') === '1') {
+    S.staffToken = sessionStorage.getItem(`jb_auth_${S.jukebarId}_${S.session}`) || '';
+    if (!S.staffToken)
+      return showError('Staff sign-in needed', 'Open “Add songs” from the admin or bartender page after signing in.');
+    S.staff = true;
+    const who = sessionStorage.getItem(`jb_name_${S.jukebarId}_${S.session}`) || 'Staff';
+    $('staff-who').textContent = `${who} · adding songs (free)`;
+    $('staff-bar').classList.add('show');
+  }
+
   try {
     const cacheKey = `jb_${S.jukebarId}_${S.session}`;
     let d;
@@ -731,7 +754,7 @@ async function boot() {
     S.bartenderEnabled  = d.bartender_enabled !== false;
     S.stripeEnabled     = !!d.stripe_enabled;
     S.requireApproval   = S.stripeEnabled || S.bartenderEnabled;
-    S.acceptingRequests = d.accepting_requests !== false; applyClosedReason(d);
+    S.acceptingRequests = S.staff || d.accepting_requests !== false; applyClosedReason(d);
     const reqBtn0 = $('play-req-btn'), reqMsg0 = $('play-req-closed-msg');
     if (reqBtn0) reqBtn0.style.display = S.acceptingRequests ? '' : 'none';
     if (reqMsg0) reqMsg0.style.display = S.acceptingRequests ? 'none' : '';
@@ -749,7 +772,7 @@ async function boot() {
 
     buildIndex();
     renderBrowse();
-    showScreen('s-play');
+    showScreen(S.staff ? 's-browse' : 's-play');
 
     displayLoop();
     document.addEventListener('visibilitychange', () => { if (!document.hidden) displayLoop(); });
@@ -969,7 +992,7 @@ async function fetchDisplay(wait = false) {
     // Closing time: hides Request/Pay buttons everywhere: home screen entry
     // point and, in case a customer's basket was already open when the flag
     // flipped, the Pay/Submit buttons directly too.
-    S.acceptingRequests = d.accepting_requests !== false; applyClosedReason(d);
+    S.acceptingRequests = S.staff || d.accepting_requests !== false; applyClosedReason(d);
     const reqBtn = $('play-req-btn'), reqMsg = $('play-req-closed-msg');
     if (reqBtn) reqBtn.style.display = S.acceptingRequests ? '' : 'none';
     if (reqMsg) reqMsg.style.display = S.acceptingRequests ? 'none' : '';
@@ -1181,6 +1204,18 @@ function renderBasket() {
   </div>
   <button class="basket-rm" onclick="removeFromBasket(${i})">✕</button>
 </div>`).join('');
+  if (S.staff) {
+    $('basket-total').textContent = '';
+    $('requester-name').style.display = 'none';
+    $('staff-next-row').style.display = '';
+    $('rb-pay-btn').style.display = 'none';
+    $('submit-btn').style.display = '';
+    $('submit-btn').textContent = 'Add to Up Next';
+    $('basket-closed-msg').style.display = 'none';
+    basket.classList.add('show');
+    basket.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
   const total    = basketTotal();
   const autoMode = !S.requireApproval;
   $('basket-total').textContent = (!autoMode && total > 0) ? `Total: ${S.currency} ${total.toFixed(2)}` : '';
@@ -1202,6 +1237,7 @@ function startRequest() {
 
 async function submitRequest() {
   if (!S.selected.length) return;
+  if (S.staff) return submitStaff();
   const nameEl = $('requester-name');
   const name   = (nameEl.value || '').trim();
   if (!name) {
@@ -1249,6 +1285,39 @@ async function submitRequest() {
     btn.disabled = false; btn.textContent = !S.requireApproval ? 'Submit (free)' : 'Submit to Bartender';
     alert('Submission failed — check your connection and try again.');
   }
+}
+
+async function submitStaff() {
+  const btn = $('submit-btn');
+  btn.disabled = true; btn.textContent = 'Adding…';
+  const next = $('staff-next').checked;
+  try {
+    const res = await fetch(`/api/bar/${S.jukebarId}/request?s=${enc(S.session)}`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ song_ids: S.selected.map(s => s.id), song_titles: S.selected.map(s => s.title),
+                             staff_token: S.staffToken, jump: next }),
+    });
+    if (res.status === 401) return showError('Staff sign-in expired', 'Go back and sign in again, then use “Add songs”.');
+    if (res.status === 403) return showError('Link expired', 'The session has changed — go back to the admin or bartender page.');
+    if (!res.ok) throw new Error(res.status);
+    const submitted = [...S.selected];
+    S.selected = [];
+    S.nav = { level: 'letters', letter: '', artistIdx: -1, albumIdx: -1 };
+    $('staff-next').checked = false;
+    renderBasket(); renderBrowse();
+    showScreen('s-play');
+    $('toast-inner').innerHTML = `<div class="toast-head">${next ? 'Plays next' : 'Added to Up Next'}</div>` +
+      `<div class="toast-songs">${submitted.map(s => `<div class="toast-song">${esc(s.title)}</div>`).join('')}</div>`;
+    $('toast').classList.add('show');
+  } catch {
+    alert('Adding failed — check your connection and try again.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Add to Up Next';
+  }
+}
+
+function leaveStaff() {
+  location.href = sessionStorage.getItem('jb_staff_return') || '/';
 }
 
 function returnToPlay(status, songs, requesterName) {

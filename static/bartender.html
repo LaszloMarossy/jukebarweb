@@ -230,7 +230,11 @@
     .cfg-card { background: var(--card); border-radius: 14px; border: 1px solid var(--border); padding: 12px 14px; margin-top: 14px; }
     .cfg-card .cfg-title { padding: 0 0 6px; margin: 0; }
     .lan-pay-warn { color: #fbbf24; margin-top: 8px; }
-  </style>
+      /* Staff "Add songs" (2026-12-11): opens the customer page in staff mode, same tab. */
+    .btn-add-songs { display:block; width:100%; margin:4px 0 14px; padding:12px 16px; border:none; border-radius:10px;
+                     background:#fda185; color:#1a1000; font-size:17px; font-weight:800; cursor:pointer; }
+    .btn-add-songs:active { opacity:.7; }
+</style>
 </head>
 <body>
 
@@ -356,6 +360,7 @@
       </div>
     </div>
 
+    <button class="btn-add-songs" onclick="openAddSongs()">＋ Add songs</button>
     <div id="pending-section">
       <div class="section-title">Requests</div>
       <div id="pending-list"></div>
@@ -811,6 +816,13 @@ function enc(s)   { return encodeURIComponent(s || ''); }
 function esc(str) { return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 document.addEventListener('DOMContentLoaded', boot);
+
+// Staff "Add songs" (2026-12-11): the customer page in staff mode, in this same tab so it can read
+// this tab's sign-in token from sessionStorage (never put in the link). "← Back" returns here.
+function openAddSongs() {
+  sessionStorage.setItem('jb_staff_return', location.href);
+  location.href = `/bar/${S.jukebarId}?s=${encodeURIComponent(S.session)}&staff=1`;
+}
 </script>
 </body>
 </html>

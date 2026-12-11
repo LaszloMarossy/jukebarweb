@@ -136,13 +136,15 @@ class FakeHost:
         # separate "seen" set — the Android bug noted in CLAUDE.md).
         for nr in data["requests"]:
             if nr["id"] not in self.requests:
-                auto = nr["payment_method"] == "stripe" or not (
+                auto = nr["payment_method"] == "stripe" or nr.get("staff") or not (
                     self.settings["bartender_enabled"] or self.settings["stripe_enabled"])
                 self.requests[nr["id"]] = {
                     "id": nr["id"], "song_ids": nr["song_ids"], "song_titles": nr["song_titles"],
                     "requester_name": nr["requester_name"], "jump": nr["jump"], "paid": nr["paid"],
                     "payment_method": nr["payment_method"], "price": nr["price"],
-                    "status": "approved" if auto else "pending",
+                    "status": ("approved_jump" if nr.get("staff") and nr["jump"] else "approved")
+                              if auto else "pending",
+                    "staff": bool(nr.get("staff")),
                 }
         for a in data["actions"]:
             self.actions_seen.append(a)

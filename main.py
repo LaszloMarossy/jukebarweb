@@ -109,6 +109,11 @@ class SongRequest:
     # first" ordering on admin.html's Reports tab.
     resolved_at: float = 0.0
     paid: bool = False
+    # Staff order (2026-12-11, user): made by an admin/bartender through the customer page's staff
+    # mode ("Add songs"). Free, approved without review, outside the per-requester throttle and
+    # the accepting_requests/localOnly gates; jump = "Play next". Rides new_requests so the host
+    # injects it at once.
+    staff: bool = False
     # "free" (auto-accepted, no payment) | "bartender" (cash/card collected in person, bartender
     # approval IS the payment confirmation) | "stripe" (paid online). paid is true for both
     # bartender and stripe - only "free" means no payment happened at all.
@@ -1145,6 +1150,7 @@ async def host_sync(body: dict[str, Any]):
                 created_at=r.get("created_at") or time.time(),
                 approved_at=r.get("approved_at") or 0.0,
                 resolved_at=r.get("resolved_at") or 0.0,
+                staff=bool(r.get("staff", False)),
             )
 
     bar.unconfirmed_denies -= {r.get("id") for r in body.get("requests", [])}
@@ -1158,6 +1164,7 @@ async def host_sync(body: dict[str, Any]):
             "paid": r.paid,
             "payment_method": r.payment_method,
             "price": r.price,
+            "staff": r.staff,
         }
         for r in bar.requests.values()
         if r.status == "pending" or r.id in bar.unconfirmed_denies
@@ -1259,11 +1266,13 @@ _NO_CACHE = {"Cache-Control": "no-cache, no-store, must-revalidate"}
 
 
 @app.get("/bar/{jukebar_id}", response_class=HTMLResponse)
-async def bar_page(jukebar_id: str):
+async def bar_page(jukebar_id: str, staff: str = Query("")):
     # Hard lockout (real 404, not just unadvertised) when the bar has locked itself to
     # kiosk_mode "localOnly" — the page shouldn't even load, not just fail to submit once loaded.
+    # Except staff "Add songs" (?staff=1, 2026-12-11): the page alone is harmless static HTML,
+    # and a request from it still needs a valid admin/bartender token (_staff_request()).
     bar = _bars.get(jukebar_id)
-    if bar is not None and bar.kiosk_mode == "localOnly":
+    if bar is not None and bar.kiosk_mode == "localOnly" and staff != "1":
         raise HTTPException(404, "Not found")
     return HTMLResponse((Path("static") / "customer.html").read_text(encoding="utf-8"), headers=_NO_CACHE)
 
@@ -1565,6 +1574,8 @@ def _require_known_songs(bar: "BarSession", song_ids: list[str]) -> None:
 @app.post("/api/bar/{jukebar_id}/request")
 async def bar_request(jukebar_id: str, request: Request, s: str = Query(..., alias="s"), body: dict[str, Any] = ...):
     bar = _customer_bar(jukebar_id, s)
+    if body.get("staff_token"):
+        return _staff_request(bar, body)
     if bar.kiosk_mode == "localOnly":
         raise HTTPException(404, "Not found")
     if not bar.effective_accepting_requests:
@@ -1599,6 +1610,34 @@ async def bar_request(jukebar_id: str, request: Request, s: str = Query(..., ali
     )
     bar.requests[rid] = req
     return {"request_id": rid, "status": req.status}
+
+
+def _staff_request(bar: "BarSession", body: dict) -> dict:
+    """Staff "Add songs" (2026-12-11): the customer page in staff mode sends the admin/bartender
+    token it already holds in its tab. A wrong/expired token is 401 — never silently downgraded to
+    a guest request. Free, never reviewed, ignores accepting_requests/auto-manage/localOnly and the
+    per-requester throttle (staff decide); end of Up Next unless jump ("Play next")."""
+    _require_bartender_token(bar, body["staff_token"])
+    song_ids: list[str] = body.get("song_ids", [])
+    if not song_ids:
+        raise HTTPException(400, "song_ids required")
+    _require_known_songs(bar, song_ids)
+    rec = bar.bartender_tokens[body["staff_token"]]
+    name = (rec.get("name") if rec.get("role") == "bartender" else "") or "Staff"
+    rid = str(uuid.uuid4())
+    bar.requests[rid] = SongRequest(
+        id=rid,
+        song_ids=song_ids,
+        song_titles=[bar.song_index.get(sid, {}).get("title", "") for sid in song_ids],
+        requester_name=name,
+        customer_id="STAFF",
+        jump=bool(body.get("jump", False)),
+        status="pending",   # host adopts via new_requests (staff=True → inject at once)
+        payment_method="free",
+        price=0.0,
+        staff=True,
+    )
+    return {"request_id": rid, "status": "approved"}
 
 
 @app.get("/api/bar/{jukebar_id}/request/{request_id}")
@@ -1770,7 +1809,8 @@ def _requests_payload(jukebar_id: str, s: str, token: str) -> dict:
             "jump": r.jump,
             "status": (
                 "approved"
-                if r.status == "pending" and (r.payment_method == "stripe" or not bar.require_approval)
+                if r.status == "pending" and (r.payment_method == "stripe" or r.staff
+                                              or not bar.require_approval)
                 else r.status
             ),
             "paid": r.paid,
