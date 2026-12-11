@@ -425,6 +425,13 @@ assume the short form captures every edge case the original entry reasoned throu
   `static/jb-type.css`; WiFi pages embed the font; Android `ui/theme/StaffType.kt`; iOS
   `DMSansFont.swift` (Dynamic Type). Customer screens keep their own look. New staff text should
   use these styles, not small grey captions. Bartender Actions mirror admin's (cards, wording).
+- **Staff "Add songs"** (2026-12-11, user, all modes): admin + bartender pages (render and Wi-Fi)
+  open the customer page in staff mode in the same tab (`?staff=1`; token from that tab's
+  sessionStorage, never in the link); the kiosk Admin screen opens its song browser in staff mode.
+  A request with a valid staff token (`staff_token`) is free, approved at once, never on the
+  review list, ignores accepting/auto-manage/pause/Local Only and the throttle; end of Up Next by
+  default, `jump` = Play next. Relay → host via `new_requests.staff`. Also the way to replay a
+  song that was cut off, with no refund or re-request.
 - **Render pages long-poll** (2026-12-11, Render bandwidth): `/display` (customer) and
   `/requests` (admin/bartender, now also carrying now-playing) take `?v=<fingerprint>&wait=1`;
   same state → held up to 25 s, then 204. The fingerprint is a hash of the answer, never a

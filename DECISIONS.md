@@ -4719,3 +4719,17 @@ instead of separate Licensed/Commercial modes. `docs/commercial_mode_design.md` 
   controlling playback — build goes ahead without waiting for Soundtrack's reply.
 - Same day, user: "bartenders too; end by default with play next option" — Add songs on admin and
   bartender surfaces; end of Up Next by default, Play next as an option.
+
+### 2026-12-11 — Staff "Add songs" built (all modes, 8 staff surfaces)
+User: "yes, go with this; even less direct customer control of the playlist, and also a way to
+re-play a song that someone is complaining was cut off, etc, without them having to refund or
+re-request". Reuses the customer pages: Add songs on render/Wi-Fi admin + bartender opens the
+customer page in staff mode in the same tab (token from sessionStorage); kiosk Admin (iOS
+AdminView, Android AdminScreen) opens the existing song browser in staff mode. Staff orders are
+free, approved at once, outside the guest gates; Play next = jump. Relay `_staff_request()` +
+`staff` on `new_requests`; Android `handleStaffRequest`/RelayService adoption; iOS LocalServer +
+`processIncomingRequests`. Tests: `tests/test_staff_requests.py` (6), suite 97 passed. Local
+browser test on the render pages passed (bartender → Add songs → Play next → back, still signed
+in; relay recorded Barbara, free, approved, jump). Both apps build; device tests pending (iPhone:
+WDA timed out enabling automation — needs the phone unlocked). Commits: jukebarweb 0bf6fbc,
+Android 57dceb4, iOS ee1e70f (pushed).
