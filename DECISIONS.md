@@ -4629,3 +4629,12 @@ separate), cache metadata/cover art only as needed, link metadata back to Soundt
 Soundtrack trademark, register the app via api.support@soundtrack.io, users must be able to
 disconnect their Soundtrack account. Open: whether a visitor request form feeding staff approval
 is OK (asked in the 2026-12-07 email).
+
+### 2026-12-11 — Two store apps: JukeBar and JukeBar Venue
+User: "yes, two apps; keep local files in personal too; as the app does not have its payment
+service in the app, but through render, I would question whether this is considered in-app".
+Reasons given: personal-only music services vs venue features in one listing, different prices,
+clearer listings, smaller review surface. Payments: no card payment happens in either app (Stripe
+on jukebars.com in the customer's browser; kiosk only "pay the bartender"), so not IAP — the
+customer isn't the app's user and the service is consumed at the venue. Built: Android flavors
+(0ccb3a0), iOS Venue configurations (see JukeBar repo log). All four builds checked for id/name.

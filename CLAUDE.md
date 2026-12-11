@@ -189,6 +189,15 @@ assume the short form captures every edge case the original entry reasoned throu
     approved requests OK? tips? owner pre-approved paid requests?) — emailed 2026-12-07 to
     api.support@soundtrack.io, text in `docs/soundtrack_inquiry.md`. Built as a third mode of the
     same apps, not separate codebases.
+- **Two store apps, one codebase (user, 2026-12-11):** **JukeBar** (personal: Personal mode only —
+  Spotify and/or own music files on Android, any playlist on iOS; always free) and **JukeBar Venue**
+  (Licensed music with payments; Commercial/Soundtrack to come). Android product flavors
+  `personal` (`com.giffy.spotonjukebar`, kept) / `venue` (`com.giffy.jukebar.venue`); iOS build
+  configurations Debug/Release vs Debug-Venue/Release-Venue (`giffy.JukeBar.venue`, Swift flag
+  `VENUE`). `Edition.kt`/`Edition.swift` fix the wizard's modes; with one mode the mode picker is
+  skipped. Song-request payments happen on jukebars.com in the customer's browser, never in the
+  app, so they're not in-app purchases (user's reading, agreed; keep store copy from selling
+  "song requests" as an in-app feature).
 - Each mode's declaration page has a required checkbox, never pre-ticked. Licensing is the owner's
   responsibility; the same disclaimer goes on the store listings. JukeBar is a one-time purchase.
 - Licensed business-music services checked for a paid-request engine: Soundtrack's API can queue
