@@ -98,7 +98,9 @@
     .header-info { flex: 1; min-width: 0; }
     .bar-name {
       font-family: 'Bubblegum Sans', cursive;
-      font-size: clamp(14px, 3.2dvh, 20px); line-height: 1.2;
+      /* Width-based like the WiFi page: a dvh size grew (and wrapped) as Safari's toolbar
+         collapsed while scrolling (2026-12-11, §10). */
+      font-size: clamp(14px, 3.5vw, 19px); line-height: 1.2;
     }
     .refresh-badge {
       font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 2px;

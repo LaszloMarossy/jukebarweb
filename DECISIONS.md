@@ -4509,3 +4509,19 @@ before `LocalStorage.startNewSession()` archived a session left over from an app
 when the new session was Personal (and would have carried the new bar name). Swapped the order
 (JukeBar `b58b366`); verified live. Android has no leftover-archive path (a restarted app resumes
 its session).
+
+### 2026-12-11 — Spotify login encrypted at rest (Android)
+User: "pls do" (token encryption from the Spotify terms review). `SpotifyAuthManager` now uses
+`EncryptedSharedPreferences` ("spotify_auth_secure", same scheme as `setup_secrets`); an existing
+plain "spotify_auth" login is moved over once and the plain file deleted — verified on the tablet:
+"Moved Spotify login to encrypted storage", the wizard still went to the Spotify device step (no
+Connect screen) before and after a force-stop. Both encrypted files are now excluded from Auto
+Backup and device transfer: their Keystore key never travels, so a restored copy couldn't be
+opened (the Stripe secret file had the same latent risk); an unreadable Spotify file is recreated
+empty (connect again) instead of crashing. spotonjukebar `32acbbf`.
+
+### 2026-12-11 — Render admin/bartender header no longer grows while scrolling
+User: "pls do" (§10 item 5). The bar name was sized `clamp(…, 3.2dvh, …)`; `dvh` tracks the
+visible viewport, which grows as iPhone Safari's toolbar collapses on scroll, so the title grew and
+wrapped. Now width-based like the WiFi pages (admin `clamp(14px, 3.5vw, 19px)`, bartender
+`clamp(15px, 4vw, 21px)`). Customer pages keep `dvh` — full-screen layouts, same as the WiFi pages.
