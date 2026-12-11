@@ -9,13 +9,20 @@ A bar that already pays for **Soundtrack Unlimited Music Control** plays its mus
 Soundtrack player (their app, box or web player). JukeBar adds guest requests on top:
 
 - Guests browse the bar's chosen Soundtrack playlist(s) **plus** the bar's own music files.
-- Every request needs **staff approval** (bartender or admin). No auto-accept, no card payments —
-  Soundtrack's rules say visitors may not control playback directly.
+- Rules depend on **where the song comes from** (user, 2026-12-11):
+  - **Soundtrack songs:** always **staff approval** (bartender or admin), free — no auto-accept, no
+    card payments (Soundtrack's rules: visitors may not control playback directly).
+  - **Own music files:** everything Licensed mode has — card payments, pay the bartender, free,
+    auto-accept or approval.
+  - A request that contains any Soundtrack song follows the Soundtrack rules (one request can hold
+    up to 3 songs).
 - Guests can leave a **voluntary tip**, independent of any request.
 - Optional listing on the community map.
 
-Venue app modes after this: **Licensed music** (own files, payments, as today) and **Commercial**
-(Soundtrack + own files, approval + tips). With two modes the wizard's mode picker returns.
+**Proposed (needs the user's OK): one Venue mode with Soundtrack as an optional add-on**, the way
+Spotify is optional in Android Personal mode today. Without Soundtrack connected the session is
+exactly today's Licensed mode; connecting Soundtrack adds its songs under the rules above. The
+Venue app keeps a single mode, so the wizard keeps skipping the mode picker.
 
 Already verified against the live API on 2026-12-11 (account giffyworks, browser player):
 reading a playlist, queueing a song next, re-ordering the queue so a new song goes first without
@@ -91,12 +98,16 @@ Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `
 New host-only flag on register + every sync echo: `music_mode: "commercial"` (like `free_only`,
 no `desired_settings` slot). While set, at every layer (relay, both LAN servers, both hosts):
 
-| Thing | Commercial |
-|---|---|
-| Stripe for songs | refused (409 `commercial`) |
-| Auto-accept / free auto mode | refused — approval always required |
-| Pay to bartender for songs | off (all requests free) |
-| Tips | allowed, separate from requests (open question 2) |
+| Thing | Soundtrack songs | Own music files |
+|---|---|---|
+| Stripe | refused (409 `soundtrack`) | as Licensed |
+| Auto-accept | refused — the request waits for staff even in auto mode | as Licensed |
+| Pay to bartender | off (free) | as Licensed |
+| Tips | allowed, separate from requests (open question 2) | same |
+
+The relay and LAN servers need each catalog song's source (`source: "soundtrack"`) so a request's
+price, payment method and approval are decided per song when the request is created (then frozen,
+as today).
 | Auto-manage Stop at / Resume at | works as today |
 | Reports | yes (venue) |
 | Map listing + genre profile | optional, profile built from the playlist's artists |
@@ -202,8 +213,8 @@ profile from the playlist's artists.
    If a bar can't, should Commercial allow "Soundtrack only" (no own files)?
 2. **Tips:** cash to the bartender only, or also card tips through jukebars.com (Stripe, the bar's
    own account), given "no card payments for songs" in this mode?
-3. **Own-file requests in Commercial:** also staff approval only (one rule for everything —
-   recommended), or may they be auto-accepted since Soundtrack's rule covers only its songs?
+3. ~~Own-file requests~~ — decided: own files keep every Licensed option (card, bartender, free,
+   auto-accept). **New: one Venue mode with optional Soundtrack (recommended) or two modes?**
 4. **Background playlist:** should JukeBar set the zone's playlist at session start (default on),
    or leave whatever the bar's Soundtrack schedule plays?
 

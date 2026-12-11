@@ -4693,3 +4693,11 @@ artists, album, durationMs, explicit, 300×300 art URL on i.soundcdn.com; `marke
   Broncho, then The Bug Club, at the top of Upcoming). Design: JukeBar keeps Up Next as truth and
   re-sends the whole ordered list to Soundtrack whenever it changes; `immediate:true` (cut the
   current song) not used.
+
+### 2026-12-11 — Commercial: own files keep payments and auto-accept
+User: "there should be auto-accept and card payments for own files; so when they use only uploaded
+music (and no soundtrack - as is the option with Spotify right now), then they can auto-accept CC
+paid requests". Rules now per song source: Soundtrack songs = staff approval, free; own files = all
+Licensed options; a request containing any Soundtrack song follows the Soundtrack rules. Proposed
+to the user: one Venue mode with Soundtrack as an optional add-on (like Spotify in Android Personal)
+instead of separate Licensed/Commercial modes. `docs/commercial_mode_design.md` updated.
