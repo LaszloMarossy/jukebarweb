@@ -196,9 +196,10 @@ track whose id you'll submit, actively playing.
 - [X] Let it actually play through.
       _2026-12-06, **Android ✓**: all 4 played in order 21:25–21:43, then filler resumed. iOS not run._
       _2026-12-09 **iOS ✓**: render Next → Thriller played; request `played`; render-generated report row `IosIvy,IosIvy,played,…,Thriller,400.00` (it took 3 Nexts before it read played — probably each Next only reaching the phone on its next sync; not chased). Both platforms pass._
-- [ ] Confirm it's pruned from Up Next **immediately** on kiosk, render customer, and admin — not lagging
+- [X] Confirm it's pruned from Up Next **immediately** on kiosk, render customer, and admin — not lagging
       on any one surface (2026-07 regression: kiosk/render-customer used to lag behind admin here).
       _2026-12-06, **Android ✓** (sampled every 3 s): each song left the kiosk strip ~6 s before render (the strip moves when the song before it ends; render follows on the next sync), and render customer + admin always dropped it in the same sample. No surface lagged. iOS not run._
+      _2026-12-11, **iOS ✓** (iPhone host, Licensed, internet; two pay-to-bartender requests approved via the relay API — the pruning path is the same as a Stripe one; sampled every ~7 s): "Bad" left the kiosk strip and render admin in the same sample (11:10:16) and render customer one sample later (11:10:23, when its now-playing also switched — the next sync); "Beat It" left all three in the same sample (11:14:28). No surface lagged more than one sync. Both hosts done._
 - [X] **(regression, 2026-10-11) LAN transport variant**: on WiFi/Hotspot, get a request into Up Next
       by any method (Stripe-paid, bartender-approved or auto-accepted) and confirm it shows in the
       **wifi/hotspot customer** page's Up Next badge within one poll (~5s) — not only on the kiosk's
