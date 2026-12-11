@@ -4580,3 +4580,10 @@ to fixing. The relay now strips it into `BarSession.artwork` (current + previous
 pages prefer `art_url`. Verified on production with a throwaway host: /display 371 bytes (was
 ~31 KB), picture served once. No app change needed (the LAN servers already had
 `/api/nowplaying/artwork`). Also: I close jukebars.com tabs when not testing. Commit 7d4b9ad.
+Follow-up the same day (user: "is there any more opp to minimize the poll size further? … This will
+add up if there are many users"): measured a busy bar locally — /display ~360 B (~250 B gzipped),
+/requests ~1 KB (~520 B gzipped); Cloudflare already gzips, and ~600 B of response headers per
+call now outweigh the JSON, so trimming field names isn't worth it. What helped instead: the staff
+pages' second 5 s poll (/nowplaying) is folded into /requests (halves their calls), and all three
+pages poll once a minute while hidden, at once when shown again (commit bce47d6). iOS Admin and
+wizard on/off switches made coral too ("yes, have the buttons the same color - coral", b0d2bab).
