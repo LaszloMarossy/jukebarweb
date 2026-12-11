@@ -4568,3 +4568,15 @@ Inconsistencies decided one by one during the work (user picked the recommendati
 3. Kiosk Admin section headers drop their emoji (💳 🚫 🍸 🔒) to match the web pages.
 Commits: jukebarweb 2ccc22d + bartender follow-up; JukeBar WiFi pages + f32cc31; spotonjukebar
 f73a762, 7e55aa8.
+
+### 2026-12-11 — Render bandwidth: album art out of the polls
+Render warned the workspace passed 70% of the Hobby plan's 5 GB (4.25 GB by Dec 11; 3.79 GB HTTP
+responses). Dashboard: jukebarweb is essentially all of it (concertsnearby/philbook ~0), hourly
+spikes of 100–300 MB on test days, 143k requests/week. Cause: both hosts embed the current cover as
+`artwork_data_url` (~25 KB) in now_playing, and `/display`, `/nowplaying` and `/requests` re-sent it
+every 5 s to every open page (~40 MB/h per admin page, ~20 MB/h per customer page). User: "yes pls"
+to fixing. The relay now strips it into `BarSession.artwork` (current + previous song) and puts
+`art_url` → `GET /api/bar/{id}/art/{hash}` (cached a day, immutable) in now_playing; the three
+pages prefer `art_url`. Verified on production with a throwaway host: /display 371 bytes (was
+~31 KB), picture served once. No app change needed (the LAN servers already had
+`/api/nowplaying/artwork`). Also: I close jukebars.com tabs when not testing. Commit 7d4b9ad.
