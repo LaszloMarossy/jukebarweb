@@ -9,20 +9,16 @@ A bar that already pays for **Soundtrack Unlimited Music Control** plays its mus
 Soundtrack player (their app, box or web player). JukeBar adds guest requests on top:
 
 - Guests browse the bar's chosen Soundtrack playlist(s) **plus** the bar's own music files.
-- Rules depend on **where the song comes from** (user, 2026-12-11):
-  - **Soundtrack songs:** always **staff approval** (bartender or admin), free — no auto-accept, no
-    card payments (Soundtrack's rules: visitors may not control playback directly).
-  - **Own music files:** everything Licensed mode has — card payments, pay the bartender, free,
-    auto-accept or approval.
-  - A request that contains any Soundtrack song follows the Soundtrack rules (one request can hold
-    up to 3 songs).
+- **All requests are free and need staff approval** (bartender or admin) — Soundtrack songs and
+  own files alike (user, 2026-12-11: no mix of paid and free songs in one session). No
+  auto-accept, no card payments, no pay-to-bartender (Soundtrack's rules: visitors may not control
+  playback directly).
 - Guests can leave a **voluntary tip**, independent of any request.
 - Optional listing on the community map.
 
-**Proposed (needs the user's OK): one Venue mode with Soundtrack as an optional add-on**, the way
-Spotify is optional in Android Personal mode today. Without Soundtrack connected the session is
-exactly today's Licensed mode; connecting Soundtrack adds its songs under the rules above. The
-Venue app keeps a single mode, so the wizard keeps skipping the mode picker.
+Venue app modes (user, 2026-12-11): **Licensed music** = own files only, no restriction on
+payments or auto-accept (today's mode); **Commercial** = Soundtrack + optional own files, every
+request free and staff-approved. With two modes the wizard's mode picker returns.
 
 Already verified against the live API on 2026-12-11 (account giffyworks, browser player):
 reading a playlist, queueing a song next, re-ordering the queue so a new song goes first without
@@ -98,16 +94,12 @@ Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `
 New host-only flag on register + every sync echo: `music_mode: "commercial"` (like `free_only`,
 no `desired_settings` slot). While set, at every layer (relay, both LAN servers, both hosts):
 
-| Thing | Soundtrack songs | Own music files |
-|---|---|---|
-| Stripe | refused (409 `soundtrack`) | as Licensed |
-| Auto-accept | refused — the request waits for staff even in auto mode | as Licensed |
-| Pay to bartender | off (free) | as Licensed |
-| Tips | allowed, separate from requests (open question 2) | same |
-
-The relay and LAN servers need each catalog song's source (`source: "soundtrack"`) so a request's
-price, payment method and approval are decided per song when the request is created (then frozen,
-as today).
+| Thing | Commercial (Soundtrack + own files) |
+|---|---|
+| Stripe | refused (409 `commercial`) |
+| Auto-accept | refused — approval always required |
+| Pay to bartender | off (all requests free) |
+| Tips | allowed, separate from requests (open question 2) |
 | Auto-manage Stop at / Resume at | works as today |
 | Reports | yes (venue) |
 | Map listing + genre profile | optional, profile built from the playlist's artists |
@@ -213,8 +205,8 @@ profile from the playlist's artists.
    If a bar can't, should Commercial allow "Soundtrack only" (no own files)?
 2. **Tips:** cash to the bartender only, or also card tips through jukebars.com (Stripe, the bar's
    own account), given "no card payments for songs" in this mode?
-3. ~~Own-file requests~~ — decided: own files keep every Licensed option (card, bartender, free,
-   auto-accept). **New: one Venue mode with optional Soundtrack (recommended) or two modes?**
+3. ~~Own-file requests / one or two modes~~ — decided: two modes; in Commercial everything is free
+   and staff-approved; paid and auto-accepted requests only in Licensed (own files only).
 4. **Background playlist:** should JukeBar set the zone's playlist at session start (default on),
    or leave whatever the bar's Soundtrack schedule plays?
 

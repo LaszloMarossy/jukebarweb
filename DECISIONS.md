@@ -4701,3 +4701,7 @@ paid requests". Rules now per song source: Soundtrack songs = staff approval, fr
 Licensed options; a request containing any Soundtrack song follows the Soundtrack rules. Proposed
 to the user: one Venue mode with Soundtrack as an optional add-on (like Spotify in Android Personal)
 instead of separate Licensed/Commercial modes. `docs/commercial_mode_design.md` updated.
+- Superseded the same day. User: "I think it is rather silly to have some songs paid, while others
+  free, depending on where they come from" → **two Venue modes**: Commercial = Soundtrack +
+  optional own files, all requests free and staff-approved (tips the only money); Licensed = own
+  files only, no restriction on payments or auto-accept. Design doc updated back to two modes.
