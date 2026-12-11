@@ -19,6 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
   <title>JukeBar — Admin</title>
+  <link rel="stylesheet" href="/static/jb-type.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -36,7 +37,7 @@
 
     html, body {
       background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+      font-family: var(--jb-font);
       min-height: 100dvh; -webkit-font-smoothing: antialiased;
     }
     button { cursor: pointer; border: none; font: inherit; }
@@ -335,6 +336,28 @@
     }
     .load-text { color: var(--muted); font-size: 14px; }
     .title-bar { color: #fda185; }
+    /* ── text look (2026-12-11, static/jb-type.css): section headers / setting titles / descriptions ── */
+    .section-title, .payment-title {
+      font-family: var(--jb-font); font-weight: 300; font-size: var(--jb-sec-size);
+      letter-spacing: 1px; text-transform: uppercase; color: var(--jb-sec-color);
+    }
+    .pay-label, .am-field-row label {
+      font-size: var(--jb-title-size); font-weight: 700; color: var(--jb-title-color);
+    }
+    .am-section-intro, .am-note, .am-field-hint, .bt-pin-status, .pay-warning,
+    .payment-card > .bt-sess-sub {
+      font-size: var(--jb-desc-size); line-height: var(--jb-desc-lh);
+    }
+    .am-section-intro, .am-note, .am-field-hint, .payment-card > .bt-sess-sub,
+    .bt-pin-status:not(.on) { color: var(--jb-desc-color); }
+    .am-knob-label { font-size: 18px; }
+    /* everything else small on a staff page comes up with it */
+    .np-label { font-size: 13px; } .np-artist { font-size: 15px; } .np-idle { font-size: 16px; }
+    .tab-btn { font-size: 16px; } .btn-report { font-size: 16px; } .bt-pin-field { font-size: 17px; }
+    .bt-sess-main { font-size: 18px; } .bt-sess-sub { font-size: 15px; } .bt-pin-err { font-size: 15px; }
+    .req-badge, .req-free-badge { font-size: 13px; } .req-time { font-size: 13px; } .req-device { font-size: 14px; }
+    .song-row { font-size: 15px; } .btn-cancel { font-size: 14px; } .summary-label { font-size: 14px; }
+    .empty-state { font-size: 17px; }
 </style>
 </head>
 <body>

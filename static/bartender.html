@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
   <title>JukeBar — Bartender</title>
+  <link rel="stylesheet" href="/static/jb-type.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -35,7 +36,7 @@
 
     html, body {
       background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif;
+      font-family: var(--jb-font);
       min-height: 100dvh; -webkit-font-smoothing: antialiased;
     }
     button { cursor: pointer; border: none; font: inherit; }
@@ -213,6 +214,18 @@
       gap: 16px; background: var(--bg);
     }
     .load-text { color: var(--muted); font-size: 14px; }
+    /* ── text look (2026-12-11, static/jb-type.css) — same as admin.html ── */
+    .section-title, .cfg-title {
+      font-family: var(--jb-font); font-weight: 300; font-size: var(--jb-sec-size);
+      letter-spacing: 1px; text-transform: uppercase; color: var(--jb-sec-color);
+    }
+    .cfg-label { font-size: var(--jb-title-size); font-weight: 700; color: var(--jb-title-color); }
+    .lan-pay-warn, #spotify-unavailable-warning { font-size: var(--jb-desc-size) !important; line-height: var(--jb-desc-lh); }
+    .np-label { font-size: 13px; } .np-artist { font-size: 15px; } .np-idle { font-size: 16px; }
+    .tab { font-size: 16px; } .pin-sub { font-size: 16px; } .pin-err { font-size: 15px; }
+    .req-badge, .req-free-badge { font-size: 13px; } .req-time { font-size: 13px; } .req-device { font-size: 14px; }
+    .song-row { font-size: 15px; } .btn-cancel { font-size: 14px; } .empty-state { font-size: 17px; }
+    .header-role { font-size: 13px; }
   </style>
 </head>
 <body>
