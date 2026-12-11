@@ -204,9 +204,10 @@ track whose id you'll submit, actively playing.
       **wifi/hotspot customer** page's Up Next badge within one poll (~5s) — not only on the kiosk's
       own screen. That page used to poll a token-gated endpoint and silently showed an empty Up Next.
       _Tested 2026-10-11, both hosts: **iOS host ✓** (Android LAN client, Stripe-paid) · **Android host ✓** (hotspot client)._
-- [ ] Confirm it now appears in **Reports/Past Requests** on render admin with the 💳 badge and the
+- [X] Confirm it now appears in **Reports/Past Requests** on render admin with the 💳 badge and the
       price actually charged (not today's live price if pricing changed since).
       _2026-12-06, **Android ✓**: render admin history has both as `played`, `stripe`, paid, price 350 each (2 × HUF 175, as charged). iOS not run._
+      _2026-12-11 **iOS ✓** (iPhone host, Licensed, internet, Stripe on, HUF 175): Chrome customer page → "Human Nature", requester PastReqTest → Pay Online (user paid) → relay: approved, `stripe`, paid, 175, played at once; render admin Reports: "PastReqTest 💳 HUF175.00 Played (KYGVLW) 11:03 AM", Michael Jackson · Thriller · Human Nature, Played count 1. Both hosts done._
 
 ### A4. Local Only — full walkthrough: setup through request display, map visibility, and lockout scope
 
