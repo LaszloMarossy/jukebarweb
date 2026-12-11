@@ -168,3 +168,23 @@ def test_bartender_pin_kept_by_host_works_in_new_session(client, host):
     host.end_session()
     host.start_session()
     assert login(client, host, role="bartender", name="Barbara").status_code == 200
+
+
+def test_album_art_is_served_once_not_in_every_poll(client, host):
+    """2026-12-11 (Render bandwidth): the host's embedded artwork_data_url must not ride every
+    /display, /nowplaying and /requests poll; the relay serves it at a cached art_url instead."""
+    import base64
+    host.start_session()
+    jpeg = b"\xff\xd8\xff\xe0fake-jpeg-bytes" * 50
+    np = {"id": "s1", "title": "T", "artist": "A",
+          "artwork_data_url": "data:image/jpeg;base64," + base64.b64encode(jpeg).decode()}
+    r = client.post("/api/host/nowplaying", json={"jukebar_id": host.jukebar_id, "session": host.session,
+                                                    "now_playing": np, "is_playing": True})
+    assert r.status_code == 200
+    d = client.get(f"/api/bar/{host.jukebar_id}/display", params={"s": host.session}).json()
+    song = d["now_playing"]
+    assert "artwork_data_url" not in song and song["title"] == "T"
+    art = client.get(song["art_url"])
+    assert art.status_code == 200 and art.content == jpeg
+    assert art.headers["content-type"] == "image/jpeg" and "max-age" in art.headers["cache-control"]
+    assert client.get(f"/api/bar/{host.jukebar_id}/art/0000000000000000").status_code == 404

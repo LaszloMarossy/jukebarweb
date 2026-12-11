@@ -897,12 +897,14 @@ async function fetchDisplay() {
     // Play screen artwork
     const artPh = $('play-art-ph');
     const existingImg = $('play-art')?.querySelector('img');
-    if (song?.artwork_data_url) {
+    // art_url: the relay serves the picture separately and cached (2026-12-11, bandwidth).
+    const artSrc = song?.art_url || song?.artwork_data_url;
+    if (artSrc) {
       if (existingImg) {
-        existingImg.src = song.artwork_data_url;
+        if (existingImg.getAttribute('src') !== artSrc) existingImg.src = artSrc;
       } else {
         const img = document.createElement('img');
-        img.src = song.artwork_data_url;
+        img.src = artSrc;
         $('play-art').prepend(img);
       }
       if (artPh) artPh.style.display = 'none';

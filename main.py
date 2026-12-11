@@ -25,6 +25,8 @@ KEY METHODS:
     tick) and clears a desired_settings entry once the echo matches it.
 """
 import asyncio
+import base64
+import hashlib
 import io
 import ipaddress
 import json
@@ -150,6 +152,10 @@ class BarSession:
     stripe_publishable_key: str = ""
     stripe_secret_key: str = ""
     now_playing: dict | None = None    # full song dict pushed by host on song change
+    # Album art the host sent as artwork_data_url, kept out of now_playing (2026-12-11, Render
+    # bandwidth): every poll used to carry the ~25 KB picture again. hash -> (mime, bytes), the
+    # current and previous song only; now_playing carries "art_url" pointing at bar_art().
+    artwork: dict = field(default_factory=dict)
     is_playing: bool = True            # pushed by host on play/pause; inferred True by default for iOS compat
     # True while Android's PlaybackCoordinator is blocked waiting for someone to physically
     # reconnect Spotify at the kiosk (2026-08-08) — distinct from is_playing==False so
@@ -832,7 +838,7 @@ async def host_register(body: dict[str, Any]):
             free_only=bool(body.get("free_only", False)),
             stripe_publishable_key=pk,
             stripe_secret_key=body.get("stripe_secret_key", ""),
-            now_playing=body.get("now_playing"),
+            now_playing=None,
             pin_hash=body.get("pin_hash", ""),
             bartender_pin_hash=body.get("bartender_pin_hash", ""),
             kiosk_mode=body.get("kiosk_mode", "localAndRemote"),
@@ -840,6 +846,7 @@ async def host_register(body: dict[str, Any]):
             auto_manage_max=int(body.get("auto_manage_max", 10)),
             auto_manage_restart=int(body.get("auto_manage_restart", 5)),
         )
+        _bars[jukebar_id].now_playing = _strip_artwork(_bars[jukebar_id], body.get("now_playing"))
         # Fresh BarSession's reports dict starts empty regardless of what the host already has
         # locally (a genuine new session replaces the object outright) - everything the host
         # lists needs re-uploading, same as any other reconcile-found-nothing-cached case.
@@ -864,7 +871,7 @@ async def host_nowplaying(body: dict[str, Any]):
     bar = _get_bar(jukebar_id)
     _validate_session(bar, session)
     _touch(bar)
-    bar.now_playing = body.get("now_playing")  # full song dict or null
+    bar.now_playing = _strip_artwork(bar, body.get("now_playing"))  # full song dict or null
     if "is_playing" in body:
         bar.is_playing = bool(body["is_playing"])
     if "spotify_outage_active" in body:
@@ -1148,6 +1155,31 @@ def _require_admin_token(bar: BarSession, token: str) -> None:
         raise HTTPException(403, "Admin authentication required")
 
 
+
+def _strip_artwork(bar: "BarSession", np: dict | None) -> dict | None:
+    """Move an embedded artwork_data_url out of a now_playing dict into bar.artwork and point
+    the dict at GET /api/bar/{id}/art/{hash} instead (2026-12-11). The picture then crosses the
+    internet once per song per browser (cached, hash in the URL) instead of in every 5 s poll —
+    this was ~90% of jukebarweb's Render bandwidth."""
+    if not isinstance(np, dict):
+        return np
+    np = dict(np)
+    data_url = np.pop("artwork_data_url", None)
+    if isinstance(data_url, str) and data_url.startswith("data:image/") and ";base64," in data_url:
+        head, b64 = data_url.split(";base64,", 1)
+        try:
+            raw = base64.b64decode(b64, validate=False)
+        except Exception:
+            raw = b""
+        if raw and len(raw) <= 2_000_000:
+            h = hashlib.sha1(raw).hexdigest()[:16]
+            if h not in bar.artwork:
+                bar.artwork = {k: v for k, v in list(bar.artwork.items())[-1:]}  # keep previous song's
+                bar.artwork[h] = (head[len("data:"):], raw)
+            np["art_url"] = f"/api/bar/{bar.jukebar_id}/art/{h}"
+    return np
+
+
 _NO_CACHE = {"Cache-Control": "no-cache, no-store, must-revalidate"}
 
 
@@ -1222,6 +1254,18 @@ async def bar_catalog(jukebar_id: str, s: str = Query(..., alias="s")):
         },
         headers={"Cache-Control": "no-store"},
     )
+
+
+@app.get("/api/bar/{jukebar_id}/art/{art_hash}")
+async def bar_art(jukebar_id: str, art_hash: str):
+    """Now-playing album art (see _strip_artwork). The hash is in the URL, so browsers and the
+    CDN may keep it for a day; only the current and previous song's pictures are held."""
+    bar = _bars.get(jukebar_id)
+    item = bar.artwork.get(art_hash) if bar else None
+    if not item:
+        raise HTTPException(404, "not found")
+    mime, raw = item
+    return Response(raw, media_type=mime, headers={"Cache-Control": "public, max-age=86400, immutable"})
 
 
 @app.post("/api/bar/{jukebar_id}/authenticate")

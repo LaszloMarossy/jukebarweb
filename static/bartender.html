@@ -561,7 +561,8 @@ function renderNowPlaying(song) {
     ? `<div class="np-track">${esc(song.title || '')}</div><div class="np-artist">${esc(song.artist || '')}</div>`
     : `<div class="np-idle">Nothing playing</div>`;
   const art = $('np-art');
-  const dataUrl = song?.artwork_data_url;
+  const dataUrl = song?.art_url || song?.artwork_data_url;
+  if (dataUrl && art.getAttribute("src") === dataUrl) { art.style.display = "block"; } else
   if (dataUrl) { art.src = dataUrl; art.style.display = 'block'; }
   else          { art.style.display = 'none'; art.src = ''; }
 }
