@@ -1697,6 +1697,9 @@ async def bartender_requests(jukebar_id: str, s: str = Query(..., alias="s"), to
         if r.status in ("pending", "approved", "approved_jump")
     ]
     return {"bar_name": bar.bar_name, "requests": pending, "now_playing": bar.now_playing,
+            # Also the now-playing poll's flags, so the pages need only this one 5 s poll (2026-12-11).
+            "is_playing": bar.is_playing, "spotify_outage_active": bar.spotify_outage_active,
+            "spotify_unavailable": bar.spotify_unavailable,
             "price_per_song": bar.price_per_song, "price_for_three": bar.price_for_three,
             "currency": bar.currency, "require_approval": bar.require_approval,
             "stripe_enabled": bar.stripe_enabled, "bartender_enabled": bar.bartender_enabled,

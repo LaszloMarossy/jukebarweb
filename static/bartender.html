@@ -499,11 +499,15 @@ async function startMain() {
   await Promise.all([poll(), fetchNowPlaying()]);
   showScreen('s-main');
   S.pollTimer = setInterval(poll, 5000);
-  setInterval(fetchNowPlaying, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 }
 
 // ── Poll (requests + approval queue) ────────────────────────────────────────
 async function poll() {
+  // Hidden tab (phone in pocket, forgotten browser tab): one poll a minute instead of every 5 s
+  // (2026-12-11, Render bandwidth). Coming back to the tab polls at once (visibilitychange).
+  if (document.hidden && Date.now() - (S.lastPollAt || 0) < 60_000) return;
+  S.lastPollAt = Date.now();
   try {
     const pollSentAt = Date.now();
     const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}`);
@@ -512,6 +516,9 @@ async function poll() {
     if (res.status === 404) return showError('Session ended or bar offline', 'This session is no longer active, or the JukeBar is temporarily unreachable. Ask the host to start a new session and/or scan the fresh QR code.');
     if (!res.ok) return;
     const d = await res.json();
+    // Now playing rides this poll (2026-12-11) — the separate 5 s /nowplaying poll is gone.
+    renderNowPlaying(d.now_playing, d.is_playing, d.spotify_outage_active);
+    $('spotify-unavailable-warning').style.display = d.spotify_unavailable ? 'block' : 'none';
 
     if (d.bar_name && !S.barName) {
       S.barName = d.bar_name;
