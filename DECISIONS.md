@@ -4545,3 +4545,26 @@ on? The owner can independently have spotify and use it..?" — right: the butto
 JukeBar's own permission (token + Client ID + playlist), never the Spotify app's login. Renamed to
 "Remove JukeBar's Spotify access"; the dialog starts "Your Spotify app stays logged in." User:
 "yes pls". Checked on the tablet (dialog opened and cancelled). spotonjukebar commit after f088cac.
+
+### 2026-12-11 — Staff text look: DM Sans, bigger and brighter (all admin/bartender/wizard surfaces)
+User: "on the admin surfaces ... the fonts for the descriptive text are quite small and unreadable"
+and "I would refer to YOUR Claude on iphone look ... closer to that". Built a comparison page
+(claude.ai artifact "JukeBar admin text options"), iterated with the user to: **DM Sans** (option F
+— "go with F ... this is a nice readable font"; "good! we have our text look!"); section headers
+light capitals in grapefruit yellow `#ffd47a` (user: capitals, non-bold, "more yellowish
+grapefruit", "leaner but a bit bigger" → 22px weight 300); setting titles bold JukeBar orange
+`#fda185` 21px; descriptions regular 20.5px near-white (90%) — sized after comparing screenshots
+with the Claude app at the user's own (enlarged) iPhone text size. Warnings stay yellow.
+Applied: render `static/jb-type.css` + `static/fonts/` (admin.html, bartender.html); the four WiFi
+pages embed the font as base64 (no internet on hotspot); Android `ui/theme/StaffType.kt` (bundled
+TTFs, Admin + `StaffText` wrapper scaling the wizard's text 1.3×); iOS `DMSansFont.swift`
+(embedded like Bubblegum Sans, sizes from iOS defaults via Dynamic Type `relativeTo:` — fixed
+sizes came out far too large at the user's accessibility text size). Customer screens untouched.
+Inconsistencies decided one by one during the work (user picked the recommendation each time):
+1. Render bartender Actions now match admin: cards, "PAYMENTS" header (was "Payment Mode"),
+   admin's "Both off: all requests auto-accepted for free" in yellow (was red, other wording) —
+   also on both WiFi bartender pages.
+2. WiFi admin Actions cards get PAYMENTS / REQUESTS / BARTENDER ACCESS headers like render.
+3. Kiosk Admin section headers drop their emoji (💳 🚫 🍸 🔒) to match the web pages.
+Commits: jukebarweb 2ccc22d + bartender follow-up; JukeBar WiFi pages + f32cc31; spotonjukebar
+f73a762, 7e55aa8.

@@ -410,6 +410,12 @@ assume the short form captures every edge case the original entry reasoned throu
   experimental bonus, not part of what's sold, and may be dropped later. A bar with `listOnMap` on
   is profiled whenever its device has internet, on **any** transport (wifi/hotspot included) — the
   profiler works from `map_entries.json`, never from a relay `BarSession`. `is_live` (and the relay's stale-session cleanup) counts only the host's own sync and now-playing calls, never customer/kiosk page polls (B62, 2026-12-09). After 5 min of host silence the relay also refuses new requests and payment intents (`effective_accepting_requests`, `closed_reason: "offline"`) and `/display` drops the stale `now_playing`; an already-succeeded payment is still recorded (B65, 2026-12-10).
+- **Staff text look (2026-12-11, user: "we have our text look!")**: every admin/bartender/setup
+  surface uses DM Sans — section headers light yellow capitals (#ffd47a, no emoji), setting titles
+  bold orange (#fda185), descriptions large near-white, warnings yellow. Render
+  `static/jb-type.css`; WiFi pages embed the font; Android `ui/theme/StaffType.kt`; iOS
+  `DMSansFont.swift` (Dynamic Type). Customer screens keep their own look. New staff text should
+  use these styles, not small grey captions. Bartender Actions mirror admin's (cards, wording).
 - `discover.html`'s CARTO map tiles need an API key (keyless requests get a placeholder tile):
   Render env var `CARTO_API_KEY`, injected into the page by `discover()`. It's a browser-visible
   key, not a secret — the env var only keeps it out of git and rotatable.
