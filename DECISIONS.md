@@ -4717,3 +4717,5 @@ instead of separate Licensed/Commercial modes. `docs/commercial_mode_design.md` 
   (straight to Up Next, approved, free). User is not concerned about Soundtrack's visitor-control
   rule: staff approval/ordering + playlist shuffle + owner-added songs is not guests directly
   controlling playback — build goes ahead without waiting for Soundtrack's reply.
+- Same day, user: "bartenders too; end by default with play next option" — Add songs on admin and
+  bartender surfaces; end of Up Next by default, Play next as an option.

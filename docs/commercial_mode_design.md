@@ -79,9 +79,10 @@ Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `
 ### Staff add songs (new, all modes — user, 2026-12-11)
 
 The owner/staff can put songs into the mix themselves: an **Add songs** action on the admin
-surfaces (kiosk-native, WiFi, render) browses the same catalog and adds the songs straight to
+surfaces (kiosk-native, WiFi, render) and the bartender pages (WiFi, render) browses the same catalog and adds the songs straight to
 Up Next as approved, free requests (requester "Staff"), not counted by the per-requester throttle.
-Not limited to Commercial — every mode gets it. Open: bartender pages too? end of Up Next or first?
+Not limited to Commercial — every mode gets it. Added songs go to the **end** of Up Next by
+default, with a **Play next** option (user, 2026-12-11).
 
 ### Visitor control
 
