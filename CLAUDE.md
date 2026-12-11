@@ -441,6 +441,12 @@ assume the short form captures every edge case the original entry reasoned throu
   project keeps quotas and credentials apart. Reuse CNB's *design* (lower(name) key, not-found
   table with `retry_after`, row-per-playlist), not its data. Until then the `jukebar-data` GCS bucket lives in the
   `grapefruitplayer` Google Cloud project — deleting that project or its billing breaks the map.
+- **Scaling plan if the relay ever outgrows one server (user, 2026-12-11; not needed below
+  ~1,000 live internet-mode bars):** each bar gets a **home relay server** at session start;
+  jukebars.com is the front door that sends a bar's links there. The **map is its own dedicated
+  service** on its own tables in the JukeBar Neon DB (map entries, profiles, band cache), plus
+  `/discover`; home servers and hosts call it by URL. Cheap prep: let the apps accept a relay
+  address from the register response.
 - Recommended playlist pipeline: deferred (see `docs/render_spec.md`)
 - **Spotify quota (user, 2026-12-07) — each bar brings its own Spotify Client ID.** Spotify's
   Development Mode quota is one pool per *developer account* (5 allowlisted users per app), and
