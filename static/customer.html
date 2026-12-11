@@ -865,10 +865,9 @@ function colorize(el, text) {
 
 // ── Display (now-playing + up-next, session-agnostic) ────────────────────────
 async function fetchDisplay() {
-  // Hidden tab (phone in pocket, forgotten browser tab): one poll a minute instead of every 5 s
-  // (2026-12-11, Render bandwidth). Coming back to the tab polls at once (visibilitychange).
-  if (document.hidden && Date.now() - (S.lastPollAt || 0) < 60_000) return;
-  S.lastPollAt = Date.now();
+  // Hidden tab (phone in pocket, forgotten browser tab): no polling at all (2026-12-11, Render
+  // bandwidth). Coming back to the tab polls at once (visibilitychange).
+  if (document.hidden) return;
   try {
     const res = await fetch(`/api/bar/${S.jukebarId}/display?s=${enc(S.session)}`);
     if (!res.ok) return;

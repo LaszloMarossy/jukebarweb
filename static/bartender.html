@@ -504,10 +504,9 @@ async function startMain() {
 
 // ── Poll (requests + approval queue) ────────────────────────────────────────
 async function poll() {
-  // Hidden tab (phone in pocket, forgotten browser tab): one poll a minute instead of every 5 s
-  // (2026-12-11, Render bandwidth). Coming back to the tab polls at once (visibilitychange).
-  if (document.hidden && Date.now() - (S.lastPollAt || 0) < 60_000) return;
-  S.lastPollAt = Date.now();
+  // Hidden tab (phone in pocket, forgotten browser tab): no polling at all (2026-12-11, Render
+  // bandwidth). Coming back to the tab polls at once (visibilitychange).
+  if (document.hidden) return;
   try {
     const pollSentAt = Date.now();
     const res = await fetch(`/api/bar/${S.jukebarId}/requests?s=${enc(S.session)}&token=${enc(S.token)}`);
