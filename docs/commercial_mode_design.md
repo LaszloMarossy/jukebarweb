@@ -61,8 +61,13 @@ When the next item in Up Next is an own file:
 3. Then `play` on the zone (it continues the paused song) and the host re-sends the remaining
    Soundtrack requests.
 
-**This needs the kiosk's audio on the same speakers as the Soundtrack player** (e.g. both into
-the bar's mixer, or the Soundtrack app running on the kiosk device itself). Open question 1.
+**Speakers (user, 2026-12-11): the kiosk plays the music in all cases**; the bar connects it to any
+sound system. Soundtrack's API can't stream audio into our app, so the kiosk device also runs a
+**Soundtrack player** connected to the bar's zone — their Android/iOS app in the background (or
+their web player) — and JukeBar, in front, controls it through the API. Both apps then come out of
+the same device. To test early: background playback under Screen Pinning / Guided Access, and
+whether the Soundtrack app resumes on the API's `play` after JukeBar played an own file (iOS audio
+interruption).
 
 ### Staff controls
 
@@ -81,13 +86,17 @@ Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `
    credential, checked live (`me`). Stored only on the device (Android `EncryptedSharedPreferences`,
    iOS Keychain), excluded from backups, **never sent to the relay or any web page**.
    A **Disconnect Soundtrack** button deletes it (Soundtrack requires an easy disconnect).
-4. **Choose the zone** (from the company's locations / zones; shows online/offline). Refuse a zone
-   whose plan can't queue (detect on a test call; explain "needs Unlimited Music Control").
-5. **Choose the playlist(s) guests can browse** — from the company's music library or the zone's
-   current source. Option (default on): also set it as the zone's background music (`setPlayFrom`).
+4. **Zone** — a zone is a Soundtrack *player location* (one per subscription), not a playlist.
+   Picked automatically when the company has one; a list only when it has several. Shows
+   online/offline and "Open the Soundtrack app on this device and connect it to this zone" if no
+   player is running. Refuse a zone whose plan can't queue ("needs Unlimited Music Control").
+5. **Choose the playlist** — like choosing a playlist today: the company's Soundtrack library
+   playlists (e.g. "Happy Hour Hits", "Favorite Songs"). JukeBar sets it on the zone
+   (`setPlayFrom`) at session start, so guests browse exactly what plays (user, 2026-12-11).
 6. **Own music files** (optional) — same folder/playlist picker as Licensed.
 7. Network, kiosk display mode, bartender PIN, map listing — as today. The payments step is
-   replaced by **Approval & tips** (approval always on, shown not switchable; tips on/off).
+   replaced by **Approval & tips** (approval always on, shown not switchable; tips on/off; card
+   tips need the bar's Stripe keys).
 
 ## 4. Rules per mode (wire and enforcement)
 
@@ -99,7 +108,7 @@ no `desired_settings` slot). While set, at every layer (relay, both LAN servers,
 | Stripe | refused (409 `commercial`) |
 | Auto-accept | refused — approval always required |
 | Pay to bartender | off (all requests free) |
-| Tips | allowed, separate from requests (open question 2) |
+| Tips | allowed: card (jukebars.com, bar's Stripe) or cash to the bar |
 | Auto-manage Stop at / Resume at | works as today |
 | Reports | yes (venue) |
 | Map listing + genre profile | optional, profile built from the playlist's artists |
@@ -118,7 +127,9 @@ no `desired_settings` slot). While set, at every layer (relay, both LAN servers,
   once-per-song art endpoint isn't needed for these songs.
 - Up Next shows the approved requests in order, then "then the bar's playlist" (Soundtrack can't
   tell us its own upcoming songs).
-- Tip button on the customer pages and kiosk (if tips are on).
+- **Tip the bar** (user, 2026-12-11) — on every Venue surface in **both** Venue modes (Licensed
+  too), never in the Personal app: card through jukebars.com into the bar's own Stripe account
+  (same `/pay` path as song payments), or cash to the bar. Separate from requests.
 - Warnings, like Spotify's today: **"Soundtrack player is offline"** (zone `online: false` or no
   now-playing updates), **"Soundtrack isn't reachable"** (API down/no internet) — Soundtrack songs
   greyed out for requests, own-file requests keep working, the zone keeps playing on its own.
@@ -193,22 +204,20 @@ behaviour with the player closed (online flag, queue accepted?).
 3. Revoke the credential in Soundtrack → reconnect alert.
 4. Song that's not available → "Couldn't play", next one plays.
 
-**G. Tips** (after open question 2 is answered).
+**G. Tips** (both Venue modes, all customer surfaces): card tip via `/pay` lands in the bar's
+Stripe test account and shows on admin; cash tip option shown; no tip button in the Personal app;
+amount limits / minimums per currency (`STRIPE_MINIMUMS`).
 
 **H. Map**: Commercial bar listed when opted in, live dot on session start/End Session, genre
 profile from the playlist's artists.
 
 ## 9. Open questions for the user
 
-1. **Speakers:** where does the Soundtrack player run — on the kiosk device itself (Soundtrack app
-   in the background) or a separate player/box? Own-file mixing needs both on the same speakers.
-   If a bar can't, should Commercial allow "Soundtrack only" (no own files)?
-2. **Tips:** cash to the bartender only, or also card tips through jukebars.com (Stripe, the bar's
-   own account), given "no card payments for songs" in this mode?
+1. ~~Speakers~~ — decided: the kiosk plays everything (Soundtrack app/web player on the same device).
+2. ~~Tips~~ — decided: card through jukebars.com + cash to the bar, all Venue modes and surfaces.
 3. ~~Own-file requests / one or two modes~~ — decided: two modes; in Commercial everything is free
    and staff-approved; paid and auto-accepted requests only in Licensed (own files only).
-4. **Background playlist:** should JukeBar set the zone's playlist at session start (default on),
-   or leave whatever the bar's Soundtrack schedule plays?
+4. ~~Background playlist~~ — decided: the chosen playlist is set on the zone at session start.
 
 Waiting on Soundtrack (email of 2026-12-07): written OK for staff-approved guest requests and tips;
 app registration via api.support@soundtrack.io.

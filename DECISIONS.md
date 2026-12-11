@@ -4705,3 +4705,9 @@ instead of separate Licensed/Commercial modes. `docs/commercial_mode_design.md` 
   free, depending on where they come from" → **two Venue modes**: Commercial = Soundtrack +
   optional own files, all requests free and staff-approved (tips the only money); Licensed = own
   files only, no restriction on payments or auto-accept. Design doc updated back to two modes.
+- Same day, user: "the kiosk plays the music in all cases"; card tips through the app (jukebars.com)
+  and cash through the bar, "tip the bar" on every Venue surface in both Venue modes, never in the
+  Personal app; zone/playlist choice should work like picking a playlist. Clarified to the user: a
+  zone is a player location, not a playlist — the wizard auto-picks the zone and lets the owner
+  pick a library playlist, which JukeBar sets on the zone; the kiosk device must also run a
+  Soundtrack player (their app) because the API only controls a player, it can't stream audio.
