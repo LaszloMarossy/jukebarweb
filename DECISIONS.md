@@ -4662,3 +4662,12 @@ own wifi." Decided:
   pages, and keeps WiFi/hotspot (e.g. a cellar party with no internet: own MP3s free or pay the
   bartender; card payments need internet). Soundtrack dev token goes in
   `~/.config/jukebar/soundtrack_token` (chmod 600, outside every repo), never in chat or git.
+
+### 2026-12-11 — Soundtrack API first contact (dev account)
+User: "yes, go ahead with both" (read a playlist, queue one song). The API credential works alone
+as `Authorization: Basic <token>` (username not needed). Account giffyworks (HU), one paired zone
+on the web player, playing "Happy Hour Hits" (shuffle). Read the playlist's tracks (id, title,
+artists, album, durationMs, explicit, 300×300 art URL on i.soundcdn.com; `market` required for
+`trackStatistics`). `soundZoneQueueTracks(immediate:false)` with one track → `status: ok`.
+`nowPlaying` returned null track/startedAt for the web player even while playing — to check
+(another player type, or the `nowPlayingUpdate` subscription) before relying on it.
