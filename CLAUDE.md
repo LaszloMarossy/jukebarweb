@@ -445,7 +445,11 @@ assume the short form captures every edge case the original entry reasoned throu
   ~1,000 live internet-mode bars):** each bar gets a **home relay server** at session start;
   jukebars.com is the front door that sends a bar's links there. The **map is its own dedicated
   service** on its own tables in the JukeBar Neon DB (map entries, profiles, band cache), plus
-  `/discover`; home servers and hosts call it by URL. Cheap prep: let the apps accept a relay
+  `/discover`; home servers and hosts call it by URL. The map's live/offline dot changes only on
+  transitions (user, 2026-12-11: freshness doesn't matter, people just need to know a bar plays
+  this kind of music): online at session start, offline at End Session — and, for a kiosk that
+  dies without ending, when its home server notices the silence (the existing 5-min host-silent
+  check / cleanup sweep). No periodic heartbeat to the map. Cheap prep: let the apps accept a relay
   address from the register response.
 - Recommended playlist pipeline: deferred (see `docs/render_spec.md`)
 - **Spotify quota (user, 2026-12-07) — each bar brings its own Spotify Client ID.** Spotify's
