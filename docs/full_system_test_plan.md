@@ -2707,6 +2707,7 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 - [ ] No reports in Personal mode, both hosts: kiosk Admin has no Reports section; render admin
       and the WiFi admin page have no Reports tab; End Session writes no report file; render's
       Generate is refused (relay test `test_free_only_makes_no_reports` ✓). Licensed shows them all again.
+      _2026-12-11 **iOS ✓** (iPhone, Personal, internet): kiosk shows "Personal use · requests are free", Admin has the Personal caption under Stripe and no Reports section; render `reports/generate` → 409 `free_only`; End Session with a pending request (PersonalTest) wrote no file — the next Licensed session's list still ended at 2026-12-10_11-13. Found and fixed on the way (JukeBar `b58b366`): iOS saved the new config before `startNewSession()` archived a leftover session, so a Licensed session left over from an app restart lost its report if the next one was Personal. Verified: request LeftoverTest in a Licensed session → reinstall (no End Session) → Personal session start wrote `Iosbp_2026-12-11_08-15.csv`. Render admin's and the WiFi admin page's hidden Reports tab not yet seen (needs your sign-in); Android not yet run._
 
 ---
 

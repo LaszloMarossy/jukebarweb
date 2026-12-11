@@ -4501,3 +4501,11 @@ makes nothing; relay refuses `reports/generate` with 409 `free_only`
 (`test_free_only_makes_no_reports`); kiosk Admin Reports section and the Reports tab on render +
 both WiFi admin pages are hidden. Report files left from an earlier Licensed session stay on the
 device and show again in the next Licensed session.
+
+### 2026-12-11 — Leftover session archived under its own mode (iOS)
+Found while testing "no reports in Personal mode": iOS `AppState` saved the new session's config
+before `LocalStorage.startNewSession()` archived a session left over from an app restart, and
+`archiveSession()` reads the saved config — so that Licensed session's report was silently skipped
+when the new session was Personal (and would have carried the new bar name). Swapped the order
+(JukeBar `b58b366`); verified live. Android has no leftover-archive path (a restarted app resumes
+its session).
