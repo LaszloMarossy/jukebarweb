@@ -4608,3 +4608,6 @@ Now `MapEntry.live` (persisted) is set by map register (both apps call it at eve
 and cleared by `POST /api/map/session_end` (new; iOS `resetSetup()`, Android `restartSession()`/
 `resetSetup()` → `endMapSession()`, only when listed, 3 tries) or host unregister. No bandwidth
 change (liveness was in-memory before too). Relay c969ad8, Android 2f25551, iOS fe85081.
+Tested on the iPhone the same day (user asked): Licensed mode, Bar WiFi, playlist M.J., "List on
+JukeBar map" on → jukebars.com/api/map showed "Iosbp" LIVE right after setup; kiosk Admin → End
+Session → offline within seconds, still listed (last seen 15:30). Android not run on the device.
