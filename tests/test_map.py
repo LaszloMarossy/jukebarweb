@@ -82,17 +82,22 @@ def test_lat_lng_kept_when_a_later_register_omits_them(client):
     assert (e["lat"], e["lng"]) == (47.5, 19.0)
 
 
-def test_is_live_only_for_a_recently_synced_relay_bar(client, host):
+def test_live_from_session_start_until_end_session_on_any_transport(client, host):
+    # 2026-12-11 (user): WiFi/hotspot bars show as live too; the map hears only session start
+    # (map register) and End Session; a crashed kiosk simply stays live.
     import main, time
-    # A map-only bar (WiFi/hotspot: no relay session) is never live.
-    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])
-    assert entry(client)["is_live"] is False
-    # An internet bar with a relay session, synced just now, is live ...
+    register(client, "Fun", [{"name": "Dismember", "song_count": 2}])      # WiFi bar, no relay session
+    assert entry(client)["is_live"] is True
+    main._map_entries["bar-map-1"].last_seen = time.time() - 10 * 86400   # silence changes nothing
+    assert entry(client)["is_live"] is True
+    assert client.post("/api/map/session_end", json={"jukebar_id": "bar-map-1"}).status_code == 200
+    e = entry(client)
+    assert e["is_live"] is False and e["playlists"]                          # still on the map
+    assert client.post("/api/map/session_end", json={"jukebar_id": "nope"}).status_code == 200
+    # Internet bar: the relay's own End Session (host unregister) greys it out too.
     register(client, "Fun", [{"name": "Dismember", "song_count": 2}], jid=host.jukebar_id)
-    host.sync()
     assert entry(client, host.jukebar_id)["is_live"] is True
-    # ... and goes stale on its own once it hasn't synced for longer than the timeout.
-    main._map_entries[host.jukebar_id].last_seen = time.time() - main.BAR_TIMEOUT_SECONDS - 5
+    host.end_session()
     assert entry(client, host.jukebar_id)["is_live"] is False
 
 
@@ -205,7 +210,7 @@ def test_spotify_setup_page(client):
     assert r.status_code == 200 and "spotonjukebar://callback" in r.text
 
 
-def test_visitor_calls_do_not_keep_a_silent_host_live(client, host):
+def test_visitor_calls_do_not_keep_a_silent_host_alive(client, host):
     # B62: a customer page polls /display every 5 s; that must not count as the host being alive,
     # or a host that died without End Session stays "live" (and is never cleaned up) while a
     # customer tab is open.
@@ -213,14 +218,13 @@ def test_visitor_calls_do_not_keep_a_silent_host_live(client, host):
     register(client, "Fun", [{"name": "Dismember", "song_count": 2}], jid=host.jukebar_id)
     host.sync()
     stale = time.time() - main.BAR_TIMEOUT_SECONDS - 5
-    main._map_entries[host.jukebar_id].last_seen = stale
     main._bars[host.jukebar_id].last_seen = stale
     assert client.get(f"/api/bar/{host.jukebar_id}/display?s={host.session}").status_code == 200
     assert client.get(f"/api/bar/{host.jukebar_id}/catalog?s={host.session}").status_code == 200
-    assert entry(client, host.jukebar_id)["is_live"] is False
     assert main._bars[host.jukebar_id].last_seen == stale
+    assert main._bars[host.jukebar_id].host_silent
     host.sync()
-    assert entry(client, host.jukebar_id)["is_live"] is True
+    assert not main._bars[host.jukebar_id].host_silent
 
 
 def test_pie_folds_genres_past_the_top_ten_into_other():

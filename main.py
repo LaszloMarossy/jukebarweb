@@ -86,6 +86,10 @@ class MapEntry:
     lng: float | None = None
     registered_at: float = field(default_factory=time.time)
     last_seen: float = field(default_factory=time.time)
+    # Live dot on /discover (2026-12-11, user): set by a session start (map register, any
+    # transport) and cleared only by End Session (/api/map/session_end or host unregister). A
+    # kiosk that dies without ending stays "live" — accepted, nothing detects it.
+    live: bool = False
 
 
 @dataclass
@@ -635,8 +639,6 @@ def _touch(bar: BarSession) -> None:
     # touching on visitor calls kept a host that died without End Session "live" on the map and
     # out of the cleanup sweep for as long as one customer tab stayed open (B62, 2026-12-09).
     bar.last_seen = time.time()
-    if bar.jukebar_id in _map_entries:
-        _map_entries[bar.jukebar_id].last_seen = time.time()
     _poke(bar.jukebar_id)
 
 
@@ -718,8 +720,26 @@ async def map_register(body: dict[str, Any]):
         lat=float(lat) if lat is not None else (existing.lat if existing else None),
         lng=float(lng) if lng is not None else (existing.lng if existing else None),
         registered_at=existing.registered_at if existing else now,
+        last_seen=now,
+        live=True,   # both apps register on the map at every session start, on any transport
     )
     await _save_map_entries()
+    return {"ok": True}
+
+
+async def _map_session_ended(jukebar_id: str) -> None:
+    e = _map_entries.get(jukebar_id)
+    if e is not None and e.live:
+        e.live = False
+        e.last_seen = time.time()
+        await _save_map_entries()
+
+
+@app.post("/api/map/session_end")
+async def map_session_end(body: dict[str, Any]):
+    """End Session on any transport (WiFi/hotspot bars never touch /api/host/*): the bar stays on
+    the map, its dot goes grey. A no-op for a bar that isn't listed."""
+    await _map_session_ended(body.get("jukebar_id", ""))
     return {"ok": True}
 
 
@@ -739,11 +759,10 @@ async def map_unregister(body: dict[str, Any]):
 async def map_bars():
     """
     All registered bars with their playlists and genre profiling data.
-    is_live=true only for internet-mode bars that have polled within 5 minutes.
+    is_live: the bar's session started and hasn't been ended (MapEntry.live), any transport.
     profiling_on=true means discover.html should use genre colors.
     """
     await _maybe_refresh_profiles()
-    cutoff = time.time() - BAR_TIMEOUT_SECONDS
     result = []
     for e in _map_entries.values():
         raw_profile = _bar_profiles.get(e.jukebar_id)
@@ -790,7 +809,7 @@ async def map_bars():
             ],
             "registered_at": e.registered_at,
             "last_seen":     e.last_seen,
-            "is_live":       e.last_seen >= cutoff and e.jukebar_id in _bars,
+            "is_live":       e.live,
             "profiling":     profiling,
         })
     return {"bars": result, "profiling_on": PROFILING_ON}
@@ -909,10 +928,6 @@ async def host_register(body: dict[str, Any]):
         # lists needs re-uploading, same as any other reconcile-found-nothing-cached case.
         reports_needed = _reconcile_reports(_bars[jukebar_id], body.get("report_filenames"))
 
-    # Keep map entry's last_seen fresh if the bar is registered there
-    if jukebar_id in _map_entries:
-        _map_entries[jukebar_id].last_seen = time.time()
-
     _poke(jukebar_id)
     return {"ok": True, "reports_needed": reports_needed}
 
@@ -955,6 +970,7 @@ async def host_unregister(body: dict[str, Any]):
         raise HTTPException(403, "Invalid session")
     del _bars[jukebar_id]
     _poke(jukebar_id)   # held polls answer 404 at once
+    await _map_session_ended(jukebar_id)   # also covers app builds without /api/map/session_end
     return {"ok": True}
 
 
