@@ -4638,3 +4638,22 @@ clearer listings, smaller review surface. Payments: no card payment happens in e
 on jukebars.com in the customer's browser; kiosk only "pay the bartender"), so not IAP — the
 customer isn't the app's user and the service is consumed at the venue. Built: Android flavors
 (0ccb3a0), iOS Venue configurations (see JukeBar repo log). All four builds checked for id/name.
+
+### 2026-12-11 — Personal / Venue mode shape (decided, not built yet)
+User: Personal is a home / private get-together setting, never a business. "I do not see any issues
+with personal usage letting their users on through wifi - that means giving them the pwd to their
+own wifi." Decided:
+- **Personal (JukeBar app):** Apple Music (iOS), Spotify (Android) and own music files, all free;
+  no Stripe, no map, no reports; approval stays available but done by the admin (kiosk or WiFi
+  admin page) — **no bartender page**; **no internet transport** (user doesn't want personal users
+  on the render deployment); transports = the owner's own password-protected WiFi or hotspot.
+  WiFi comes back on Android Personal. Spotify's Annex II literally asks for TLS 1.2+ for Spotify
+  Content in transit, and its definition of Spotify Content includes metadata and cover art
+  obtained through the Spotify Platform, even if the same facts are public elsewhere — so plain
+  http on a private WPA2 network (WiFi or hotspot alike) is a small, accepted gap from the letter;
+  per-device https certificates (Plex-style, `<id>.local.jukebars.com`) would close it later.
+- **Venue (JukeBar Venue app), two modes:** **Licensed** = own MP3s only, card / bartender / free
+  payments, optional map (today's mode). **Commercial** = Soundtrack + own MP3s mixed (like Android
+  Personal mixes Spotify + own files), bartender approval + voluntary tips, no song payments;
+  map listing optional. Own files in Commercial still need the venue's own performance licence
+  (declaration step), since Soundtrack's licence covers only its catalogue.
