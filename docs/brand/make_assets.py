@@ -42,7 +42,9 @@ for ed, kind in EDITIONS.items():
     setname = "AppIcon" if ed == "personal" else "AppIcon-Venue"
     os.makedirs(f"{IOS}/{setname}.appiconset", exist_ok=True)
     render(icon_svg(kind), 1024, f"{IOS}/{setname}.appiconset/AppIcon-1024.png")
-    json.dump({"images": [{"filename": "AppIcon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}],
+    base = {"filename": "AppIcon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024"}
+    json.dump({"images": [base] + [dict(base, appearances=[{"appearance": "luminosity", "value": v}])
+                                   for v in ("dark", "tinted")],
                "info": {"author": "xcode", "version": 1}},
               open(f"{IOS}/{setname}.appiconset/Contents.json", "w"), indent=2)
     nset = f"{IOS}/note_{kind}.imageset"; os.makedirs(nset, exist_ok=True)
