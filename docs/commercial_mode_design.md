@@ -173,7 +173,13 @@ Updated 2026-12-14 (user): the Soundtrack trial allows **one zone**, so everythi
 tested on the **Android tablet first**; the zone moves to the iPhone only after that.
 
 Progress 2026-12-14: steps 1–3 done on Android (relay 836085c; spotonjukebar 9900277, 3bfc713),
-first D tests pass on the tablet over WiFi (test plan §18). Now-playing is polled, not subscribed.
+first D tests pass on the tablet over WiFi (test plan §18). Now-playing: **subscribed** since 2026-12-14 (user: "lets use their subscription"):
+Android `ZoneEvents` keeps one graphql-transport-ws connection with `nowPlayingUpdate`,
+`playbackUpdate` and `soundZoneUpdate`; each pushed message only wakes the coordinator, which
+reads the zone once with the normal `nowPlaying` query (so a reconnect also re-reads). While
+connected: no reads between changes except a 60 s backup, and 1 s checks in the last ~8 s of a
+song only when an own file is next (the push lands ~1.5–2 s after the change). Not connected →
+the old ≤5 s checking until it reconnects (backoff 2 s → 60 s).
 Songs not available in the company's country are left out of the catalog (B67).
 
 0. Done 2026-12-14: player test on the tablet — web player in Chrome fails (no resume from the

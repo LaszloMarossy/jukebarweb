@@ -2786,6 +2786,17 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
   - [ ] E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
   - [ ] E7 wording: "song" not "track", no "Powered by Soundtrack".
+- [~] **D-sub. Live subscription (new 2026-12-14)** — S1 session start → "Subscribed to the
+      zone" ✓; S2 skip from outside JukeBar → push ~2 s later, JukeBar reads the zone once and
+      shows the new song ✓; S3 pause/play from outside → push ~1.5 s, screens follow ✓; S4 no
+      zone reads between changes except the 60 s backup ✓; S5 ✓ internet, guest requests (own file +
+      Soundtrack song) approved on jukebars.com, both free (`paid` false — B68 fix confirmed); at
+      the natural song end the push arrived ~1 s after the zone's next song started, JukeBar
+      paused it and played the own file (~2–3 s of the zone's song heard, as with checking; the
+      1 s near-end checks don't help because songs run ~5 s past startedAt + length); after the
+      file the zone played the requested Soundtrack song ✓. S6 partly ✓: Soundtrack itself closed
+      the connection ("upstream service error") — fell back to checking, re-subscribed 3 s later;
+      internet-down case still needs WiFi off (ask). S7 End Session closes the connection — open.
 - [~] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
       kiosk "⚠ Soundtrack player is offline"; app reopened → warning gone; the zone came back
       paused, JukeBar Admin showed ▶ and its Play resumed the zone. Kiosk Admin has no ⏮ in
