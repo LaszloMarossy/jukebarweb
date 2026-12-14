@@ -2853,8 +2853,11 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
 - [ ] **X6 · Personal, a Spotify session** (login, playlist, playback, outage screen) through the new
       `Streaming` interface. *Not run by Claude — Spotify content stays away from Claude; the
       user's check.*
-- [ ] **X7 · Personal app still shows a disabled "Stripe — Pay Online" row** (wizard + kiosk Admin,
-      "Not available in Personal mode"). Open question for the user: hide it in the Personal app?
+- [x] **X7 · Personal mode shows no Stripe row** (user, 2026-12-14: hide it; Venue keeps it — card
+      payments for own licensed music) — kiosk wizard + Admin and the WiFi admin page, both
+      platforms; the auto-accept note reads "Approval off: …" there. *2026-12-14 Android kiosk
+      wizard + Admin: pass (tablet). iOS + both WiFi admin pages: built, not yet looked at on
+      screen (WiFi admin needs the user's sign-in).*
 
 ## Appendix B — Bugs found during testing
 

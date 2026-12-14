@@ -4850,3 +4850,12 @@ separate out, then continue with full test."
 - Tests: plan §19 X1–X7. Open: a real Stripe payment (user enters the test keys), a Spotify
   session (user), and whether Personal should hide its disabled Stripe row.
 
+## 2026-12-14 — Personal mode: no Stripe row
+
+User: "yes, hide the option (in parenthesis, you could leave that in the venue version, accepting
+CC payments for own licensed music is possible (upsell opp..)". Personal mode (= the Personal app)
+now hides the Stripe row on the kiosk wizard, kiosk Admin and WiFi admin page, iOS and Android
+(spotonjukebar `6a13c39`, JukeBar `9cd59cf`); Venue unchanged. With one switch left, the
+auto-accept note says "Approval off" instead of "Both off". Bartender pages untouched (Personal has
+no bartender role); render never runs Personal.
+

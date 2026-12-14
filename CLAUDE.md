@@ -246,7 +246,9 @@ assume the short form captures every edge case the original entry reasoned throu
   actual kiosk button-visibility gate must be checked directly on each platform, not inferred from
   a property others "should" have deferred to.
 - Stripe stays **visible but disabled** (not hidden) in Local Only mode, with an explanatory
-  caption, on every admin/wizard surface.
+  caption, on every admin/wizard surface. **Personal mode hides the Stripe row entirely**
+  (user, 2026-12-14 — that app never takes payments; Venue keeps it: card payments for own
+  licensed music), and its auto-accept note reads "Approval off: …" instead of "Both off: …".
 
 **Requests & payments:**
 - `SongRequest.price` and `payment_method` (`"free"|"bartender"|"stripe"`) are frozen at creation,
