@@ -4767,3 +4767,19 @@ of, listing their typical use cases)".
 - `jukebars.com/favicon.svg` and the home page keep the plain grapefruit (the site covers both
   apps); `static/index.html` has the user's own uncommitted edits, so no links were added there.
 - New info pages `/personal` and `/venue`; the iOS and Android guides link to them.
+
+### 2026-12-14 — Soundtrack web player in Chrome on the kiosk tablet (test)
+User: "which one is simpler … their own soundtrack downloaded and logged in, or through chrome?"
+Tested on the Galaxy Tab (Android), zone giffyworks switched to the tablet's Chrome ("This
+browser", user OK'd disconnecting the Mac's web player — players belong on the device hosts only),
+all control over the API:
+- Works with JukeBar in front: queue (`soundZoneQueueTracks`) + skip played the queued song from
+  the background tab; continuous play kept going for 8 min across 3 songs; `nowPlaying` followed.
+- `skipTrack` answers "Resource unavailable" but **does skip** — confirm via `nowPlaying`, never
+  retry (also first seen with Chrome in front).
+- **Pause works in the background, play does not**: Chrome stayed PAUSED on two `play` calls with
+  JukeBar in front, and resumed at once on the same call with Chrome in front (browser media rules).
+  The website's own song previews aren't the zone's player (API sees nothing).
+- Conclusion: the web player can't serve Commercial mode on the kiosk — mixing own files needs
+  pause → kiosk plays → **play**, and staff Pause/Play needs it too. Next: the Soundtrack Android
+  app, then the iPhone (app; Safari expected to be worse).

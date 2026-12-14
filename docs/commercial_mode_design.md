@@ -69,6 +69,10 @@ the same device. To test early: background playback under Screen Pinning / Guide
 whether the Soundtrack app resumes on the API's `play` after JukeBar played an own file (iOS audio
 interruption).
 
+**Web player tested 2026-12-14 (Android tablet, Chrome):** queue, skip and continuous play work
+from a background tab, but `play` can't resume it once JukeBar is in front — so the kiosk needs
+Soundtrack's **app**, not the web player (details in `DECISIONS.md`).
+
 ### Staff controls
 
 Staff are allowed to control playback. Admin Play/Pause/Next map to the zone's `play`/`pause`/
