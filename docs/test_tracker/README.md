@@ -7,6 +7,10 @@ logged results, and each bug from the plan's Appendix B shown under the test tha
   (slug `f02971f3-4b2e-44b2-aa30-09d91e190a55`, private to the owner)
 - Source of truth: the master plan. Never edit `index.html` by hand.
 
+**Edition tags (2026-12-14):** every `##` section heading in the plan ends in `{Common}`,
+`{Personal}` or `{Venue}` (a `###` inherits its `##` parent's unless it has its own). The page's
+edition filter shows an app's own tests plus the shared ones. Tag a new section when you add it.
+
 **To update after a test round:**
 1. Edit the master plan: tick the checkbox, add the dated italic result note under the item, and
    for a new bug add a `### Bn · date · platform · title` entry to Appendix B. Its `Found during:`

@@ -125,6 +125,12 @@ code{font:13.5px ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:
     <button class="chip" data-f="done">Passed</button>
     <button class="chip" data-f="bugs">With bugs</button>
   </div>
+  <div class="chips" role="group" aria-label="Edition">
+    <button class="chip" data-e="all" aria-pressed="true">Both apps</button>
+    <button class="chip" data-e="Personal">JukeBar (Personal)</button>
+    <button class="chip" data-e="Venue">JukeBar Venue</button>
+    <button class="chip" data-e="Common">Shared only</button>
+  </div>
   <span id="count"></span>
 </div></div>
 
@@ -149,6 +155,7 @@ for (const s of D.sections) {
   else groups[groups.length - 1].secs.push(s);
 }
 for (const g of groups) g.secs = g.secs.filter(s => s.items.length);
+for (const g of groups) g.edition = g.secs[0]?.edition || 'Common';
 groups.splice(0, groups.length, ...groups.filter(g => g.secs.length));
 const all = D.sections.flatMap(s => s.items);
 for (const it of all) it.st = state(it);
@@ -203,36 +210,43 @@ const itemHtml = it => {
 };
 
 const list = document.getElementById('list');
-list.innerHTML = groups.map(g => `<section class="grp" id="${g.id}"><h2>${md(g.title)}</h2>${
+list.innerHTML = groups.map(g => `<section class="grp" id="${g.id}"><h2>${md(g.title)} <span class="pill">${g.edition === 'Common' ? 'Both apps' : g.edition === 'Venue' ? 'JukeBar Venue' : 'JukeBar (Personal)'}</span></h2>${
   g.secs.map(s => {
     const t = tally(s.items), active = t.d + t.p > 0 || s.items.some(i => i.bugs);
     const head = s.level === 3 ? `<h3>${md(s.title)}</h3>` : `<h3 style="color:var(--mute)">Tests in this section</h3>`;
-    return `<details class="sec" ${active ? 'open' : ''} data-open="${active ? 1 : 0}"><summary>${head}<span class="sc">${t.d}/${t.n} passed${t.p ? ' · ' + t.p + ' in progress' : ''}</span></summary>${s.items.map(itemHtml).join('')}</details>`;
+    return `<details class="sec" ${active ? 'open' : ''} data-open="${active ? 1 : 0}" data-ed="${s.edition}"><summary>${head}<span class="sc">${t.d}/${t.n} passed${t.p ? ' · ' + t.p + ' in progress' : ''}</span></summary>${s.items.map(itemHtml).join('')}</details>`;
   }).join('')}</section>`).join('');
 
-let filt = 'all';
+let filt = 'all', ed = 'all';
+// Edition filter: an app's own tests plus the shared ones ("Shared only" = shared tests alone).
+const edOk = e => ed === 'all' || e === ed || (ed !== 'Common' && e === 'Common');
 const q = document.getElementById('q');
 const apply = () => {
   const term = q.value.trim().toLowerCase();
   let shown = 0;
   for (const el of list.querySelectorAll('.item')) {
     const okF = filt === 'all' || (filt === 'bugs' ? el.dataset.b === '1' : el.dataset.st === {open: 'o', prog: 'p', done: 'd'}[filt]);
-    const ok = okF && (!term || el.textContent.toLowerCase().includes(term));
+    const ok = okF && edOk(el.closest('details.sec').dataset.ed) && (!term || el.textContent.toLowerCase().includes(term));
     el.hidden = !ok; if (ok) shown++;
   }
   for (const d of list.querySelectorAll('details.sec')) {
     const any = [...d.querySelectorAll('.item')].some(e => !e.hidden);
     d.hidden = !any;
-    d.open = (term || filt !== 'all') ? any : d.dataset.open === '1' || d.open;
+    d.open = (term || filt !== 'all' || ed !== 'all') ? any : d.dataset.open === '1' || d.open;
   }
   for (const g of list.querySelectorAll('.grp')) g.hidden = ![...g.querySelectorAll('details.sec')].some(d => !d.hidden);
   document.getElementById('count').textContent = `${shown} of ${all.length} tests`;
   list.querySelector('.empty')?.remove();
   if (!shown) list.insertAdjacentHTML('beforeend', '<p class="empty">No tests match. Clear the search or pick another filter.</p>');
 };
-for (const c of document.querySelectorAll('.chip')) c.addEventListener('click', () => {
+for (const c of document.querySelectorAll('.chip[data-f]')) c.addEventListener('click', () => {
   filt = c.dataset.f;
-  for (const x of document.querySelectorAll('.chip')) x.setAttribute('aria-pressed', x === c);
+  for (const x of document.querySelectorAll('.chip[data-f]')) x.setAttribute('aria-pressed', x === c);
+  apply();
+});
+for (const c of document.querySelectorAll('.chip[data-e]')) c.addEventListener('click', () => {
+  ed = c.dataset.e;
+  for (const x of document.querySelectorAll('.chip[data-e]')) x.setAttribute('aria-pressed', x === c);
   apply();
 });
 q.addEventListener('input', apply);
@@ -240,7 +254,7 @@ const reveal = () => {
   const el = location.hash && document.getElementById(location.hash.slice(1));
   if (!el) return;
   const d = el.closest('details'); if (d) d.open = true;
-  if (el.hidden || d?.hidden) { filt = 'all'; q.value = ''; document.querySelector('.chip[data-f=all]').click(); }
+  if (el.hidden || d?.hidden) { filt = 'all'; q.value = ''; document.querySelector('.chip[data-e=all]').click(); document.querySelector('.chip[data-f=all]').click(); }
   el.scrollIntoView();
 };
 window.addEventListener('hashchange', reveal);

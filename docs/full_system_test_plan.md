@@ -39,7 +39,7 @@ against the rest of the matrix, not because they're missing elsewhere.
 
 ---
 
-## A. End-to-End Cross-Surface Scenarios
+## A. End-to-End Cross-Surface Scenarios {Common}
 
 **Read this section differently from the rest of the document.** Sections 1–14 are an inventory —
 does each surface, in isolation, do what it's supposed to. That can all pass while the *system* is
@@ -639,7 +639,7 @@ see the IP-collision step below).
 
 ---
 
-## 1. Setup & Onboarding `[Both]`
+## 1. Setup & Onboarding `[Both]` {Common}
 
 - [X] Fresh setup wizard, start to finish, all steps in order
       _2026-12-04, Android host (driven over adb): every step appeared in order and the session started ✓ — display mode, transport (Internet), local folder (8-track folder), Spotify (skipped), bar name, admin PIN (kept), Device Protection (skipped), approval mode (both off), auto-manage, pricing. Not yet: Back on each step, and the iOS walk-through._
@@ -722,7 +722,7 @@ see the IP-collision step below).
       this is separate from Device Protection.
       _2026-12-04, Android host (driven from the Mac over adb): **all three ✓**; starting a Local + Remote session showed Android's "App is pinned" prompt, and the app was pinned after accepting it._
 
-## 2. Transport Modes (WiFi and Hotspot = one test case each)
+## 2. Transport Modes (WiFi and Hotspot = one test case each) {Common}
 
 - [X] WiFi/Hotspot: `LocalServer` starts, correct LAN IP shown, QR encodes that IP
       _2026-12-04 (driven by Claude, kiosk QRs decoded from screenshots): both hosts on Bar WiFi — REQUEST QR = `http://<device LAN IP>:8080/request?s=…` ✓ (iPhone .228, tablet .19)._
@@ -802,7 +802,7 @@ see the IP-collision step below).
   and render) still list a multi-song request with all its songs until its last song starts. The
   kiosk's count is the correct one. Don't log this as a new failure; see `DECISIONS.md`.
 
-## 3. Kiosk Display Mode (orthogonal to transport — test against both WiFi/Hotspot and Internet)
+## 3. Kiosk Display Mode (orthogonal to transport — test against both WiFi/Hotspot and Internet) {Common}
 
 - [X] **Local Only**
       _2026-12-04, Android host, Local Only + Bar WiFi (driven by Claude over adb, LAN calls from the Mac): all sub-items below ✓ on Android; iOS still to run._
@@ -851,7 +851,7 @@ see the IP-collision step below).
         _2026-12-05, **Android ✓** (NOW PLAYING + "SCAN TO REQUEST" QR). iOS not run._
         _2026-12-05, 2026-12-05, **iOS ✓**. Both platforms ✓._
 
-## 4. Payment / Approval Modes
+## 4. Payment / Approval Modes {Common}
 
 - [X] Free / auto-accept: request needs no approval tap, plays automatically
       _2026-12-08 ✓ Android, Bar WiFi, Licensed music, both payment methods off: a 2-song and a 1-song request from the LAN customer API → `approved` at once, Up Next 3, then played in order (Over the Horizon, don't mess with Texas, exacerbating…) and both turned `played`. iOS: auto-accept used throughout the 2026-12-04/05/07 batches (e.g. Currently N, §6)._
@@ -894,7 +894,7 @@ see the IP-collision step below).
       _2026-12-08 **iOS ✓**: same run as the Local Only `effective_stripe_enabled` item — free and auto-accepted. Side note: iOS LAN responses still compute `require_approval` from the raw Stripe value, but in Local Only it only feeds the WiFi customer page, which is locked out (404), so no effect._
       _2026-12-08 **Android ✓**: same run — free and auto-accepted. Both platforms ✓._
 
-## 5. Settings Propagation (`desired_settings` single-slot mechanism)
+## 5. Settings Propagation (`desired_settings` single-slot mechanism) {Common}
 
 For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `accepting_requests` — repeat:
 
@@ -928,7 +928,7 @@ For **each** of the three toggles — `stripe_enabled`, `bartender_enabled`, `ac
       _2026-12-04, both hosts, Internet (driven by Claude): all four reasons seen on both kiosks ✓; render customer page shows the text, switches live (manual → last call) and while paused keeps the Request button hidden across polls (before: the live poll brought it back) ✓. Still to see: both LAN customer.html pages (needs Bar WiFi transport)._
       _2026-12-04, both hosts, Bar WiFi: each LAN `/api/nowplaying` sends the right reason/resume_at/up_next_count for manual, paused, auto, last call and open ✓; both LAN customer pages in Chrome show the matching text and switch live (Android: auto "down to 1 song (now 2)"; iOS: open → last call) ✓. At phone width the text ran to the screen edges — side padding added on all three pages._
 
-## 6. Request Lifecycle (origin × surface × payment mode)
+## 6. Request Lifecycle (origin × surface × payment mode) {Common}
 
 Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render customer**, **Stripe**
 (card and Apple/Google Pay).
@@ -1008,7 +1008,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       something anyone decided was correct.
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): confirmed on both: 2-song free request, song 1 playing, cancel → whole request `denied`, both CSV rows `denied` (song 1 included). Also seen: the cancel **skips the song that's playing** (both platforms, by design in the code). **Decided 2026-12-04 (user): keep as is** — "mark all songs as cancelled, and immediately stop playing the song"._
 
-## 7. Up Next / Playback Queue Correctness (Android — regression tests from 2026-07)
+## 7. Up Next / Playback Queue Correctness (Android — regression tests from 2026-07) {Common}
 
 - [X] A request's song is pruned from Up Next **immediately** when it starts playing — not just on a
       full queue rebuild or explicit Cancel
@@ -1045,7 +1045,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       _2026-12-04, Android host, Bar WiFi (driven by Claude: LAN skip/prev calls from the Mac, kiosk strip read over adb): the scenario can't happen on Android: requests are always inserted right after the current song, so they play before the queue can run out — even one approved while the last song plays is added after it and plays first (checked: "kept 0" at the next reshuffle). Covered by reading `PlaybackCoordinator.advance()`/`injectSongs()`, not reachable on the device._
       _2026-12-09: closed as not reachable on Android (see the 2026-12-04 note — requests are inserted right after the current song, so they always play before a reshuffle); the reshuffle's keep-in-order code path is covered by reading `advance()`. iOS has no equivalent (native shuffle)._
 
-## 8. Spotify Connectivity & Outage Recovery (Android, new 2026-07)
+## 8. Spotify Connectivity & Outage Recovery (Android, new 2026-07) {Personal}
 
 - [X] Single "no Spotify device" failure (consecutive failures = 1): the song is skipped at once (a
       paid request's remaining songs → UNFULFILLED), no error shown; a following local song plays
@@ -1126,7 +1126,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       two past-an-hour cases._
       _2026-12-05, **Android ✓**: well over a dozen End Session → new Spotify session rounds on the tablet today; Spotify played every time, no login asked._
 
-## 9. Cross-Platform Kiosk-Native Parity (iOS vs Android)
+## 9. Cross-Platform Kiosk-Native Parity (iOS vs Android) {Common}
 
 - [X] `accepting_requests` gates the local Request button on **both** platforms (not just the web pages)
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): accepting off → kiosk Request button gone, on → back, on iOS ✓ and Android ✓._
@@ -1138,7 +1138,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       on both
       _2026-12-04, both kiosks: tapping the Up Next badge opens "Approved requests up next" with each song's requester; still open at 12–14 s, gone by 17 s untouched (Android ✓ iOS ✓). Note: on both only the badge opens it, not the song rows beside it._
 
-## 10. UI Look-and-Feel Consistency (13-surface matrix)
+## 10. UI Look-and-Feel Consistency (13-surface matrix) {Common}
 
 - [ ] Admin: kiosk-native, wifi/hotspot, render — visually/functionally consistent across iOS and Android
       _2026-12-10 screenshots of every surface (comparison page in the session's artifacts): kiosk-native same section order on both (Android adds Spotify re-attach + Device Protection); WiFi admin iOS = Android except button colours (Android's PIN Save green, Turn Off Bartender Access filled red vs iOS outlined). **Fixed:** the WiFi pages' "Both off" note was reactive-only with other wording → always visible, render's wording (JukeBar `1bb8698`, spotonjukebar `a214bc5`). **Open for the user:** render vs WiFi Now Playing card, Reports tab content, Turn Off button colour, render header growing/wrapping when Actions is scrolled._
@@ -1148,7 +1148,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Customer: kiosk-native, wifi/hotspot, render — consistent across iOS and Android
       _2026-12-10: WiFi pages iOS = Android. **Open for the user:** render's main screen (centred cover, "Request a Song" full width) differs from the WiFi pages (edge-to-edge cover, left-aligned, "Browse & Request →")._
 
-## 11. Reports & History
+## 11. Reports & History {Venue}
 
 - [X] Report generation produces correct played counts
       _2026-12-04, Android host, Internet (driven over adb + render admin): report triggered from render listed the 2 played songs of the earlier request ✓._
@@ -1184,7 +1184,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
         _2026-12-04, Android host, Internet (driven over adb + render admin): **✓** price on the first song's row only, for all three requests._
         _2026-12-04, iOS host, Internet, giffy4 playlist (driven by Claude through WebDriverAgent + render admin): **✓** same._
 
-## 12. Bar Configuration Details
+## 12. Bar Configuration Details {Common}
 
 - [X] Single currency field drives **both** bartender cash display and Stripe processing — no separate
       display-vs-processing currency drift
@@ -1196,7 +1196,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [X] QR code encodes the correct URL for the current transport + session, scans successfully
       _2026-12-04, both kiosks, Bar WiFi (driven by Claude: screenshot + zbarimg): QR decodes to `http://<host LAN IP>:8080/request?s=<current session>` (tablet 192.168.28.19, iPhone 192.168.28.228); the page loads and the session works ✓. An earlier session's `s` (and none/junk) is refused for submitting (403, both) — read-only catalog browsing doesn't check `s` on LAN, which matches the browse-without-requesting intent. Internet transport: QRs decoded earlier today were `https://jukebars.com/bar/{id}?s={session}` on both ✓._
 
-## 13. Community / Discover Map (`jukebars.com` — second product surface, separate from the relay)
+## 13. Community / Discover Map (`jukebars.com` — second product surface, separate from the relay) {Venue}
 
 This is a distinct feature area: jukebarweb also runs a public bar-discovery site, independent of any
 single bar's session. **Both platforms have it, and both already do the right thing**: iOS
@@ -1270,7 +1270,7 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       not just kept in memory)
       _2026-12-04, a deploy (push `f87b843`) restarted the relay: `/api/map` listed the same 3 bars before and after, "andy lan" live ✓._
 
-## 14. Resilience / Edge Cases
+## 14. Resilience / Edge Cases {Common}
 
 - [X] Relay restart mid-session: in-memory `bar.requests` is wiped (expected/accepted — not
       auto-recoverable); host re-registers and resumes broadcasting its own state normally
@@ -1286,7 +1286,7 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       purely a dev-tooling concern
       _2026-12-09: closed as N/A — the apps have no dependency on adb/debugging; the iPhone was unplugged mid-session today and kept hosting, the tablet is always on USB adb, never wireless._
 
-## 15. Admin/Bartender Authentication Robustness (gaps found by code audit 2026-08-01)
+## 15. Admin/Bartender Authentication Robustness (gaps found by code audit 2026-08-01) {Common}
 
 None of these are confirmed-working features to check off — they're **known gaps found by reading the
 actual auth code on both platforms**. Each item below is "confirm this weakness still exists as
@@ -2480,7 +2480,7 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       _2026-12-05, **Android LAN ✓**: pair response {bar_name, bartender_id, is_admin, name, status}; `/api/bartender/status?bartender_id=` works. iOS not run._
       _2026-12-05, 2026-12-05, **iOS LAN ✓**: pair → {bar_name, bartender_id, is_admin, name, status}; status by bartender_id works. Both platforms ✓._
 
-## 16. Auto-Manage Requests & Per-Requester Throttle (new 2026-08-28, all 13 surfaces + relay)
+## 16. Auto-Manage Requests & Per-Requester Throttle (new 2026-08-28, all 13 surfaces + relay) {Common}
 
 See scenario **A10** above for the cross-surface propagation story — these are the remaining
 per-surface/UI/edge-case items that don't need a full multi-actor trace to verify.
@@ -2608,7 +2608,7 @@ Android live + Android wizard)**
       _2026-12-04, both hosts: also editing **only the numbers** must apply at once — Android didn't (bug B16, fixed); after the fix 1/3 → 10/5 reopened at once on both ✓._
       _2026-12-04, both hosts, Bar WiFi (driven by Claude; LAN admin + customer calls from the Mac): 3–4 songs in Up Next, switched to Auto 2/1 → `accepting_requests` false 0.6 s later, next customer request refused ✓. (Refusal code differs: iOS 400, Android 403 — the pages show the message either way.)_
 
-## 17. Modes of operation — Personal / Licensed music (new 2026-12-07, both hosts + relay)
+## 17. Modes of operation — Personal / Licensed music (new 2026-12-07, both hosts + relay) {Common}
 
 User decision 2026-12-07 (see CLAUDE.md "Music rights"): the setup wizard's **first screen** picks a
 mode, and the mode decides what's available for the whole session. It changes only through End
@@ -2742,7 +2742,7 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 
 ---
 
-## 18. Commercial mode — Soundtrack + own files (new 2026-12-14, Venue app)
+## 18. Commercial mode — Soundtrack + own files (new 2026-12-14, Venue app) {Venue}
 
 Design and the full test list: `docs/commercial_mode_design.md` §8. Android tablet first (trial =
 one zone), Soundtrack app on the tablet as the zone's player; iPhone later.

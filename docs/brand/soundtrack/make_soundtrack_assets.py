@@ -4,7 +4,7 @@ The SVGs in this folder are Soundtrack's official files, downloaded unchanged fr
 https://developer.soundtrack.io/img/brand/ (with the user's OK). Their brand rules forbid
 redrawing, recolouring or adding effects, so everything else is generated from them:
 
-  - Android vector drawables  spotonjukebar app/src/main/res/drawable/st_*.xml
+  - Android vector drawables  spotonjukebar app/src/venue/res/drawable/st_*.xml (Venue app only)
     (same paths and fills; a vector drawable is just another container for them)
   - Web pages: data-URI <img> sources between /*ST_BRAND*/ ... /*/ST_BRAND*/ markers in the six
     relay + Android WiFi pages (the SVG bytes themselves, base64).
@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = Path(__file__).resolve().parents[3]
 ANDROID = Path(os.path.expanduser("~/dev/giffy/spotonjukebar/app/src/main"))
+ANDROID_VENUE = ANDROID.parent / "venue"
 FILES = {  # key → file
     "symbolWhite": "symbol-white.svg", "symbolBlack": "symbol-black.svg",
     "logoWhite": "full-logo-white.svg", "logoBlack": "full-logo-black.svg",
@@ -88,7 +89,7 @@ def main():
     for key, name in FILES.items():
         svg = (HERE / name).read_text()
         snake = re.sub(r"([A-Z])", r"_\1", key).lower()
-        (ANDROID / "res" / "drawable" / f"st_{snake}.xml").write_text(vector(svg))
+        (ANDROID_VENUE / "res" / "drawable" / f"st_{snake}.xml").write_text(vector(svg))
         uris[key] = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
     js = ("/*ST_BRAND*/const ST_BRAND = {\n" +
           ",\n".join(f"  {k}: '{v}'" for k, v in uris.items()) +
@@ -102,7 +103,7 @@ def main():
                           "// docs/brand/soundtrack/make_soundtrack_assets.py, never edit by hand.\n" + js + "\n", 1)
         p.write_text(s)
         print("page", p)
-    print("drawables", sorted(f.name for f in (ANDROID / "res" / "drawable").glob("st_*.xml")))
+    print("drawables", sorted(f.name for f in (ANDROID_VENUE / "res" / "drawable").glob("st_*.xml")))
 
 
 if __name__ == "__main__":

@@ -4812,3 +4812,23 @@ pause/play, End Session all pass — see test plan §18. Found B67: playlists co
 licensed in the company's country (33/206 in HU) which Soundtrack accepts into the queue but never
 plays → catalog filtered by `isAvailable(market)`.
 
+## 2026-12-14 — Edition split, phase 1 (Android)
+
+User: "also worth thinking of - if not already - to separate common, personal, venue artifacts so
+that future builds, testing, and working on issues is easier, and we can easily deploy an update
+to the product after fixes" — then chose "after Commercial screens" for the timing, and "go".
+
+- Found: both apps were built from `app/src/main` only (flavors held just the icons), 15 files
+  checked the edition at run time, both apps were version 1.0 (build 1), no release signing.
+- Done (spotonjukebar `6fd4af1`): Soundtrack code + wizard step + logo drawables moved to
+  `app/src/venue`; shared code uses `playback/MusicZone` + `EditionFeatures` (Personal's returns
+  null / draws nothing). Verified: Personal APK has no `SoundtrackClient`/`ZoneEvents` classes;
+  Venue Commercial session on the tablet works (173 songs, subscription, logo); Personal app opens
+  at its declaration screen; both unit-test suites pass.
+- `versions.properties` (per-edition versionCode/versionName), optional upload-key signing read
+  from `~/.gradle/gradle.properties`, `RELEASE.md` (which edition a fix affects, release steps).
+- Test plan sections tagged by edition; tracker gained an edition filter.
+- Phase 2 left for later, with its own test pass: Spotify → personal, Stripe → venue — both run
+  through PlaybackCoordinator, LocalServer and the relay client, so moving them is a real
+  refactor, not a file move.
+

@@ -202,6 +202,19 @@ assume the short form captures every edge case the original entry reasoned throu
   skipped. Song-request payments happen on jukebars.com in the customer's browser, never in the
   app, so they're not in-app purchases (user's reading, agreed; keep store copy from selling
   "song requests" as an in-app feature).
+- **Edition split (user, 2026-12-14: "separate common, personal, venue artifacts"):** Android
+  `app/src/main` = shared; `app/src/venue` / `app/src/personal` = edition-only code, reached from
+  shared code only through `EditionFeatures` (one object per flavor, same signatures; Personal's is
+  empty) and interfaces like `playback/MusicZone`. **Phase 1 done:** Soundtrack (`soundtrack/`,
+  the wizard's Soundtrack step, its logo drawables) is in the Venue APK only — the Personal APK
+  has none (checked in the dex). New edition-only code goes in its flavor folder, never behind a
+  runtime `Edition` check in `main`. **Phase 2 (not done):** Spotify → personal, Stripe → venue
+  (both still woven through `main`: PlaybackCoordinator, LocalServer, Relay*). Versions per
+  edition in spotonjukebar `versions.properties`; release steps in its `RELEASE.md` (upload key
+  only from `~/.gradle/gradle.properties`). Test plan `##` headings end in `{Common}` /
+  `{Personal}` / `{Venue}`; the tracker filters by app (an app's tests + shared ones). The six web
+  pages still carry the small Soundtrack logo snippet in both apps (shared HTML). iOS: same idea
+  when Commercial is built there.
 - **Edition logos (user, 2026-12-14):** the grapefruit with a dark red (#8b1414) note on top —
   **single note = JukeBar (Personal), double note = JukeBar Venue**. The note never spins with the
   logo. One source of truth: `docs/brand/notes.py`; `docs/brand/make_assets.py` regenerates the

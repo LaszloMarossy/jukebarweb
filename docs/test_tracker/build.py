@@ -88,8 +88,15 @@ def parse(md):
             continue
         if raw.startswith("## ") or raw.startswith("### "):
             level = 2 if raw.startswith("## ") else 3
-            cur_sec = {"id": f"s{len(sections) + 1}", "level": level,
-                       "title": raw.lstrip("#").strip(), "items": []}
+            title = raw.lstrip("#").strip()
+            # Edition tag at the end of a heading: {Common} / {Personal} / {Venue} (2026-12-14,
+            # edition split). A ### section inherits its ## parent's tag unless it has its own.
+            em = re.search(r"\s*\{(Common|Personal|Venue)\}\s*$", title)
+            parent_ed = next((x["edition"] for x in reversed(sections) if x["level"] == 2), "Common")
+            edition = em.group(1) if em else ("Common" if level == 2 else parent_ed)
+            title = title[:em.start()].rstrip() if em else title
+            cur_sec = {"id": f"s{len(sections) + 1}", "level": level, "edition": edition,
+                       "title": title, "items": []}
             sections.append(cur_sec)
             cur_item = cur_target = None
             continue
