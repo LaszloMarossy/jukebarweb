@@ -3096,7 +3096,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Regression test:** "Confirm both paid requests still show correctly in Up Next across kiosk, render"
 
 ### B28 · 2026-12-05 · Android · Paid song failing mid-way was never marked "Couldn't play"
-- **Found during:** "**Paid request, 1st-strike failure**: approve a paid request for a Spotify song"
+- **Found during:** "**Paid request, 1st-strike failure**: approve a paid request for a Spotify song" Test: "Force/observe a Spotify outage".
 - **Cause:** a request is marked PLAYED the moment its last song starts, and at that same moment
   the relay sync loop drops the song from `requestedSongPaid`. So on a mid-song failure the paid
   check in `handleSpotifyFailure()` was false and `markUnfulfilled()` (APPROVED only) would not
@@ -3429,7 +3429,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Status:** fixed.
 
 ### B53 · 2026-12-08 · iOS + all customer pages · Request refused for closing showed "session expired"
-- **Found during:** iOS 36-min pause rerun (§ long pause).
+- **Found during:** iOS 36-min pause rerun (§ long pause). Test: "Leave the app paused indefinitely".
 - **What happens:** a guest who taps Submit/Pay just after the bar closes (pause, last call,
   manual stop — before the page's 5 s poll hides the button) got the wrong message: render's page
   said "Link expired — scan the current QR code", the LAN pages showed "session expired" (all treat
@@ -3503,7 +3503,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 
 ### B58 · 2026-12-09 · Android 16 tablet · Spotify started in the background plays nothing and drops off
 - **Found during:** the B43 429 test (Personal, Internet, Spotify-only queue). The setup's Spotify
-  login detour took ~3 min; Spotify stopped playing and lost its foreground service (16:09:56).
+  login detour took ~3 min; Spotify stopped playing and lost its foreground service (16:09:56). Test: "Spotify 429 / used-up quota".
 - **What happens:** JukeBar's first `playTrack` → 204, but Spotify (a background app) may not
   restart its foreground service — Android: "Background started FGS: Disallowed" — and every audio
   focus request is refused ("AudioHardening focus request … ignored for com.spotify.music", every
@@ -3529,7 +3529,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Status:** fixed (pauses over ~10 min still need the manual step — documented, accepted).
 
 ### B59 · 2026-12-09 · relay + Android + iOS · Approving a free request made it "paid"
-- **Found during:** A7 re-run (Personal mode, free approval).
+- **Found during:** A7 re-run (Personal mode, free approval). Test: "Confirm both paid requests still show correctly in Up Next".
 - **What happens:** approving is treated as the bartender collecting the payment, on all three
   backends — even at price 0. The request became `paid`, `payment_method` "bartender", so Up Next's
   Cancel refused it ("Paid requests cannot be denied or cancelled").
@@ -3546,7 +3546,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 
 ### B60 · 2026-12-09 · Android · Requests still accepted during a Spotify rate-limit outage
 - **Found during:** A7 re-run — a new request was accepted (pending) while the kiosk showed the
-  outage; the host was sending `playing=true outage=true`.
+  outage; the host was sending `playing=true outage=true`. Test: "Force/observe a Spotify outage".
 - **What happens:** `playSong()` set `isPlaying = true` after starting the song; while Spotify is
   rate-limited the start fails synchronously and trips the outage (`isPlaying = false`) first, so
   it was overwritten. (A no-device outage happens later, after the network call, so it was fine.)
@@ -3663,7 +3663,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Status:** fixed and verified.
 
 ### B67 · 2026-12-14 · Android venue (Commercial) · Requested Soundtrack songs silently never played
-- **Found during:** §18 D, tablet, Favorite Songs playlist (HU company).
+- **Found during:** §18 D, tablet, Favorite Songs playlist (HU company). Test: "Requests and queue, Android WiFi".
 - **What happens:** a "Play next" request ("Hard Stool") and later "Pure Particles" were accepted
   into the zone's queue (`status: ok`) but the zone skipped them and played its playlist instead;
   the second stayed in Up Next forever.
@@ -3675,7 +3675,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   time (two in flight could land out of order). Verified: order test passes.
 
 ### B68 · 2026-12-14 · Android · Internet approval of a free request showed it as paid in Up Next
-- **Found during:** §18 D-internet (I5).
+- **Found during:** §18 D-internet (I5). Test: "D-internet (new 2026-12-14)".
 - **What happens:** approving a free request on jukebars.com (Commercial, or free-approval Licensed)
   queued it with `paid=true`, so the relay's Up Next echo reported it as paid. The request record
   itself stayed free (B59).

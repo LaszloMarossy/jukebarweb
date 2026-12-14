@@ -139,6 +139,11 @@ def link_bugs(sections, bugs):
             needle = re.sub(r"^§\S+\s*", "", b["fields"].get(key, "")).strip('" ')
             needle = needle.strip("“”\"")
             hit = next((it for it in items if needle and needle.lower() in it["text"].lower()), None)
+            # Else a quoted phrase from the line ("…" = the test's own words), never looser.
+            for q in ([] if hit else re.findall(r'["“]\**([^"”*]{6,})\**["”]', b["fields"].get(key, ""))):
+                hit = next((it for it in items if q.lower() in it["text"].lower()), None)
+                if hit:
+                    break
             b[attr] = hit["id"] if hit else None
             if hit is not None:
                 hit.setdefault("bugs" if attr == "found_in" else "regression_for", []).append(b["id"])
