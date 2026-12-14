@@ -85,6 +85,8 @@ class FakeHost:
             "pin_hash": sha(ADMIN_PIN),
             # Music rights (2026-12-07): personal-use-only music → no paid requests; host-only.
             "free_only": False,
+            # Commercial mode (2026-12-14, Soundtrack): "commercial" or "" — host-only.
+            "music_mode": "",
         }
         self.requests = {}
         self.up_next = []
@@ -158,6 +160,9 @@ class FakeHost:
         for k, v in data["desired_settings"].items():
             if k == "stripe_enabled" and self.settings["free_only"]:
                 v = False   # hosts never turn Stripe on for free-only music
+            if self.settings["music_mode"] == "commercial":
+                if k == "stripe_enabled": v = False      # no card payments in Commercial
+                if k == "bartender_enabled": v = True    # approval always on
             self.settings[k] = v
         return data
 

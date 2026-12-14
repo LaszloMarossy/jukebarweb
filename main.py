@@ -158,6 +158,11 @@ class BarSession:
     # (Apple Music subscription songs, Spotify), so no request may cost anything. Host-only —
     # echoed every sync, no desired_settings slot; bar_settings() refuses Stripe while it's set.
     free_only: bool = False
+    # Commercial mode (2026-12-14, Venue app, Soundtrack): "commercial" or "" (Licensed). Host-only
+    # like free_only — register + every sync echo, no desired_settings slot. While set every
+    # request is free and needs staff approval: Stripe and auto-accept are refused (409
+    # "commercial") and prices read as 0. The Soundtrack credential never reaches the relay.
+    music_mode: str = ""
     stripe_publishable_key: str = ""
     stripe_secret_key: str = ""
     now_playing: dict | None = None    # full song dict pushed by host on song change
@@ -258,9 +263,15 @@ class BarSession:
         # Treating it as still "requiring approval" here would make a bar with Stripe on but
         # Bartender Pay just turned off look like it still needs approval, when it's actually
         # free/auto-accept now - hiding the kiosk's own Request button for no real reason.
+        if self.commercial:
+            return True   # every request is staff-approved in Commercial
         effective_stripe = (self.stripe_enabled and self.kiosk_mode != "localOnly"
                             and not self.free_only)
         return effective_stripe or self.bartender_enabled
+
+    @property
+    def commercial(self) -> bool:
+        return self.music_mode == "commercial"
 
     @property
     def effective_accepting_requests(self) -> bool:
@@ -908,6 +919,7 @@ async def host_register(body: dict[str, Any]):
         bar.currency = body.get("currency", "")
         bar.stripe_enabled = body.get("stripe_enabled", bool(pk))
         bar.free_only = bool(body.get("free_only", False))
+        bar.music_mode = str(body.get("music_mode") or "")
         bar.stripe_publishable_key = pk
         bar.stripe_secret_key = body.get("stripe_secret_key", "")
         bar.pin_hash = body.get("pin_hash", "")
@@ -933,6 +945,7 @@ async def host_register(body: dict[str, Any]):
             currency=body.get("currency", ""),
             stripe_enabled=body.get("stripe_enabled", bool(pk)),
             free_only=bool(body.get("free_only", False)),
+            music_mode=str(body.get("music_mode") or ""),
             stripe_publishable_key=pk,
             stripe_secret_key=body.get("stripe_secret_key", ""),
             now_playing=None,
@@ -1075,6 +1088,8 @@ async def host_sync(body: dict[str, Any]):
     # free_only (2026-12-07): host-only, like pin_hash below — no desired_settings slot.
     if "free_only" in echoed:
         bar.free_only = bool(echoed["free_only"])
+    if "music_mode" in echoed:
+        bar.music_mode = str(echoed["music_mode"] or "")
 
     # auto_manage_max/auto_manage_restart: same self-healing echo pattern as the bools above, but
     # int-valued rather than bool-valued.
@@ -1341,8 +1356,9 @@ async def bar_catalog(jukebar_id: str, s: str = Query(..., alias="s")):
             "require_approval":       bar.require_approval,
             "bartender_enabled":      bar.bartender_enabled,
             "stripe_enabled":         bar.stripe_enabled,
-            "price_per_song":         bar.price_per_song,
-            "price_for_three":        bar.price_for_three,
+            "price_per_song":         0.0 if bar.commercial else bar.price_per_song,
+            "price_for_three":        0.0 if bar.commercial else bar.price_for_three,
+            "music_mode":             bar.music_mode,
             "currency":               bar.currency,
             "stripe_publishable_key": bar.stripe_publishable_key if bar.stripe_enabled else "",
             # Effective, not raw: customer.html should hide/disable its own Request button while
@@ -1552,6 +1568,7 @@ def _display_payload(jukebar_id: str, s: str | None) -> dict:
         "bartender_enabled":      bar.bartender_enabled,
         "stripe_enabled":         bar.stripe_enabled,
         "stripe_publishable_key": bar.stripe_publishable_key if bar.stripe_enabled else "",
+        "music_mode":             bar.music_mode,
         # Effective, like bar_catalog() (2026-12-04): this is customer.html's live poll, and the
         # raw value used to bring the Request button back while paused (submit then 403'd).
         "accepting_requests":     bar.effective_accepting_requests,
@@ -1621,7 +1638,7 @@ async def bar_request(jukebar_id: str, request: Request, s: str = Query(..., ali
         # is the only signal that determines whether this request is actually charged. A free/
         # auto-accept request is never charged, regardless of whatever price_per_song/
         # price_for_three happen to still be configured.
-        price=_compute_price(bar, song_ids) if bar.bartender_enabled else 0.0,
+        price=_compute_price(bar, song_ids) if bar.bartender_enabled and not bar.commercial else 0.0,
         requester_ip=client_ip,
     )
     bar.requests[rid] = req
@@ -1689,6 +1706,8 @@ async def bar_create_payment_intent(
     bar = _customer_bar(jukebar_id, s)
     if bar.kiosk_mode == "localOnly":
         raise HTTPException(404, "Not found")
+    if bar.commercial or bar.free_only:   # every request is free in both modes
+        raise HTTPException(409, "commercial" if bar.commercial else "free_only")
     if not bar.effective_accepting_requests:
         raise HTTPException(403, "Not accepting requests right now")
     if not bar.stripe_secret_key:
@@ -1843,10 +1862,11 @@ def _requests_payload(jukebar_id: str, s: str, token: str) -> dict:
             # Also the now-playing poll's flags, so the pages need only this one 5 s poll (2026-12-11).
             "is_playing": bar.is_playing, "spotify_outage_active": bar.spotify_outage_active,
             "spotify_unavailable": bar.spotify_unavailable,
-            "price_per_song": bar.price_per_song, "price_for_three": bar.price_for_three,
+            "price_per_song": 0.0 if bar.commercial else bar.price_per_song,
+            "price_for_three": 0.0 if bar.commercial else bar.price_for_three,
             "currency": bar.currency, "require_approval": bar.require_approval,
             "stripe_enabled": bar.stripe_enabled, "bartender_enabled": bar.bartender_enabled,
-            "free_only": bar.free_only,
+            "free_only": bar.free_only, "music_mode": bar.music_mode,
             "accepting_requests": bar.accepting_requests, "kiosk_mode": bar.kiosk_mode,
             "bartender_access_enabled": bool(bar.bartender_pin_hash),
             "auto_manage_requests": bar.auto_manage_requests,
@@ -2001,6 +2021,9 @@ async def bar_settings(jukebar_id: str, s: str = Query(..., alias="s"), token: s
     # out; this refuses a direct call so no desired value sits pending forever.
     if bar.free_only and body.get("stripe_enabled") is True:
         raise HTTPException(status_code=409, detail="free_only")
+    # Commercial (2026-12-14): no card payments and no auto-accept — approval stays on.
+    if bar.commercial and (body.get("stripe_enabled") is True or body.get("bartender_enabled") is False):
+        raise HTTPException(status_code=409, detail="commercial")
     # B61 (2026-12-09): in Auto mode the host opens/closes requests itself, so a manual
     # accepting_requests never matched its echo — it sat pending forever and flipped requests
     # shut every sync. Refused unless the same call switches to Manual.
