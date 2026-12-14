@@ -1,6 +1,6 @@
 # Commercial mode (Soundtrack) — design draft and test plan
 
-Status: **draft for the user's OK** (2026-12-11). Nothing here is built yet.
+Status: agreed 2026-12-11, build order updated 2026-12-14 (tablet first). Not built yet.
 Venue app only (`JukeBar Venue`, Android flavor `venue`, iOS configurations `*-Venue`).
 
 ## 1. What it is
@@ -97,8 +97,9 @@ controlling playback. Building goes ahead; Soundtrack's written answer is still 
 ## 3. Setup wizard (Commercial)
 
 1. **Mode** — Licensed music / Commercial (Soundtrack).
-2. **Declaration** (required checkbox, never pre-ticked): the bar has Soundtrack Unlimited Music
-   Control for this zone; own music files need the bar's own public-performance licence
+2. **Declaration** (required checkbox, never pre-ticked): the bar's Soundtrack plan lets other apps
+   queue songs (name the feature, not a plan — plan names differ by country: the user's HU account
+   offers an "Unlimited" plan, the US page an "Unlimited music control" add-on); own music files need the bar's own public-performance licence
    (Soundtrack's covers only its catalogue); guest requests always need staff approval.
 3. **Connect Soundtrack** — explains Settings → API in Soundtrack, a paste field for the API
    credential, checked live (`me`). Stored only on the device (Android `EncryptedSharedPreferences`,
@@ -107,8 +108,10 @@ controlling playback. Building goes ahead; Soundtrack's written answer is still 
 4. **Zone** — a zone is a Soundtrack *player location* (one per subscription), not a playlist.
    A company can have several (user, 2026-12-11: must be pickable): a list of all zones across the
    company's locations, picked automatically only when there is exactly one. Shows
-   online/offline and "Open the Soundtrack app on this device and connect it to this zone" if no
-   player is running. Refuse a zone whose plan can't queue ("needs Unlimited Music Control").
+   online/offline. **The kiosk's player must be the Soundtrack app** (tested 2026-12-14: the web
+   player can't be resumed from the background): if the zone's player isn't this device, say
+   "Install Soundtrack on this device, sign in, connect it to this zone and choose **Yes, take
+   over playback**". Refuse a zone whose plan can't queue songs.
 5. **Choose the playlist** — like choosing a playlist today. Playlists live in the company's
    library and any zone can play any of them: the company's Soundtrack library playlists (e.g. "Happy Hour Hits", "Favorite Songs"). JukeBar sets it on the zone
    (`setPlayFrom`) at session start, so guests browse exactly what plays (user, 2026-12-11).
@@ -166,17 +169,30 @@ no `desired_settings` slot). While set, at every layer (relay, both LAN servers,
 
 ## 7. Build order
 
-1. Relay: `music_mode` echo + refusals + tests (pytest).
-2. Android venue: Soundtrack client (GraphQL over OkHttp + websocket), wizard steps, catalog
-   merge, queue sync, now-playing feed, own-file handoff, warnings, tips.
-3. iOS venue: the same (URLSession + `URLSessionWebSocketTask`).
-4. Web surfaces: badges/logo/E, tip button, warnings, "then the bar's playlist" (render + 4 LAN).
-5. Docs: CLAUDE.md, architecture.html, specs, store copy.
+Updated 2026-12-14 (user): the Soundtrack trial allows **one zone**, so everything is built and
+tested on the **Android tablet first**; the zone moves to the iPhone only after that.
+
+0. Done 2026-12-14: player test on the tablet — web player in Chrome fails (no resume from the
+   background), **Soundtrack Android app passes** (pause/play, queue + skip, own-file mix
+   simulated). Current Personal + Venue builds installed on the tablet.
+1. Tablet device tests of finished work: edition icons/logo, Personal mode (WiFi + hotspot, no
+   Internet, no bartender), staff Add songs.
+2. Relay: `music_mode` echo + refusals + tests (pytest).
+3. Android venue: Soundtrack client (GraphQL over OkHttp + websocket), wizard steps (incl. the
+   "install the Soundtrack app / take over playback" check), catalog merge, queue sync,
+   now-playing feed, own-file handoff, warnings.
+4. Web surfaces: badges/logo/E, warnings, "then the bar's playlist" (render + Android LAN pages).
+5. **Tablet test plan C–F, H** end to end (Android venue, Soundtrack app on the tablet).
+6. Tips (build-order step 3 of the overall plan) — G.
+7. **Move the zone to the iPhone** (Soundtrack iOS app, "take over playback"); repeat the player
+   test (iOS background rules are stricter), then iOS venue (URLSession +
+   `URLSessionWebSocketTask`) + iOS LAN pages, and C–F on the iPhone.
+8. Docs: CLAUDE.md, architecture.html, specs, store copy.
 
 ## 8. Test plan
 
-Test account: giffyworks, zone "giffyworks" (browser player in the user's Chrome, playlist
-"Favorite Songs"). Credential from `~/.config/jukebar/soundtrack_token`, never printed. Each test
+Test account: giffyworks (trial, one zone only), zone "giffyworks", player = the **Soundtrack app
+on the tablet** ("Laszlo's Tab A9+") until step 7, then the iPhone's app. Credential from `~/.config/jukebar/soundtrack_token`, never printed. Each test
 records pass/fail in `docs/full_system_test_plan.md` (new section) and the tracker.
 
 **A. Relay (automated, pytest)**
@@ -187,7 +203,8 @@ records pass/fail in `docs/full_system_test_plan.md` (new section) and the track
 5. Credential never appears in any relay payload (register, sync, display, requests).
 
 **B. API contract (scripts, before app work)** — done: read playlist, queue next, reorder, now
-playing. Still to do: `nowPlayingUpdate` subscription for 2 song changes; `pause`/`play` resume
+playing; 2026-12-14 on the tablet app: pause/play resume ✓, `skipTrack` ✓ (the web player answers
+"unavailable" yet skips — never retry), own-file pause → play ✓. Still to do: `nowPlayingUpdate` subscription for 2 song changes; `pause`/`play` resume
 position; `skipTrack`; `soundZoneClearQueuedTracks`; `setPlayFrom`; 401 with a wrong credential;
 behaviour with the player closed (online flag, queue accepted?).
 
@@ -218,7 +235,7 @@ behaviour with the player closed (online flag, queue accepted?).
 4. Up Next "then the bar's playlist" line.
 
 **F. Failures**
-1. Close the browser player → "player offline" warning; reopen → clears, queue re-sent.
+1. Close the Soundtrack app → "player offline" warning; reopen → clears, queue re-sent.
 2. Kiosk internet off → warning, own files still work, zone keeps playing; back on → recovers.
 3. Revoke the credential in Soundtrack → reconnect alert.
 4. Song that's not available → "Couldn't play", next one plays.
