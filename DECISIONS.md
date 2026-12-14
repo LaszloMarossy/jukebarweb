@@ -4832,3 +4832,21 @@ to the product after fixes" — then chose "after Commercial screens" for the ti
   through PlaybackCoordinator, LocalServer and the relay client, so moving them is a real
   refactor, not a file move.
 
+## 2026-12-14 — Edition split, phase 2 (Android), before going live
+
+User asked whether the earlier suggestion meant going live with the mixed codebase and cleaning
+up in a later update. I recommended doing phase 2 first (Spotify code in the business app is hard
+to explain to Spotify or a store reviewer; testing the final code once is cheaper). User: "I agree;
+separate out, then continue with full test."
+
+- spotonjukebar `0f99de8`: `streaming/Streaming` + `NoStreaming` (shared); Spotify client, login,
+  Connect/Device/Playlist screens, the two Spotify SDK AARs (`personalImplementation`) and the
+  `spotonjukebar://callback` intent filter + Spotify `LoginActivity` (`src/personal/AndroidManifest.xml`)
+  → Personal only. `payments/CardPayments` + `NoCardPayments` (shared); `StripePayments` (the
+  exact create/verify calls from LocalServer, same error codes) and `PricingStep` → Venue only.
+- Found while smoke-testing: kiosk Admin showed "Re-attach to Spotify" in every non-Soundtrack
+  session, incl. Venue Licensed music — now only when the session has Spotify songs
+  (`PlaybackCoordinator.usesSpotify`).
+- Tests: plan §19 X1–X7. Open: a real Stripe payment (user enters the test keys), a Spotify
+  session (user), and whether Personal should hide its disabled Stripe row.
+

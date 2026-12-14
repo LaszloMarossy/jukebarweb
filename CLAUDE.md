@@ -208,8 +208,11 @@ assume the short form captures every edge case the original entry reasoned throu
   empty) and interfaces like `playback/MusicZone`. **Phase 1 done:** Soundtrack (`soundtrack/`,
   the wizard's Soundtrack step, its logo drawables) is in the Venue APK only — the Personal APK
   has none (checked in the dex). New edition-only code goes in its flavor folder, never behind a
-  runtime `Edition` check in `main`. **Phase 2 (not done):** Spotify → personal, Stripe → venue
-  (both still woven through `main`: PlaybackCoordinator, LocalServer, Relay*). Versions per
+  runtime `Edition` check in `main`. **Phase 2 done (2026-12-14, user: "separate out, then continue with full
+  test" — before going live, not as a later update):** Spotify (client, login, wizard screens, SDK
+  libraries, login callback) is Personal-only behind `streaming/Streaming` (Venue: `NoStreaming`);
+  Stripe calls (`payments/StripePayments`) + the pricing step are Venue-only behind
+  `payments/CardPayments` (Personal: `NoCardPayments`). Checked in both APKs. Versions per
   edition in spotonjukebar `versions.properties`; release steps in its `RELEASE.md` (upload key
   only from `~/.gradle/gradle.properties`). Test plan `##` headings end in `{Common}` /
   `{Personal}` / `{Venue}`; the tracker filters by app (an app's tests + shared ones). The six web

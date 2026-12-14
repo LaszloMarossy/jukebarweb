@@ -2827,6 +2827,35 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       "Couldn't play" safety net only by code review).
 - [ ] **G. Tips**, **H. Map** — not built / not run.
 
+## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
+
+Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Venue). Check the built APKs
+(`RELEASE.md` lists the strings) and run each app once after any change to `EditionFeatures`,
+`streaming/`, `payments/` or `playback/MusicZone`.
+
+- [x] **X1 · Personal APK has no Soundtrack or Stripe code** — no `SoundtrackClient`, `StripePayments`,
+      `api.stripe.com` or pricing step in the dex. *2026-12-14 Android: pass.*
+- [x] **X2 · Venue APK has no Spotify code** — no `SpotifyApiClient`/`SpotifyAuthManager`, no
+      `com/spotify` SDK classes, no `spotonjukebar://callback` login callback or Spotify
+      `LoginActivity` in the manifest. *2026-12-14 Android: pass.*
+- [x] **X3 · Venue, Licensed music over WiFi still works** — wizard incl. the pricing step (now from
+      the Venue folder), session starts, WiFi request → pending → approved → Up Next; payment
+      intent refused while Stripe is off ("Stripe is disabled"). *2026-12-14 Android: pass.* Admin
+      showed **Re-attach to Spotify** in this local-files session (old, every non-Soundtrack
+      session); now only in sessions with Spotify songs — pass after the fix.
+- [ ] **X4 · Venue, a real Stripe payment through `StripePayments`** — Licensed music, Stripe on with
+      the test keys, WiFi customer page → jukebars.com/pay → back → request approved and paid.
+      *Needs the user: the Stripe test keys are empty on this install and only the user enters
+      them.*
+- [x] **X5 · Personal, local files over WiFi** — Spotify device step (now from the Personal folder)
+      shows and runs its device check; Skip → session starts; WiFi request → approved → Up Next.
+      *2026-12-14 Android: pass.*
+- [ ] **X6 · Personal, a Spotify session** (login, playlist, playback, outage screen) through the new
+      `Streaming` interface. *Not run by Claude — Spotify content stays away from Claude; the
+      user's check.*
+- [ ] **X7 · Personal app still shows a disabled "Stripe — Pay Online" row** (wizard + kiosk Admin,
+      "Not available in Personal mode"). Open question for the user: hide it in the Personal app?
+
 ## Appendix B — Bugs found during testing
 
 One entry per bug found while working through this plan. **Found during** names the test that was
