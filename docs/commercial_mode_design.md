@@ -172,6 +172,10 @@ no `desired_settings` slot). While set, at every layer (relay, both LAN servers,
 Updated 2026-12-14 (user): the Soundtrack trial allows **one zone**, so everything is built and
 tested on the **Android tablet first**; the zone moves to the iPhone only after that.
 
+Progress 2026-12-14: steps 1–3 done on Android (relay 836085c; spotonjukebar 9900277, 3bfc713),
+first D tests pass on the tablet over WiFi (test plan §18). Now-playing is polled, not subscribed.
+Songs not available in the company's country are left out of the catalog (B67).
+
 0. Done 2026-12-14: player test on the tablet — web player in Chrome fails (no resume from the
    background), **Soundtrack Android app passes** (pause/play, queue + skip, own-file mix
    simulated). Current Personal + Venue builds installed on the tablet.

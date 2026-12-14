@@ -4793,3 +4793,22 @@ had the old JukeBar build) → stopped → API play with JukeBar in front → th
 the same song. Decision: Commercial mode needs the Soundtrack app on the kiosk; the wizard should
 say so (install, sign in, connect the zone, "take over playback"). Still to test: the real JukeBar
 own-file player, Screen Pinning, the iPhone app.
+
+### 2026-12-14 — Commercial mode (Soundtrack) built: relay + Android venue, first tablet tests
+User: "go!" (build Commercial after the Personal fixes). Built: relay `music_mode` (Stripe and
+auto-accept refused 409 `commercial`, prices 0, `tests/test_commercial.py`); Android venue third
+mode "Soundtrack + own music" (declaration, Soundtrack step: paste credential → company, zone,
+playlist; credential in the encrypted `setup_secrets` prefs, already excluded from backups;
+Disconnect button), own files optional, no approval/pricing steps (approval always on, free).
+Playback: the zone plays its playlist as filler; JukeBar's queue is [now playing] + requested songs;
+every Up Next change re-sends the Soundtrack songs up to the next own file
+(`soundZoneQueueTracks`, clear, never immediate), one send at a time. Now playing is **polled**
+(`nowPlaying` every ≤5 s, every 1 s near a song's end) instead of the `nowPlayingUpdate`
+subscription — simpler, well under the rate limit; the subscription stays an option. Own file next:
+pause the zone when its next song starts, play the file, then queue + skip + play. User pasted the
+credential on the tablet themselves (a real API credential is never typed by Claude).
+Tablet results (WiFi): order, move-up, cancel, own-file mix (~2.4 s of the zone's next song heard),
+pause/play, End Session all pass — see test plan §18. Found B67: playlists contain songs not
+licensed in the company's country (33/206 in HU) which Soundtrack accepts into the queue but never
+plays → catalog filtered by `isAvailable(market)`.
+

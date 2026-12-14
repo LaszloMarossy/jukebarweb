@@ -2742,6 +2742,34 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
 
 ---
 
+## 18. Commercial mode — Soundtrack + own files (new 2026-12-14, Venue app)
+
+Design and the full test list: `docs/commercial_mode_design.md` §8. Android tablet first (trial =
+one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
+
+- [x] **A. Relay (pytest)** — `tests/test_commercial.py`: music_mode stored/echoed; Stripe and
+      auto-accept 409 `commercial`; requests free + pending; reports/map allowed; credential never in
+      a payload. _2026-12-14 ✓ (103 tests)._
+- [~] **C. Wizard, Android venue** — _2026-12-14:_ mode picker shows Licensed + "Soundtrack + own
+      music" ✓; declaration unticked, Next disabled until ticked ✓; fake credential → "Soundtrack
+      didn't accept this credential" ✓; real credential (pasted by the user) → company, both zones
+      (online/offline, player name, current playlist) and 8 library playlists ✓; saved connection,
+      zone and playlist come back on the next setup ✓; no approval/pricing steps ✓. Not yet: wrong
+      player warning (zone on another device), Disconnect, backup exclusion check.
+- [~] **D. Requests and queue, Android WiFi** — _2026-12-14 ✓:_ guest requests arrive pending, free;
+      3 approvals with the 3rd moved up → zone played Cleo, Anna, Ben in that order, then its
+      playlist; cancel an approved song → it never plays; own file between Soundtrack songs: zone
+      paused as its next song started (~2.4 s of it heard, ~0.4 s overlap with the file), file played
+      in full, zone continued straight into the next request; pause/play drive the zone and requests
+      are refused while paused; End Session with 2 approved songs waiting → zone keeps playing, the
+      next song is from the playlist. Screens follow the zone within ~5 s. Not yet: hotspot,
+      internet, kiosk-native and render requests, auto-manage counts.
+- [ ] **E. Screens (13 surfaces)** — Soundtrack logo/symbol, E badge, artwork rules, "then the bar's
+      playlist" (kiosk still says "Shuffling…"; kiosk now-playing uses a blurred copy of the artwork
+      as background — check against the "no blur over artwork" rule).
+- [ ] **F. Failures** — player closed, kiosk offline, credential revoked, unavailable song.
+- [ ] **G. Tips**, **H. Map** — not built / not run.
+
 ## Appendix B — Bugs found during testing
 
 One entry per bug found while working through this plan. **Found during** names the test that was
@@ -3596,3 +3624,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Verified:** iPhone, WiFi off: Internet session → End Session → Bar WiFi → normal kiosk, no
   cover, no QR; WiFi on → server answers and both QR codes appear within seconds.
 - **Status:** fixed and verified.
+
+### B67 · 2026-12-14 · Android venue (Commercial) · Requested Soundtrack songs silently never played
+- **Found during:** §18 D, tablet, Favorite Songs playlist (HU company).
+- **What happens:** a "Play next" request ("Hard Stool") and later "Pure Particles" were accepted
+  into the zone's queue (`status: ok`) but the zone skipped them and played its playlist instead;
+  the second stayed in Up Next forever.
+- **Cause:** both songs aren't licensed in Hungary (`isAvailable(market: HU) = false`, no markets) —
+  33 of the playlist's 206 songs. Soundtrack lists them but won't play them.
+- **Fix (spotonjukebar 3bfc713):** the catalog keeps only songs available in the company's country
+  (173 of 206); as a safety net, when the zone starts a playlist song while requests sat in its
+  queue for over 20 s, those requests become "Couldn't play". Also: queue updates go out one at a
+  time (two in flight could land out of order). Verified: order test passes.
+
