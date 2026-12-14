@@ -2776,17 +2776,16 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         (customer browse on kiosk-native, WiFi customer page, render customer page).
         _2026-12-14 **Android ✓** kiosk (staff Add songs browser, search "lo") and WiFi customer
         page (Chrome): Soundtrack's official symbol, black on light bubbles / white on dark, none on
-        own files. Found B69 (fixed). Render customer page not yet seen._
+        own files. Found B69 (fixed). Render customer page ✓ (same, Chrome, internet session)._
   - [~] E2 explicit Soundtrack songs show an **E** badge (same 3 surfaces). _2026-12-14 **Android
-        ✓** kiosk + WiFi customer page (Apocalypso, Nudge It, We Love You, Slow Learner); render
-        not yet seen._
+        ✓** kiosk + WiFi customer page (Apocalypso, Nudge It, We Love You, Slow Learner); render ✓._
   - [~] E3 _2026-12-14:_ kiosk ✓ full logo (96 dp) under the song; WiFi customer page ✓ full logo
-        96 px; admin/bartender pages (WiFi + render) use the symbol before the title (mini-player
-        rule) — not yet seen (need your sign-in); render customer not yet seen. E3 now playing a Soundtrack song: Soundtrack logo next to it (kiosk, customer ×2 web, admin
+        96 px; render customer ✓ full logo; admin/bartender pages (WiFi + render) use the symbol before the title (mini-player
+        rule) — not yet seen (need your sign-in). E3 now playing a Soundtrack song: Soundtrack logo next to it (kiosk, customer ×2 web, admin
         ×3, bartender ×2 web); an own file: no logo.
   - [~] E4 _2026-12-14:_ kiosk strip ✓ "Next: the bar's playlist"; web empty-queue text now "the
-        bar's playlist plays" in Commercial (admin/bartender "keeps playing its current playlist")
-        — web not yet seen. E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
+        bar's playlist plays" in Commercial — render customer ✓; admin/bartender "keeps playing its
+        current playlist" not yet seen. E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
         badges) instead of "Shuffling…".
   - [~] E5 _2026-12-14:_ render ✓ — player closed → `music_warning` on /nowplaying, /display,
         /requests within 25 s, cleared on reopen; customer page shows "⚠ Soundtrack player is
@@ -2795,7 +2794,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
   - [~] E6 _2026-12-14:_ kiosk ✓ no blurred background, 4 dp corners; WiFi customer page ✓ after a
         fix — the wide layout cropped the art to fill half the screen (object-fit cover), now the
         whole square with 8 px corners (4 px on small screens); render customer gets 4/8 px corners
-        (was 16 px) — not yet seen. E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
+        (was 16 px) — ✓ 8 px on a wide window. E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
   - [ ] E7 wording: "song" not "track", no "Powered by Soundtrack".
 - [~] **D-auto. Auto-manage in Commercial (new 2026-12-14)** — _2026-12-14 **Android ✓** (tablet,
