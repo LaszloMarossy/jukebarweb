@@ -2772,18 +2772,30 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       customer `/display` shows it, request leaves Up Next as played ✓. Found B68 (fixed).
 - [ ] **E. Screens** (cases recorded 2026-12-14; Android kiosk + Android WiFi pages + render now,
       iOS later):
-  - [ ] E1 song lists: every Soundtrack song carries the Soundtrack symbol, own files don't
+  - [~] E1 song lists: every Soundtrack song carries the Soundtrack symbol, own files don't
         (customer browse on kiosk-native, WiFi customer page, render customer page).
-  - [ ] E2 explicit Soundtrack songs show an **E** badge (same 3 surfaces).
-  - [ ] E3 now playing a Soundtrack song: Soundtrack logo next to it (kiosk, customer ×2 web, admin
+        _2026-12-14 **Android ✓** kiosk (staff Add songs browser, search "lo") and WiFi customer
+        page (Chrome): Soundtrack's official symbol, black on light bubbles / white on dark, none on
+        own files. Found B69 (fixed). Render customer page not yet seen._
+  - [~] E2 explicit Soundtrack songs show an **E** badge (same 3 surfaces). _2026-12-14 **Android
+        ✓** kiosk + WiFi customer page (Apocalypso, Nudge It, We Love You, Slow Learner); render
+        not yet seen._
+  - [~] E3 _2026-12-14:_ kiosk ✓ full logo (96 dp) under the song; WiFi customer page ✓ full logo
+        96 px; admin/bartender pages (WiFi + render) use the symbol before the title (mini-player
+        rule) — not yet seen (need your sign-in); render customer not yet seen. E3 now playing a Soundtrack song: Soundtrack logo next to it (kiosk, customer ×2 web, admin
         ×3, bartender ×2 web); an own file: no logo.
-  - [ ] E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
+  - [~] E4 _2026-12-14:_ kiosk strip ✓ "Next: the bar's playlist"; web empty-queue text now "the
+        bar's playlist plays" in Commercial (admin/bartender "keeps playing its current playlist")
+        — web not yet seen. E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
         badges) instead of "Shuffling…".
   - [~] E5 _2026-12-14:_ render ✓ — player closed → `music_warning` on /nowplaying, /display,
         /requests within 25 s, cleared on reopen; customer page shows "⚠ Soundtrack player is
         offline". Render art comes from i.soundcdn.com, no blur. WiFi pages not yet seen. E5 Soundtrack warnings ("player is offline", "isn't reachable", "reconnect") reach the web
         admin/bartender/customer pages too (WiFi + render), not only the kiosk.
-  - [ ] E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
+  - [~] E6 _2026-12-14:_ kiosk ✓ no blurred background, 4 dp corners; WiFi customer page ✓ after a
+        fix — the wide layout cropped the art to fill half the screen (object-fit cover), now the
+        whole square with 8 px corners (4 px on small screens); render customer gets 4/8 px corners
+        (was 16 px) — not yet seen. E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
   - [ ] E7 wording: "song" not "track", no "Powered by Soundtrack".
 - [~] **D-auto. Auto-manage in Commercial (new 2026-12-14)** — _2026-12-14 **Android ✓** (tablet,
@@ -3690,4 +3702,13 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   itself stayed free (B59).
 - **Fix (spotonjukebar):** `RelayService` takes `paid` from `approveRequest()`'s result. The WiFi
   path and iOS were already right.
+
+### B69 · 2026-12-14 · Android · Kiosk song browser empty in Commercial
+- **Found during:** §18 E1 on the tablet. Test: "E1 song lists".
+- **What happens:** the kiosk's song browser (guest Request and staff Add songs) listed
+  `coordinator.queue`. In Commercial the queue holds only what plays now plus requests, so a
+  search found nothing and no Soundtrack song could be picked on the kiosk. The genre poll had
+  the same slip (stopped once the few queued artists were profiled).
+- **Fix (spotonjukebar):** both read `fullCatalog` in Commercial.
+- **Verified:** 2026-12-14, kiosk search "lo" lists ~40 Soundtrack songs + own files.
 
