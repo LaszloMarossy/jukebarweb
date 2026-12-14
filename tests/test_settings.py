@@ -205,3 +205,12 @@ def test_switching_to_auto_drops_a_pending_manual_accepting(client, host):
     body = {"jukebar_id": host.jukebar_id, "session": host.session, "settings": dict(host.settings)}
     client.post("/api/host/sync", json=body)
     assert "accepting_requests" not in admin_view(client, host, admin)["settings_pending"]
+
+
+def test_auto_manage_defaults_on_a_bar_that_never_sent_them(client, host):
+    """§16: a host that never sends the auto-manage fields reads as Manual with 10/5, not blank/0."""
+    for k in ("auto_manage_requests", "auto_manage_max", "auto_manage_restart"):
+        host.settings.pop(k)
+    host.start_session()
+    view = admin_view(client, host, token(client, host))
+    assert (view["auto_manage_requests"], view["auto_manage_max"], view["auto_manage_restart"]) == (False, 10, 5)

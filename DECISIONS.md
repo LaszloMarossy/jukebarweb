@@ -4859,3 +4859,20 @@ now hides the Stripe row on the kiosk wizard, kiosk Admin and WiFi admin page, i
 auto-accept note says "Approval off" instead of "Both off". Bartender pages untouched (Personal has
 no bartender role); render never runs Personal.
 
+## 2026-12-14 — Unattended Android test round (B70, B71)
+
+User: "pls go as far as you can go unassisted!"
+
+- §18 F2 (kiosk offline, WiFi toggling approved earlier): found **B70** — offline, an approved own
+  file never played (JukeBar only hands over when it sees the zone change songs). Fixed with
+  transient audio focus once the zone's known song has run out: Android pauses the Soundtrack
+  player locally and resumes it afterwards. Chosen over an API pause because the API is exactly
+  what's unreachable; online behaviour unchanged.
+- **B71** — Back on an unpinned kiosk could close the activity and so end the session (when JukeBar
+  wasn't opened from the home screen). Back now always backgrounds JukeBar.
+- E5 on the WiFi customer page ✓; E7 wording ✓ (folder counts now "songs"); §15 bartender QR
+  on/off on the kiosk ✓; §16 defaults relay test added (it had been logged as existing but wasn't
+  in the suite).
+- Parked for the user: iPhone locked (WebDriverAgent can't start), all signed-in web pages,
+  Stripe test keys, Spotify session, fresh installs (Android media-permission prompt).
+

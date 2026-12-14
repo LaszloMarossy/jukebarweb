@@ -2491,6 +2491,7 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       freshly-registered bar's render admin shows "Manually" with 10/5 pre-filled in the (faded,
       inactive) number fields, not blank/zero.
       _2026-12-04, relay test `test_auto_manage_defaults_on_a_bar_that_never_sent_them`: a bar registered without the fields reads Manual, 10/5 in the admin view ✓. Render admin screen itself not looked at (needs a login on jukebars.com)._
+      _2026-12-14: that test wasn't actually in `tests/test_settings.py` — added now, passes; `static/admin.html` falls back to `?? 10` / `?? 5` (code read). Screen still not looked at._
 - [X] **Last call (redesigned 2026-12-04, replaces the old "both zero = inert" valve)**: in Auto, a
       Stop at ≤ Resume at pair (equal and 0/0 included) stops new requests at once and keeps the bar
       closed while Up Next plays out — the same as Manual + off. Raising Stop at above Resume at
@@ -2790,13 +2791,21 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
   - [~] E5 _2026-12-14:_ render ✓ — player closed → `music_warning` on /nowplaying, /display,
         /requests within 25 s, cleared on reopen; customer page shows "⚠ Soundtrack player is
         offline". Render art comes from i.soundcdn.com, no blur. WiFi pages not yet seen. E5 Soundtrack warnings ("player is offline", "isn't reachable", "reconnect") reach the web
+        _2026-12-14 **Android WiFi ✓**: Soundtrack app force-stopped → LAN `/api/nowplaying`
+        `music_warning` "Soundtrack player is offline — …" in 11 s; the WiFi customer page (Chrome)
+        showed "⚠ Soundtrack player is offline" (guest part only), cleared 10 s after the app was
+        reopened. WiFi admin/bartender read the same `/api/nowplaying` field (same code as the
+        customer page) — on screen not seen (needs your sign-in)._
         admin/bartender/customer pages too (WiFi + render), not only the kiosk.
   - [~] E6 _2026-12-14:_ kiosk ✓ no blurred background, 4 dp corners; WiFi customer page ✓ after a
         fix — the wide layout cropped the art to fill half the screen (object-fit cover), now the
         whole square with 8 px corners (4 px on small screens); render customer gets 4/8 px corners
         (was 16 px) — ✓ 8 px on a wide window. E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
-  - [ ] E7 wording: "song" not "track", no "Powered by Soundtrack".
+  - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
+        _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
+        in CSS class names on the web pages; the Android folder screens counted "N tracks" (also in
+        the Commercial wizard's own-files step) → now "N songs" (spotonjukebar `1d3d5d3`)._
 - [~] **D-auto. Auto-manage in Commercial (new 2026-12-14)** — _2026-12-14 **Android ✓** (tablet,
       Bar WiFi, LAN API):_ Auto 2/1 → two approved guest requests for Soundtrack songs → Up Next 2,
       requests close, a third guest request → 403 "Not accepting requests right now"; Next → one
@@ -2822,7 +2831,12 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
 - [~] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
       kiosk "⚠ Soundtrack player is offline"; app reopened → warning gone; the zone came back
       paused, JukeBar Admin showed ▶ and its Play resumed the zone. Kiosk Admin has no ⏮ in
-      Commercial ✓. Open: F2 kiosk offline (needs WiFi off — ask the user), F3 credential revoked
+      Commercial ✓. **F2 ✓ 2026-12-14** (WiFi off, approved by the user for testing; tablet's
+      server reached over USB): kiosk + feeds "Soundtrack isn't reachable" in 3 s, zone kept
+      playing, requests still taken. Found **B70** — an approved own file never played offline;
+      fixed, re-run: when the zone's song ran out the own file played and the Soundtrack player
+      paused (audio focus), resumed after it. WiFi back → re-subscribed in 34–90 s; a Soundtrack
+      request approved offline was sent on return and played next. Open: F3 credential revoked
       (user deletes it in Soundtrack), F4 unavailable song (now filtered out of the catalog; the
       "Couldn't play" safety net only by code review).
 - [ ] **G. Tips**, **H. Map** — not built / not run.
@@ -3742,4 +3756,28 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   the same slip (stopped once the few queued artists were profiled).
 - **Fix (spotonjukebar):** both read `fullCatalog` in Commercial.
 - **Verified:** 2026-12-14, kiosk search "lo" lists ~40 Soundtrack songs + own files.
+
+### B70 · 2026-12-14 · Android venue (Commercial) · Approved own files never played while the kiosk was offline
+- **Found during:** §18 F2 (kiosk internet off). Test: "F. Failures".
+- **What happens:** JukeBar hands over to an own file only when it sees the zone start a new song.
+  Offline it can't see the zone, so the approved own file waited forever while the Soundtrack
+  player (cached) kept playing new songs and the kiosk kept showing the old one.
+- **Fix (spotonjukebar `1d3d5d3`):** offline, once the zone's last known song has run out
+  (startedAt + length), an own file next plays with transient audio focus — Android pauses the
+  Soundtrack player on the device (no API needed) and resumes it when JukeBar returns the focus.
+  Online behaviour unchanged.
+- **Verified:** 2026-12-14 tablet: song ran out → own file played, Soundtrack app PAUSED; after
+  it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
+  the kiosk shows "—" (the zone's song is unknown), requests stay open.
+- **Regression test:** §18 F2.
+
+### B71 · 2026-12-14 · Android · Back could end the whole session
+- **Found during:** §15 bartender-PIN check on the tablet (Remote Only, kiosk unpinned). Test: "Fresh bar / fresh install".
+- **What happens:** with JukeBar opened any way other than the home screen (here adb; also a
+  notification or another app), Android 12+ closes the activity on Back instead of backgrounding
+  it — and closing it ends the session (WiFi server stopped; the wizard on return).
+- **Fix (spotonjukebar `e3a95be`):** Back always moves JukeBar to the background; the wizard's
+  own Back still steps back.
+- **Verified:** 2026-12-14: same launch, Back → server still 200, return → same session QR;
+  wizard Back from step 2 → step 1.
 
