@@ -2779,7 +2779,9 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         ×3, bartender ×2 web); an own file: no logo.
   - [ ] E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
         badges) instead of "Shuffling…".
-  - [ ] E5 Soundtrack warnings ("player is offline", "isn't reachable", "reconnect") reach the web
+  - [~] E5 _2026-12-14:_ render ✓ — player closed → `music_warning` on /nowplaying, /display,
+        /requests within 25 s, cleared on reopen; customer page shows "⚠ Soundtrack player is
+        offline". Render art comes from i.soundcdn.com, no blur. WiFi pages not yet seen. E5 Soundtrack warnings ("player is offline", "isn't reachable", "reconnect") reach the web
         admin/bartender/customer pages too (WiFi + render), not only the kiosk.
   - [ ] E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
