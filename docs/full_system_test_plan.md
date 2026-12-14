@@ -2763,7 +2763,13 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       in full, zone continued straight into the next request; pause/play drive the zone and requests
       are refused while paused; End Session with 2 approved songs waiting → zone keeps playing, the
       next song is from the playlist. Screens follow the zone within ~5 s. Not yet: hotspot,
-      internet, kiosk-native and render requests, auto-manage counts.
+      kiosk-native requests, auto-manage counts.
+- [x] **D-internet (new 2026-12-14)** — Remote Only + Internet, scripted against jukebars.com:
+      I1 catalog `music_mode: commercial`, prices 0, approval required, 173 Soundtrack + 8 own
+      songs with `source`/`explicit` ✓; I2 render settings Stripe on / auto-accept → 409
+      `commercial`, nothing left pending ✓; I3 create-payment-intent → 409 ✓; I4 guest request via
+      render → pending on the host ✓; I5 render approval → host queues it, skip → zone plays it,
+      customer `/display` shows it, request leaves Up Next as played ✓. Found B68 (fixed).
 - [ ] **E. Screens (13 surfaces)** — Soundtrack logo/symbol, E badge, artwork rules, "then the bar's
       playlist" (kiosk still says "Shuffling…"; kiosk now-playing uses a blurred copy of the artwork
       as background — check against the "no blur over artwork" rule).
@@ -3636,4 +3642,12 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   (173 of 206); as a safety net, when the zone starts a playlist song while requests sat in its
   queue for over 20 s, those requests become "Couldn't play". Also: queue updates go out one at a
   time (two in flight could land out of order). Verified: order test passes.
+
+### B68 · 2026-12-14 · Android · Internet approval of a free request showed it as paid in Up Next
+- **Found during:** §18 D-internet (I5).
+- **What happens:** approving a free request on jukebars.com (Commercial, or free-approval Licensed)
+  queued it with `paid=true`, so the relay's Up Next echo reported it as paid. The request record
+  itself stayed free (B59).
+- **Fix (spotonjukebar):** `RelayService` takes `paid` from `approveRequest()`'s result. The WiFi
+  path and iOS were already right.
 
