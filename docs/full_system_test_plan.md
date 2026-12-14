@@ -2786,6 +2786,15 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
   - [ ] E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
   - [ ] E7 wording: "song" not "track", no "Powered by Soundtrack".
+- [~] **D-auto. Auto-manage in Commercial (new 2026-12-14)** — _2026-12-14 **Android ✓** (tablet,
+      Bar WiFi, LAN API):_ Auto 2/1 → two approved guest requests for Soundtrack songs → Up Next 2,
+      requests close, a third guest request → 403 "Not accepting requests right now"; Next → one
+      requested song starts, Up Next 1, requests reopen within ~6 s ✓. Open: kiosk-native guest
+      request (Local Only / local + remote pin the app — needs the user to accept pinning); hotspot
+      (this tablet has no internet on its own hotspot, and Commercial needs internet for Soundtrack).
+      Copy found: the network step's Hotspot card says "No internet required for music playback"
+      and Local Only says "free vs. pay-to-bartender is still your choice on the next screen" —
+      both wrong in Commercial.
 - [~] **D-sub. Live subscription (new 2026-12-14)** — S1 session start → "Subscribed to the
       zone" ✓; S2 skip from outside JukeBar → push ~2 s later, JukeBar reads the zone once and
       shows the new song ✓; S3 pause/play from outside → push ~1.5 s, screens follow ✓; S4 no
