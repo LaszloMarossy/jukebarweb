@@ -2708,7 +2708,7 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       "Bar WiFi isn't offered in Personal mode…"; Licensed still offers Bar WiFi. iOS Personal still
       offers WiFi. (Test with the local folder only — no Spotify content in front of Claude.)
       _2026-12-11 **Android ✓** (tablet, local folder, Spotify skipped): Personal → network step shows Internet / Relay and Android Hotspot only, plus "Bar WiFi isn't offered in Personal mode — use the hotspot (your own network) or Internet."; Licensed → Bar WiFi card back. iOS Personal still offers Bar WiFi (iPhone wizard, same day)._
-- [ ] **Superseded 2026-12-11 (user): Personal = WiFi + Hotspot, never Internet, both hosts.**
+- [~] **Superseded 2026-12-11 (user): Personal = WiFi + Hotspot, never Internet, both hosts.**
       Network step shows Bar WiFi and Hotspot, no Internet / Relay card, heading "How will the admin
       (and guests, if enabled) connect?"; Venue still shows all three. A saved Internet choice comes
       back as hotspot (Android) / unset (iOS). Relay: a free_only register → 409 (test
@@ -2719,6 +2719,20 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       before is cleared at session start (no bartender QR, `/bartender` 404); POST admin settings
       with `bartender_pin` → 409 `free_only`. With approval on, a guest request waits on the WiFi
       admin page and Approve plays it; with it off, auto-accept + Stop at / Resume at still work.
+      _2026-12-14 **Android ✓** (tablet, personal build, local folder, Spotify skipped): network step
+      shows Hotspot + WiFi, no Internet, new heading; approval step "Approve each request (free)";
+      Stop at / Resume at present; kiosk Admin has no Bartender Access and no Reports; WiFi server:
+      `/bartender` 404, bartender pair 503, admin settings `bartender_pin` → 409 `free_only`; a guest
+      request arrived pending, the admin approved it by API and it played from Up Next. Fixed on the
+      way (spotonjukebar): Personal skipped the pricing step's pointless prices/Stripe/currency
+      screen, kiosk-mode + network steps now say guests / your WiFi (leftovers: "Use Bar WiFi" button,
+      "Customers touch this screen", hotspot-name hint). New icons on the home screen ✓ (single /
+      double note), in-app logo single note ✓, WiFi guest page single note ✓ (after a rebuild — the
+      first APK predated the note script). iOS not yet run._
+      _2026-12-14 **Staff Add songs, Android kiosk ✓**: Admin → ＋ Add songs → song browser in staff
+      mode ("ADDING AS STAFF (FREE)", Play next, Add to Up Next); "the loan" to the end, then
+      "untitled2" with Play next → Up Next: untitled2, the loan; both Staff, free, approved /
+      approved_jump. WiFi admin/bartender Add songs buttons not yet run (need your sign-in)._
 - [X] No reports in Personal mode, both hosts: kiosk Admin has no Reports section; render admin
       and the WiFi admin page have no Reports tab; End Session writes no report file; render's
       Generate is refused (relay test `test_free_only_makes_no_reports` ✓). Licensed shows them all again.
