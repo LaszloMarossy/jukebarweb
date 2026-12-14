@@ -87,14 +87,21 @@
     ul.plain { margin: 8px 0 12px 20px; color: var(--fg); }
     ul.plain li { margin-bottom: 6px; }
     ul.plain li span { color: var(--dim); }
+    /* Colored wordmark (same letters/colors as the home page and guest pages) + plain edition name */
+    .wordmark { font-family: 'Bubblegum Sans', cursive; }
+    .edition { font-family: Helvetica, Arial, sans-serif; font-style: italic; font-weight: 300;
+               font-size: 0.42em; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; margin-left: 6px; }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
 </head>
 <body>
 
 <header>
   <img class="logo-img" src="/static/brand/jukebar-personal.svg" alt="JukeBar logo">
   <div>
-    <h1>JukeBar</h1>
+    <h1><span class="wordmark" id="site-title">JukeBar</span> <span class="edition">personal edition</span></h1>
     <div class="tagline">Your music, your friends choosing the next song — for home and private get-togethers</div>
   </div>
 </header>
@@ -190,5 +197,19 @@
 </div>
 
 <footer>JukeBar · <a href="/personal">JukeBar</a> · <a href="/venue">JukeBar Venue</a> · <a href="/">jukebars.com</a></footer>
+<script>
+  // Colour each letter of the wordmark, never the same colour twice in a row (as on the home page).
+  (function () {
+    const COLORS = ["#fda185","#fbbe84","#ffc24a","#dc7955","#e8406a","#ffffff"];
+    const el = document.getElementById("site-title");
+    let last = "", html = "";
+    for (const ch of el.textContent) {
+      const pool = COLORS.filter(c => c !== last);
+      last = pool[Math.floor(Math.random() * pool.length)];
+      html += `<span style="color:${last}">${ch}</span>`;
+    }
+    el.innerHTML = html;
+  })();
+</script>
 </body>
 </html>
