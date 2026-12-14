@@ -874,6 +874,10 @@ async def host_register(body: dict[str, Any]):
     session = body.get("session", "")
     if not jukebar_id or not session:
         raise HTTPException(400, "jukebar_id and session required")
+    # Personal mode (the JukeBar app) never runs over the internet (user, 2026-12-11): its own
+    # WiFi or hotspot only — personal users stay off jukebars.com. The apps no longer offer it.
+    if body.get("free_only"):
+        raise HTTPException(409, "free_only")
 
     catalog = body.get("catalog", [])
     pk = body.get("stripe_publishable_key", "")

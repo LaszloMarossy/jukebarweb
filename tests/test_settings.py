@@ -146,8 +146,20 @@ def test_free_only_makes_no_reports(client, host):
     assert client.post(url).status_code == 200
 
 
+def test_personal_register_is_refused(client, host):
+    """Personal mode never runs over the internet (user, 2026-12-11)."""
+    r = client.post("/api/host/register", json={"jukebar_id": "personal-1", "session": "s1",
+                                                "bar_name": "Home", "catalog": [], "free_only": True})
+    assert r.status_code == 409
+    assert "personal-1" not in main._bars
+
+
 def test_free_only_never_counts_stripe_for_approval(client, host):
-    host.register(stripe_enabled=True, free_only=True, bartender_enabled=False)
+    # The relay refuses a Personal register now; a free_only sync echo still applies.
+    host.settings.update(stripe_enabled=True, bartender_enabled=False)
+    host.register()
+    host.settings["free_only"] = True
+    host.sync()
     bar = main._bars[host.jukebar_id]
     assert bar.free_only is True
     assert bar.require_approval is False   # free auto-accept, even with a stale Stripe flag

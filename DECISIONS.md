@@ -4733,3 +4733,20 @@ browser test on the render pages passed (bartender → Add songs → Play next �
 in; relay recorded Barbara, free, approved, jump). Both apps build; device tests pending (iPhone:
 WDA timed out enabling automation — needs the phone unlocked). Commits: jukebarweb 0bf6fbc,
 Android 57dceb4, iOS ee1e70f (pushed).
+
+### 2026-12-14 — Personal mode: WiFi + hotspot only, no bartender role (built)
+Build-order step 1 of the 2026-12-11 Personal/Venue shape. User: "I do not want to support personal
+users on the render deployment"; "I do not see any issues with personal usage letting their users
+on through wifi".
+- Network step (Android `NetworkModeStep.kt`, iOS `NetworkGateView.swift`): Personal shows Bar
+  WiFi + Hotspot, no Internet / Relay card. Android's WiFi card is back (removed 2026-12-10). A
+  saved Internet choice becomes hotspot (Android `withMusicRights`) / unset (iOS `AppState.init`).
+- Relay `host_register()` refuses `free_only` (409); the free_only sync/Stripe/report guards stay
+  as defence in depth.
+- No bartender role: `withMusicRights` (Android) / `startSession` (iOS) clear the bartender PIN;
+  kiosk Admin's Bartender Access section and the WiFi admin page's Bartender Access + Active
+  Bartender Sessions cards are hidden; both LAN servers refuse `bartender_pin` with 409
+  `free_only`. The approval toggle reads "Approve each request (free)" everywhere; the admin
+  approves on the WiFi admin page (the kiosk-native Admin has no approve list on either platform —
+  noted, not built).
+- Relay tests: 98 pass (new `test_personal_register_is_refused`).

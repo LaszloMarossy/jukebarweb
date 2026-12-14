@@ -170,9 +170,13 @@ assume the short form captures every edge case the original entry reasoned throu
     `ReportManager.generateReport` / iOS `LocalStorage.archiveSession` return nothing (covers
     every trigger incl. session end), the relay refuses `reports/generate` (409 `free_only`), and
     the kiosk Admin Reports section and all three admin pages' Reports tab are hidden.
-    **Android Personal mode has no Bar WiFi transport** (user, 2026-12-10) — hotspot or internet
-    only: Spotify's Developer Terms (8 Dec 2026) want its content encrypted in transit and the LAN
-    pages are plain http on a shared network. iOS keeps WiFi. Spotify's terms also forbid putting
+    **Personal mode never uses the internet relay** (user, 2026-12-11): transports are the owner's
+    own WiFi or the device's hotspot, on both platforms (Android's WiFi, dropped 2026-12-10, is
+    back; plain http on a private WPA2 network is an accepted small gap from Spotify's Annex II).
+    The relay refuses a free_only register (409). **No bartender role** in Personal either: the
+    admin approves ("Approve each request (free)") or auto-accept with the Stop at / Resume at
+    limits; the bartender PIN is cleared and hidden on every surface and both LAN servers refuse
+    setting one (409 `free_only`). Spotify's terms also forbid putting
     Spotify content (track names, cover art, playlists) into AI coding tools, so Claude tests
     Android with the local-folder songs, never Spotify screens or logs. The Spotify login is
     stored encrypted (`EncryptedSharedPreferences` "spotify_auth_secure", migrated once from the

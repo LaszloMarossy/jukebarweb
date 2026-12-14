@@ -2708,6 +2708,17 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       "Bar WiFi isn't offered in Personal mode…"; Licensed still offers Bar WiFi. iOS Personal still
       offers WiFi. (Test with the local folder only — no Spotify content in front of Claude.)
       _2026-12-11 **Android ✓** (tablet, local folder, Spotify skipped): Personal → network step shows Internet / Relay and Android Hotspot only, plus "Bar WiFi isn't offered in Personal mode — use the hotspot (your own network) or Internet."; Licensed → Bar WiFi card back. iOS Personal still offers Bar WiFi (iPhone wizard, same day)._
+- [ ] **Superseded 2026-12-11 (user): Personal = WiFi + Hotspot, never Internet, both hosts.**
+      Network step shows Bar WiFi and Hotspot, no Internet / Relay card, heading "How will the admin
+      (and guests, if enabled) connect?"; Venue still shows all three. A saved Internet choice comes
+      back as hotspot (Android) / unset (iOS). Relay: a free_only register → 409 (test
+      `test_personal_register_is_refused` ✓).
+- [ ] Personal has no bartender role, both hosts: kiosk Admin has no Bartender Access section;
+      WiFi admin page hides Bartender Access and Active Bartender Sessions; the approval toggle
+      reads "Approve each request (free)" (wizard, kiosk Admin, WiFi admin); a bartender PIN saved
+      before is cleared at session start (no bartender QR, `/bartender` 404); POST admin settings
+      with `bartender_pin` → 409 `free_only`. With approval on, a guest request waits on the WiFi
+      admin page and Approve plays it; with it off, auto-accept + Stop at / Resume at still work.
 - [X] No reports in Personal mode, both hosts: kiosk Admin has no Reports section; render admin
       and the WiFi admin page have no Reports tab; End Session writes no report file; render's
       Generate is refused (relay test `test_free_only_makes_no_reports` ✓). Licensed shows them all again.
