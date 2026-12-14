@@ -452,6 +452,8 @@
       ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music
       files play. To fix it, open Spotify on the kiosk device and play any song.
     </div>
+<!-- Commercial (2026-12-14): Soundtrack warnings (player offline / unreachable / reconnect), host-sent text. -->
+<div id="music-warning" style="display:none; margin-bottom:8px"></div>
     <div class="np-row">
       <img id="np-art" class="np-art" alt="Album art">
       <div id="now-playing" class="np-info"><div class="np-idle">Nothing playing</div></div>
@@ -1227,6 +1229,7 @@ async function poll(wait = false) {
     // Now playing rides this poll (2026-12-11) — the separate 5 s /nowplaying poll is gone.
     renderNowPlaying(d.now_playing, d.is_playing, d.spotify_outage_active);
     $('spotify-unavailable-warning').style.display = d.spotify_unavailable ? 'block' : 'none';
+    (w => { const e = document.getElementById('music-warning'); if (!e) return; const t = w || ''; e.textContent = t ? '⚠ ' + t : ''; e.style.display = t ? 'block' : 'none'; })(d.music_warning);
 
     if (d.bar_name && !S.barName) {
       S.barName = d.bar_name;
@@ -1287,6 +1290,7 @@ async function fetchNowPlaying() {
     const data = await res.json();
     renderNowPlaying(data.now_playing, data.is_playing, data.spotify_outage_active);
     $('spotify-unavailable-warning').style.display = data.spotify_unavailable ? 'block' : 'none';
+    (w => { const e = document.getElementById('music-warning'); if (!e) return; const t = w || ''; e.textContent = t ? '⚠ ' + t : ''; e.style.display = t ? 'block' : 'none'; })(data.music_warning);
   } catch {}
 }
 

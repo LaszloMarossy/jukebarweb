@@ -83,3 +83,22 @@ def test_credential_never_in_payloads(client, host):
               client.get(f"/api/bar/{host.jukebar_id}/display?s={host.session}").text,
               client.get(f"/api/bar/{host.jukebar_id}/requests?s={host.session}&token={tok}").text]
     assert all(secret not in b for b in bodies)
+
+
+def test_music_warning_reaches_every_page(client, host):
+    """E5: the host's Soundtrack warning text reaches /nowplaying (admin/bartender), /display
+    (customer) and /requests; an empty push clears it."""
+    _commercial(host)
+    tok = _token(client, host)
+    def push(text):
+        client.post("/api/host/nowplaying", json={"jukebar_id": host.jukebar_id, "session": host.session,
+                                                 "now_playing": None, "is_playing": True, "music_warning": text})
+    base = f"/api/bar/{host.jukebar_id}"
+    pages = lambda: [client.get(f"{base}/nowplaying?s={host.session}").json()["music_warning"],
+                     client.get(f"{base}/display?s={host.session}").json()["music_warning"],
+                     client.get(f"{base}/requests?s={host.session}&token={tok}").json()["music_warning"]]
+    assert pages() == ["", "", ""]
+    push("Soundtrack player is offline — open the Soundtrack app on this device.")
+    assert all(p.startswith("Soundtrack player is offline") for p in pages())
+    push("")
+    assert pages() == ["", "", ""]

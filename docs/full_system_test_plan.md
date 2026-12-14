@@ -2770,10 +2770,26 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       `commercial`, nothing left pending ✓; I3 create-payment-intent → 409 ✓; I4 guest request via
       render → pending on the host ✓; I5 render approval → host queues it, skip → zone plays it,
       customer `/display` shows it, request leaves Up Next as played ✓. Found B68 (fixed).
-- [ ] **E. Screens (13 surfaces)** — Soundtrack logo/symbol, E badge, artwork rules, "then the bar's
-      playlist" (kiosk still says "Shuffling…"; kiosk now-playing uses a blurred copy of the artwork
-      as background — check against the "no blur over artwork" rule).
-- [ ] **F. Failures** — player closed, kiosk offline, credential revoked, unavailable song.
+- [ ] **E. Screens** (cases recorded 2026-12-14; Android kiosk + Android WiFi pages + render now,
+      iOS later):
+  - [ ] E1 song lists: every Soundtrack song carries the Soundtrack symbol, own files don't
+        (customer browse on kiosk-native, WiFi customer page, render customer page).
+  - [ ] E2 explicit Soundtrack songs show an **E** badge (same 3 surfaces).
+  - [ ] E3 now playing a Soundtrack song: Soundtrack logo next to it (kiosk, customer ×2 web, admin
+        ×3, bartender ×2 web); an own file: no logo.
+  - [ ] E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
+        badges) instead of "Shuffling…".
+  - [ ] E5 Soundtrack warnings ("player is offline", "isn't reachable", "reconnect") reach the web
+        admin/bartender/customer pages too (WiFi + render), not only the kiosk.
+  - [ ] E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
+        corners (kiosk, web).
+  - [ ] E7 wording: "song" not "track", no "Powered by Soundtrack".
+- [~] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
+      kiosk "⚠ Soundtrack player is offline"; app reopened → warning gone; the zone came back
+      paused, JukeBar Admin showed ▶ and its Play resumed the zone. Kiosk Admin has no ⏮ in
+      Commercial ✓. Open: F2 kiosk offline (needs WiFi off — ask the user), F3 credential revoked
+      (user deletes it in Soundtrack), F4 unavailable song (now filtered out of the catalog; the
+      "Couldn't play" safety net only by code review).
 - [ ] **G. Tips**, **H. Map** — not built / not run.
 
 ## Appendix B — Bugs found during testing

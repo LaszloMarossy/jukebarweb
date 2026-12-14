@@ -180,6 +180,9 @@ class BarSession:
     # Android (2026-12-07): Spotify failed and Spotify songs are being skipped (only local files
     # play) until the next successful Spotify play — a warning on every screen, not an outage.
     spotify_unavailable: bool = False
+    # Commercial (2026-12-14): the host's Soundtrack warning text ("Soundtrack player is offline —
+    # …"), "" = none. Pushed with now-playing, shown on every page (guests: the part before " — ").
+    music_warning: str = ""
     created_at: float = field(default_factory=time.time)
     last_seen: float = field(default_factory=time.time)
     requests: dict[str, SongRequest] = field(default_factory=dict)
@@ -985,6 +988,8 @@ async def host_nowplaying(body: dict[str, Any]):
         bar.spotify_outage_active = bool(body["spotify_outage_active"])
     if "spotify_unavailable" in body:
         bar.spotify_unavailable = bool(body["spotify_unavailable"])
+    if "music_warning" in body:
+        bar.music_warning = str(body["music_warning"] or "")[:300]
     return {"ok": True}
 
 
@@ -1521,6 +1526,7 @@ async def bar_nowplaying(jukebar_id: str, s: str = Query(..., alias="s")):
         "is_playing": bar.is_playing,
         "spotify_outage_active": bar.spotify_outage_active,
         "spotify_unavailable": bar.spotify_unavailable,
+        "music_warning": bar.music_warning,
     }
 
 
@@ -1562,6 +1568,7 @@ def _display_payload(jukebar_id: str, s: str | None) -> dict:
         # customer page for up to 2 h (2026-12-10, user, with B65).
         "now_playing":            None if bar.host_silent else bar.now_playing,
         "spotify_unavailable":    bar.spotify_unavailable,
+        "music_warning":          bar.music_warning,
         "requests":               up_next,
         "session_valid":          session_valid,
         "require_approval":       bar.require_approval,
@@ -1862,6 +1869,7 @@ def _requests_payload(jukebar_id: str, s: str, token: str) -> dict:
             # Also the now-playing poll's flags, so the pages need only this one 5 s poll (2026-12-11).
             "is_playing": bar.is_playing, "spotify_outage_active": bar.spotify_outage_active,
             "spotify_unavailable": bar.spotify_unavailable,
+            "music_warning": bar.music_warning,
             "price_per_song": 0.0 if bar.commercial else bar.price_per_song,
             "price_for_three": 0.0 if bar.commercial else bar.price_for_three,
             "currency": bar.currency, "require_approval": bar.require_approval,

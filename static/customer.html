@@ -514,6 +514,8 @@
       <div id="spotify-unavailable-msg" style="display:none; font-size:12px; color:#fbbf24; margin-top:8px; text-align:center">
         Spotify songs can't play right now — a request for one may be skipped.
       </div>
+<!-- Commercial (2026-12-14): Soundtrack warnings (player offline / unreachable / reconnect), host-sent text. -->
+<div id="music-warning" style="display:none; font-size:12px; color:#fbbf24; margin-top:8px; text-align:center"></div>
     </div>
   </div>
 
@@ -935,6 +937,7 @@ async function fetchDisplay(wait = false) {
 
     const song = d.now_playing || null;
     $('spotify-unavailable-msg').style.display = d.spotify_unavailable ? 'block' : 'none';
+    (w => { const e = document.getElementById('music-warning'); if (!e) return; const t = (w || '').split(' — ')[0]; e.textContent = t ? '⚠ ' + t : ''; e.style.display = t ? 'block' : 'none'; })(d.music_warning);
 
     // Browse header (small)
     $('now-playing').innerHTML = song
