@@ -2796,7 +2796,9 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       1 s near-end checks don't help because songs run ~5 s past startedAt + length); after the
       file the zone played the requested Soundtrack song ✓. S6 partly ✓: Soundtrack itself closed
       the connection ("upstream service error") — fell back to checking, re-subscribed 3 s later;
-      internet-down case still needs WiFi off (ask). S7 End Session closes the connection — open.
+      tablet WiFi off 47 s (user OK'd): subscription fails at once → kiosk "⚠ Soundtrack isn't
+      reachable", zone read every 5 s meanwhile; WiFi on → re-subscribed ~16 s later (backoff),
+      warning cleared ✓. S7 ✓ End Session closes the connection (1000), zone keeps playing.
 - [~] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
       kiosk "⚠ Soundtrack player is offline"; app reopened → warning gone; the zone came back
       paused, JukeBar Admin showed ▶ and its Play resumed the zone. Kiosk Admin has no ⏮ in
