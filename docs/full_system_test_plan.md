@@ -3704,7 +3704,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   path and iOS were already right.
 
 ### B69 · 2026-12-14 · Android · Kiosk song browser empty in Commercial
-- **Found during:** §18 E1 on the tablet. Test: "E1 song lists".
+- **Found during:** §18 E1 on the tablet. Test: "E. Screens".
 - **What happens:** the kiosk's song browser (guest Request and staff Add songs) listed
   `coordinator.queue`. In Commercial the queue holds only what plays now plus requests, so a
   search found nothing and no Soundtrack song could be picked on the kiosk. The genre poll had
