@@ -4783,3 +4783,13 @@ all control over the API:
 - Conclusion: the web player can't serve Commercial mode on the kiosk — mixing own files needs
   pause → kiosk plays → **play**, and staff Pause/Play needs it too. Next: the Soundtrack Android
   app, then the iPhone (app; Safari expected to be worse).
+
+### 2026-12-14 — Soundtrack Android app on the kiosk tablet (test) → the app is the kiosk player
+Zone switched to the Soundtrack app ("Yes, take over playback"; device "Laszlo's Tab A9+"). With
+JukeBar in front, all over the API: pause → play ✓ (twice, incl. after 30 s), queue + skip played
+the queued song ✓ (no false "unavailable" from the app), and the own-file mix ✓ — API pause →
+another app plays a local song (takes audio focus; simulated with Chrome since the tablet still
+had the old JukeBar build) → stopped → API play with JukeBar in front → the Soundtrack app resumed
+the same song. Decision: Commercial mode needs the Soundtrack app on the kiosk; the wizard should
+say so (install, sign in, connect the zone, "take over playback"). Still to test: the real JukeBar
+own-file player, Screen Pinning, the iPhone app.
