@@ -202,6 +202,16 @@ assume the short form captures every edge case the original entry reasoned throu
   skipped. Song-request payments happen on jukebars.com in the customer's browser, never in the
   app, so they're not in-app purchases (user's reading, agreed; keep store copy from selling
   "song requests" as an in-app feature).
+- **Edition logos (user, 2026-12-14):** the grapefruit with a dark red (#8b1414) note on top —
+  **single note = JukeBar (Personal), double note = JukeBar Venue**. The note never spins with the
+  logo. One source of truth: `docs/brand/notes.py`; `docs/brand/make_assets.py` regenerates the
+  iOS AppIcon / AppIcon-Venue sets (Venue configs use `AppIcon-Venue`) + `note_single`/`note_double`
+  imagesets, Android flavor launcher icons (`src/personal|venue/res`) + `ic_note_*` vectors, and
+  `static/brand/`; `docs/brand/make_web_snippet.py` writes the note script into every page with the
+  logo (render + bartender pages: double; WiFi customer/admin: from the host's `free_only`). In-app:
+  iOS `GrapefruitLogoView`, Android `GrapefruitLogo`, both by `Edition.isVenue`. Info pages:
+  `jukebars.com/personal` and `/venue` (what each app can do, typical uses) — keep them in step
+  with the modes.
 - Each mode's declaration page has a required checkbox, never pre-ticked. Licensing is the owner's
   responsibility; the same disclaimer goes on the store listings. JukeBar is a one-time purchase.
 - Licensed business-music services checked for a paid-request engine: Soundtrack's API can queue

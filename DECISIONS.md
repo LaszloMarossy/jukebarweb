@@ -4750,3 +4750,20 @@ on through wifi".
   approves on the WiFi admin page (the kiosk-native Admin has no approve list on either platform —
   noted, not built).
 - Relay tests: 98 pass (new `test_personal_register_is_refused`).
+
+### 2026-12-14 — Edition logos and info pages
+User: "On the current logo, I would like to have in the middle a double music note in dark red for
+the commercial edition, and a single music note in black for the personal edition", then after
+previews: bigger notes over the slices (not on white), a bit smaller but fatter, Venue note nudged
+left, Personal note the same dark red and slightly narrower — "these are the winners". Then:
+"propagate them to all surfaces, and info pages (… explain in detail what each version is capable
+of, listing their typical use cases)".
+- Geometry lives once in `docs/brand/notes.py`; generators write every platform's assets (see
+  CLAUDE.md "Edition logos"). iOS Venue configs now use `AppIcon-Venue`; Android flavors override
+  the launcher foreground and legacy mipmaps.
+- In-app logos overlay a non-spinning note on the spinning grapefruit (iOS `GrapefruitLogoView`,
+  Android `GrapefruitLogo`); web pages get the same via a small generated script (render pages
+  double — Personal never uses the relay; WiFi customer/admin read `free_only` from the host).
+- `jukebars.com/favicon.svg` and the home page keep the plain grapefruit (the site covers both
+  apps); `static/index.html` has the user's own uncommitted edits, so no links were added there.
+- New info pages `/personal` and `/venue`; the iOS and Android guides link to them.

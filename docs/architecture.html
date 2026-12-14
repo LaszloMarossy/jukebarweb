@@ -646,6 +646,7 @@
           <div class="route-item"><span class="verb post">POST</span>/api/map/register<span class="fn">map_register() - /discover listing; 409 for a Personal-mode (free_only) bar (and its genre profile is deleted)</span></div>
           <div class="route-item"><span class="verb post">POST</span>/api/map/session_end<span class="fn">map_session_end() - End Session on any transport: the bar stays listed, its live dot goes grey. Session start (map register) sets it live; nothing else changes it (2026-12-11)</span></div>
           <div class="route-item"><span class="verb get">GET</span>/discover<span class="fn">discover() - community map page</span></div>
+          <div class="route-item"><span class="verb get">GET</span>/personal, /venue<span class="fn">personal_info() / venue_info() - static info pages for the two store apps (what each can do, typical uses), 2026-12-14; logos in static/brand/</span></div>
           <div class="route-item"><span class="verb get">GET</span>/pay<span class="fn">pay_page() - HTTPS Stripe page the LAN customer pages hand a payment to (2026-12-09): bar pk + PaymentIntent client secret + return URL ride in the #fragment, never sent to the server; returns only to private-network http pages; no relay state</span></div>
           <div class="route-item"><span class="verb get">GET</span>/spotify-setup<span class="fn">spotify_setup() - how-to for a bar's own Spotify Client ID (linked from the Android wizard)</span></div>
         </div>

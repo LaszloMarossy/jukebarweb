@@ -534,6 +534,18 @@ async def android_docs():
     return (Path("static") / "android.html").read_text(encoding="utf-8")
 
 
+@app.get("/personal", response_class=HTMLResponse)
+async def personal_info():
+    """What the JukeBar (personal) app does and is for (2026-12-14)."""
+    return (Path("static") / "personal.html").read_text(encoding="utf-8")
+
+
+@app.get("/venue", response_class=HTMLResponse)
+async def venue_info():
+    """What the JukeBar Venue app does and is for (2026-12-14)."""
+    return (Path("static") / "venue.html").read_text(encoding="utf-8")
+
+
 @app.get("/pay", response_class=HTMLResponse)
 async def pay_page():
     """HTTPS payment page for the bar-WiFi/Hotspot customer pages (2026-12-09) — see the comment

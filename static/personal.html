@@ -1,0 +1,194 @@
+<!--
+  /Users/laszlo/PycharmProjects/jukebarweb/static/personal.html
+
+  RESPONSIBILITY: jukebars.com/personal — what the JukeBar app can do and what it's for (user,
+    2026-12-14: "info pages need to explain in detail what each version is capable of, listing
+    their typical use cases"). Static, no API calls. Keep in step with CLAUDE.md's "Music rights →
+    modes of operation" and the Edition files (Edition.kt / Edition.swift).
+  CALLED BY: Browser at jukebars.com/personal — served by personal_info() in main.py.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JukeBar — what it does and who it's for</title>
+  <meta name="description" content="JukeBar: a free-request party jukebox for home, family trips and private get-togethers. Apple Music on iPhone/iPad, Spotify and your own files on Android.">
+  <link rel="icon" type="image/svg+xml" href="/static/brand/jukebar-personal.svg">
+  <style>
+    /* Copied verbatim from static/index.html — keep in sync if the hub's design system changes. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #1a1a1a; --bg2: #111111; --bg3: #222222; --fg: #ffffff; --dim: #888888;
+      --coral: #fda185; --orange: #fbbe84; --yellow: #ffc24a; --brown: #dc7955;
+      --red: #e8406a; --divider: #333333;
+    }
+    body { background: var(--bg); color: var(--fg); font-family: Helvetica, Arial, sans-serif; min-height: 100vh; line-height: 1.65; }
+    a { color: var(--coral); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { background: var(--bg2); border-bottom: 2px solid var(--divider); padding: 16px 24px; display: flex; align-items: center; gap: 18px; }
+    .logo-svg { flex-shrink: 0; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; }
+    h2 { font-size: clamp(1.3rem, 4vw, 2.1rem); color: var(--coral); margin-bottom: 16px; }
+    h3 { font-size: clamp(0.8rem, 5vw, 1.5); line-height: 1.1; margin: 20px 0 6px; }
+    .tagline { color: var(--dim); font-size: clamp(0.85rem, 2vw, 1rem); margin-top: 2px; }
+    nav { background: var(--bg2); border-bottom: 1px solid var(--divider); padding: 10px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+    nav a { color: var(--dim); font-size: 0.85rem; padding: 4px 10px; border-radius: 4px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
+    nav a:hover { color: var(--fg); background: var(--bg3); text-decoration: none; }
+    .page { max-width: 740px; margin: 0 auto; padding: 0 20px 60px; }
+    section { padding: 40px 0 0; }
+    section + section { border-top: 1px solid var(--divider); margin-top: 40px; }
+    p { margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    .tip { background: #1c1a13; border-left: 4px solid var(--yellow); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; font-size: 0.93rem; }
+    .tip .tip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--yellow); font-weight: bold; margin-bottom: 6px; }
+    .tip p { color: var(--dim); margin: 0; }
+    .tip p + p { margin-top: 8px; }
+    .tip strong { color: var(--fg); }
+    .warn { background: #1c1313; border-left-color: var(--red); }
+    .warn .tip-label { color: var(--red); }
+    .steps { list-style: none; counter-reset: steps; padding: 0; }
+    .steps li { counter-increment: steps; display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+    .steps li::before { content: counter(steps); flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brown); color: #fff; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .steps li .step-body { flex: 1; }
+    .steps li .step-body strong { color: var(--fg); }
+    .steps li .step-body p { color: var(--dim); font-size: 0.92rem; margin-top: 2px; }
+    .faq { margin-top: 8px; }
+    details { border-bottom: 1px solid var(--divider); padding: 14px 0; }
+    details:first-child { border-top: 1px solid var(--divider); }
+    summary { cursor: pointer; font-weight: bold; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--coral); font-size: 1.2rem; flex-shrink: 0; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details .answer { padding-top: 12px; color: var(--dim); font-size: 0.93rem; }
+    details .answer p + p { margin-top: 8px; }
+    details .answer code { background: var(--bg3); border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 0.88em; color: var(--orange); }
+    .privacy-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    .privacy-table th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; border-bottom: 1px solid var(--divider); }
+    .privacy-table td { padding: 10px 12px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .privacy-table tr:last-child td { border-bottom: none; }
+    .check { color: #4ade80; font-weight: bold; }
+    .cross { color: var(--red); }
+    footer { border-top: 1px solid var(--divider); padding: 24px 24px; text-align: center; font-size: 0.85rem; color: var(--dim); margin-top: 60px; }
+    footer a { color: var(--coral); }
+      .logo-img { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; }
+    .cap { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.93rem; }
+    .cap th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px; border-bottom: 1px solid var(--divider); }
+    .cap td { padding: 10px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .cap td:first-child { font-weight: bold; width: 34%; }
+    .cap td .sub { color: var(--dim); font-size: 0.86rem; display: block; margin-top: 3px; font-weight: normal; }
+    .uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .use { background: var(--bg3); border-radius: 10px; padding: 14px 16px; }
+    .use b { display: block; margin-bottom: 4px; }
+    .use span { color: var(--dim); font-size: 0.9rem; }
+    .soon { display: inline-block; background: #2a2a00; color: #fde047; font-size: 0.72rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+    .other { display: flex; gap: 14px; align-items: center; background: var(--bg3); border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+    .other img { width: 48px; height: 48px; border-radius: 10px; }
+    ul.plain { margin: 8px 0 12px 20px; color: var(--fg); }
+    ul.plain li { margin-bottom: 6px; }
+    ul.plain li span { color: var(--dim); }
+  </style>
+</head>
+<body>
+
+<header>
+  <img class="logo-img" src="/static/brand/jukebar-personal.svg" alt="JukeBar logo">
+  <div>
+    <h1>JukeBar</h1>
+    <div class="tagline">Your music, your friends choosing the next song — for home and private get-togethers</div>
+  </div>
+</header>
+
+<nav>
+  <a href="/" style="color:var(--coral);font-weight:bold">← Home</a>
+  <a href="/personal">JukeBar (personal)</a>
+  <a href="/venue">JukeBar Venue</a>
+  <a href="/ios">iPhone / iPad guide</a>
+  <a href="/android">Android guide</a>
+  <a href="/discover">JukeBars on the map</a>
+</nav>
+
+<div class="page">
+
+  <section id="what" style="padding-top:32px;">
+    <h2>A jukebox for your own get-togethers</h2>
+    <p>JukeBar turns your phone or tablet into a party jukebox. It plays your own music and lets
+      everyone else pick what comes next: friends and family scan a QR code with their phone, browse
+      your playlist and request songs. The device you set it up on does everything — it plays the
+      music, shows what's on and what's next, and runs the request pages — so there's nothing else
+      to buy or install.</p>
+    <p>It's for <strong>private, personal use</strong>: your home, your car, your holiday cabin, your
+      friends. Requests are always free, and there are no payments of any kind in this version.</p>
+    <div class="tip">
+      <div class="tip-label">In one sentence</div>
+      <p>Your music, your WiFi or hotspot, your guests choosing the next song — and you stay in
+        charge of what actually plays.</p>
+    </div>
+  </section>
+
+  <section id="uses">
+    <h2>Typical uses</h2>
+    <div class="uses">
+      <div class="use"><b>🏠 House party</b><span>Put the tablet by the speaker; guests join your WiFi and queue songs from their phones all night.</span></div>
+      <div class="use"><b>🚗 Family road trip</b><span>The phone runs a hotspot in the car; the kids take turns picking the next song from the back seat.</span></div>
+      <div class="use"><b>🎂 Birthdays &amp; celebrations</b><span>Let the guest of honour's friends build the soundtrack, with you approving each request.</span></div>
+      <div class="use"><b>🔥 Barbecue or garden party</b><span>No WiFi outside? Use the hotspot — guests connect to it, and nothing needs the internet.</span></div>
+      <div class="use"><b>🏡 Holiday cabin or dorm</b><span>One shared jukebox for everyone staying there, with your own music files.</span></div>
+      <div class="use"><b>🎲 Game night</b><span>Everyone at the table can add a song from the kiosk screen itself — no phones needed.</span></div>
+    </div>
+  </section>
+
+  <section id="can">
+    <h2>What it can do</h2>
+    <table class="cap">
+      <tr><td>Music on iPhone / iPad<span class="sub">Apple Music</span></td>
+          <td>Any playlist in your Music library, including Apple Music subscription songs and your own purchased or imported songs.</td></tr>
+      <tr><td>Music on Android<span class="sub">Spotify + your own files</span></td>
+          <td>A Spotify playlist (needs Spotify Premium and the Spotify app on the device, connected with your own free Spotify Client ID — <a href="/spotify-setup">how</a>) and/or a folder of your own music files. Both can be mixed in one session.</td></tr>
+      <tr><td>Guest requests</td>
+          <td>Guests scan the QR code, browse the playlist with cover art, search, and request up to 3 songs at a time. Or they tap Request on the kiosk screen itself.</td></tr>
+      <tr><td>You stay in control</td>
+          <td>Either approve each request yourself on the admin page (Approve, Play next or Deny), or let requests through automatically. A guest can't have more than 2 songs waiting for approval at once.</td></tr>
+      <tr><td>Request limits</td>
+          <td>Open or close requests whenever you like, or let JukeBar do it: "Stop at" a number of songs in Up Next and "Resume at" a lower one. Setting Stop at to Resume at or lower works as a "last call".</td></tr>
+      <tr><td>Add songs yourself</td>
+          <td>Add songs straight to Up Next from the admin screen or admin page — at the end, or with Play next. Handy for replaying a song that got cut off.</td></tr>
+      <tr><td>Playback controls</td>
+          <td>Play, pause and skip from the kiosk's Admin screen or from the admin page on your own phone. Pausing also stops new requests until you play again.</td></tr>
+      <tr><td>The kiosk screen</td>
+          <td>Shows what's playing with cover art, the next few songs, and the QR code. Three display modes: guests use the screen and their phones, only the screen (Local Only), or only their phones (Remote Only).</td></tr>
+      <tr><td>Connections</td>
+          <td><strong>Your own WiFi</strong> (guests need your WiFi password) or <strong>the device's hotspot</strong> (guests join it; works with no internet at all, e.g. in a car or outdoors).</td></tr>
+      <tr><td>Locking the kiosk</td>
+          <td>Android: screen pinning plus Device Protection, so nobody can leave the app without your device PIN. iPhone / iPad: JukeBar reminds you to turn on Guided Access.</td></tr>
+      <tr><td>Admin PIN</td>
+          <td>One 4–6 digit PIN protects the Admin screen and the admin page.</td></tr>
+    </table>
+  </section>
+
+  <section id="not">
+    <h2>Not in this version</h2>
+    <ul class="plain">
+      <li>Payments of any kind <span>— requests are always free.</span></li>
+      <li>A bartender role or staff accounts <span>— you are the only admin.</span></li>
+      <li>Internet mode through jukebars.com <span>— guests always join your WiFi or hotspot.</span></li>
+      <li>Reports, tips, and the JukeBars map.</li>
+      <li>Use in a business <span>— Apple Music and Spotify subscriptions are for personal use only. For a bar, café or venue, see JukeBar Venue.</span></li>
+    </ul>
+  </section>
+
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <p>Everything stays on your device and your own network. Guests don't sign up or log in; they
+      only type a name so you know whose request it is. Nothing is sent to jukebars.com.</p>
+  </section>
+
+  <section>
+    <h2>The other version</h2>
+    <a class="other" href="/venue" style="color:var(--fg)"><img src="/static/brand/jukebar-venue.svg" alt=""><div><strong>JukeBar Venue</strong><br><span style="color:var(--dim)">For bars, cafés and venues: licensed music, card or cash payments, staff pages and reports.</span></div></a>
+  </section>
+</div>
+
+<footer>JukeBar · <a href="/personal">JukeBar</a> · <a href="/venue">JukeBar Venue</a> · <a href="/">jukebars.com</a></footer>
+</body>
+</html>

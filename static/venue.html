@@ -1,0 +1,205 @@
+<!--
+  /Users/laszlo/PycharmProjects/jukebarweb/static/venue.html
+
+  RESPONSIBILITY: jukebars.com/venue — what the JukeBar Venue app can do and what it's for (user,
+    2026-12-14: "info pages need to explain in detail what each version is capable of, listing
+    their typical use cases"). Static, no API calls. Keep in step with CLAUDE.md's "Music rights →
+    modes of operation" and the Edition files (Edition.kt / Edition.swift).
+  CALLED BY: Browser at jukebars.com/venue — served by venue_info() in main.py.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JukeBar Venue — what it does and who it's for</title>
+  <meta name="description" content="JukeBar Venue: guest song requests for bars, cafés and venues. Licensed music, card payments to your own Stripe account, pay to the bartender, staff pages and reports.">
+  <link rel="icon" type="image/svg+xml" href="/static/brand/jukebar-venue.svg">
+  <style>
+    /* Copied verbatim from static/index.html — keep in sync if the hub's design system changes. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #1a1a1a; --bg2: #111111; --bg3: #222222; --fg: #ffffff; --dim: #888888;
+      --coral: #fda185; --orange: #fbbe84; --yellow: #ffc24a; --brown: #dc7955;
+      --red: #e8406a; --divider: #333333;
+    }
+    body { background: var(--bg); color: var(--fg); font-family: Helvetica, Arial, sans-serif; min-height: 100vh; line-height: 1.65; }
+    a { color: var(--coral); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { background: var(--bg2); border-bottom: 2px solid var(--divider); padding: 16px 24px; display: flex; align-items: center; gap: 18px; }
+    .logo-svg { flex-shrink: 0; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; }
+    h2 { font-size: clamp(1.3rem, 4vw, 2.1rem); color: var(--coral); margin-bottom: 16px; }
+    h3 { font-size: clamp(0.8rem, 5vw, 1.5); line-height: 1.1; margin: 20px 0 6px; }
+    .tagline { color: var(--dim); font-size: clamp(0.85rem, 2vw, 1rem); margin-top: 2px; }
+    nav { background: var(--bg2); border-bottom: 1px solid var(--divider); padding: 10px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+    nav a { color: var(--dim); font-size: 0.85rem; padding: 4px 10px; border-radius: 4px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
+    nav a:hover { color: var(--fg); background: var(--bg3); text-decoration: none; }
+    .page { max-width: 740px; margin: 0 auto; padding: 0 20px 60px; }
+    section { padding: 40px 0 0; }
+    section + section { border-top: 1px solid var(--divider); margin-top: 40px; }
+    p { margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    .tip { background: #1c1a13; border-left: 4px solid var(--yellow); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; font-size: 0.93rem; }
+    .tip .tip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--yellow); font-weight: bold; margin-bottom: 6px; }
+    .tip p { color: var(--dim); margin: 0; }
+    .tip p + p { margin-top: 8px; }
+    .tip strong { color: var(--fg); }
+    .warn { background: #1c1313; border-left-color: var(--red); }
+    .warn .tip-label { color: var(--red); }
+    .steps { list-style: none; counter-reset: steps; padding: 0; }
+    .steps li { counter-increment: steps; display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+    .steps li::before { content: counter(steps); flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brown); color: #fff; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .steps li .step-body { flex: 1; }
+    .steps li .step-body strong { color: var(--fg); }
+    .steps li .step-body p { color: var(--dim); font-size: 0.92rem; margin-top: 2px; }
+    .faq { margin-top: 8px; }
+    details { border-bottom: 1px solid var(--divider); padding: 14px 0; }
+    details:first-child { border-top: 1px solid var(--divider); }
+    summary { cursor: pointer; font-weight: bold; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--coral); font-size: 1.2rem; flex-shrink: 0; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details .answer { padding-top: 12px; color: var(--dim); font-size: 0.93rem; }
+    details .answer p + p { margin-top: 8px; }
+    details .answer code { background: var(--bg3); border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 0.88em; color: var(--orange); }
+    .privacy-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    .privacy-table th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; border-bottom: 1px solid var(--divider); }
+    .privacy-table td { padding: 10px 12px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .privacy-table tr:last-child td { border-bottom: none; }
+    .check { color: #4ade80; font-weight: bold; }
+    .cross { color: var(--red); }
+    footer { border-top: 1px solid var(--divider); padding: 24px 24px; text-align: center; font-size: 0.85rem; color: var(--dim); margin-top: 60px; }
+    footer a { color: var(--coral); }
+      .logo-img { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; }
+    .cap { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.93rem; }
+    .cap th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px; border-bottom: 1px solid var(--divider); }
+    .cap td { padding: 10px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .cap td:first-child { font-weight: bold; width: 34%; }
+    .cap td .sub { color: var(--dim); font-size: 0.86rem; display: block; margin-top: 3px; font-weight: normal; }
+    .uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .use { background: var(--bg3); border-radius: 10px; padding: 14px 16px; }
+    .use b { display: block; margin-bottom: 4px; }
+    .use span { color: var(--dim); font-size: 0.9rem; }
+    .soon { display: inline-block; background: #2a2a00; color: #fde047; font-size: 0.72rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+    .other { display: flex; gap: 14px; align-items: center; background: var(--bg3); border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+    .other img { width: 48px; height: 48px; border-radius: 10px; }
+    ul.plain { margin: 8px 0 12px 20px; color: var(--fg); }
+    ul.plain li { margin-bottom: 6px; }
+    ul.plain li span { color: var(--dim); }
+  </style>
+</head>
+<body>
+
+<header>
+  <img class="logo-img" src="/static/brand/jukebar-venue.svg" alt="JukeBar Venue logo">
+  <div>
+    <h1>JukeBar Venue</h1>
+    <div class="tagline">Guest song requests for bars, cafés and venues — with licensed music and payments to you</div>
+  </div>
+</header>
+
+<nav>
+  <a href="/" style="color:var(--coral);font-weight:bold">← Home</a>
+  <a href="/personal">JukeBar (personal)</a>
+  <a href="/venue">JukeBar Venue</a>
+  <a href="/ios">iPhone / iPad guide</a>
+  <a href="/android">Android guide</a>
+  <a href="/discover">JukeBars on the map</a>
+</nav>
+
+<div class="page">
+
+  <section id="what" style="padding-top:32px;">
+    <h2>Song requests for bars, cafés and venues</h2>
+    <p>JukeBar Venue is a guest request jukebox for businesses. Guests scan a QR code at the table
+      or bar, browse your music and request songs — paid by card, paid to the bartender, or free,
+      as you decide. One tablet or phone plays the music and runs everything; your staff manage
+      requests from their own phones.</p>
+    <p>Because it's played in public, the music has to be licensed for it. JukeBar Venue
+      therefore plays <strong>music you have the rights to</strong> — your own music files with a
+      public-performance licence — and, coming soon, a <strong>Soundtrack</strong> business music
+      subscription.</p>
+    <div class="tip">
+      <div class="tip-label">In one sentence</div>
+      <p>Your licensed music, your guests' requests, your rules for paying and approving — with the
+        money going straight to you.</p>
+    </div>
+  </section>
+
+  <section id="uses">
+    <h2>Typical uses</h2>
+    <div class="uses">
+      <div class="use"><b>🍺 Neighbourhood bar or pub</b><span>Paid requests as a small extra income; the bartender approves and keeps the mood right.</span></div>
+      <div class="use"><b>☕ Café or restaurant</b><span>Free requests with staff approval, so the music suits the room and the time of day.</span></div>
+      <div class="use"><b>🎉 Club or theme night</b><span>Open requests for an hour, then "last call" — the limits do it for you.</span></div>
+      <div class="use"><b>🏨 Hotel lobby or rooftop bar</b><span>Guests request from their room or table over the internet, no WiFi password needed.</span></div>
+      <div class="use"><b>🕯 Cellar party or pop-up</b><span>No internet down there? Run it on the device's hotspot; guests pay the bartender or request for free.</span></div>
+      <div class="use"><b>💍 Event and party venues</b><span>Hire-out nights where the guests choose the music, and you hand over a report afterwards.</span></div>
+    </div>
+  </section>
+
+  <section id="modes">
+    <h2>Two ways to play music</h2>
+    <table class="cap">
+      <tr><td>Licensed music</td>
+          <td>Your own music files. Android: a folder on the device. iPhone / iPad: the songs in a
+            playlist that you own as files (Apple Music subscription songs are left out). You
+            confirm in the app that you hold the rights, including a public-performance licence.
+            All payment options and auto-accept are available.</td></tr>
+      <tr><td>Soundtrack<span class="soon">Coming soon</span><span class="sub">for Soundtrack Unlimited Music Control</span></td>
+          <td>Your Soundtrack company's playlists, played by the Soundtrack app on the kiosk, plus
+            your own music files if you like. Pick the zone and the playlist in the setup; guests browse
+            exactly what's playing. Every request is free and approved by staff; guests can leave a
+            tip instead.</td></tr>
+    </table>
+  </section>
+
+  <section id="can">
+    <h2>What it can do</h2>
+    <table class="cap">
+      <tr><td>Card payments<span class="sub">Stripe</span></td>
+          <td>Guests pay per song or for 3 songs, by card, Apple Pay or Google Pay, on jukebars.com's secure page. The money goes straight to <strong>your own Stripe account</strong>; JukeBar takes no cut. Needs internet.</td></tr>
+      <tr><td>Pay to the bartender</td>
+          <td>Guests pay cash or by the bar's own card terminal; the bartender's Approve tap confirms it. Works without internet.</td></tr>
+      <tr><td>Free requests</td>
+          <td>Either approved by staff, or accepted automatically.</td></tr>
+      <tr><td>Tip the bar<span class="soon">Coming soon</span></td>
+          <td>A tip button for guests, separate from requests: by card to your Stripe account, or in cash.</td></tr>
+      <tr><td>Staff</td>
+          <td>An admin page and a bartender page on staff phones, each with its own PIN. Bartenders sign in with their name; the admin sees who's signed in and can sign anyone out. Staff approve, deny or play a request next, and can add songs themselves.</td></tr>
+      <tr><td>Request limits</td>
+          <td>Open and close requests by hand, or automatically: "Stop at" and "Resume at" a number of songs in Up Next, with a "last call" setting. A guest can't flood the queue: at most 2 songs waiting for approval each.</td></tr>
+      <tr><td>Connections</td>
+          <td><strong>Internet</strong> through jukebars.com (guests use their own mobile data — no WiFi password to share), <strong>bar WiFi</strong>, or <strong>the device's hotspot</strong> (no internet needed; card payments do need it).</td></tr>
+      <tr><td>The kiosk screen</td>
+          <td>Now playing with cover art, Up Next and the QR code, for guests at the screen, on their phones, or both. Pausing stops new requests.</td></tr>
+      <tr><td>Reports</td>
+          <td>A spreadsheet (CSV) of every request — song, guest name, price, payment, status — at the end of each session or whenever you ask, from the kiosk or the admin page.</td></tr>
+      <tr><td>JukeBars map<span class="sub">optional</span></td>
+          <td>Put your bar on the <a href="/discover">JukeBars map</a> with the kind of music you play, so music fans can find you.</td></tr>
+      <tr><td>Locking the kiosk</td>
+          <td>Android: screen pinning plus Device Protection. iPhone / iPad: Guided Access, with a reminder in the setup.</td></tr>
+    </table>
+  </section>
+
+  <section id="rights">
+    <h2>Music rights</h2>
+    <div class="tip warn">
+      <div class="tip-label">Your responsibility</div>
+      <p>Playing music in a business needs a licence — in most countries a public-performance
+        licence from your local collecting society. JukeBar Venue only plays music you confirm you
+        have the rights to; it doesn't provide licences. Spotify and Apple Music subscriptions are
+        for personal use and are not available in JukeBar Venue.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>The other version</h2>
+    <a class="other" href="/personal" style="color:var(--fg)"><img src="/static/brand/jukebar-personal.svg" alt=""><div><strong>JukeBar</strong><br><span style="color:var(--dim)">For home and private get-togethers: Apple Music, Spotify or your own files; requests always free.</span></div></a>
+  </section>
+</div>
+
+<footer>JukeBar · <a href="/personal">JukeBar</a> · <a href="/venue">JukeBar Venue</a> · <a href="/">jukebars.com</a></footer>
+</body>
+</html>
