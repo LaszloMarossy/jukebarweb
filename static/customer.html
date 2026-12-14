@@ -108,6 +108,9 @@
       flex-shrink: 0;
     }
     .play-art img { width: 100%; height: 100%; object-fit: cover; }
+    /* Soundtrack artwork (Commercial): 4 px corners, 8 px on a big screen (brand rules). */
+    .play-art.st { border-radius: 4px; }
+    @media (min-width: 1024px) { .play-art.st { border-radius: 8px; } }
     .play-art-ph svg { width: min(14dvh, 28vw); height: min(14dvh, 28vw); }
 
     .play-np-section { width: 100%; max-width: 440px; }
@@ -991,6 +994,7 @@ async function fetchDisplay(wait = false) {
       if (artPh) artPh.style.display = '';
     }
 
+    $('play-art')?.classList.toggle('st', song?.source === 'soundtrack');
     // Play screen text (large)
     $('play-np').innerHTML = song
       ? `<div class="play-np-artist">${esc(song.artist || '')}</div>
