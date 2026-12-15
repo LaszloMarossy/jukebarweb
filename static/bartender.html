@@ -698,7 +698,7 @@ function requestCard(r, showActions) {
     `<div class="song-row">
       <span class="song-col song-artist">${esc(s.artist)}</span>
       <span class="song-col song-album">${esc(s.album)}</span>
-      <span class="song-col song-title">${esc(s.title)}</span>
+      <span class="song-col song-title">${stSym(s, '#fff')}${esc(s.title)}</span>
     </div>`
   ).join('') || (r.song_titles || []).map(t =>
     `<div class="song-row"><span class="song-col song-artist" style="grid-column:1/-1">${esc(t)}</span></div>`

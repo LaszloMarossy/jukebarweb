@@ -1551,6 +1551,7 @@ def _display_payload(jukebar_id: str, s: str | None) -> dict:
                     "album":            bar.song_index.get(sid, {}).get("album", ""),
                     "title":            bar.song_index.get(sid, {}).get("title", ""),
                     "duration_seconds": bar.song_index.get(sid, {}).get("duration_seconds", 0),
+                    "source":           bar.song_index.get(sid, {}).get("source", ""),
                 }
                 for sid in item.get("song_ids", [])
             ],
@@ -1843,6 +1844,7 @@ def _requests_payload(jukebar_id: str, s: str, token: str) -> dict:
                     "album":            bar.song_index.get(sid, {}).get("album", ""),
                     "title":            bar.song_index.get(sid, {}).get("title", ""),
                     "duration_seconds": bar.song_index.get(sid, {}).get("duration_seconds", 0),
+                    "source":           bar.song_index.get(sid, {}).get("source", ""),
                 }
                 for sid in r.song_ids
             ],
@@ -1933,6 +1935,7 @@ async def bar_history(jukebar_id: str, s: str = Query(..., alias="s"), token: st
                         "album":            bar.song_index.get(sid, {}).get("album", ""),
                         "title":            bar.song_index.get(sid, {}).get("title", ""),
                         "duration_seconds": bar.song_index.get(sid, {}).get("duration_seconds", 0),
+                        "source":           bar.song_index.get(sid, {}).get("source", ""),
                     }
                     for sid in r.song_ids
                 ],
