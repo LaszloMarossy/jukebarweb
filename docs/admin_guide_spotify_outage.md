@@ -21,14 +21,15 @@ while this is happening:
 | Where | What it says |
 |---|---|
 | The kiosk screen | ⚠ Spotify isn't responding — Spotify songs are skipped for now |
-| Admin and bartender pages, the kiosk's own Admin screen | ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music files play. To fix it, open Spotify on the kiosk device and play any song — leave it playing. |
+| Admin and bartender pages, the kiosk's own Admin screen | ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music files play. To fix it: pause JukeBar, open Spotify on the kiosk device and play any song, then tap Re-attach to Spotify on the kiosk's Admin screen. |
 | Customers' phones | Spotify songs can't play right now — a request for one may be skipped. |
 
 ![Kiosk with the Spotify warning](admin_guide_assets/spotify_warning_kiosk.png)
 
-**To fix it:** open Spotify on the tablet and play any song and leave it playing (see "Opening Spotify on a pinned
-tablet" below), then come back to JukeBar. Spotify songs come back on their own with the next
-Spotify song — no PIN needed. A requested Spotify song that got skipped meanwhile shows as
+**To fix it:** pause JukeBar, open Spotify on the tablet and play any song (see "Opening Spotify
+on a pinned tablet" below), come back to JukeBar and tap **Re-attach to Spotify** in the kiosk
+Admin. JukeBar stops Spotify's song, carries on with its own song, and Spotify songs play again
+from the next one. (Leaving it alone works too: JukeBar retries Spotify after each own song.) A requested Spotify song that got skipped meanwhile shows as
 **⚠ Couldn't play** on the admin pages.
 
 ---
@@ -95,7 +96,8 @@ the steps in the box, then **Staff** + PIN again.
 
 After a long pause Spotify sometimes drops off without any warning yet. In the kiosk's Admin
 screen (hold the JukeBar logo, admin PIN), **Re-attach to Spotify** does the same reconnect as
-the Staff button. Make sure Spotify is running first (open it, play any song and leave it playing).
+the Staff button. Pause JukeBar first, then open Spotify and play any song, so two songs never
+play at once; Re-attach stops Spotify's song and JukeBar carries on.
 
 ![Kiosk Admin](admin_guide_assets/kiosk_admin_reattach.png)
 

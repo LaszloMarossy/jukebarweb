@@ -4905,3 +4905,9 @@ and Re-attach after a stopped Spotify flashed a Spotify song then restarted the 
 recovery texts now say "leave it playing". User: "wait till currently playing song finishes, and
 then resume earlier playlist and next spotify song" — Re-attach during an own song now only
 reconnects (pausing Spotify), and the playlist moves on to Spotify after that song.
+
+User (same day): "if Spot disconnects, switch to playing local music (if any); around the reattach
+button, advise in text to first stop the playing of Jukebar; then a brief any song play on
+Spotify, and then back to Jukebar taking control over. This way, no two songs playing … this is a
+personal setting here, not paid customers." Implemented: Re-attach with an own song current pauses
+Spotify and resumes JukeBar's song; texts on all surfaces + staff guide.

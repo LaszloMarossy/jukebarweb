@@ -3803,7 +3803,10 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   four web staff pages, the staff guide) now says "leave it playing" too. And (user's design) Re-attach while one of
   the kiosk's own songs is playing no longer interrupts it: Spotify is reconnected (and paused if
   left playing), the warning clears, and the playlist goes on to its next Spotify song after the
-  current one. Built; needs a Spotify round by the user.
+  current one. Then the user's recovery flow (2026-12-15, so two songs never play at once):
+  pause JukeBar → play any song in Spotify → Re-attach: JukeBar pauses Spotify and resumes its own
+  song where it was; Spotify songs play again from the next one. Texts updated on the kiosk Admin,
+  the four web staff pages and the staff guide. Built; needs a Spotify round by the user.
 - **Verified:** builds; text not yet seen on the tablet.
 
 ### B74 · 2026-12-15 · Venue setup (iOS + Android) · Finish passed with Stripe on and no secret key
