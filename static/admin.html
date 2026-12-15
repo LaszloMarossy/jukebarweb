@@ -515,6 +515,11 @@
   <div id="pane-actions" class="tab-pane">
     <div class="payment-card" style="margin-top:4px">
       <div class="payment-title">Payments</div>
+      <div id="pay-com" style="display:none">
+        <div class="pay-row"><span class="pay-label">Requests are free and staff approve each one</span></div>
+        <div class="am-section-intro" style="color:rgba(255,255,255,.9)">Soundtrack's licensing rules don't allow charging for its songs, and guests may not control the music directly.</div>
+      </div>
+      <div id="pay-std">
       <div class="pay-row" id="row-stripe">
         <span class="pay-label">Stripe 💳</span>
         <div class="toggle-track" id="tog-stripe" onclick="togglePayment('stripe')"><div class="toggle-thumb"></div></div>
@@ -526,6 +531,7 @@
         <div class="toggle-track" id="tog-bartender" onclick="togglePayment('bartender')"><div class="toggle-thumb"></div></div>
       </div>
       <div class="pay-warning show" id="pay-warning">Both off: all requests auto-accepted for free</div>
+      </div>
     </div>
     <div class="payment-card" style="margin-top:14px">
       <div class="payment-title">Requests</div>
@@ -1258,6 +1264,7 @@ async function poll(wait = false) {
     $('spotify-unavailable-warning').style.display = d.spotify_unavailable ? 'block' : 'none';
     // Soundtrack has no "previous" (2026-12-14) — hidden in Commercial, as on the kiosk Admin.
     document.querySelectorAll('.btn-prev').forEach(b => b.style.display = d.music_mode === 'commercial' ? 'none' : '');
+    applyCommercialPayments(d.music_mode === 'commercial');
     (w => { const e = document.getElementById('music-warning'); if (!e) return; const t = w || ''; e.textContent = t ? '⚠ ' + t : ''; e.style.display = t ? 'block' : 'none'; })(d.music_warning);
 
     if (d.bar_name && !S.barName) {
@@ -1309,6 +1316,14 @@ async function poll(wait = false) {
     // asymmetry after the same gap was found and fixed on both LAN admin.html pages.
     if (S.activeTab === 'sessions') loadBartenderSessions();
   } catch {}
+}
+
+// Commercial (Soundtrack, B72 2026-12-14): nothing to choose under Payments — the same rule as
+// the kiosk Admin, instead of Stripe / pay-to-bartender switches that don't apply.
+function applyCommercialPayments(isCom) {
+  const std = document.getElementById('pay-std'), com = document.getElementById('pay-com');
+  if (std) std.style.display = isCom ? 'none' : '';
+  if (com) com.style.display = isCom ? '' : 'none';
 }
 
 // ── Now playing ──────────────────────────────────────────────────────────────

@@ -322,6 +322,11 @@
   <div id="actions-pane">
     <div class="cfg-card">
     <div class="cfg-title">Payments</div>
+    <div id="pay-com" style="display:none">
+      <div class="cfg-row"><span class="cfg-label">Requests are free and staff approve each one</span></div>
+      <div class="lan-pay-warn" style="color:rgba(255,255,255,.9)">Soundtrack's licensing rules don't allow charging for its songs, and guests may not control the music directly.</div>
+    </div>
+    <div id="pay-std">
     <div class="cfg-row" id="lan-row-stripe">
       <span class="cfg-label">Stripe 💳</span>
       <div class="lan-toggle" id="lan-tog-stripe" onclick="toggleBtPayment('stripe')"><div class="lan-thumb"></div></div>
@@ -332,6 +337,7 @@
       <div class="lan-toggle" id="lan-tog-bartender" onclick="toggleBtPayment('bartender')"><div class="lan-thumb"></div></div>
     </div>
     <div class="lan-pay-warn" id="lan-pay-warn">Both off: all requests auto-accepted for free</div>
+    </div>
     </div>
 
     <div class="cfg-card">
@@ -575,6 +581,7 @@ async function poll(wait = false) {
     if (d.v) S.pollV = d.v;
     // Now playing rides this poll (2026-12-11) — the separate 5 s /nowplaying poll is gone.
     renderNowPlaying(d.now_playing, d.is_playing, d.spotify_outage_active);
+    applyCommercialPayments(d.music_mode === 'commercial');
     $('spotify-unavailable-warning').style.display = d.spotify_unavailable ? 'block' : 'none';
     (w => { const e = document.getElementById('music-warning'); if (!e) return; const t = w || ''; e.textContent = t ? '⚠ ' + t : ''; e.style.display = t ? 'block' : 'none'; })(d.music_warning);
 
@@ -607,6 +614,14 @@ async function poll(wait = false) {
     renderRequests(d.requests || []);
     $('refresh-badge').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   } catch {}
+}
+
+// Commercial (Soundtrack, B72 2026-12-14): nothing to choose under Payments — the same rule as
+// the kiosk Admin, instead of Stripe / pay-to-bartender switches that don't apply.
+function applyCommercialPayments(isCom) {
+  const std = document.getElementById('pay-std'), com = document.getElementById('pay-com');
+  if (std) std.style.display = isCom ? 'none' : '';
+  if (com) com.style.display = isCom ? '' : 'none';
 }
 
 // ── Now playing (polled separately — relay syncs this from iOS every 5 s) ──
