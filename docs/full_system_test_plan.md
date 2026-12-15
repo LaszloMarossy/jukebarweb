@@ -2807,8 +2807,10 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         (zone song, then own file with the zone held, then hand-back) ✓. WiFi admin + bartender:
         symbol before the now-playing title ✓; "keeps playing its current playlist" ✓. Found
         ⏮ on web admin pages in Commercial (fixed, hidden) and **B72** (fixed). Render admin ✓:
-        Commercial Payments text, no ⏮, symbol. Open: render bartender page; E5 warnings on
-        admin/bartender screens; request rows have no Soundtrack symbol (brand rule for mixed
+        Commercial Payments text, no ⏮, symbol. Render bartender ✓ (Commercial Payments text,
+        symbol); E5 there ✓: Soundtrack app closed → "⚠ Soundtrack player is offline — open the
+        Soundtrack app on this device." in ~20 s, cleared after reopening (zone came back paused,
+        kiosk Admin Play resumed it). Open: WiFi pages after the update (B72 look); request rows have no Soundtrack symbol (brand rule for mixed
         lists — to decide).
   - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
         _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
