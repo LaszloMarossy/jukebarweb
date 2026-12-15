@@ -4876,3 +4876,11 @@ User: "pls go as far as you can go unassisted!"
 - Parked for the user: iPhone locked (WebDriverAgent can't start), all signed-in web pages,
   Stripe test keys, Spotify session, fresh installs (Android media-permission prompt).
 
+
+## 2026-12-15 — Assisted Android round: B72 everywhere, Soundtrack symbol on request rows, B73
+
+User: "sure; lets show it" (Soundtrack symbol on admin/bartender request rows). Done on all four
+web staff pages; relay `song_details` now include `source`. B72 (Commercial Payments text) checked
+on all four pages. B73 found when the user "stayed signed in … without re-login" after a new
+session: the WiFi admin page (both platforms) stored the PIN in sessionStorage and re-signed in
+silently. Now it keeps only the token, like the render page; End Session/app restart signs it out.

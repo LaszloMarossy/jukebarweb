@@ -2810,8 +2810,8 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         Commercial Payments text, no ⏮, symbol. Render bartender ✓ (Commercial Payments text,
         symbol); E5 there ✓: Soundtrack app closed → "⚠ Soundtrack player is offline — open the
         Soundtrack app on this device." in ~20 s, cleared after reopening (zone came back paused,
-        kiosk Admin Play resumed it). WiFi admin + bartender after the update ✓ (Commercial Payments text, no ⏮). Open: request rows have no Soundtrack symbol (brand rule for mixed
-        lists — to decide).
+        kiosk Admin Play resumed it). WiFi admin + bartender after the update ✓ (Commercial Payments text, no ⏮). Open: request rows now carry the Soundtrack symbol (user, 2026-12-15:
+        "lets show it") — WiFi admin ✓; render pages: same helper, `song_details` now carry `source`.
   - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
         _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
         in CSS class names on the web pages; the Android folder screens counted "N tracks" (also in
@@ -3780,6 +3780,18 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B73 · 2026-12-15 · WiFi admin page (iOS + Android) · kept the PIN and signed itself back in
+- **Found during:** §18 E, with the user: after an app update and a new session the WiFi admin
+  tab was still signed in.
+- **What happens:** the page stored the plain admin PIN in the tab's sessionStorage and silently
+  re-authenticated with it on every load — so End Session / an app restart (which drop all admin
+  tokens) never signed an open admin tab out, and the PIN sat in browser storage.
+- **Fix (spotonjukebar + JukeBar):** the tab keeps only the auth response (token), checks it with
+  `/api/requests` on load, and shows the PIN screen if it's no longer valid; an old stored PIN is
+  deleted on load.
+- **Verified:** 2026-12-15 Android: new session → PIN screen ✓; signed in, reload → still signed
+  in ✓. iOS: not yet on the iPhone.
 
 ### B72 · 2026-12-15 · All web admin/bartender pages · Commercial showed Stripe / pay-to-bartender switches
 - **Found during:** §18 E. Screens with the user. Test: "E. Screens".
