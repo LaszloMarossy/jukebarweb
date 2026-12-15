@@ -2885,8 +2885,9 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
 - [x] **X7 · Personal mode shows no Stripe row** (user, 2026-12-14: hide it; Venue keeps it — card
       payments for own licensed music) — kiosk wizard + Admin and the WiFi admin page, both
       platforms; the auto-accept note reads "Approval off: …" there. *2026-12-14 Android kiosk
-      wizard + Admin: pass (tablet). iOS + both WiFi admin pages: built, not yet looked at on
-      screen (WiFi admin needs the user's sign-in).*
+      wizard + Admin: pass (tablet). 2026-12-15 Android WiFi admin (user signed in, local files
+      only): no Stripe row, "Approve each request (free)", "Approval off: …", no Reports tab, no
+      Bartender Access/QR/sessions list ✓. iOS kiosk + WiFi admin: built, not yet looked at.*
 
 ## Appendix B — Bugs found during testing
 
