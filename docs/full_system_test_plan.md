@@ -3797,7 +3797,10 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   session start's "Start Spotify first" check (B58) needs Spotify actually playing, so following
   the setup's text exactly led to "Spotify still isn't playing".
 - **Fix (spotonjukebar 0e53c7d):** step 3 now says to leave the song playing (JukeBar takes over),
-  and the dialog says the same.
+  and the dialog says the same. Then the user hit the same thing with Admin → Re-attach (played and
+  stopped Spotify first: the retried Spotify song showed briefly, failed, own songs went on; Next
+  later played Spotify) — so every recovery text (kiosk Admin warning, outage-screen reasons, the
+  four web staff pages, the staff guide) now says "leave it playing" too.
 - **Verified:** builds; text not yet seen on the tablet.
 
 ### B74 · 2026-12-15 · Venue setup (iOS + Android) · Finish passed with Stripe on and no secret key

@@ -21,12 +21,12 @@ while this is happening:
 | Where | What it says |
 |---|---|
 | The kiosk screen | ⚠ Spotify isn't responding — Spotify songs are skipped for now |
-| Admin and bartender pages, the kiosk's own Admin screen | ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music files play. To fix it, open Spotify on the kiosk device and play any song. |
+| Admin and bartender pages, the kiosk's own Admin screen | ⚠ Spotify isn't responding — Spotify songs are being skipped and only the kiosk's own music files play. To fix it, open Spotify on the kiosk device and play any song — leave it playing. |
 | Customers' phones | Spotify songs can't play right now — a request for one may be skipped. |
 
 ![Kiosk with the Spotify warning](admin_guide_assets/spotify_warning_kiosk.png)
 
-**To fix it:** open Spotify on the tablet and play any song (see "Opening Spotify on a pinned
+**To fix it:** open Spotify on the tablet and play any song and leave it playing (see "Opening Spotify on a pinned
 tablet" below), then come back to JukeBar. Spotify songs come back on their own with the next
 Spotify song — no PIN needed. A requested Spotify song that got skipped meanwhile shows as
 **⚠ Couldn't play** on the admin pages.
@@ -46,9 +46,9 @@ The grey box says **why** and what to do:
 
 | The box says | What to do |
 |---|---|
-| **Spotify isn't running on this device.** | Open Spotify, play any song, come back to JukeBar, tap **Staff**, enter the admin PIN. |
+| **Spotify isn't running on this device.** | Open Spotify, play any song and leave it playing, come back to JukeBar, tap **Staff**, enter the admin PIN. |
 | **This device isn't connected to the internet.** | Fix the Wi-Fi (or mobile data) — Spotify itself is fine. Then tap **Staff** and enter the PIN. |
-| **Spotify stopped responding.** | Check the internet connection, then restart Spotify: open it, play any song, come back, **Staff** + PIN. |
+| **Spotify stopped responding.** | Check the internet connection, then restart Spotify: open it, play any song and leave it playing, come back, **Staff** + PIN. |
 | **Spotify won't switch to the next song.** / **Spotify keeps pausing itself.** | Make sure no other phone or speaker is using the same Spotify account, then restart Spotify as above. |
 | **Spotify has temporarily stopped accepting requests from JukeBar…** | Nothing to fix on the tablet — Spotify's limit for your Spotify app clears by itself, often within an hour or more. Wait, then **Staff** + PIN. If the screen then says Spotify isn't running, do the Spotify steps below (Spotify stops once the last song ends). |
 
@@ -95,7 +95,7 @@ the steps in the box, then **Staff** + PIN again.
 
 After a long pause Spotify sometimes drops off without any warning yet. In the kiosk's Admin
 screen (hold the JukeBar logo, admin PIN), **Re-attach to Spotify** does the same reconnect as
-the Staff button. Make sure Spotify is running first (open it, play any song).
+the Staff button. Make sure Spotify is running first (open it, play any song and leave it playing).
 
 ![Kiosk Admin](admin_guide_assets/kiosk_admin_reattach.png)
 
@@ -106,12 +106,12 @@ the Staff button. Make sure Spotify is running first (open it, play any song).
 If the music has been **paused for more than about 10 minutes**, Spotify stops listening in the
 background (measured on the tablet, 9 December 2026). Pressing Play then shows **Temporarily
 Unavailable — Spotify isn't running** within a few seconds. That's expected: do the steps above
-(open Spotify, play any song, come back, Staff + PIN). Pauses shorter than that resume normally.
+(open Spotify, play any song and leave it playing, come back, Staff + PIN). Pauses shorter than that resume normally.
 
 ## 4. Before the first song: "Start Spotify first"
 
 When you finish the setup, JukeBar checks that Spotify is ready. If it isn't, it shows **Start
-Spotify first** before anything plays: tap **Open Spotify ↗**, play any song, come back, tap
+Spotify first** before anything plays: tap **Open Spotify ↗**, play any song and leave it playing, come back, tap
 **Check again**.
 
 Since 9 December 2026 it also appears when Spotify is open but **not playing** — for example if you
