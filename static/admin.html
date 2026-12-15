@@ -1256,6 +1256,8 @@ async function poll(wait = false) {
     // Now playing rides this poll (2026-12-11) — the separate 5 s /nowplaying poll is gone.
     renderNowPlaying(d.now_playing, d.is_playing, d.spotify_outage_active);
     $('spotify-unavailable-warning').style.display = d.spotify_unavailable ? 'block' : 'none';
+    // Soundtrack has no "previous" (2026-12-14) — hidden in Commercial, as on the kiosk Admin.
+    document.querySelectorAll('.btn-prev').forEach(b => b.style.display = d.music_mode === 'commercial' ? 'none' : '');
     (w => { const e = document.getElementById('music-warning'); if (!e) return; const t = w || ''; e.textContent = t ? '⚠ ' + t : ''; e.style.display = t ? 'block' : 'none'; })(d.music_warning);
 
     if (d.bar_name && !S.barName) {
