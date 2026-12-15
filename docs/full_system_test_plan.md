@@ -2802,6 +2802,14 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         whole square with 8 px corners (4 px on small screens); render customer gets 4/8 px corners
         (was 16 px) — ✓ 8 px on a wide window. E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
+  - [~] E8 _2026-12-15 (with the user):_ kiosk-native guest request (Local + Remote, pinned):
+        Soundtrack song + own file → pending → approved on the WiFi admin page → played in order
+        (zone song, then own file with the zone held, then hand-back) ✓. WiFi admin + bartender:
+        symbol before the now-playing title ✓; "keeps playing its current playlist" ✓. Found
+        ⏮ on web admin pages in Commercial (fixed, hidden) and **B72** (fixed). Render admin ✓:
+        Commercial Payments text, no ⏮, symbol. Open: render bartender page; E5 warnings on
+        admin/bartender screens; request rows have no Soundtrack symbol (brand rule for mixed
+        lists — to decide).
   - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
         _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
         in CSS class names on the web pages; the Android folder screens counted "N tracks" (also in
@@ -3770,6 +3778,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B72 · 2026-12-15 · All web admin/bartender pages · Commercial showed Stripe / pay-to-bartender switches
+- **Found during:** §18 E. Screens with the user. Test: "E. Screens".
+- **What happens:** in Commercial the Payments section of the WiFi and render admin/bartender
+  pages still showed the Stripe and Pay-to-bartender switches and "Both off: all requests
+  auto-accepted for free" — none of which applies (always free, staff-approved). The kiosk Admin
+  already showed the Commercial rule.
+- **Fix (jukebarweb + spotonjukebar 8ccf9b2):** in Commercial the four pages show "Requests are
+  free and staff approve each one" + the reason instead; ⏮ hidden too (Soundtrack has no previous).
+- **Verified:** 2026-12-15 render admin ✓ (WiFi pages: after the app update, not yet re-looked).
 
 ### B71 · 2026-12-14 · Android · Back could end the whole session
 - **Found during:** §15 bartender-PIN check on the tablet (Remote Only, kiosk unpinned). Test: "Fresh bar / fresh install".
