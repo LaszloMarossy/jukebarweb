@@ -3800,7 +3800,10 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   and the dialog says the same. Then the user hit the same thing with Admin → Re-attach (played and
   stopped Spotify first: the retried Spotify song showed briefly, failed, own songs went on; Next
   later played Spotify) — so every recovery text (kiosk Admin warning, outage-screen reasons, the
-  four web staff pages, the staff guide) now says "leave it playing" too.
+  four web staff pages, the staff guide) now says "leave it playing" too. And (user's design) Re-attach while one of
+  the kiosk's own songs is playing no longer interrupts it: Spotify is reconnected (and paused if
+  left playing), the warning clears, and the playlist goes on to its next Spotify song after the
+  current one. Built; needs a Spotify round by the user.
 - **Verified:** builds; text not yet seen on the tablet.
 
 ### B74 · 2026-12-15 · Venue setup (iOS + Android) · Finish passed with Stripe on and no secret key

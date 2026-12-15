@@ -4897,3 +4897,11 @@ Open product question raised: should a Commercial End Session pause the Soundtra
 User: "In the product, a playlist ever-rotates, until the session ends; so it should randomly keep
 playing its songs until stopped." Android: `stopCommercial()` now clears the zone queue and pauses
 the zone (it used to leave it playing); `startCommercial()` plays it. Verified on the tablet.
+
+## 2026-12-15 — Spotify recovery: "leave it playing"; Re-attach doesn't interrupt an own song (B75)
+
+User found the setup said "play a song, then stop" while the session start needs Spotify playing,
+and Re-attach after a stopped Spotify flashed a Spotify song then restarted the own song. All
+recovery texts now say "leave it playing". User: "wait till currently playing song finishes, and
+then resume earlier playlist and next spotify song" — Re-attach during an own song now only
+reconnects (pausing Spotify), and the playlist moves on to Spotify after that song.
