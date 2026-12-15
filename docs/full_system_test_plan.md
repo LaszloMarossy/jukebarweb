@@ -2872,8 +2872,10 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       _2026-12-15 **Android ✓** (user's phone, test card, Remote Only over Bar WiFi): 2 songs,
       350 HUF → `stripe`, paid, approved, queued with no review. Found **B74** (fixed). Side
       findings: the WiFi QR said "nopass" while the guest network had become WPA2 (owner's
-      setting, not a bug); the Soundtrack player kept playing after a Commercial End Session
-      (product question for the user)._
+      setting, not a bug); the Soundtrack player kept playing after a Commercial End Session —
+      user: "a playlist ever-rotates, until the session ends", so End Session now pauses the
+      zone and a session start plays it (tablet ✓: PLAYING → End Session → PAUSED → new
+      session → PLAYING)._
 - [x] **X5 · Personal, local files over WiFi** — Spotify device step (now from the Personal folder)
       shows and runs its device check; Skip → session starts; WiFi request → approved → Up Next.
       *2026-12-14 Android: pass.*

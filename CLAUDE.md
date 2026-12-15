@@ -192,7 +192,9 @@ assume the short form captures every edge case the original entry reasoned throu
     approval + voluntary tips (independent of requests). Waiting on Soundtrack's answer (staff-
     approved requests OK? tips? owner pre-approved paid requests?) — emailed 2026-12-07 to
     api.support@soundtrack.io, text in `docs/soundtrack_inquiry.md`. Built as a third mode of the
-    same apps, not separate codebases.
+    same apps, not separate codebases. Android Venue has it built (in testing, 2026-12-15): a
+    session plays the zone and End Session pauses it (user, 2026-12-15: the playlist rotates
+    "until the session ends").
 - **Two store apps, one codebase (user, 2026-12-11):** **JukeBar** (personal: Personal mode only —
   Spotify and/or own music files on Android, any playlist on iOS; always free) and **JukeBar Venue**
   (Licensed music with payments; Commercial/Soundtrack to come). Android product flavors

@@ -4891,3 +4891,9 @@ The user entered Stripe test keys on the tablet and paid with a test card from t
 Bar WiFi (jukebars.com/pay and back): request stored as stripe/paid/approved, queued without review.
 B74: the first attempt finished setup with Stripe on but no secret key; both wizards now require it.
 Open product question raised: should a Commercial End Session pause the Soundtrack player?
+
+## 2026-12-15 — Commercial: End Session stops the Soundtrack music
+
+User: "In the product, a playlist ever-rotates, until the session ends; so it should randomly keep
+playing its songs until stopped." Android: `stopCommercial()` now clears the zone queue and pauses
+the zone (it used to leave it playing); `startCommercial()` plays it. Verified on the tablet.
