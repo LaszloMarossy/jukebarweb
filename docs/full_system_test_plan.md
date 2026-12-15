@@ -2881,7 +2881,8 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       *2026-12-14 Android: pass.*
 - [ ] **X6 · Personal, a Spotify session** (login, playlist, playback, outage screen) through the new
       `Streaming` interface. *Not run by Claude — Spotify content stays away from Claude; the
-      user's check.*
+      user's check.* _2026-12-15 user: setup's Spotify step passed; the "Start Spotify first"
+      dialog then refused a paused Spotify → **B75** (fixed)._
 - [x] **X7 · Personal mode shows no Stripe row** (user, 2026-12-14: hide it; Venue keeps it — card
       payments for own licensed music) — kiosk wizard + Admin and the WiFi admin page, both
       platforms; the auto-accept note reads "Approval off: …" there. *2026-12-14 Android kiosk
@@ -3786,6 +3787,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B75 · 2026-12-15 · Personal setup (Android) · Spotify step said "play, then stop"
+- **Found during:** §19 X6, by the user. Test: "Personal, a Spotify session".
+- **What happens:** the setup's Spotify step told the owner to play a song "then stop"; the
+  session start's "Start Spotify first" check (B58) needs Spotify actually playing, so following
+  the setup's text exactly led to "Spotify still isn't playing".
+- **Fix (spotonjukebar 0e53c7d):** step 3 now says to leave the song playing (JukeBar takes over),
+  and the dialog says the same.
+- **Verified:** builds; text not yet seen on the tablet.
 
 ### B74 · 2026-12-15 · Venue setup (iOS + Android) · Finish passed with Stripe on and no secret key
 - **Found during:** §19 X4, with the user. Test: "a real Stripe payment through".
