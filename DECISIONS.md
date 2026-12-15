@@ -4884,3 +4884,10 @@ web staff pages; relay `song_details` now include `source`. B72 (Commercial Paym
 on all four pages. B73 found when the user "stayed signed in … without re-login" after a new
 session: the WiFi admin page (both platforms) stored the PIN in sessionStorage and re-signed in
 silently. Now it keeps only the token, like the render page; End Session/app restart signs it out.
+
+## 2026-12-15 — X4 Stripe payment passed; B74
+
+The user entered Stripe test keys on the tablet and paid with a test card from their phone over
+Bar WiFi (jukebars.com/pay and back): request stored as stripe/paid/approved, queued without review.
+B74: the first attempt finished setup with Stripe on but no secret key; both wizards now require it.
+Open product question raised: should a Commercial End Session pause the Soundtrack player?

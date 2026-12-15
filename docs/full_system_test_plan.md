@@ -2867,10 +2867,13 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       intent refused while Stripe is off ("Stripe is disabled"). *2026-12-14 Android: pass.* Admin
       showed **Re-attach to Spotify** in this local-files session (old, every non-Soundtrack
       session); now only in sessions with Spotify songs — pass after the fix.
-- [ ] **X4 · Venue, a real Stripe payment through `StripePayments`** — Licensed music, Stripe on with
+- [x] **X4 · Venue, a real Stripe payment through `StripePayments`** — Licensed music, Stripe on with
       the test keys, WiFi customer page → jukebars.com/pay → back → request approved and paid.
-      *Needs the user: the Stripe test keys are empty on this install and only the user enters
-      them.*
+      _2026-12-15 **Android ✓** (user's phone, test card, Remote Only over Bar WiFi): 2 songs,
+      350 HUF → `stripe`, paid, approved, queued with no review. Found **B74** (fixed). Side
+      findings: the WiFi QR said "nopass" while the guest network had become WPA2 (owner's
+      setting, not a bug); the Soundtrack player kept playing after a Commercial End Session
+      (product question for the user)._
 - [x] **X5 · Personal, local files over WiFi** — Spotify device step (now from the Personal folder)
       shows and runs its device check; Skip → session starts; WiFi request → approved → Up Next.
       *2026-12-14 Android: pass.*
@@ -3780,6 +3783,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B74 · 2026-12-15 · Venue setup (iOS + Android) · Finish passed with Stripe on and no secret key
+- **Found during:** §19 X4, with the user. Test: "a real Stripe payment through".
+- **What happens:** the pricing step only required the publishable key, so a session started with
+  Stripe on, no secret key, no currency and no prices — card payments could never work.
+- **Fix (spotonjukebar + JukeBar):** with Stripe on, Finish also needs a secret key (typed now or
+  already stored), with a red "Required — fill in your Stripe secret key…" line, like the
+  publishable key.
+- **Verified:** builds on both; not yet re-run on the devices.
 
 ### B73 · 2026-12-15 · WiFi admin page (iOS + Android) · kept the PIN and signed itself back in
 - **Found during:** §18 E, with the user: after an app update and a new session the WiFi admin
