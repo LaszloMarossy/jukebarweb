@@ -2879,10 +2879,13 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
 - [x] **X5 · Personal, local files over WiFi** — Spotify device step (now from the Personal folder)
       shows and runs its device check; Skip → session starts; WiFi request → approved → Up Next.
       *2026-12-14 Android: pass.*
-- [ ] **X6 · Personal, a Spotify session** (login, playlist, playback, outage screen) through the new
+- [~] **X6 · Personal, a Spotify session** (login, playlist, playback, outage screen) through the new
       `Streaming` interface. *Not run by Claude — Spotify content stays away from Claude; the
       user's check.* _2026-12-15 user: setup's Spotify step passed; the "Start Spotify first"
-      dialog then refused a paused Spotify → **B75** (fixed)._
+      dialog then refused a paused Spotify → **B75** (fixed). With Spotify left
+      playing the check passed and JukeBar took over ✓; Spotify songs play, admin Next ✓;
+      Spotify app force-closed → own songs play on with the warning ✓ (user). Not run: a song
+      ending on its own, a guest request for a Spotify song._
 - [x] **X7 · Personal mode shows no Stripe row** (user, 2026-12-14: hide it; Venue keeps it — card
       payments for own licensed music) — kiosk wizard + Admin and the WiFi admin page, both
       platforms; the auto-accept note reads "Approval off: …" there. *2026-12-14 Android kiosk
