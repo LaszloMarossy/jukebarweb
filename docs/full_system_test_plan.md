@@ -2810,7 +2810,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         Commercial Payments text, no ⏮, symbol. Render bartender ✓ (Commercial Payments text,
         symbol); E5 there ✓: Soundtrack app closed → "⚠ Soundtrack player is offline — open the
         Soundtrack app on this device." in ~20 s, cleared after reopening (zone came back paused,
-        kiosk Admin Play resumed it). Open: WiFi pages after the update (B72 look); request rows have no Soundtrack symbol (brand rule for mixed
+        kiosk Admin Play resumed it). WiFi admin + bartender after the update ✓ (Commercial Payments text, no ⏮). Open: request rows have no Soundtrack symbol (brand rule for mixed
         lists — to decide).
   - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
         _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
@@ -3789,7 +3789,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   already showed the Commercial rule.
 - **Fix (jukebarweb + spotonjukebar 8ccf9b2):** in Commercial the four pages show "Requests are
   free and staff approve each one" + the reason instead; ⏮ hidden too (Soundtrack has no previous).
-- **Verified:** 2026-12-15 render admin ✓ (WiFi pages: after the app update, not yet re-looked).
+- **Verified:** 2026-12-15 on all four pages (render + WiFi, admin + bartender) ✓.
 
 ### B71 · 2026-12-14 · Android · Back could end the whole session
 - **Found during:** §15 bartender-PIN check on the tablet (Remote Only, kiosk unpinned). Test: "Fresh bar / fresh install".
