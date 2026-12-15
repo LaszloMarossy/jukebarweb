@@ -2811,7 +2811,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         symbol); E5 there ✓: Soundtrack app closed → "⚠ Soundtrack player is offline — open the
         Soundtrack app on this device." in ~20 s, cleared after reopening (zone came back paused,
         kiosk Admin Play resumed it). WiFi admin + bartender after the update ✓ (Commercial Payments text, no ⏮). Open: request rows now carry the Soundtrack symbol (user, 2026-12-15:
-        "lets show it") — WiFi admin ✓; render pages: same helper, `song_details` now carry `source`.
+        "lets show it") — WiFi admin ✓; render pages: same helper, `song_details` now carry `source`. Found **B73** (fixed).
   - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
         _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
         in CSS class names on the web pages; the Android folder screens counted "N tracks" (also in
@@ -3783,7 +3783,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 
 ### B73 · 2026-12-15 · WiFi admin page (iOS + Android) · kept the PIN and signed itself back in
 - **Found during:** §18 E, with the user: after an app update and a new session the WiFi admin
-  tab was still signed in.
+  tab was still signed in. Test: "kiosk-native guest request".
 - **What happens:** the page stored the plain admin PIN in the tab's sessionStorage and silently
   re-authenticated with it on every load — so End Session / an app restart (which drop all admin
   tokens) never signed an open admin tab out, and the PIN sat in browser storage.
