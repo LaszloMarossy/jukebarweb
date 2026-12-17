@@ -2894,6 +2894,10 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       (paused ~3 min — iOS hadn't frozen the app yet). Not yet: a long pause (overnight) before a
       session → the "open the Soundtrack app" warning; "Couldn't play"; B77 on iOS. Android: own
       files after a phone call not checked (tablets rarely get calls).
+      _B77 on iOS ✓ (2026-12-17):_ Soundtrack app closed → session start shows "Soundtrack player
+      is offline — open the Soundtrack app on this device", requests closed → app opened (zone
+      online, paused) → back to JukeBar → zone playing, warning gone, requests open. Admin ⏭ etc.
+      now have spoken labels (VoiceOver said "Go To Start"; JukeBar f785590).
 
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
 
