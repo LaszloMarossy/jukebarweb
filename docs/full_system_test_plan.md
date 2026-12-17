@@ -3836,7 +3836,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Regression test:** §18 F2.
 
 ### B79 · 2026-12-17 · Commercial (iOS + Android Venue) · crash at session start on a duplicate playlist song
-- **Found during:** §18 I, by Claude (app vanished after Finish). Test: iOS Commercial setup.
+- **Found during:** §18 I, by Claude (app vanished after Finish). Test: "iOS Commercial (iPhone 13".
 - **What happens:** a Soundtrack playlist can list the same song twice. iOS's session-start
   report built a dictionary by song id that traps on a duplicate key → crash
   (`LocalStorage.archiveSession`). Android had no crash but listed the song twice.
@@ -3845,7 +3845,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Verified:** 2026-12-17 iPhone: setup with the same playlist finishes, session runs ✓.
 
 ### B78 · 2026-12-17 · Commercial (iOS) · zone stayed paused after an own song
-- **Found during:** §18 I, by Claude. Test: own song between Soundtrack songs, staff Next.
+- **Found during:** §18 I, by Claude (own song, then staff Next). Test: "iOS Commercial (iPhone 13".
 - **What happens:** JukeBar paused the zone for the own song; afterwards the zone resumed the held
   song (not skipped), then went paused again, and an API "play" did nothing. iOS suspends a
   background app once its audio stops, so a paused Soundtrack app can't be woken remotely — only
