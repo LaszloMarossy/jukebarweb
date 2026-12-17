@@ -1,0 +1,393 @@
+<!--
+  /Users/laszlo/PycharmProjects/jukebarweb/static/help.html
+
+  RESPONSIBILITY: jukebars.com/help — owner-facing How to + FAQ across both apps and all modes
+    (user, 2026-12-17: "we would also need some HOW TO or FAQ sections, as our solutions are quite
+    elaborate and tricky"). Static, no API calls. Keep in step with CLAUDE.md and
+    docs/soundtrack_device_setup.md when behaviour changes. Style copied from static/venue.html.
+  CALLED BY: Browser at jukebars.com/help — served by help_info() in main.py.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JukeBar — How to &amp; FAQ</title>
+  <meta name="description" content="How to set up and run JukeBar and JukeBar Venue — Soundtrack, staff, requests, payments, connections — and answers to the questions bar owners ask.">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <style>
+    /* Copied verbatim from static/index.html — keep in sync if the hub's design system changes. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #1a1a1a; --bg2: #111111; --bg3: #222222; --fg: #ffffff; --dim: #888888;
+      --coral: #fda185; --orange: #fbbe84; --yellow: #ffc24a; --brown: #dc7955;
+      --red: #e8406a; --divider: #333333;
+    }
+    body { background: var(--bg); color: var(--fg); font-family: Helvetica, Arial, sans-serif; min-height: 100vh; line-height: 1.65; }
+    a { color: var(--coral); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { background: var(--bg2); border-bottom: 2px solid var(--divider); padding: 16px 24px; display: flex; align-items: center; gap: 18px; }
+    .logo-svg { flex-shrink: 0; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.1; }
+    h2 { font-size: clamp(1.3rem, 4vw, 2.1rem); color: var(--coral); margin-bottom: 16px; }
+    h3 { font-size: clamp(0.8rem, 5vw, 1.5); line-height: 1.1; margin: 20px 0 6px; }
+    .tagline { color: var(--dim); font-size: clamp(0.85rem, 2vw, 1rem); margin-top: 2px; }
+    nav { background: var(--bg2); border-bottom: 1px solid var(--divider); padding: 10px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+    nav a { color: var(--dim); font-size: 0.85rem; padding: 4px 10px; border-radius: 4px; white-space: nowrap; transition: color 0.15s, background 0.15s; }
+    nav a:hover { color: var(--fg); background: var(--bg3); text-decoration: none; }
+    .page { max-width: 740px; margin: 0 auto; padding: 0 20px 60px; }
+    section { padding: 40px 0 0; }
+    section + section { border-top: 1px solid var(--divider); margin-top: 40px; }
+    p { margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+    .tip { background: #1c1a13; border-left: 4px solid var(--yellow); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; font-size: 0.93rem; }
+    .tip .tip-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--yellow); font-weight: bold; margin-bottom: 6px; }
+    .tip p { color: var(--dim); margin: 0; }
+    .tip p + p { margin-top: 8px; }
+    .tip strong { color: var(--fg); }
+    .warn { background: #1c1313; border-left-color: var(--red); }
+    .warn .tip-label { color: var(--red); }
+    .steps { list-style: none; counter-reset: steps; padding: 0; }
+    .steps li { counter-increment: steps; display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+    .steps li::before { content: counter(steps); flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--brown); color: #fff; font-weight: bold; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+    .steps li .step-body { flex: 1; }
+    .steps li .step-body strong { color: var(--fg); }
+    .steps li .step-body p { color: var(--dim); font-size: 0.92rem; margin-top: 2px; }
+    .faq { margin-top: 8px; }
+    details { border-bottom: 1px solid var(--divider); padding: 14px 0; }
+    details:first-child { border-top: 1px solid var(--divider); }
+    summary { cursor: pointer; font-weight: bold; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--coral); font-size: 1.2rem; flex-shrink: 0; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(45deg); }
+    details .answer { padding-top: 12px; color: var(--dim); font-size: 0.93rem; }
+    details .answer p + p { margin-top: 8px; }
+    details .answer code { background: var(--bg3); border-radius: 4px; padding: 1px 5px; font-family: monospace; font-size: 0.88em; color: var(--orange); }
+    .privacy-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    .privacy-table th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 12px; border-bottom: 1px solid var(--divider); }
+    .privacy-table td { padding: 10px 12px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .privacy-table tr:last-child td { border-bottom: none; }
+    .check { color: #4ade80; font-weight: bold; }
+    .cross { color: var(--red); }
+    footer { border-top: 1px solid var(--divider); padding: 24px 24px; text-align: center; font-size: 0.85rem; color: var(--dim); margin-top: 60px; }
+    footer a { color: var(--coral); }
+      .logo-img { width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; }
+    .cap { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.93rem; }
+    .cap th { text-align: left; color: var(--dim); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px; border-bottom: 1px solid var(--divider); }
+    .cap td { padding: 10px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+    .cap td:first-child { font-weight: bold; width: 34%; }
+    .cap td .sub { color: var(--dim); font-size: 0.86rem; display: block; margin-top: 3px; font-weight: normal; }
+    .uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+    .use { background: var(--bg3); border-radius: 10px; padding: 14px 16px; }
+    .use b { display: block; margin-bottom: 4px; }
+    .use span { color: var(--dim); font-size: 0.9rem; }
+    .soon { display: inline-block; background: #2a2a00; color: #fde047; font-size: 0.72rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+    .other { display: flex; gap: 14px; align-items: center; background: var(--bg3); border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+    .other img { width: 48px; height: 48px; border-radius: 10px; }
+    ul.plain { margin: 8px 0 12px 20px; color: var(--fg); }
+    ul.plain li { margin-bottom: 6px; }
+    ul.plain li span { color: var(--dim); }
+    /* Colored wordmark (same letters/colors as the home page and guest pages) + plain edition name */
+    .wordmark { font-family: 'Bubblegum Sans', cursive; }
+    .edition { font-family: Helvetica, Arial, sans-serif; font-style: italic; font-weight: 300;
+               font-size: 0.42em; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; margin-left: 6px; }
+    .toc { columns: 2 240px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.93rem; }
+    .toc li { margin-bottom: 6px; break-inside: avoid; }
+    .app { display: inline-block; font-size: 0.7rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; background: var(--bg3); color: var(--orange); }
+    h3 .app { font-size: 0.62rem; }
+    .howto h3 { color: var(--fg); font-size: 1.15rem; margin: 30px 0 8px; }
+    .howto ol, .howto ul { margin: 6px 0 12px 22px; color: var(--dim); }
+    .howto li { margin-bottom: 6px; }
+    .howto li strong { color: var(--fg); }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <img class="logo-img" src="/static/brand/jukebar-venue.svg" alt="JukeBar logo">
+  <div>
+    <h1><span class="wordmark" id="site-title">JukeBar</span> <span class="edition">how to &amp; FAQ</span></h1>
+    <div class="tagline">Step by step for the things you do, and straight answers for the things that surprise you</div>
+  </div>
+</header>
+<nav>
+  <a href="/" style="color:var(--coral);font-weight:bold">← Home</a>
+  <a href="/personal">JukeBar (personal)</a>
+  <a href="/venue">JukeBar Venue</a>
+  <a href="/help">How to &amp; FAQ</a>
+  <a href="/ios">iPhone / iPad guide</a>
+  <a href="/android">Android guide</a>
+  <a href="/discover">JukeBars on the map</a>
+</nav>
+<div class="page">
+  <section id="top" style="padding-top:32px;">
+    <h2>How to &amp; FAQ</h2>
+    <p>JukeBar runs a lot from one device — music, requests, staff pages, payments — and some of
+      it works differently from what you might expect, usually because of a music licence or a
+      phone's rules. This page explains the everyday tasks and the reasons behind the surprises.
+      Labels show which app a part applies to: <span class="app">Venue</span> = JukeBar Venue,
+      <span class="app">Personal</span> = JukeBar, <span class="app">Soundtrack</span> = JukeBar
+      Venue with Soundtrack.</p>
+    <ul class="toc">
+      <li><a href="#howto">How to …</a></li>
+      <li><a href="#faq-soundtrack">FAQ: Soundtrack</a></li>
+      <li><a href="#faq-requests">FAQ: requests &amp; the queue</a></li>
+      <li><a href="#faq-payments">FAQ: payments</a></li>
+      <li><a href="#faq-staff">FAQ: staff &amp; the kiosk</a></li>
+      <li><a href="#faq-connect">FAQ: connections</a></li>
+      <li><a href="#faq-personal">FAQ: the personal app</a></li>
+    </ul>
+  </section>
+
+  <section id="howto" class="howto">
+    <h2>How to …</h2>
+
+    <h3 id="h-soundtrack">Set up JukeBar Venue with Soundtrack <span class="app">Soundtrack</span></h3>
+    <ol>
+      <li><strong>On the kiosk device, install Soundtrack's own player app</strong>, sign in with
+        your company, open <em>Locations</em> and press <strong>Connect</strong> on your zone. The
+        Zone tab then says "Playing from this device". (Soundtrack's web player doesn't work for
+        this — it can't be started again once JukeBar is in front.)</li>
+      <li>In Soundtrack, go to <strong>Settings → API</strong> and copy your API credential.</li>
+      <li>Open JukeBar Venue, choose <strong>Soundtrack + own music</strong>, tick the declaration,
+        paste the credential and press <strong>Connect</strong>. It stays only on this device;
+        <strong>Disconnect Soundtrack</strong> removes it.</li>
+      <li>Pick the <strong>zone</strong> and the <strong>playlist</strong> guests may choose from.
+        If only one zone is online it's picked for you; a line above <em>Next</em> tells you what's
+        still missing.</li>
+      <li>Optional: add <strong>your own music</strong> (iPhone/iPad: a playlist of songs you own as
+        files; Android: a folder). Then name, PINs, request limits, and <em>Finish</em> — the zone
+        starts playing the playlist.</li>
+    </ol>
+
+    <h3 id="h-move">Move a Soundtrack zone to another device <span class="app">Soundtrack</span></h3>
+    <ol>
+      <li><strong>End Session</strong> in JukeBar on the old device.</li>
+      <li>On the old device's Soundtrack app: <em>Zone</em> tab → <em>Want to manage other
+        zones?</em> → <em>Manage player</em> → <strong>Disconnect from zone</strong>.</li>
+      <li>On the new device's Soundtrack app: <em>Locations</em> → the zone's
+        <strong>Connect</strong> → <strong>Connect</strong> again on the sheet.</li>
+      <li>Start JukeBar Venue's setup on the new device; the zone shows as online.</li>
+    </ol>
+
+    <h3 id="h-approve">Approve, deny and reorder requests <span class="app">Venue</span></h3>
+    <ul>
+      <li>Requests waiting for approval appear on the <strong>bartender</strong> and
+        <strong>admin</strong> pages. <strong>✓</strong> approves (goes to the end of Up Next),
+        <strong>Play next</strong> puts it first, <strong>✗</strong> denies.</li>
+      <li>A free request that's already approved can still be cancelled from Up Next; paid ones
+        can't (the money has been taken).</li>
+      <li>The current song is never cut — an approved song starts when the current one ends, or
+        straight away if staff press ⏭.</li>
+    </ul>
+
+    <h3 id="h-add">Add songs yourself, or replay a song that was cut off <span class="app">all</span></h3>
+    <p>On the admin or bartender page press <strong>Add songs</strong> (on the kiosk: Admin →
+      <strong>Add songs</strong>). You get the same song browser as guests; songs you add are free,
+      approved at once and go to the end of Up Next — or first, with <em>Play next</em>. They work
+      even while requests are closed.</p>
+
+    <h3 id="h-limits">Open and close requests, and "last call" <span class="app">all</span></h3>
+    <ul>
+      <li><strong>Manually:</strong> the <em>Accepting requests</em> switch on the admin page.</li>
+      <li><strong>Automatically:</strong> <em>Stop at</em> N songs in Up Next, <em>Resume at</em> M.
+        Set Stop at to the same or a lower number than Resume at for <strong>last call</strong>:
+        no new requests, and what's waiting still plays.</li>
+      <li>Pausing the music also stops new requests until it plays again.</li>
+    </ul>
+
+    <h3 id="h-staff">Let bartenders in, and sign one out <span class="app">Venue</span></h3>
+    <ol>
+      <li>Set a <strong>bartender PIN</strong> (setup or Admin). Bartenders scan the bartender QR
+        code on the kiosk's Admin screen, type their name (unique, 2+ letters) and the PIN.</li>
+      <li>The admin page's <strong>Sessions</strong> tab lists who's signed in; <em>Kill</em> signs
+        one out. Turning bartender access off signs everyone out.</li>
+      <li>Sign-ins last until End Session — there's no time-out.</li>
+    </ol>
+
+    <h3 id="h-end">End the night <span class="app">all</span></h3>
+    <p>Kiosk → Admin → <strong>End Session</strong>. A report is saved first
+      <span class="app">Venue</span>, then all requests, Up Next and staff sign-ins are cleared
+      everywhere. With Soundtrack, the zone is paused. Next time, the setup opens with everything
+      filled in — check and press <em>Next</em>.</p>
+
+    <h3 id="h-report">Get a report <span class="app">Venue</span></h3>
+    <p>Admin → <strong>Reports</strong> (kiosk or admin page): a spreadsheet (CSV) of every request —
+      song, guest name, price, payment, status. One is also written automatically at End Session.
+      The device keeps the newest 20.</p>
+
+    <h3 id="h-lock">Lock the kiosk so guests can't leave JukeBar</h3>
+    <ul>
+      <li><strong>iPhone / iPad:</strong> Settings → Accessibility → <strong>Guided Access</strong>
+        on; then, with JukeBar showing, triple-click the side (or Home) button and press Start.
+        Apps can't switch this on themselves — JukeBar reminds you until it's on.</li>
+      <li><strong>Android:</strong> JukeBar pins its screen and, with <em>Device Protection</em>
+        allowed in the setup, locks the tablet the moment JukeBar leaves the screen.</li>
+    </ul>
+
+    <h3 id="h-stripe">Take card payments <span class="app">Venue · own licensed music</span></h3>
+    <ol>
+      <li>In the setup's payment step paste your Stripe publishable and secret keys. The money goes
+        to <strong>your</strong> Stripe account.</li>
+      <li>For Apple Pay, add <code>jukebars.com</code> in Stripe Dashboard → Settings → Payments →
+        <em>Payment method domains</em>.</li>
+      <li>Card payments need a guest page: they're unavailable in <em>Local only</em> kiosk mode.</li>
+    </ol>
+
+    <h3 id="h-map">Put your bar on the JukeBars map <span class="app">Venue</span></h3>
+    <p>Switch on <strong>List on the map</strong> in the setup. The map shows your bar and the kind
+      of music your playlist holds; the dot is "live" from session start to End Session.</p>
+  </section>
+
+  <section id="faq-soundtrack">
+    <h2>FAQ: Soundtrack <span class="app">Soundtrack</span></h2>
+    <div class="faq">
+      <details><summary>Why can't guests pay for songs, and why must staff approve every request?</summary>
+        <div class="answer"><p>Soundtrack's licence covers playing its music in your venue, not
+          selling songs to guests, and guests may not control the music directly. So with
+          Soundtrack every request is free and goes through your staff — including your own songs
+          mixed in, so a night never has paid and free songs side by side.</p></div></details>
+      <details><summary>Why does the kiosk need Soundtrack's app as well as JukeBar?</summary>
+        <div class="answer"><p>Soundtrack's music can only be played by Soundtrack's own player.
+          JukeBar tells that player what to play next (your approved requests) and plays your own
+          songs itself. Both run on the same device, with JukeBar in front.</p></div></details>
+      <details><summary>On iPhone/iPad, Pause turns Soundtrack's volume down instead of pausing it. Why?</summary>
+        <div class="answer"><p>iOS freezes an app in the background as soon as its sound stops,
+          and a frozen Soundtrack app can't be started again from JukeBar — only by opening it. So
+          during a session JukeBar never pauses Soundtrack: Pause, and your own songs, turn the
+          zone's volume to 0 and back to where it was. Android has no such rule and simply pauses.</p>
+          <p>Set the loudness you want in the Soundtrack app — JukeBar always brings back that volume.</p></div></details>
+      <details><summary>After an own song, Soundtrack continues with a different song. Is something skipped?</summary>
+        <div class="answer"><p>On iPhone/iPad the Soundtrack song keeps running silently under
+          your own song, so by the time yours ends it's partly gone. JukeBar skips to a fresh song
+          (or to the next approved request) rather than resuming in the middle.</p></div></details>
+      <details><summary>"Soundtrack is paused on this device — open the Soundtrack app, press play"</summary>
+        <div class="answer"><p>Usually after a long break: End Session pauses Soundtrack, and after a
+          while iOS freezes the paused app. Open the Soundtrack app, press play, and switch back to
+          JukeBar. The warning goes away on its own.</p></div></details>
+      <details><summary>"Soundtrack player is offline"</summary>
+        <div class="answer"><p>The Soundtrack app isn't running on this device, or the device lost its
+          internet. Open the Soundtrack app (check it says "Playing from this device") and come back to
+          JukeBar — if a session is starting, JukeBar starts the music once the player is back.
+          Approved requests wait meanwhile.</p></div></details>
+      <details><summary>Some songs of my Soundtrack playlist are missing from the guests' list</summary>
+        <div class="answer"><p>Songs Soundtrack can't play in your country are left out, so guests
+          never request a song that would be silently skipped.</p></div></details>
+      <details><summary>A request shows "Couldn't play"</summary>
+        <div class="answer"><p>Soundtrack passed over the song (for example it became unavailable).
+          The next request plays instead. You can add another song yourself with <em>Add songs</em>.</p></div></details>
+      <details><summary>A phone call came in on the kiosk iPhone</summary>
+        <div class="answer"><p>The call interrupts the music; JukeBar continues your own song when
+          the call ends. If it ever stays silent, press Pause and then Play on the admin page. A kiosk
+          that receives calls is best set to Do Not Disturb.</p></div></details>
+      <details><summary>Must JukeBar stay on screen?</summary>
+        <div class="answer"><p>Yes, on iPhone/iPad: an app in the background stops working, so JukeBar
+          couldn't serve the guests' and staff pages or follow the music. Guided Access keeps it in
+          front.</p></div></details>
+    </div>
+  </section>
+
+  <section id="faq-requests">
+    <h2>FAQ: requests &amp; the queue</h2>
+    <div class="faq">
+      <details><summary>A guest says they can't request any more songs</summary>
+        <div class="answer"><p>Each guest can have at most 2 songs waiting for approval; once staff
+          approve or deny them, they can request again. Requests already paid by card don't count. Also check that
+          requests are open and the music is playing — pausing closes requests too.</p></div></details>
+      <details><summary>"Stop at" is 10 but requests closed with 12 songs in Up Next</summary>
+        <div class="answer"><p>The limits count songs, and one request can hold up to 3 songs, so the last
+          request before the limit may go over by up to 2.</p></div></details>
+      <details><summary>Why doesn't the requested song start right away?</summary>
+        <div class="answer"><p>It waits for the current song to end, after the requests approved before
+          it. <em>Play next</em> puts it first; ⏭ starts it now.</p></div></details>
+      <details><summary>Where did yesterday's requests go?</summary>
+        <div class="answer"><p>End Session clears everything; the report written at End Session is the
+          record <span class="app">Venue</span>.</p></div></details>
+    </div>
+  </section>
+
+  <section id="faq-payments">
+    <h2>FAQ: payments <span class="app">Venue · own licensed music</span></h2>
+    <div class="faq">
+      <details><summary>Why does paying open jukebars.com?</summary>
+        <div class="answer"><p>Card and wallet payments need a secure (https) page, which a page served by
+          the kiosk over your WiFi can't be. jukebars.com shows Stripe's payment form with your bar's
+          own key; the money goes straight to your Stripe account and the guest returns to your page.
+          jukebars.com keeps nothing.</p></div></details>
+      <details><summary>Apple Pay doesn't appear</summary>
+        <div class="answer"><p>Add <code>jukebars.com</code> under Stripe Dashboard → Settings → Payments →
+          Payment method domains. The guest also needs Safari and a card in Wallet.</p></div></details>
+      <details><summary>Can a paid request be cancelled or refunded?</summary>
+        <div class="answer"><p>Paid requests can't be denied in JukeBar. Refunds are done in your own Stripe
+          dashboard, or in cash for pay-to-bartender.</p></div></details>
+      <details><summary>Why isn't card payment available in Local only mode?</summary>
+        <div class="answer"><p>Local only has no guest page on phones, so there's nowhere to pay. The
+          setting is kept and works again in the other kiosk modes.</p></div></details>
+    </div>
+  </section>
+
+  <section id="faq-staff">
+    <h2>FAQ: staff &amp; the kiosk</h2>
+    <div class="faq">
+      <details><summary>I forgot the admin PIN</summary>
+        <div class="answer"><p>On the kiosk's Admin PIN screen tap <strong>Forgot PIN?</strong> and follow the
+          steps. Changing the PIN signs out every admin page.</p></div></details>
+      <details><summary>A bartender's page asks them to sign in again</summary>
+        <div class="answer"><p>Their sign-in was ended: End Session, an admin's <em>Kill</em>, or bartender
+          access turned off. They sign in again with the bartender PIN.</p></div></details>
+      <details><summary>Can I change the connection, kiosk mode or playlist mid-evening?</summary>
+        <div class="answer"><p>Those are fixed for a session: End Session, then change them in the setup
+          (everything else stays filled in).</p></div></details>
+    </div>
+  </section>
+
+  <section id="faq-connect">
+    <h2>FAQ: connections</h2>
+    <div class="faq">
+      <details><summary>Internet, bar WiFi or hotspot — which one?</summary>
+        <div class="answer"><p><strong>Internet</strong> <span class="app">Venue</span>: guests use their own
+          mobile data through jukebars.com — no WiFi password to share. <strong>Bar WiFi</strong>: guests
+          join your WiFi. <strong>Hotspot</strong>: the device makes its own network — no internet needed
+          for own music (Soundtrack and card payments need internet).</p></div></details>
+      <details><summary>Guests on the internet page see "requests are closed" although the kiosk is fine</summary>
+        <div class="answer"><p>jukebars.com hasn't heard from the kiosk for 5 minutes (no internet on the
+          kiosk?). It closes requests until the kiosk is back.</p></div></details>
+    </div>
+  </section>
+
+  <section id="faq-personal">
+    <h2>FAQ: the personal app <span class="app">Personal</span></h2>
+    <div class="faq">
+      <details><summary>Why no payments, reports, map or internet mode?</summary>
+        <div class="answer"><p>Spotify and Apple Music subscriptions are for personal use only, so JukeBar
+          (personal) is for home and private get-togethers: always free, on your own WiFi or the device's
+          hotspot.</p></div></details>
+      <details><summary>Why do I need my own Spotify Client ID? <span class="app">Android</span></summary>
+        <div class="answer"><p>Spotify limits how many people one developer app can serve, so each JukeBar
+          connects with its own. It takes a few minutes: <a href="/spotify-setup">step-by-step guide</a>.</p></div></details>
+      <details><summary>"Spotify isn't responding" <span class="app">Android</span></summary>
+        <div class="answer"><p>JukeBar skips to your own music files and tries Spotify again after. If
+          the queue has only Spotify songs, the kiosk shows what to do. Keep the Spotify app playing
+          before you start a session.</p></div></details>
+    </div>
+  </section>
+</div>
+<footer>JukeBar · <a href="/personal">JukeBar</a> · <a href="/venue">JukeBar Venue</a> · <a href="/help">How to &amp; FAQ</a> · <a href="/">jukebars.com</a></footer>
+<script>
+  // Colour each letter of the wordmark, never the same colour twice in a row (as on the home page).
+  (function () {
+    const COLORS = ["#fda185","#fbbe84","#ffc24a","#dc7955","#e8406a","#ffffff"];
+    const el = document.getElementById("site-title");
+    let last = "", html = "";
+    for (const ch of el.textContent) {
+      const pool = COLORS.filter(c => c !== last);
+      last = pool[Math.floor(Math.random() * pool.length)];
+      html += `<span style="color:${last}">${ch}</span>`;
+    }
+    el.innerHTML = html;
+  })();
+</script>
+</body>
+</html>

@@ -560,6 +560,12 @@ async def venue_info():
     return (Path("static") / "venue.html").read_text(encoding="utf-8")
 
 
+@app.get("/help", response_class=HTMLResponse)
+async def help_info():
+    """Owner How to + FAQ across both apps and all modes (2026-12-17)."""
+    return (Path("static") / "help.html").read_text(encoding="utf-8")
+
+
 @app.get("/pay", response_class=HTMLResponse)
 async def pay_page():
     """HTTPS payment page for the bar-WiFi/Hotspot customer pages (2026-12-09) — see the comment
