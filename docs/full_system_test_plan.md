@@ -2824,7 +2824,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       (this tablet has no internet on its own hotspot, and Commercial needs internet for Soundtrack).
       Copy found: the network step's Hotspot card says "No internet required for music playback"
       and Local Only says "free vs. pay-to-bartender is still your choice on the next screen" —
-      both wrong in Commercial.
+      both wrong in Commercial. _2026-12-17: both already have Commercial wording (checked in the code)._
 - [~] **D-sub. Live subscription (new 2026-12-14)** — S1 session start → "Subscribed to the
       zone" ✓; S2 skip from outside JukeBar → push ~2 s later, JukeBar reads the zone once and
       shows the new song ✓; S3 pause/play from outside → push ~1.5 s, screens follow ✓; S4 no
