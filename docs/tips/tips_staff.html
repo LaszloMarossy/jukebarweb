@@ -1,0 +1,138 @@
+<!--TIPS_STAFF-->
+<!-- Tip the bar, staff card (Venue, 2026-12-17) — generated from jukebarweb docs/tips/tips_staff.html
+     by docs/tips/make_tip_sheet.py; identical on all admin + bartender pages, never edit here.
+     The page supplies <div id="tips-staff"></div> and calls, on every poll,
+     tipsStaff(d, { admin, localOnly, pending: [...], post: async body => ok }) with d = its staff
+     payload (tips_card, tips_cash, tip_amounts, tips, tips_total, tips_keys, tips_currency, free_only).
+     Bartender pages pass admin:false — total and list only. -->
+<style>
+  .tps-card { margin-top:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    border-radius:14px; padding:14px 16px; font-family:'DM Sans',system-ui,sans-serif; text-align:left; }
+  .tps-h { color:#ffd47a; font-size:15px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+  .tps-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; }
+  .tps-t { color:#fda185; font-weight:700; font-size:16px; }
+  .tps-d { color:rgba(255,255,255,.88); font-size:14px; margin:2px 0 8px; }
+  .tps-w { color:#fbbf24; font-size:14px; margin:2px 0 8px; }
+  .tps-sw { width:50px; height:30px; border-radius:15px; background:#555; border:none; position:relative;
+    cursor:pointer; flex:none; transition:background .15s; }
+  .tps-sw::after { content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+    background:#fff; transition:left .15s; }
+  .tps-sw[aria-checked="true"] { background:#fda185; }
+  .tps-sw[aria-checked="true"]::after { left:23px; }
+  .tps-sw:disabled { opacity:.4; cursor:default; }
+  .tps-sw.pending { opacity:.6; }
+  .tps-amts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 6px; }
+  .tps-in { width:70px; height:38px; border-radius:8px; border:1.5px solid #555; background:#222; color:#fff;
+    text-align:center; font-size:16px; font-family:inherit; }
+  .tps-save { height:38px; padding:0 16px; border-radius:8px; border:none; background:#fda185; color:#1a0f00;
+    font-weight:800; cursor:pointer; font-family:inherit; }
+  .tps-save:disabled { opacity:.4; cursor:default; }
+  .tps-sum { color:#fda185; font-weight:700; font-size:16px; margin-top:10px; }
+  .tps-list { margin-top:6px; }
+  .tps-li { display:flex; justify-content:space-between; gap:10px; color:rgba(255,255,255,.88); font-size:14px;
+    padding:5px 0; border-top:1px solid rgba(255,255,255,.07); }
+  .tps-err { color:#f87171; font-size:13px; min-height:1em; }
+</style>
+<script>
+(function () {
+  const S = { built: false, admin: false, d: null, opts: null, local: {} };
+  const q = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const num = v => { const n = Number(v); return n === Math.round(n) ? String(n) : n.toFixed(2); };
+  const when = at => { const d = new Date(at); return isNaN(d) ? '' : d.toTimeString().slice(0, 5); };
+
+  function build(admin) {
+    const slot = q('tips-staff');
+    if (!slot) return false;
+    slot.innerHTML = `<div class="tps-card" id="tps-card"><div class="tps-h">Tips</div>` + (admin ? `
+      <div class="tps-row"><span class="tps-t">Card tips 💳</span>
+        <button class="tps-sw" id="tps-card-sw" role="switch" aria-checked="false" aria-label="Card tips" onclick="tipsStaffToggle('tips_card')"></button></div>
+      <div class="tps-w" id="tps-card-note" style="display:none"></div>
+      <div class="tps-row"><span class="tps-t">Tip at the bar (cash)</span>
+        <button class="tps-sw" id="tps-cash-sw" role="switch" aria-checked="false" aria-label="Cash tips" onclick="tipsStaffToggle('tips_cash')"></button></div>
+      <div class="tps-d">Guests see “or tip at the bar — pay your bartender”. Cash tips aren't recorded.</div>
+      <div id="tps-amts-block" style="display:none">
+        <div class="tps-amts"><span class="tps-d" style="margin:0">Amounts (<span id="tps-cur"></span>)</span>
+          <input class="tps-in" id="tps-a0" inputmode="decimal" aria-label="Tip amount 1" oninput="tipsStaffAmt()">
+          <input class="tps-in" id="tps-a1" inputmode="decimal" aria-label="Tip amount 2" oninput="tipsStaffAmt()">
+          <input class="tps-in" id="tps-a2" inputmode="decimal" aria-label="Tip amount 3" oninput="tipsStaffAmt()">
+          <button class="tps-save" id="tps-save" disabled onclick="tipsStaffSave()">Save</button></div>
+        <div class="tps-d">Guests may also enter their own amount.</div>
+        <div class="tps-err" id="tps-err"></div>
+      </div>` : '') + `
+      <div class="tps-sum" id="tps-sum"></div><div class="tps-list" id="tps-list"></div></div>`;
+    S.built = true; S.admin = admin;
+    return true;
+  }
+
+  function parsed() {
+    const v = [0, 1, 2].map(i => parseFloat((q('tps-a' + i).value || '').replace(',', '.')));
+    return v.every(x => isFinite(x) && x > 0) ? v.map(x => Math.round(x * 100) / 100) : null;
+  }
+
+  window.tipsStaff = function (d, opts) {
+    const slot = q('tips-staff');
+    if (!slot) return;
+    // Pages from a host without tips (older app) or Personal mode: nothing.
+    if (!d || !('tips_card' in d) || d.free_only) { slot.innerHTML = ''; S.built = false; return; }
+    opts = opts || {};
+    if (!S.built || S.admin !== !!opts.admin) { if (!build(!!opts.admin)) return; }
+    S.d = d; S.opts = opts;
+    const pending = opts.pending || [];
+    const val = f => (f in S.local && Date.now() - S.local[f].t < 15000 && !(S.local[f].seen && !pending.includes(f)))
+      ? S.local[f].v : d[f];
+    Object.keys(S.local).forEach(f => { if (pending.includes(f)) S.local[f].seen = true; else if (S.local[f].seen) delete S.local[f]; });
+    const cur = d.tips_currency || '';
+    if (S.admin) {
+      const card = !!val('tips_card'), cash = !!val('tips_cash');
+      const cardSw = q('tps-card-sw'), cashSw = q('tps-cash-sw');
+      cardSw.setAttribute('aria-checked', card); cashSw.setAttribute('aria-checked', cash);
+      cardSw.classList.toggle('pending', pending.includes('tips_card'));
+      cashSw.classList.toggle('pending', pending.includes('tips_cash'));
+      const noKeys = !d.tips_keys;
+      cardSw.disabled = (noKeys || !!opts.localOnly) && !card;
+      const note = noKeys ? "Needs the bar's Stripe keys — add them in the kiosk's Setup."
+        : opts.localOnly ? 'Not usable in Local Only mode — no customer page exists to pay from.' : '';
+      q('tps-card-note').textContent = note; q('tps-card-note').style.display = note ? 'block' : 'none';
+      q('tps-amts-block').style.display = card ? 'block' : 'none';
+      q('tps-cur').textContent = cur;
+      const amts = val('tip_amounts') || [];
+      const editing = [0, 1, 2].some(i => document.activeElement === q('tps-a' + i)) || !q('tps-save').disabled;
+      if (!editing && amts.length === 3) [0, 1, 2].forEach(i => { q('tps-a' + i).value = num(amts[i]); });
+    } else {
+      // Bartender: only when tips are on or some were taken.
+      q('tps-card').style.display = (d.tips_card || d.tips_cash || (d.tips || []).length) ? 'block' : 'none';
+    }
+    const tips = d.tips || [];
+    q('tps-sum').textContent = `Card tips this session: ${tips.length}, total ${cur} ${num(d.tips_total || 0)}`;
+    q('tps-list').innerHTML = tips.slice().reverse().map(t =>
+      `<div class="tps-li"><span>${esc(when(t.at))}  ${esc(t.name)}</span><span>${esc((t.currency || '').toUpperCase())} ${num(t.amount)}</span></div>`).join('');
+  };
+
+  async function send(body) {
+    const t = Date.now();
+    Object.keys(body).forEach(f => { S.local[f] = { v: body[f], t }; });
+    window.tipsStaff(S.d, S.opts);
+    const ok = await S.opts.post(body).catch(() => false);
+    if (!ok) { Object.keys(body).forEach(f => delete S.local[f]); window.tipsStaff(S.d, S.opts); }
+    return ok;
+  }
+  window.tipsStaffToggle = function (f) {
+    if (!S.d) return;
+    const on = q(f === 'tips_card' ? 'tps-card-sw' : 'tps-cash-sw').getAttribute('aria-checked') === 'true';
+    send({ [f]: !on });
+  };
+  window.tipsStaffAmt = function () {
+    const v = parsed(), cur = (S.d && S.d.tip_amounts) || [];
+    q('tps-save').disabled = !v || v.every((x, i) => x === cur[i]);
+    q('tps-err').textContent = v ? '' : 'Three amounts above 0.';
+  };
+  window.tipsStaffSave = async function () {
+    const v = parsed(); if (!v) return;
+    q('tps-save').disabled = true;
+    if (!(await send({ tip_amounts: v }))) q('tps-err').textContent = "Couldn't save — try again.";
+    document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  };
+})();
+</script>
+<!--/TIPS_STAFF-->

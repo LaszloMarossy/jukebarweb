@@ -1309,7 +1309,9 @@ def _tips_staff(bar: "BarSession") -> dict:
     tips = sorted(({k: v for k, v in t.items() if k != "host_has"} for t in bar.tips.values()),
                   key=lambda t: t.get("at") or "")
     return {"tips_card": bar.tips_card, "tips_cash": bar.tips_cash, "tip_amounts": bar.tip_amounts,
-            "tips": tips, "tips_total": round(sum(float(t.get("amount") or 0) for t in tips), 2)}
+            "tips": tips, "tips_total": round(sum(float(t.get("amount") or 0) for t in tips), 2),
+            "tips_keys": bool(bar.stripe_publishable_key and bar.stripe_secret_key),
+            "tips_currency": (bar.currency or "").upper()}
 
 
 def _customer_bar(jukebar_id: str, session: str) -> BarSession:

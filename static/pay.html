@@ -47,7 +47,7 @@
     <p class="to">Go back to the bar's song request page and try again.</p>
   </div>
   <div id="ok" class="hidden">
-    <h1>Pay for your song request</h1>
+    <h1 id="head">Pay for your song request</h1>
     <div class="to" id="to"></div>
     <div class="amount" id="amount">…</div>
     <div class="desc" id="desc"></div>
@@ -67,6 +67,9 @@
   history.replaceState(null, '', location.pathname);
   const pk = p.get('pk') || '', cs = p.get('cs') || '', bar = (p.get('bar') || '').slice(0, 80);
   const ret = safeReturnUrl(p.get('ret') || '');
+  // Tip the bar (2026-12-17): same flow, its own heading. Display only — the amount and the
+  // description shown below are read from Stripe, never from the link.
+  if (p.get('kind') === 'tip') { $('head').textContent = 'Tip the bar'; document.title = 'JukeBar · Tip the bar'; }
 
   // Only a JukeBar host's own page on the local network may be returned to — never an arbitrary
   // site, so this page can't be used to bounce people somewhere else.
