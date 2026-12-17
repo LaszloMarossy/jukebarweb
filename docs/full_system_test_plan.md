@@ -2881,6 +2881,19 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       song alone, Next → a new Soundtrack song at the same loudness. Not yet: a song ending on its
       own, End Session (really pauses → next session needs the Soundtrack app opened), cancel/deny,
       "Couldn't play", iOS WiFi pages, player-offline warning, B77 on iOS.
+      _2026-12-17 later:_ deny pending ✓, cancel approved Soundtrack + own ✓ (a staff Next after
+      the cancel didn't play it); natural ends ✓ — request → own song (zone silenced, Beethoven
+      alone), own song → zone (skip), playlist song → queued request, request → playlist. Once
+      (18:52) the zone paused itself at a song change and the Soundtrack app went offline until
+      opened; not seen again with the system log recording — watch for it. iOS WiFi pages ✓:
+      customer (art, Soundtrack logo, Up Next 2, symbols on bubbles), admin (no ⏮, free/approve
+      card, request limits), bartender (pending with symbols, ✗ deny, same card). Offline warning
+      on the kiosk ✓. Found B80 (phone call left the own song silent), B81 (stale cover at
+      hand-back; requests could play unheard during an own song), B82 (End Session left volume 0),
+      all fixed. End Session → zone paused at volume 16 ✓; the next session start played it again
+      (paused ~3 min — iOS hadn't frozen the app yet). Not yet: a long pause (overnight) before a
+      session → the "open the Soundtrack app" warning; "Couldn't play"; B77 on iOS. Android: own
+      files after a phone call not checked (tablets rarely get calls).
 
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
 
@@ -3834,6 +3847,31 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B82 · 2026-12-17 · Commercial (iOS) · End Session left the zone at volume 0
+- **Found during:** §18 I, by Claude. Test: "iOS Commercial (iPhone 13".
+- **What happens:** the kiosk's End Session presses Pause (now a mute) just before stopping the
+  player; the mute landed after the restore → zone paused at volume 0, silent next time.
+- **Fix (JukeBar cc75533):** End Session pauses, waits 2 s, and restores a 0 volume from the
+  saved value without needing the released player.
+- **Verified:** 2026-12-17 iPhone: End Session → paused, volume 16 ✓.
+
+### B81 · 2026-12-17 · Commercial (iOS) · stale cover at hand-back; requests could play unheard
+- **Found during:** §18 I, by the user (a cover flashed). Test: "iOS Commercial (iPhone 13".
+- **What happens:** at the hand-back JukeBar showed the held song, which the silenced zone had
+  long since passed; and Soundtrack requests already queued in the zone could play while it was
+  silenced for an own song.
+- **Fix (JukeBar 3cbdf03):** the zone's queue is emptied while silenced (sent again on return);
+  the own song stays on screen until the skip has landed and the zone's real song is read.
+- **Verified:** 2026-12-17 iPhone: natural request → own → zone ✓ (no stale song in the log).
+
+### B80 · 2026-12-17 · Commercial (iOS) · a phone call left the own song silent
+- **Found during:** §18 I, by the user (a call came in). Test: "iOS Commercial (iPhone 13".
+- **What happens:** the call stopped JukeBar's own song and nothing restarted it — silence, while
+  every screen still said it was playing. Staff Pause → Play brought it back. The silenced
+  Soundtrack zone came through the call fine.
+- **Fix (JukeBar b9b76b6):** resume on the interruption's end, plus a 5 s net if that never comes.
+- **Verified:** not yet (needs another call during an own song).
 
 ### B79 · 2026-12-17 · Commercial (iOS + Android Venue) · crash at session start on a duplicate playlist song
 - **Found during:** §18 I, by Claude (app vanished after Finish). Test: "iOS Commercial (iPhone 13".

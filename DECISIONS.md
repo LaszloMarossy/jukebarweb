@@ -4949,3 +4949,15 @@ everything resumed as you described!"
   woken remotely.
 - Also B79: a playlist can list a song twice — crashed iOS at session start; both apps now list
   each song once.
+
+## 2026-12-17 — iOS Commercial: phone calls, hand-back, End Session volume (B80–B82)
+User: "a phone call interrupted the audio playing on the phone; now silence", "while Bloodshot
+Bill has been playing ... the next song ... showed up for a second as the album cover", "after
+this is concluding try to go onto next devs and testings on this platform".
+- B80: own songs resume after any audio interruption (call), with a 5 s safety net.
+- B81: while an own song plays, the silenced zone's request queue is emptied (re-sent on return)
+  and the own song stays on screen until the zone's real song is known.
+- B82: End Session pauses for real and puts a 0 volume back.
+- Observed: a Soundtrack app paused ~3 min could still be started remotely; the freeze seems to
+  come later. Silencing during a session stays the approach; a long pause before a session is
+  still to be checked.
