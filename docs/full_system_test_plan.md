@@ -2903,7 +2903,13 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       platforms; the auto-accept note reads "Approval off: …" there. *2026-12-14 Android kiosk
       wizard + Admin: pass (tablet). 2026-12-15 Android WiFi admin (user signed in, local files
       only): no Stripe row, "Approve each request (free)", "Approval off: …", no Reports tab, no
-      Bartender Access/QR/sessions list ✓. iOS kiosk + WiFi admin: built, not yet looked at.*
+      Bartender Access/QR/sessions list ✓. iOS kiosk + WiFi admin: built, not yet looked at.* _2026-12-17 iOS kiosk wizard + Admin
+      (iPhone): no Stripe row, "Approve each request (free)", "Approval off: …" ✓. Found and fixed
+      (JukeBar 7d8fdab and the two commits after it): the Personal setup still showed the pricing
+      step (currency picker, "Set prices… Stripe keys") — it now finishes on Guided Access; the
+      Admin showed "Currency HUF" with no prices (now only with prices, as on Android); the
+      kiosk-mode cards spoke of the internet, bartender and pay-to-bartender (now Android's
+      Personal wording). iOS WiFi admin page: not yet._
 
 ## Appendix B — Bugs found during testing
 
