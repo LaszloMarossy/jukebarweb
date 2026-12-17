@@ -2757,6 +2757,11 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       (online/offline, player name, current playlist) and 8 library playlists ✓; saved connection,
       zone and playlist come back on the next setup ✓; no approval/pricing steps ✓. Not yet: wrong
       player warning (zone on another device), Disconnect, backup exclusion check.
+      _2026-12-17:_ wrong player ✓ (picked the account's offline "giffyworks ios" zone → "The music
+      plays from this device. Install the Soundtrack app here… connect it to the zone…"; own zone →
+      no warning; nothing changed in Soundtrack); backup exclusion ✓ (the token lives in
+      `setup_secrets`, excluded in both backup rule files). Disconnect not run (it deletes the
+      stored token, which the user would have to paste again).
 - [~] **D. Requests and queue, Android WiFi** — _2026-12-14 ✓:_ guest requests arrive pending, free;
       3 approvals with the 3rd moved up → zone played Cleo, Anna, Ben in that order, then its
       playlist; cancel an approved song → it never plays; own file between Soundtrack songs: zone
@@ -2764,7 +2769,10 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       in full, zone continued straight into the next request; pause/play drive the zone and requests
       are refused while paused; End Session with 2 approved songs waiting → zone keeps playing, the
       next song is from the playlist. Screens follow the zone within ~5 s. Not yet: hotspot,
-      kiosk-native requests, auto-manage counts.
+      kiosk-native requests, auto-manage counts. _2026-12-17 kiosk-native ✓ (Local + Remote,
+      pinned by the user): on-screen Request → search → "Our Love" as KioskGuest → "Request
+      submitted!" → WiFi admin page: pending, Free, Soundtrack symbol before the title → approved
+      there → kiosk Up Next shows it._
 - [x] **D-internet (new 2026-12-14)** — Remote Only + Internet, scripted against jukebars.com:
       I1 catalog `music_mode: commercial`, prices 0, approval required, 173 Soundtrack + 8 own
       songs with `source`/`explicit` ✓; I2 render settings Stripe on / auto-accept → 409
