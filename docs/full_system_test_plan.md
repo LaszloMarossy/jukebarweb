@@ -2885,7 +2885,10 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       dialog then refused a paused Spotify → **B75** (fixed). With Spotify left
       playing the check passed and JukeBar took over ✓; Spotify songs play, admin Next ✓;
       Spotify app force-closed → own songs play on with the warning ✓ (user). Not run: a song
-      ending on its own, a guest request for a Spotify song._
+      ending on its own, a guest request for a Spotify song._ _2026-12-17 user, new build: after a
+      tablet restart the Spotify step found no device → **B76** (fixed). Recovery flow (B75):
+      Spotify force-closed → own song with warning; paused JukeBar, played a song in Spotify,
+      Re-attach → the own song carried on to its end, then Spotify songs again ✓._
 - [x] **X7 · Personal mode shows no Stripe row** (user, 2026-12-14: hide it; Venue keeps it — card
       payments for own licensed music) — kiosk wizard + Admin and the WiFi admin page, both
       platforms; the auto-accept note reads "Approval off: …" there. *2026-12-14 Android kiosk
@@ -3817,7 +3820,8 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   pause JukeBar → play any song in Spotify → Re-attach: JukeBar pauses Spotify and resumes its own
   song where it was; Spotify songs play again from the next one. Texts updated on the kiosk Admin,
   the four web staff pages and the staff guide. Built; needs a Spotify round by the user.
-- **Verified:** builds; text not yet seen on the tablet.
+- **Verified:** 2026-12-17 tablet (user): the setup step's new text ✓; pause → play in Spotify →
+  Re-attach: the own song continued, then Spotify songs played ✓.
 
 ### B74 · 2026-12-15 · Venue setup (iOS + Android) · Finish passed with Stripe on and no secret key
 - **Found during:** §19 X4, with the user. Test: "a real Stripe payment through".
