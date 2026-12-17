@@ -2773,7 +2773,10 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       pinned by the user): on-screen Request → search → "Our Love" as KioskGuest → "Request
       submitted!" → WiFi admin page: pending, Free, Soundtrack symbol before the title → approved
       there → kiosk Up Next shows it. WiFi bartender page (user): Soundtrack symbol on the now-playing
-      title ✓; the request was already playing, so no Up Next row to check._
+      title ✓; the request was already playing, so no Up Next row to check._ _2026-12-17 render (internet session,
+      user signed in): guest request via the relay for a Soundtrack song → jukebars.com admin:
+      symbol on now playing and the pending row, Free ✓; approved → Up Next row with the symbol,
+      kiosk Up Next ✓; paused → ▶ now 20px, same size as ⏭ ✓._
 - [x] **D-internet (new 2026-12-14)** — Remote Only + Internet, scripted against jukebars.com:
       I1 catalog `music_mode: commercial`, prices 0, approval required, 173 Soundtrack + 8 own
       songs with `source`/`explicit` ✓; I2 render settings Stripe on / auto-accept → 409
