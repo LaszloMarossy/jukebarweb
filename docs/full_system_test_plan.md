@@ -2846,8 +2846,14 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       playing, requests still taken. Found **B70** — an approved own file never played offline;
       fixed, re-run: when the zone's song ran out the own file played and the Soundtrack player
       paused (audio focus), resumed after it. WiFi back → re-subscribed in 34–90 s; a Soundtrack
-      request approved offline was sent on return and played next. Open: F3 credential revoked
-      (user deletes it in Soundtrack), F4 unavailable song (now filtered out of the catalog; the
+      request approved offline was sent on return and played next. **F3 ✓ 2026-12-17** (credential
+      not accepted; simulated with a debug-only switch, `setprop debug.jukebar.fake401 1`, so the
+      user's real token was never touched — spotonjukebar 9596e62): mid-session → kiosk + WiFi
+      feed "Soundtrack no longer accepts JukeBar's connection…" in ~40 s, zone kept playing; the
+      text used to say "reconnect Soundtrack in Admin", where there is no such control — now "End
+      Session, then connect Soundtrack again in the setup". End Session → setup's Soundtrack step:
+      "Soundtrack didn't accept this credential", Next blocked; switch off, Back and in again →
+      "Connected", saved token intact, session started and the zone played ✓. Open: F4 unavailable song (now filtered out of the catalog; the
       "Couldn't play" safety net only by code review).
 - [ ] **G. Tips**, **H. Map** — not built / not run.
 
