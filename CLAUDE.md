@@ -188,16 +188,25 @@ assume the short form captures every edge case the original entry reasoned throu
   - **Licensed music** — Android local folder only (no Spotify step); iOS only the playlist's own
     (`!MPMediaItem.hasProtectedAsset`) songs, catalog and queue both filtered. Full payments, after
     a declaration that the owner owns/has the rights incl. a **public-performance licence**.
-  - **Commercial (Soundtrack)** — planned, not built: venue's Soundtrack player, bartender
+  - **Commercial (Soundtrack)** — the venue's Soundtrack player, bartender
     approval + voluntary tips (independent of requests). Waiting on Soundtrack's answer (staff-
     approved requests OK? tips? owner pre-approved paid requests?) — emailed 2026-12-07 to
     api.support@soundtrack.io, text in `docs/soundtrack_inquiry.md`. Built as a third mode of the
-    same apps, not separate codebases. Android Venue has it built (in testing, 2026-12-15): a
-    session plays the zone and End Session pauses it (user, 2026-12-15: the playlist rotates
-    "until the session ends").
+    same apps, not separate codebases. **Built on both platforms** (Android Venue 2026-12-15,
+    iOS Venue 2026-12-17, both tested): a session plays the zone and End Session pauses it
+    (user, 2026-12-15: the playlist rotates "until the session ends"). The kiosk device runs
+    Soundtrack's own player app in the background (never the web player); JukeBar drives it
+    through the API (GraphQL + websocket subscription) and plays the bar's own songs itself.
+    **iOS difference (B78, user's choice 2026-12-17):** iOS freezes a paused background app, so a
+    paused Soundtrack app can't be restarted remotely — during an iOS session the zone is never
+    paused: staff Pause and own songs set its volume to 0 and back (volume read before each mute,
+    saved per zone), own songs mix over the silent zone (AVPlayer) and the silently-run song is
+    skipped on return. Android pauses the zone as before. Owner steps (connect the player, move a
+    zone between devices): `docs/soundtrack_device_setup.md`; design + tests:
+    `docs/commercial_mode_design.md`, test plan §18.
 - **Two store apps, one codebase (user, 2026-12-11):** **JukeBar** (personal: Personal mode only —
   Spotify and/or own music files on Android, any playlist on iOS; always free) and **JukeBar Venue**
-  (Licensed music with payments; Commercial/Soundtrack to come). Android product flavors
+  (Licensed music with payments; Commercial = Soundtrack + own music). Android product flavors
   `personal` (`com.giffy.spotonjukebar`, kept) / `venue` (`com.giffy.jukebar.venue`); iOS build
   configurations Debug/Release vs Debug-Venue/Release-Venue (`giffy.JukeBar.venue`, Swift flag
   `VENUE`). `Edition.kt`/`Edition.swift` fix the wizard's modes; with one mode the mode picker is
@@ -218,8 +227,10 @@ assume the short form captures every edge case the original entry reasoned throu
   edition in spotonjukebar `versions.properties`; release steps in its `RELEASE.md` (upload key
   only from `~/.gradle/gradle.properties`). Test plan `##` headings end in `{Common}` /
   `{Personal}` / `{Venue}`; the tracker filters by app (an app's tests + shared ones). The six web
-  pages still carry the small Soundtrack logo snippet in both apps (shared HTML). iOS: same idea
-  when Commercial is built there.
+  pages still carry the small Soundtrack logo snippet in both apps (shared HTML). iOS (2026-12-17):
+  the Soundtrack code is under `#if VENUE` and its images in `Venue.xcassets`, which the
+  Personal configurations exclude (`EXCLUDED_SOURCE_FILE_NAMES`) — checked: the Personal app has
+  no Soundtrack images or strings.
 - **Edition logos (user, 2026-12-14):** the grapefruit with a dark red (#8b1414) note on top —
   **single note = JukeBar (Personal), double note = JukeBar Venue**. The note never spins with the
   logo. One source of truth: `docs/brand/notes.py`; `docs/brand/make_assets.py` regenerates the

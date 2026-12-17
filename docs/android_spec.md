@@ -67,6 +67,21 @@ The app runs a foreground service (`LanForegroundService`, see DECISIONS.md) for
 - Spotify is the streaming source; Apple Music is not available on Android via SDK
 - Bar owners need a Spotify Premium subscription on the kiosk device
 
+### Two apps and the modes (2026-12-11/14)
+- **JukeBar** (flavor `personal`): Personal mode only — Spotify and/or own music files, always
+  free, WiFi/hotspot only. Spotify is in this app only.
+- **JukeBar Venue** (flavor `venue`): *Licensed music* (own files only, payments allowed) and
+  *Commercial* (Soundtrack + own files). No Spotify code in this APK.
+
+### Commercial mode — Soundtrack (Venue, built 2026-12-15)
+Code in `app/src/venue/.../soundtrack/` (SoundtrackClient, ZoneEvents websocket, wizard step),
+reached from shared code only through `EditionFeatures` / `playback/MusicZone`. The Soundtrack
+**app** on the tablet is the zone's player; JukeBar queues approved Soundtrack requests into the
+zone, pauses the zone while it plays own files itself (audio focus), and resumes it after.
+Every request free and staff-approved (409 `commercial`). Unlike iOS, Android pauses the zone —
+a paused Soundtrack app on Android can still be started through the API. Details and tests:
+`docs/commercial_mode_design.md`, test plan §18; owner steps: `docs/soundtrack_device_setup.md`.
+
 ---
 
 ## System Surfaces

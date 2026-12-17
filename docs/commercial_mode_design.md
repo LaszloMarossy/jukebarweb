@@ -1,6 +1,8 @@
 # Commercial mode (Soundtrack) — design draft and test plan
 
-Status: agreed 2026-12-11, build order updated 2026-12-14 (tablet first). Not built yet.
+Status: agreed 2026-12-11; **built** on Android Venue (2026-12-15) and iOS Venue (2026-12-17),
+both tested on devices (test plan §18). Not built yet: tips (G); map listing for Commercial
+bars not yet tested (H).
 Venue app only (`JukeBar Venue`, Android flavor `venue`, iOS configurations `*-Venue`).
 
 ## 1. What it is
@@ -60,6 +62,14 @@ When the next item in Up Next is an own file:
 2. The kiosk plays the file(s).
 3. Then `play` on the zone (it continues the paused song) and the host re-sends the remaining
    Soundtrack requests.
+
+**iOS differs (B78, 2026-12-17):** iOS suspends a background app once its audio stops, and a
+suspended Soundtrack app ignores the API's `play`. So on iOS the zone is never paused in a
+session: own songs and staff Pause set its **volume to 0** (`setVolume`, read before each mute
+and saved per zone) while it keeps playing; the zone's queue is emptied meanwhile; on the way
+back JukeBar re-sends the queue, **skips** the song that ran silently and restores the volume.
+Own songs play in JukeBar's own audio session (AVPlayer, mixing), never through Apple's
+system music player. Verified by ear on the iPhone.
 
 **Speakers (user, 2026-12-11): the kiosk plays the music in all cases**; the bar connects it to any
 sound system. Soundtrack's API can't stream audio into our app, so the kiosk device also runs a
@@ -165,7 +175,8 @@ no `desired_settings` slot). While set, at every layer (relay, both LAN servers,
 | Credential revoked (401) | Staff alert "Reconnect Soundtrack" on kiosk/admin; requests for Soundtrack songs paused |
 | Rate limit (429) | Back off per Retry-After; subscriptions don't count; normal use is far below 30/s |
 | Song no longer available | Request becomes "Couldn't play" (as B47), next one goes |
-| End Session | `soundZoneClearQueuedTracks` first (no leftover requests play after the session), then the usual teardown; zone keeps playing its playlist |
+| End Session | `soundZoneClearQueuedTracks` (no leftover requests play afterwards), then `pause` (user, 2026-12-15: the playlist plays "until the session ends"); iOS also puts a 0 volume back (B82). On iOS, a long-paused Soundtrack app must be opened before the next session |
+| Phone call (iOS) | Own song resumes after the call (B80); the silenced zone keeps playing through it |
 
 ## 7. Build order
 
@@ -197,7 +208,7 @@ Songs not available in the company's country are left out of the catalog (B67).
 7. **Move the zone to the iPhone** (Soundtrack iOS app, "take over playback"); repeat the player
    test (iOS background rules are stricter), then iOS venue (URLSession +
    `URLSessionWebSocketTask`) + iOS LAN pages, and C–F on the iPhone.
-8. Docs: CLAUDE.md, architecture.html, specs, store copy.
+8. Docs: CLAUDE.md, architecture.html, specs — done 2026-12-17; store copy still to do.
 
 ## 8. Test plan
 

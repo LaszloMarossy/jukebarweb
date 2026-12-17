@@ -345,7 +345,7 @@
     <h2><span class="num">02</span> Map of the system</h2>
     <p class="lede">Every box below is a real class or file. Arrows are real calls. Hover a node to trace what it talks to.</p>
     <div class="diagram-wrap">
-      <svg viewBox="0 0 1440 660" xmlns="http://www.w3.org/2000/svg" id="arch-svg">
+      <svg viewBox="0 0 1440 676" xmlns="http://www.w3.org/2000/svg" id="arch-svg">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z"></path>
@@ -504,6 +504,10 @@
           <rect x="900" y="384" width="220" height="68" rx="6"></rect>
           <foreignObject x="900" y="384" width="220" height="68"><div xmlns="http://www.w3.org/1999/xhtml" class="label" style="padding:6px 12px"><b>GCS bucket</b><span class="sub"><br>band_cache · map_entries<br>· per-bar profiles</span></div></foreignObject>
         </g>
+        <g class="node lane-ext" data-id="ext-soundtrack" data-hoverable>
+          <rect x="900" y="460" width="220" height="32" rx="6"></rect>
+          <foreignObject x="900" y="460" width="220" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="label" style="padding:6px 12px"><b>Soundtrack API</b><span class="sub"> · Venue</span></div></foreignObject>
+        </g>
 
         <!-- Home Mac Server lane: a real physical Mac, not part of Render -->
         <rect class="device-frame" x="1140" y="118" width="260" height="370" rx="12" style="stroke:color-mix(in srgb, var(--mac) 45%, var(--line))"></rect>
@@ -542,7 +546,10 @@
         <g class="edge" data-from="ios-localserver" data-to="ext-stripe"><path d="M 285,238 L 310,238 L 310,523 L 890,523 L 890,284 L 900,284" marker-end="url(#arrow)"></path></g>
         <g class="edge" data-from="and-localserver" data-to="ext-stripe"><path d="M 585,238 L 612,238 L 612,529 L 895,529 L 895,290 L 900,290" marker-end="url(#arrow)"></path></g>
         <g class="edge" data-from="relay-main" data-to="ext-stripe"><path d="M 865,176 L 882,176 L 882,272 L 900,272" marker-end="url(#arrow)"></path></g>
-        <text x="700" y="548" class="edge-caption" data-nodes="ios-localserver,and-localserver,relay-main,ext-stripe">create-payment-intent · payment-confirmed (never gated)</text>
+        <text x="700" y="562" class="edge-caption" data-nodes="ios-localserver,and-localserver,relay-main,ext-stripe">create-payment-intent · payment-confirmed (never gated)</text>
+
+        <g class="edge" data-from="ios-music" data-to="ext-soundtrack"><path d="M 285,368 L 298,368 L 298,535 L 870,535 L 870,472 L 900,472" marker-end="url(#arrow)"></path></g>
+        <g class="edge" data-from="and-playback" data-to="ext-soundtrack"><path d="M 585,368 L 603,368 L 603,541 L 875,541 L 875,480 L 900,480" marker-end="url(#arrow)"></path></g>
 
         <g class="edge" data-from="relay-gcsstore" data-to="ext-gcs"><path d="M 865,366 L 885,366 L 885,418 L 900,418" marker-end="url(#arrow)"></path></g>
 
@@ -550,9 +557,9 @@
         <g class="edge" data-from="mac-lastfm" data-to="ext-lastfm"><path d="M 1155,238 L 1148,238 L 1148,348 L 1120,348" marker-end="url(#arrow)"></path></g>
         <g class="edge" data-from="mac-daemon" data-to="ext-gcs"><path d="M 1155,196 L 1152,196 L 1152,410 L 1120,410" marker-end="url(#arrow)"></path></g>
 
-        <text x="20" y="565" class="lane-title" style="fill:var(--ink-mute);text-transform:none;letter-spacing:0">LocalServer talks to Stripe directly only for LAN-mode requests - in internet mode, main.py does it on the host's behalf.</text>
-        <text x="20" y="583" class="lane-title" style="fill:var(--ink-mute);text-transform:none;letter-spacing:0">gcs_store.py is one file, imported by both main.py (Render) and profile_daemon.py (Home Mac Server) - same repo, two independent runtimes.</text>
-        <text x="20" y="601" class="lane-title" style="fill:var(--ink-mute);text-transform:none;letter-spacing:0">Home Mac Server never talks to main.py directly - the only shared state between them is what's written to GCS; it queries bands from unprofiled playlists and gets Last FM genres on them for their profiling.</text>
+        <text x="20" y="579" class="lane-title" style="fill:var(--ink-mute);text-transform:none;letter-spacing:0">LocalServer talks to Stripe directly only for LAN-mode requests - in internet mode, main.py does it on the host's behalf.</text>
+        <text x="20" y="597" class="lane-title" style="fill:var(--ink-mute);text-transform:none;letter-spacing:0">gcs_store.py is one file, imported by both main.py (Render) and profile_daemon.py (Home Mac Server) - same repo, two independent runtimes.</text>
+        <text x="20" y="615" class="lane-title" style="fill:var(--ink-mute);text-transform:none;letter-spacing:0">Home Mac Server never talks to main.py directly - the only shared state between them is what's written to GCS; it queries bands from unprofiled playlists and gets Last FM genres on them for their profiling.</text>
       </svg>
     </div>
 
@@ -833,7 +840,7 @@ const NODE_INFO = {
     title: 'LocalServer.swift', path: '~/dev/giffy/JukeBar/JukeBar/LocalServer.swift',
     responsibility: 'The embedded HTTP server (Swifter, :8080) that serves WebApps/ (admin, bartender, customer html) and the LAN API when the host is in Wi-Fi/Hotspot/Local mode.',
     calledBy: 'AppState.swift (start/stop); browsers on the same LAN for every request/admin/bartender page.',
-    keyMethods: '<ul><li><code>/api/request</code> and <code>/api/create-payment-intent</code> handlers - both gated by <code>cfg.acceptingRequests</code></li><li><code>/api/payment-confirmed</code> - deliberately never gated, the charge already happened</li><li><code>preloadCatalog()</code> - the pre-serialized cache both <code>/api/init</code> and <code>/api/catalog</code> serve from</li></ul>',
+    keyMethods: '<ul><li><code>/api/request</code> and <code>/api/create-payment-intent</code> handlers - both gated by <code>cfg.acceptingRequests</code></li><li><code>/api/payment-confirmed</code> - deliberately never gated, the charge already happened</li><li><code>preloadCatalog()</code> - the pre-serialized cache both <code>/api/init</code> and <code>/api/catalog</code> serve from</li><li>Commercial (2026-12-17): <code>music_mode</code> on init/catalog/nowplaying, <code>music_warning</code> on nowplaying, Soundtrack art bytes proxied untouched, <code>/api/admin/settings</code> refuses Stripe on / approval off (409 <code>commercial</code>)</li></ul>',
   },
   'ios-appstate': {
     title: 'AppState.swift', path: '~/dev/giffy/JukeBar/JukeBar/AppState.swift',
@@ -842,10 +849,10 @@ const NODE_INFO = {
     keyMethods: '<ul><li><code>hostRegisterOnRelay()</code> - full re-register</li><li><code>startSyncLoop()</code> / <code>syncOnce()</code> - the 5s heartbeat; sends the current settings echo, up_next, and (as of 2026-07-20) the full LocalStorage requests list unconditionally every call (governing principle - see flow A), superseding a same-day-earlier direct-POST-at-creation patch</li><li><code>processIncomingRequests()</code> - adopts new_requests, now trusting the relay\'s own price/payment_method instead of recomputing them locally (missed 3-song-bundle pricing before)</li><li><code>applyDesiredSettings()</code> - applies inbound desired_settings, no version bookkeeping needed (see flow B)</li><li><code>markRequestPlayed()</code> - flips a request to .played only on its LAST song, feeding the same requests echo</li></ul>',
   },
   'ios-music': {
-    title: 'MusicService.swift', path: '~/dev/giffy/JukeBar/JukeBar/MusicService.swift',
-    responsibility: 'Owns actual song playback via Apple Music (MPMusicPlayerController). The only place in the iOS app that talks to Apple Music.',
+    title: 'MusicService.swift (+ CommercialPlayer.swift)', path: '~/dev/giffy/JukeBar/JukeBar/MusicService.swift',
+    responsibility: 'Owns actual song playback via Apple Music (MPMusicPlayerController). The only place in the iOS app that talks to Apple Music. In Commercial (Venue, 2026-12-17) it routes every call to CommercialPlayer.swift (VENUE builds only), which drives the bar\'s Soundtrack zone through SoundtrackClient.swift (GraphQL) + SoundtrackZoneEvents.swift (websocket) and plays own songs itself with AVPlayer. iOS rule: a paused background Soundtrack app can\'t be restarted remotely, so during a session the zone is never paused - staff Pause and own songs set its volume to 0 and back.',
     calledBy: 'KioskView.swift (play/pause/skip controls); LocalServer.swift and AppState.swift inject approved request song ids here.',
-    keyMethods: '<ul><li><code>injectRequest()</code> - splices approved songs into the running queue</li><li><code>resume()</code> / <code>pause()</code> / <code>skipToNext()</code> / <code>skipToPrevious()</code> - the player controls surfaced to <code>/api/player/*</code></li></ul>',
+    keyMethods: '<ul><li><code>injectRequest()</code> - splices approved songs into the running queue</li><li><code>resume()</code> / <code>pause()</code> / <code>skipToNext()</code> / <code>skipToPrevious()</code> - the player controls surfaced to <code>/api/player/*</code></li><li>Commercial: <code>CommercialPlayer.start()</code> (setPlayFrom, clear queue, play, then the poll/subscription loop), <code>syncZoneQueue()</code> (whole Soundtrack part of Up Next, one send at a time), <code>holdZoneAndPlayOwn()</code> / <code>handBackToZone()</code> (mute + empty the zone queue, AVPlayer own song, then re-queue + skip + unmute), <code>stop()</code> (End Session: clear, pause, volume back)</li></ul>',
   },
   'ios-webapps': {
     title: 'WebApps/*.html', path: '~/dev/giffy/JukeBar/JukeBar/WebApps/{admin,bartender,customer}.html',
@@ -875,7 +882,7 @@ const NODE_INFO = {
     title: 'PlaybackCoordinator.kt', path: '~/dev/giffy/spotonjukebar/app/src/main/java/com/giffy/spotonjukebar/playback/PlaybackCoordinator.kt',
     responsibility: 'Owns actual song playback - Spotify App Remote when available, local ExoPlayer as fallback. The only place that talks to the Spotify Web API.',
     calledBy: 'MainActivity.kt (setup/session lifecycle); LocalServer.kt and RelayService.kt inject approved request song ids here.',
-    keyMethods: '<ul><li><code>playSpotify()</code> / <code>playLocal()</code> - the two playback paths</li><li><code>pollSpotifyEnd()</code> - Spotify App Remote has no reliable track-end callback, so this polls playback position instead</li></ul>',
+    keyMethods: '<ul><li><code>playSpotify()</code> / <code>playLocal()</code> - the two playback paths</li><li><code>pollSpotifyEnd()</code> - Spotify App Remote has no reliable track-end callback, so this polls playback position instead</li><li>Commercial (Venue flavor): the <code>MusicZone</code> interface, implemented by <code>soundtrack/</code> (SoundtrackClient, ZoneEvents) - the zone plays the playlist and queued requests; own files play here with the zone paused</li></ul>',
   },
   'and-assets': {
     title: 'assets/*.html', path: '~/dev/giffy/spotonjukebar/app/src/main/assets/{admin,bartender,customer}.html',

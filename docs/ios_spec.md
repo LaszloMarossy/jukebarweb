@@ -159,6 +159,45 @@ On Stop (without restart): steps 1–4 run, then the relay (internet mode) is re
 - Shuffle order: playlist items shuffled once at session start into a `shuffledItems: [MPMediaItem]` array; order is fixed for the session
 - Request injection: approved songs are prepended into the live player queue via `player.prepend()`. A `nowPlayingItemDidChange` observer tracks which approved songs have started playing and promotes the next batch. See DECISIONS.md for the two-level queue design.
 
+### Commercial mode — Soundtrack + own music (JukeBar Venue only, built 2026-12-17)
+Compiled only into the Venue configurations (`#if VENUE`; images in `Venue.xcassets`, excluded
+from Personal). Same behaviour as Android's Commercial mode, with one iOS-specific rule (below).
+Design and test list: `docs/commercial_mode_design.md`; owner setup: `docs/soundtrack_device_setup.md`.
+
+- **Wizard:** mode → declaration (unticked checkbox) → **Connect Soundtrack** (API credential,
+  Keychain service `giffy.JukeBar.soundtrack`, never sent to the relay or a page; Disconnect
+  deletes it) → **zone + playlist** (the only online zone is picked automatically; Next says
+  what's missing) → optional Apple Music access for **own songs** (only songs without DRM,
+  "No own songs — Soundtrack only" allowed) → name → PINs → request limits → Guided Access →
+  Finish (`finishCommercialSetup()` starts the player before `beginSetup(commercial: true…)`).
+- **Files:** `SoundtrackClient.swift` (GraphQL over URLSession, Basic auth), `SoundtrackZoneEvents.swift`
+  (graphql-transport-ws subscription; pushes only wake the loop), `CommercialPlayer.swift` (the
+  zone + own songs), `NowTrack.swift` (now-playing type for both sources). `MusicService`
+  routes every call to `CommercialPlayer` while `isCommercial`.
+- **The zone plays** the chosen playlist (`setPlayFrom` at session start, queue cleared, `play`).
+  Approved Soundtrack requests: Up Next's Soundtrack part is re-sent as one ordered list
+  (one send at a time); a request flips to played on its last song; songs the zone passed over
+  become "Couldn't play". Songs not available in the company's country never reach the catalog;
+  a song listed twice in a playlist is listed once (B79).
+- **The iOS rule (B78):** iOS suspends a background app once its audio stops, and a suspended
+  Soundtrack app can't be started through the API. So during a session the zone is **never
+  paused**: staff Pause and own songs set the zone's volume to 0 and back (volume read from
+  Soundtrack before each mute, saved per zone in UserDefaults); the zone's request queue is
+  emptied while silent and re-sent afterwards, and the song that ran silently is skipped.
+  JukeBar must stay the app in front. End Session pauses for real (clear queue, pause, volume
+  restored) — after a long break the owner opens the Soundtrack app and presses play.
+- **Own songs** play inside JukeBar with `AVPlayer` (`.playback`, `.mixWithOthers`), not
+  through Apple's system music player (that one left the Soundtrack app interrupted for good).
+  A phone call or other interruption resumes them afterwards (B80).
+- **Warnings** (kiosk pill, Admin, all three WiFi pages via `music_warning`): player offline;
+  zone paused on this device ("open the Soundtrack app, press play"); credential refused.
+  A session started with the player offline plays the zone as soon as it comes online (B77).
+- **Rules:** every request free and staff-approved; `/api/admin/settings` refuses Stripe on or
+  approval off (409 `commercial`); `music_mode: "commercial"` rides register + every sync echo.
+- **Screens:** Soundtrack artwork untouched (no blur/crop), full logo on now-playing, the small
+  symbol on Soundtrack song bubbles, an **E** badge on explicit songs, no ⏮ (Soundtrack has no
+  previous), "Next: the bar's playlist" after the requests.
+
 ---
 
 ## Bartender Web App — Behaviour
@@ -297,9 +336,14 @@ JukeBar is a queue management and request tool — it has no opinion on the cont
 - **Private events** (family gathering, class reunion, private party) — no public performance licence is required in most jurisdictions.
 - **Public venues** (bars, restaurants, clubs) — a blanket PRO licence (ASCAP/BMI/SESAC in the US, PRS/PPL in the UK, etc.) is required for any public music playback, with or without JukeBar. Most licensed venues already pay this annually (~$500–1,500/yr). JukeBar adds no new obligation.
 - **Own content** — venues may load their own purchased MP3s into an Apple Music library and use those as the playlist. PRO licensing still applies for public performance.
-- **Apple Music for Business** — Apple's commercial tier includes PRO licensing through Apple's own agreements. Venues using this tier are covered.
+- **Modes (2026-12-07/11, see CLAUDE.md):** the personal app (**JukeBar**) is Personal mode only —
+  any playlist, always free. **JukeBar Venue** offers *Licensed music* (only the owner's own,
+  DRM-free songs, payments allowed, after a public-performance-licence declaration) and
+  *Commercial* (Soundtrack + own songs, free and staff-approved, see Playback Engine). Apple Music
+  subscriptions are personal use only; Apple Music for Business no longer exists.
 
-App Store description must include: *"JukeBar requires an Apple Music library containing the songs you wish to play. Venue operators are responsible for any applicable public performance licences."*
+App Store description must say that venue operators are responsible for any applicable public
+performance licences (the same disclaimer as each mode's declaration page).
 
 ---
 
