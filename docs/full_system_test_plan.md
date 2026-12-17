@@ -2838,7 +2838,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       tablet WiFi off 47 s (user OK'd): subscription fails at once → kiosk "⚠ Soundtrack isn't
       reachable", zone read every 5 s meanwhile; WiFi on → re-subscribed ~16 s later (backoff),
       warning cleared ✓. S7 ✓ End Session closes the connection (1000), zone keeps playing.
-- [~] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
+- [x] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
       kiosk "⚠ Soundtrack player is offline"; app reopened → warning gone; the zone came back
       paused, JukeBar Admin showed ▶ and its Play resumed the zone. Kiosk Admin has no ⏮ in
       Commercial ✓. **F2 ✓ 2026-12-14** (WiFi off, approved by the user for testing; tablet's
@@ -2853,8 +2853,9 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       text used to say "reconnect Soundtrack in Admin", where there is no such control — now "End
       Session, then connect Soundtrack again in the setup". End Session → setup's Soundtrack step:
       "Soundtrack didn't accept this credential", Next blocked; switch off, Back and in again →
-      "Connected", saved token intact, session started and the zone played ✓. Open: F4 unavailable song (now filtered out of the catalog; the
-      "Couldn't play" safety net only by code review).
+      "Connected", saved token intact, session started and the zone played ✓. F4 unavailable song: **dropped 2026-12-17** (user: it's up to Soundtrack to
+      identify songs the account can't play — it already takes them out of imported playlists;
+      JukeBar filters them from the catalog, and "Couldn't play" stays as a code-reviewed net).
 - [ ] **G. Tips**, **H. Map** — not built / not run.
 
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}

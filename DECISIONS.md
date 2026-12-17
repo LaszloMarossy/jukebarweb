@@ -4911,3 +4911,9 @@ button, advise in text to first stop the playing of Jukebar; then a brief any so
 Spotify, and then back to Jukebar taking control over. This way, no two songs playing … this is a
 personal setting here, not paid customers." Implemented: Re-attach with an own song current pauses
 Spotify and resumes JukeBar's song; texts on all surfaces + staff guide.
+
+## 2026-12-17 — Soundtrack: no test for unplayable songs (F4 dropped)
+User: "I believe this should be up to Soundtrack to identify their own songs that can not be
+played by the account; I dont believe we should spend time on this; they already take out songs
+from an imported playlist, presumably for this reason." F4 is dropped from the test plan. JukeBar
+keeps its catalog filter and the "Couldn't play" fallback (code-reviewed only); no further work.
