@@ -6,8 +6,11 @@ redrawing, recolouring or adding effects, so everything else is generated from t
 
   - Android vector drawables  spotonjukebar app/src/venue/res/drawable/st_*.xml (Venue app only)
     (same paths and fills; a vector drawable is just another container for them)
-  - Web pages: data-URI <img> sources between /*ST_BRAND*/ ... /*/ST_BRAND*/ markers in the six
-    relay + Android WiFi pages (the SVG bytes themselves, base64).
+  - iOS image sets  JukeBar Venue.xcassets/st_*.imageset (the SVG file itself, unchanged, kept
+    as a vector; added 2026-12-17 for Commercial on iOS — Venue.xcassets is excluded from the
+    Personal app's build, like Android's venue-only drawables)
+  - Web pages: data-URI <img> sources between /*ST_BRAND*/ ... /*/ST_BRAND*/ markers in the nine
+    relay + Android WiFi + iOS WiFi pages (the SVG bytes themselves, base64).
 
 Run: python3 docs/brand/soundtrack/make_soundtrack_assets.py
 """
@@ -20,13 +23,15 @@ HERE = Path(__file__).resolve().parent
 WEB = Path(__file__).resolve().parents[3]
 ANDROID = Path(os.path.expanduser("~/dev/giffy/spotonjukebar/app/src/main"))
 ANDROID_VENUE = ANDROID.parent / "venue"
+IOS = Path(os.path.expanduser("~/dev/giffy/JukeBar/JukeBar"))
 FILES = {  # key → file
     "symbolWhite": "symbol-white.svg", "symbolBlack": "symbol-black.svg",
     "logoWhite": "full-logo-white.svg", "logoBlack": "full-logo-black.svg",
     "explicitWhite": "explicit-badge-small-white.svg", "explicitBlack": "explicit-badge-small-black.svg",
 }
 PAGES = [WEB / "static" / p for p in ("customer.html", "admin.html", "bartender.html")] + \
-        [ANDROID / "assets" / p for p in ("customer.html", "admin.html", "bartender.html")]
+        [ANDROID / "assets" / p for p in ("customer.html", "admin.html", "bartender.html")] + \
+        [IOS / "WebApps" / p for p in ("customer.html", "admin.html", "bartender.html")]
 
 # Shared by every page. Brand rules: symbol ≥ 20 px beside each Soundtrack song in a mixed list,
 # black on light / white on dark, never on artwork; "E" badge at the end of an explicit song's row
@@ -91,6 +96,13 @@ def main():
         snake = re.sub(r"([A-Z])", r"_\1", key).lower()
         (ANDROID_VENUE / "res" / "drawable" / f"st_{snake}.xml").write_text(vector(svg))
         uris[key] = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+        iset = IOS / "Venue.xcassets" / f"st_{snake}.imageset"
+        iset.mkdir(exist_ok=True)
+        (iset / name).write_text(svg)
+        (iset / "Contents.json").write_text(
+            '{\n  "images" : [ { "filename" : "%s", "idiom" : "universal" } ],\n'
+            '  "info" : { "author" : "xcode", "version" : 1 },\n'
+            '  "properties" : { "preserves-vector-representation" : true }\n}\n' % name)
     js = ("/*ST_BRAND*/const ST_BRAND = {\n" +
           ",\n".join(f"  {k}: '{v}'" for k, v in uris.items()) +
           "\n};\n" + HELPERS + "/*/ST_BRAND*/")
