@@ -87,8 +87,11 @@ class FakeHost:
             "free_only": False,
             # Commercial mode (2026-12-14, Soundtrack): "commercial" or "" — host-only.
             "music_mode": "",
+            # Tip the bar (2026-12-17): host-owned settings, normal echo.
+            "tips_card": False, "tips_cash": False, "tip_amounts": [1.0, 2.0, 5.0],
         }
         self.requests = {}
+        self.tips = {}   # card tips by PaymentIntent id, echoed every sync
         self.up_next = []
         self.actions_seen = []
 
@@ -115,6 +118,7 @@ class FakeHost:
                         json={"jukebar_id": self.jukebar_id, "session": self.session})
         self.requests.clear()
         self.up_next.clear()
+        self.tips.clear()
         return r
 
     # ── 5 s heartbeat ────────────────────────────────────────────────────────
@@ -123,6 +127,7 @@ class FakeHost:
             "jukebar_id": self.jukebar_id, "session": self.session,
             "settings": dict(self.settings),
             "requests": list(self.requests.values()),
+            "tips": list(self.tips.values()),
             "up_next": [{"request_id": rid, **{k: r[k] for k in ("song_ids", "jump", "paid")},
                          "requester_name": r["requester_name"], "approved_at": r.get("approved_at", 0)}
                         for rid, r in self.requests.items() if r["status"] in ("approved", "approved_jump")],
@@ -148,6 +153,8 @@ class FakeHost:
                               if auto else "pending",
                     "staff": bool(nr.get("staff")),
                 }
+        for t in data.get("new_tips", []):
+            self.tips.setdefault(t["id"], dict(t))
         for a in data["actions"]:
             self.actions_seen.append(a)
             req = self.requests.get(a.get("request_id", ""))
