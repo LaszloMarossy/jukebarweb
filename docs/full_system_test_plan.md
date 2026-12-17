@@ -2909,7 +2909,9 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       step (currency picker, "Set prices… Stripe keys") — it now finishes on Guided Access; the
       Admin showed "Currency HUF" with no prices (now only with prices, as on Android); the
       kiosk-mode cards spoke of the internet, bartender and pay-to-bartender (now Android's
-      Personal wording). iOS WiFi admin page: not yet._
+      Personal wording). iOS WiFi admin page ✓ (user signed in): no Stripe row, "Approve each
+      request (free)" + "Approval off: …", no Reports tab, no bartender controls; Sessions tab has
+      only Waiting to Retry, server and stats._
 
 ## Appendix B — Bugs found during testing
 
@@ -3869,7 +3871,9 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `/api/requests` on load, and shows the PIN screen if it's no longer valid; an old stored PIN is
   deleted on load.
 - **Verified:** 2026-12-15 Android: new session → PIN screen ✓; signed in, reload → still signed
-  in ✓. iOS: not yet on the iPhone.
+  in ✓. 2026-12-17 iOS (iPhone, Chrome on the Mac): signed in, reload → still signed in, no PIN
+  in the page's storage ✓; End Session + new session on the iPhone → the tab had to sign in again
+  (user) ✓.
 
 ### B72 · 2026-12-15 · All web admin/bartender pages · Commercial showed Stripe / pay-to-bartender switches
 - **Found during:** §18 E. Screens with the user. Test: "E. Screens".
