@@ -4917,3 +4917,18 @@ User: "I believe this should be up to Soundtrack to identify their own songs tha
 played by the account; I dont believe we should spend time on this; they already take out songs
 from an imported playlist, presumably for this reason." F4 is dropped from the test plan. JukeBar
 keeps its catalog filter and the "Couldn't play" fallback (code-reviewed only); no further work.
+
+## 2026-12-17 — Commercial mode built on iOS (JukeBar Venue)
+User: "Build Commercial mode on iOS, then move the Soundtrack zone to the iPhone" (option 1).
+Built as a port of Android's (iOS commit 800daaa): Soundtrack client + live zone subscription,
+`CommercialPlayer` (zone queue in Up Next order, own songs through Apple's player with the zone
+paused, staff controls, "Couldn't play" via a new `.unfulfilled` status, B77 play-when-online,
+End Session clear + pause), a source-neutral `NowTrack` for every screen and wire, the wizard's
+"Soundtrack + own music" mode with a Soundtrack step (own songs optional), `music_mode`/
+`music_warning`/`source`/`explicit` on the wire, 409 `commercial` on the LAN settings endpoint,
+and the Soundtrack marks/warnings on the kiosk, kiosk Admin and the three WiFi pages. Two iOS
+differences from Android: the wizard can't compare the zone's player with this device's name (iOS
+hides it), so it warns when the zone is offline or its player isn't iOS; Soundtrack's logos are
+in `Venue.xcassets`, excluded from the Personal build (checked: Personal app has no logos and no
+Soundtrack client). Compiles in both apps; not run yet — needs the Venue app installed (bundle id
+`giffy.JukeBar.venue` registration awaits the user's OK) and the zone moved to the iPhone.
