@@ -2769,7 +2769,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       in full, zone continued straight into the next request; pause/play drive the zone and requests
       are refused while paused; End Session with 2 approved songs waiting → zone keeps playing, the
       next song is from the playlist. Screens follow the zone within ~5 s. Not yet: hotspot,
-      kiosk-native requests, auto-manage counts. _2026-12-17 kiosk-native ✓ (Local + Remote,
+      kiosk-native requests, auto-manage counts. _2026-12-17: hotspot covered by the WiFi runs (user: same code — this plan's rule, WiFi and Hotspot are one case); kiosk-native ✓ (Local + Remote,
       pinned by the user): on-screen Request → search → "Our Love" as KioskGuest → "Request
       submitted!" → WiFi admin page: pending, Free, Soundtrack symbol before the title → approved
       there → kiosk Up Next shows it. WiFi bartender page (user): Soundtrack symbol on the now-playing
