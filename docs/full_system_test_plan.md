@@ -3848,7 +3848,9 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix (spotonjukebar + JukeBar):** with Stripe on, Finish also needs a secret key (typed now or
   already stored), with a red "Required — fill in your Stripe secret key…" line, like the
   publishable key.
-- **Verified:** builds on both; not yet re-run on the devices.
+- **Verified:** builds on both. 2026-12-17 Android tablet, Licensed music, Stripe on with a secret
+  key already stored: "✓ Secret key stored", no red line, Finish enabled ✓. The no-key case not
+  re-run (it would mean deleting the stored key); iOS not yet.
 
 ### B73 · 2026-12-15 · WiFi admin page (iOS + Android) · kept the PIN and signed itself back in
 - **Found during:** §18 E, with the user: after an app update and a new session the WiFi admin
