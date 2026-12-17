@@ -3791,6 +3791,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
 
+### B76 · 2026-12-17 · Personal setup (Android) · "No active Spotify device" with Spotify playing
+- **Found during:** §19 X6, by the user, after a tablet restart. Test: "Personal, a Spotify session".
+- **What happens:** the Spotify step kept saying no device while a Spotify song was playing.
+  JukeBar's log: Spotify answered 401 "invalid/expired access token" to the device lookup, but the
+  stored token's expiry (our clock) hadn't passed, so JukeBar never renewed it.
+- **Fix (spotonjukebar 738856a):** any 401 from Spotify renews the token (at most every 30 s) and
+  hands the new one to the wizard steps (they re-check) and, in a session, to playback.
+- **Verified:** 2026-12-17 tablet, after reinstall: "Spotify is ready" ✓ (that run renewed by
+  expiry; the 401 path itself not yet seen firing).
+
 ### B75 · 2026-12-15 · Personal setup (Android) · Spotify step said "play, then stop"
 - **Found during:** §19 X6, by the user. Test: "Personal, a Spotify session".
 - **What happens:** the setup's Spotify step told the owner to play a song "then stop"; the
