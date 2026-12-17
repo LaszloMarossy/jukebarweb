@@ -4932,3 +4932,20 @@ hides it), so it warns when the zone is offline or its player isn't iOS; Soundtr
 in `Venue.xcassets`, excluded from the Personal build (checked: Personal app has no logos and no
 Soundtrack client). Compiles in both apps; not run yet — needs the Venue app installed (bundle id
 `giffy.JukeBar.venue` registration awaits the user's OK) and the zone moved to the iPhone.
+
+## 2026-12-17 — iOS Commercial: silence the zone instead of pausing it (B78)
+User: "we can keep the volume and switch betw 0 and minimum till queried again.. Let's try it"
+(after: "anything on forums on this out there?"), then by ear: "complete silence at step 2 and
+everything resumed as you described!"
+- On the iPhone a paused Soundtrack app is suspended by iOS and an API play can't wake it (Apple
+  developer forums describe the same rule; nothing Soundtrack-specific found). So during an iOS
+  Commercial session JukeBar never pauses the zone: staff Pause and own songs set its volume to 0
+  and back. The volume is read from Soundtrack before each mute and saved per zone, so the bar's
+  own setting is what returns; a run that ended while muted restores it at the next session start.
+- Own songs play inside JukeBar (AVPlayer, mixing with the silent Soundtrack app); the song that
+  ran silently is skipped on return. End Session still really pauses — the next session then needs
+  the Soundtrack app opened; a zone found paused shows "open the Soundtrack app, press play".
+- Android unchanged (no such limit there). Worth asking Soundtrack whether their iOS app can be
+  woken remotely.
+- Also B79: a playlist can list a song twice — crashed iOS at session start; both apps now list
+  each song once.

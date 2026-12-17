@@ -2869,6 +2869,18 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       identify songs the account can't play — it already takes them out of imported playlists;
       JukeBar filters them from the catalog, and "Couldn't play" stays as a code-reviewed net).
 - [ ] **G. Tips**, **H. Map** — not built / not run.
+- [~] **I. iOS Commercial (iPhone 13, new 2026-12-17)** — Venue Debug build, zone moved to the
+      iPhone (Soundtrack app there, steps in `docs/soundtrack_device_setup.md`). Wizard end to end
+      ✓ (zone auto-picked when only one is online, own songs optional); kiosk: Soundtrack art + logo,
+      "Next: the bar's playlist" ✓; Admin: song + art (2 s refresh, fixed), no ⏮, free/staff-approve
+      Payments card ✓; wire `music_mode: commercial`, `source: soundtrack` ✓; catalog 173 Soundtrack
+      + 245 own ✓; 409 `commercial` refusals ✓; guest request pending + free → approve → Up Next →
+      staff Next plays it ✓; multi-song request played on its last song ✓. Found B78 (hand-back
+      left the zone paused) and B79 (crash on a duplicate playlist song), both fixed. **Pause /
+      own-song hand-back by ear ✓** (user, 2026-12-17): Pause = complete silence, Play back, own
+      song alone, Next → a new Soundtrack song at the same loudness. Not yet: a song ending on its
+      own, End Session (really pauses → next session needs the Soundtrack app opened), cancel/deny,
+      "Couldn't play", iOS WiFi pages, player-offline warning, B77 on iOS.
 
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
 
@@ -3822,6 +3834,30 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B79 · 2026-12-17 · Commercial (iOS + Android Venue) · crash at session start on a duplicate playlist song
+- **Found during:** §18 I, by Claude (app vanished after Finish). Test: iOS Commercial setup.
+- **What happens:** a Soundtrack playlist can list the same song twice. iOS's session-start
+  report built a dictionary by song id that traps on a duplicate key → crash
+  (`LocalStorage.archiveSession`). Android had no crash but listed the song twice.
+- **Fix (JukeBar f6d5ee1, spotonjukebar 45e4624):** each playlist song listed once; the report
+  tolerates a duplicate id.
+- **Verified:** 2026-12-17 iPhone: setup with the same playlist finishes, session runs ✓.
+
+### B78 · 2026-12-17 · Commercial (iOS) · zone stayed paused after an own song
+- **Found during:** §18 I, by Claude. Test: own song between Soundtrack songs, staff Next.
+- **What happens:** JukeBar paused the zone for the own song; afterwards the zone resumed the held
+  song (not skipped), then went paused again, and an API "play" did nothing. iOS suspends a
+  background app once its audio stops, so a paused Soundtrack app can't be woken remotely — only
+  by someone opening it (Apple forums confirm the rule; Android has no such limit).
+- **Fix (JukeBar 8e00b67, user's choice "switch between 0 and [the volume]"):** in a session the
+  zone is never paused: staff Pause and own songs set its volume to 0 and back (read from
+  Soundtrack before each mute, saved per zone); own songs play in JukeBar's own audio session
+  (AVPlayer, mixing) and the silently-run song is skipped on return. Only End Session pauses; a
+  zone paused anyway shows "open the Soundtrack app, press play".
+- **Verified:** 2026-12-17 iPhone, scripted + by ear (user): Pause → volume 0, zone still
+  playing, silence ✓; Play → 16 ✓; own song alone ✓; Next → new Soundtrack song at 16, still
+  playing 20 s later ✓.
 
 ### B77 · 2026-12-17 · Commercial (Android Venue) · session started with the player offline stayed silent
 - **Found during:** F. Failures (F3 set-up), by Claude after a tablet restart. Test: "Soundtrack app force-stopped".
