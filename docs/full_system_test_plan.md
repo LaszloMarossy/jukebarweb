@@ -3796,6 +3796,16 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
 
+### B77 · 2026-12-17 · Commercial (Android Venue) · session started with the player offline stayed silent
+- **Found during:** F. Failures (F3 set-up), by Claude after a tablet restart. Test: "Soundtrack app force-stopped".
+- **What happens:** the Soundtrack player app wasn't running yet; the session start's play went
+  to no player. Opening the Soundtrack app cleared the "player is offline" warning, but the zone
+  stayed paused — a silent session.
+- **Fix (spotonjukebar b7d69a5):** after a session start, the first read that finds the
+  player online plays the zone if it's paused (unless staff paused it meanwhile).
+- **Verified:** 2026-12-17 tablet: Soundtrack app closed → session start (warning) → app opened →
+  warning cleared and the zone played ✓.
+
 ### B76 · 2026-12-17 · Personal setup (Android) · "No active Spotify device" with Spotify playing
 - **Found during:** §19 X6, by the user, after a tablet restart. Test: "Personal, a Spotify session".
 - **What happens:** the Spotify step kept saying no device while a Spotify song was playing.
