@@ -24,7 +24,8 @@
     text-decoration:underline; text-underline-offset:3px; opacity:.9; }
   .jbs-link.float { position:fixed; top:80px; right:12px; z-index:900; margin:0; text-decoration:none;
     background:rgba(20,20,20,.85); border:1.5px solid #ffd47a; border-radius:40px; padding:7px 14px; font-size:14px; }
-  .jbs-link.inline { display:inline; margin:0; padding:0; font:inherit; color:#ffd47a; text-decoration:none; }
+  .jbs-link.inline { display:inline; margin:0; padding:0; font:inherit; color:var(--coral,#fda185); text-decoration:none; opacity:1; }
+  .jbs-link.inline:hover { text-decoration:underline; }
   .jbs-link.head { margin:0 0 0 auto; text-decoration:none; border:1.5px solid #ffd47a; border-radius:40px;
     padding:7px 14px; font-size:14px; white-space:nowrap; }
   header:has(.jbs-link.head) { flex-wrap:wrap; }
