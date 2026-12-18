@@ -12,11 +12,23 @@
   const ME = document.currentScript;   // null later, inside DOMContentLoaded
   // Leave a link empty and its button is not shown.
   const LINKS = {
-    support:  '',   // e.g. a Stripe Payment Link or Ko-fi page
+    // Test-mode Stripe Payment Link (2026-12-18). Shown only with ?support=preview until the
+    // live setup (tax/invoicing) is settled — then set SUPPORT_LIVE = true with the live link + QR.
+    support:  'https://buy.stripe.com/test_bJe00ld5l1fTfLW7pH5EY00',
+    supportQr: '/static/brand/support-qr-test.svg',
     appStore: '',   // JukeBar on the App Store
     play:     '',   // JukeBar on Google Play
     cnb:      'https://concertsnearby.com',
   };
+
+  const SUPPORT_LIVE = false;
+  const preview = (() => {
+    try {
+      if (new URLSearchParams(location.search).get('support') === 'preview') sessionStorage.setItem('jbSupportPreview', '1');
+      return sessionStorage.getItem('jbSupportPreview') === '1';
+    } catch (e) { return false; }
+  })();
+  if (!SUPPORT_LIVE && !preview) { LINKS.support = ''; LINKS.supportQr = ''; }
 
   const css = `
   .jbs-link { display:block; text-align:center; margin:18px auto 22px; background:none; border:none;
@@ -43,6 +55,10 @@
     font-weight:700; font-size:16px; }
   .jbs-btn.main { background:#fda185; color:#000; }
   .jbs-btn.alt { border:1.5px solid #ffd47a; color:#ffd47a; }
+  .jbs-qr { display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:4px; }
+  .jbs-qr img { width:140px; height:140px; background:#fff; border-radius:8px; padding:6px; }
+  .jbs-qr span { font-size:13px; color:#aaa; }
+  @media (pointer:coarse) and (max-width:600px) { .jbs-qr { display:none; } }
   .jbs-small { font-size:13px; color:#aaa; margin-top:14px; }`;
 
   const btn = (href, cls, text) => href
@@ -85,11 +101,12 @@
         help for the people using the apps, and new features you'd like to see.</p>
       <div class="jbs-btns">
         ${btn(LINKS.support, 'main', '☕ Support the community features')}
+        ${LINKS.supportQr ? `<div class="jbs-qr"><img src="${LINKS.supportQr}" alt="QR code for the support page"><span>or scan with your phone</span></div>` : ''}
         ${btn(LINKS.cnb, 'alt', '🎸 Visit concertsnearby.com')}
         ${btn(LINKS.appStore, 'alt', '⭐ Rate JukeBar on the App Store')}
         ${btn(LINKS.play, 'alt', '⭐ Rate JukeBar on Google Play')}
       </div>
-      ${LINKS.support ? '<p class="jbs-small">Support is a voluntary gift to the makers, not a charity donation, and it never goes to the bar. To tip the bar, use its own Tip button.</p>' : ''}
+      ${LINKS.support ? '<p class="jbs-small">Support is a voluntary contribution to the makers, not a charity donation, and it never goes to the bar. To tip the bar, use its own Tip button.</p>' : ''}
     </div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click', e => { if (e.target === ov) close(); });
