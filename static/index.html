@@ -11,9 +11,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JukeBar — Bar Jukebox for iPhone</title>
+  <title>JukeBars — Jukebox for iPhone and Android</title>
   <meta name="description"
-        content="JukeBar turns an iPhone into a self-contained bar jukebox. Customers scan a QR code to browse and request songs. Bartenders approve on any browser. No cloud, no internet required.">
+        content="JukeBars turns an iOS or Android device into a self-contained jukebox. Users scan a QR code to browse and request songs. Bartenders approve on any browser or set the play to auto-approve. No cloud, no internet required.">
   <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2072%2072'%3E%3Ccircle%20cx='36'%20cy='36'%20r='34'%20fill='%23fbbe84'%20stroke='%23dc7955'%20stroke-width='1.5'/%3E%3Ccircle%20cx='36'%20cy='36'%20r='29'%20fill='%23ffffff'/%3E%3Ccircle%20cx='36'%20cy='36'%20r='24'%20fill='%23fda185'/%3E%3Cline%20x1='36'%20y1='36'%20x2='36'%20y2='12'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='52.97'%20y2='19.03'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='60'%20y2='36'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='52.97'%20y2='52.97'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='36'%20y2='60'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='19.03'%20y2='52.97'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='12'%20y2='36'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3Cline%20x1='36'%20y1='36'%20x2='19.03'%20y2='19.03'%20stroke='white'%20stroke-width='0.8'%20opacity='0.6'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +44,7 @@
       line-height: 1.65;
     }
 
-    a { color: var(--coral); text-decoration: none; }
+    a { color: var(--coral); text-decoration: underline; }
     a:hover { text-decoration: underline; }
 
     /* ── Header ──────────────────────────────────────────────────────────── */
@@ -128,7 +128,7 @@
     }
     .hero-text { flex: 1; }
     .hero-text strong { color: var(--coral); }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .badge-row { display: flow; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .badge {
       display: inline-block;
       background: var(--bg3);
@@ -336,6 +336,7 @@
     <h1 id="site-title">JukeBar</h1>
     <div class="tagline">A Jukebox for iOS/Android to match your bar's musical character!</div>
   </div>
+  <span id="jb-support-head"></span>
 </header>
 
 <nav>
@@ -385,59 +386,96 @@
   <!-- ── Overview ──────────────────────────────────────────────────────── -->
   <section id="overview">
     <h2>What is JukeBar?</h2>
-    <h3>A jukebox for your bar, pub, party, or family gathering</h3> — your iOS or Android device plays the music
+    <h3>A jukebox for your bar, pub, party, family gathering, bus trip, etc.</h3> — your iOS or Android device plays the
+    music
     <div class="hero">
       <div class="hero-text">
         <div class="badge-row">
-          <span class="badge hi">Works offline / online</span>
-          <p>Your iOS or Android device plays the music. Your host device can be off the internet (in this case on Apple
-            Music only downloaded tracks, and on Android only your uploaded MP3 tracks can play), or on the net (Spotify
-            and Apple Music subscriptions can play). </p>
+          <span class="badge hi">Versions for <a href="ios.html">iOS</a> / <a href="android.html">Android</a></span>
+          <p>Your iOS or Android device plays the music. On iOS, Apple's Music app is supported, while on Android,
+            Spotify. On both platforms it is possible to include your own MP3 files uploaded to the host device. </p>
         </div>
         <div class="badge-row">
-          <span class="badge hi">In Standalone / Remote-only / Mixed modes</span>
-          <p>Requests can be made on the host only, on any mobile device your customers use that connect to the host via
-            QR codes, or a mixture of these modes! Some of your customers may prefer to request on the host and pay at
-            the bar with cash, while others may prefer to stay at their table, request from there, and pay with CC or
-            Apple Pay.</p>
+          <span class="badge hi">works offline / online</span>
+
+          <p><strong>online</strong> : play streaming Apple Music and Spotify tracks - as per
+            your subscription. </p>
+          <p><strong>offline</strong> : on iOS, your downloaded Apple Music tracks / your own tracks on Apple Music playlists. On Android, your uploaded MP3 tracks (Spotify always requires
+            an internet connection). </p>
         </div>
         <div class="badge-row">
-          <span class="badge hi">Requests can be FREE / Or You can charge for them</span>
-          <p>Requests can be made for free (in auto-accept mode), or you can choose to charge for them! Charges can be
-            anywhere from symbolic (just ask for optional tips at the bar, and approve them manually), to formal: set up
-            a price for a single song request, and a discount price for 3 songs.</p>
+          <span class="badge hi">Standalone / Remote / Mixed modes</span>
+          <p>Set the mode of operation for your JukeBar! Requests can be made <strong>either</strong> on the host device
+            that is playing the music (similar to how classic jukeboxes operated),
+            <stong>or</stong>
+            on any mobile
+            device your customers use, <strong>or</strong> both ways at the same time.
+          </p>
+          <p>Some of your customers may prefer to request on the host and pay at the bar with cash, while others may
+            prefer to stay at their table and request from there - after connecting to the host through taking a photo
+            of the current session's QR code (while in remote mode, it is displayed on the host device).</p>
         </div>
         <div class="badge-row">
-          <span class="badge hi">Payments to the bartender in cash or by CC / accept CC payments online</span>
-          <p>Those with no CC can pay with cash at the bar or CC (bartender sees requests made under given names and can
-            approve on their device), or if you sign up with Stripe, your customers can pay online, and you have no task
-            with their requests - they are automatically approved and played in the queue.</p>
+          <span class="badge hi">FREE requests / charge for them</span>
+          <p>Requests can be configured to be free, or you can choose to charge for them! If you do not configure
+            bartender-approval and/or CC payments for requests, they are auto-approved, and free. </p>
+          <p>Charges configured can be anywhere from symbolic (an amount you won't collect, or a tip, but still be able
+            to approve
+            or deny each request), or only approve requests upon payment at the bar.</p>
+          <p>You can set a price for a single song request, and a discount price for 3 songs.</p>
         </div>
         <div class="badge-row">
-          <span class="badge hi">No subscriptions required / Or play your subscription</span>
-          <p>JukeBar plays your own music: playlists from your Apple Music (iOS) or Spotify (Android) app. You can
-            upload your own MP3s into Apple Music playlists together with your purchased and online tracks, as per your
-            subscriptions (<strong>WARNING: obtaining the required
-              music licensing remains the venue's responsibility</strong>, as is always the case when you play music at
-            public settings...). Similarly with Spotify, you can choose to mix your own uploaded MP3 tracks with a
-            spotify streaming playlist (in this case the host requires internet connection and subscription) - JukeBar
-            will intermix them for you!</p>
+          <span class="badge hi">Payments at the bar / CC payments online / Both</span>
+          <p>Bartenders/admin can approve requests at the bar through the admin/bartender pages (connected to the host
+            remotely). They can take cash or CC payment at the bar before approving each requests (made under a
+            requester's name).</p>
+          <p>But if you sign up with <a href="https://stripe.com">Stripe</a>, requesters can pay with CC online, and not
+            bother
+            the bartender (requests with online payments are automatically approved and played).</p>
         </div>
         <div class="badge-row">
-          <span class="badge hi">Opt-in to be part of a community of JukeBars / Or stay private</span>
-          <p>Get found by enthusiasts and locals - let them see what kind of bands they can hear at your venue! The
-            bands from your last 3 playlists will be uploaded (together with their song counts) and we profile your
-            bands and bar based on your last 3 playlists (always refreshes). Be a mainly Metal bar, or Punk, or Garage
-            Rock, or Rockabilly - and people will see the bar profile in colors on a map (in a location you may give
-            during setup), see the playlist profiles (how much metal vs how much blues, etc). You can envision people
-            looking up a bar that fits their music taste, knowing that each Tuesday you have that Ska night... </p>
-          <p>Check out and discover your favorite JukeBars:
+          <span class="badge hi">No subscriptions / subscription</span>
+          <p>On iOS, JukeBar plays your playlists from your Apple Music app. You can upload your own MP3s into Apple
+            Music
+            playlists, and/or play your downloaded songs from your subscription, and/or play directly streaming content,
+            if online (as per your subscription - <strong>WARNING: obtaining the required music licensing remains the
+              venue's responsibility</strong>, as is always the case when you play music at
+            public settings...).</p>
+          <p>Similarly on Android, JukeBar can play your Spotify playlists IF you have a Spotify subscription (Spotify
+            only streams - it does not allow you to download your tracks). JukeBar on Android allows you to pick a
+            local directory of downloaded MP3 tracks. You can intermix your own uploaded tracks with a Spotify streaming
+            playlist (internet connection and subscription required), or if you do not have internet or your
+            subscription,
+            just play your own uploaded tracks.</p>
+        </div>
+        <div class="badge-row">
+          <span class="badge hi">be part of a community of JukeBars / stay private</span>
+          <p>As an introductory offer, JukeBars features an online community of JukeBars - a webpage where Jukebars are
+            pinned to the map, showing the last three playlists your bar had in session. The bands featured in
+            those playlists are listed for potential visitors to pick your bar to visit, because of the music they can
+            hear there.</p>
+          <p>While uploaded, your bands get <strong>genre-profiled</strong> by the system through Last.fm's genre
+            profiling API.
+            Those profiles trickle back to your JukeBar host and customer request screens in the form of the band names
+            having colors according to their genres.
+            This way your customers, during their requests, don't just see a bunch of unknown band names, but will have
+            an idea what genres those a bands are on your playlist. </p>
+          <p>Once/if usage of this gets widespread, you can envision arriving to a new city where you can choose which
+            bar
+            to go to based on their music profile. So <strong>Opt-in</strong> to be found by those who will appreciate
+            your bar's music profile!
+            Be a mainly Metal, Rockabilly/Ska, Punk, Garage, Jazz or Blues bar - and get the customers you deserve!
+            This is also the way to let people know that <i>on Tuesdays it is Funk night, while on Thrusdays it is
+              techno...</i></p>
+          <p>To be up front and transparent, maintaining the infrastructure and resources for having this functionality
+            available do have costs - so the pilot phase will go until I as a developer can pay for it from my own
+            pocket. If/when this is getting to be too much for me to maintain as a free service, I will ask for either donations
+            or a subscription to cover those costs before shutting the service down.</p>
           <div style="margin-top:20px">
             <a href="/discover"
                style="display:inline-block;background:var(--coral);color:#111;font-weight:800;font-size:1rem;padding:12px 28px;border-radius:10px;text-decoration:none">🗺
               Find participating JukeBars on a map →</a>
           </div>
-Hi
           <div>
           </div>
         </div>
@@ -450,11 +488,11 @@ Hi
     <div class="feature-grid" style="margin-top:24px;">
       <div class="feature-card">
         <div class="icon">🎵</div>
-        <div class="title">iOS device plays your music</div>
-        <div><p>playlists from your Apple Music app — your own MP3s, purchased tracks, or Apple Music streaming titles.
-          One device runs everything.</p>
-          <p><strong>if</strong> configured so, customers can directly request <strong>songs from your playlist</strong>
-            on the iOS device. </p>
+        <div class="title">iOS/Android device plays your music</div>
+        <div>
+          <p>Three modes of interaction/requests: <strong>Standalone</strong> (on the JukeBar kiosk), <strong>Remote</strong> (through own mobile device), and <strong>Mixed</strong> modes</p>
+          <p>Bartender/admin approves requests on own device remotely, or set to auto-approve (set requests to be free, or accept online CC payments).</p>
+
         </div>
       </div>
       <div class="feature-card">
@@ -463,22 +501,15 @@ Hi
         <div>
           <p>In mixed or remote-only modes, customers can scan a QR code and browse/search the full catalog as well as
             submit requests on their own mobile devices via their browser.</p>
+
         </div>
-      </div>
-      <div class="feature-card">
-        <div class="icon">🌐</div>
-        <div class="title">Three interaction modes:</div>
-        <ul>
-          <li>Standalone (requests made on the host — no network; auto-accept requests)</li>
-          <li>Remote only (admin and customers connect to host via network using their own mobile devices)</li>
-          <li>Mixed (allows operation both on the host, and via own devices)</li>
-        </ul>
       </div>
       <div class="feature-card">
         <div class="icon">🌐</div>
         <div class="title">Three network modes (how the admin and customers connect to the host, using their own mobile
           devices):
         </div>
+        <div>
         <ul>
           <li>No network needed (standalone mode; no internet required; requests auto-approved)</li>
           <li>Shared WiFi (mixed and remote-only modes; all devices must be on)</li>
@@ -486,6 +517,7 @@ Hi
             required)
           </li>
         </ul>
+        </div>
       </div>
       <div class="feature-card">
         <div class="icon">✅</div>
@@ -875,16 +907,18 @@ Hi
   <!-- ── Contact ────────────────────────────────────────────────────────── -->
   <section id="contact">
     <h2>Support &amp; contact</h2>
-    <p>For questions, bug reports, or feature requests, email <a href="mailto:marossy@gmail.com">marossy@gmail.com</a>.
+    <p>For questions, bug reports, or feature requests, email <a href="mailto:giffyworks@gmail.com">giffyworks@gmail.com</a>.
     </p>
-    <p>JukeBar is made by the same team behind <a href="https://grapefruitplayer.onrender.com">Grapefruitplayer</a> — a
-      concert discovery tool that plays music from bands performing live near you.</p>
+    <p>JukeBar is made by the same team behind <a href="https://concertsnearby.com" target="_blank" rel="noopener">concertsnearby.com</a> —
+      a free site where artists and venues put up their tour dates, and listeners in those places can hear the
+      music of the bands playing there soon — so they can choose which local concerts to go to.</p>
   </section>
 
 </div><!-- /page -->
 
 <footer>
-  JukeBar · <a href="mailto:marossy@gmail.com">marossy@gmail.com</a> · <a href="https://grapefruitplayer.onrender.com">Grapefruitplayer</a>
+  <a href="/personal">JukeBars personal</a> · <a href="/venue">JukeBars venue</a> · <a href="/help">How to &amp; FAQ</a> · <a href="/discover">Map</a> · <a href="/">jukebars.com</a> · <span id="jb-support-slot"></span><br>
+  <a href="mailto:giffyworks@gmail.com">giffyworks@gmail.com</a> · Also from us: <a href="https://concertsnearby.com" target="_blank" rel="noopener">concertsnearby.com</a>
 </footer>
 
 <script>
@@ -905,5 +939,6 @@ Hi
     h1.innerHTML = html;
   })();
 </script>
+<script src="/static/jb-support.js" defer></script>
 </body>
 </html>
