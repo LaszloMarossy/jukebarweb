@@ -4961,3 +4961,12 @@ this is concluding try to go onto next devs and testings on this platform".
 - Observed: a Soundtrack app paused ~3 min could still be started remotely; the freeze seems to
   come later. Silencing during a session stays the approach; a long pause before a session is
   still to be checked.
+
+## 2026-12-18 — "Like JukeBar?" support link
+User: "This should be brought together with supporting the community features (map, genres) that are not
+a part of the app ... and also an info about concertsnearby.com - our other effort, which is completely free."
+Built `static/jb-support.js`: "♥ Like JukeBar?" at the bottom of /help, /personal, /venue, the internet guest
+page, and as a pill on /discover; pop-up explains the map/genre profiles are a free community extra kept as
+long as possible, and concertsnearby.com. Support and store-rating buttons stay hidden until their URLs are
+set. Kept off the apps, WiFi pages and kiosk (App Store/Play rules), off Soundtrack songs (no answer from
+Soundtrack yet). Called "support", not "donation" (not a charity; taxable income for the maker).

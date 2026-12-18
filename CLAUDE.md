@@ -467,6 +467,12 @@ assume the short form captures every edge case the original entry reasoned throu
   experimental bonus, not part of what's sold, and may be dropped later. A bar with `listOnMap` on
   is profiled whenever its device has internet, on **any** transport (wifi/hotspot included) — the
   profiler works from `map_entries.json`, never from a relay `BarSession`. The map's live dot (`MapEntry.live`, 2026-12-11, user) is set by a session start (map register, any transport incl. WiFi/hotspot) and cleared only by End Session (`/api/map/session_end` from both apps, or host unregister); a kiosk that crashes stays "live" — accepted. The relay's stale-session cleanup counts only the host's own sync and now-playing calls, never customer/kiosk page polls (B62, 2026-12-09). After 5 min of host silence the relay also refuses new requests and payment intents (`effective_accepting_requests`, `closed_reason: "offline"`) and `/display` drops the stale `now_playing`; an already-succeeded payment is still recorded (B65, 2026-12-10).
+- **"Like JukeBar?" (user, 2026-12-18):** a link + pop-up (`static/jb-support.js`) on jukebars.com
+  pages only (map, help, personal, venue, internet guest page) — never in the apps, WiFi pages or
+  kiosk (store rules: a developer tip in an app must be an in-app purchase). It says support pays
+  for the community extras (map, genre profiles) and points to concertsnearby.com (free). Wording
+  is "support", never "donation". Support/Rate buttons show only once their links are filled in
+  `LINKS`; hidden on the guest page while a Soundtrack song plays.
 - **Staff text look (2026-12-11, user: "we have our text look!")**: every admin/bartender/setup
   surface uses DM Sans — section headers light yellow capitals (#ffd47a, no emoji), setting titles
   bold orange (#fda185), descriptions large near-white, warnings yellow. Render
