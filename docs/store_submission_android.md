@@ -61,6 +61,35 @@ apps with native (`.so`) libraries. Checked this repo already:
 >
 > Music licensing for public performance remains the venue's responsibility, as with any public playback of music.
 
+### JukeBar Venue — description draft (added 2026-12-18)
+
+The section above predates the two-edition split (2026-12-11) and describes the old single app; the
+personal edition's copy needs the same refresh (Personal mode only, always free, no Stripe/map/reports).
+JukeBar Venue copy:
+
+> JukeBar Venue turns a phone or tablet into your bar's jukebox. Guests scan a QR code to browse
+> your playlist and request songs from their own phone — no app to install.
+>
+> • Licensed music only: play songs you own or are licensed to use, or run your Soundtrack Your Brand
+>   zone and add your own songs to it
+> • Free requests with staff approval, auto-accept with stop/resume limits, or paid requests
+> • Bartenders approve requests from any browser; staff can add songs straight to Up Next
+> • Card payments and tips through your own Stripe account, with Apple Pay and Google Pay;
+>   cash payments and tips at the bar
+> • Works on your bar's WiFi or the device's hotspot, or online through jukebars.com
+> • Session reports of every request, payment and card tip
+> • Optional community map: list your bar and its music styles so music fans can find you
+>
+> Card payments and card tips need a Stripe account in a country Stripe supports (stripe.com/global).
+> Without one, JukeBar Venue still runs free requests, staff approval and cash tips anywhere.
+>
+> Music licensing is your responsibility: playing music in a business usually needs a
+> public-performance licence from your local collecting society. JukeBar Venue does not provide one.
+
+**Availability (user, 2026-12-18):** all countries the store offers (focus US, UK, Western Europe;
+Japan possible), **except mainland China** (no Google Play; Apple's China store needs a government
+licence; Stripe and Soundtrack unavailable). Don't limit by Stripe country — the note above covers it.
+
 ---
 
 ## 2. Graphic assets
