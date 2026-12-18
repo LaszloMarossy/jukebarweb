@@ -303,7 +303,9 @@ assume the short form captures every edge case the original entry reasoned throu
   request's full stored song list — a multi-song request only flips to played on its last song,
   so request-based lists keep showing already-played songs (the admin pages' Up Next lists still
   work per request; known, unfixed — the bartender pages show pending requests only, by design
-  since 2026-06-13, no Up Next). **Not** the
+  since 2026-06-13, no Up Next list; since 2026-12-18 they show the host's `up_next_count` as
+  "Up Next: N songs waiting to play", plus the Auto stop/reopen numbers, so staff can judge whether
+  to approve more). **Not** the
   admin/bartender-only `GET /api/requests` (`isValidActionToken`-gated on Android,
   `isValidAdminToken || isValidBartenderToken`-gated on iOS) — an anonymous customer page has no
   token for that endpoint and will silently get a 401 on every poll if pointed at it (a real
