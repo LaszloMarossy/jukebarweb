@@ -178,6 +178,19 @@
       border-radius: 50px; transition: opacity .15s;
     }
     .play-req-btn:active { opacity: .8; }
+    /* Browse & Request + Tip the bar side by side (user, 2026-12-18); portrait with a tip button:
+       "Browse & / Request →" on two lines in a taller button. */
+    .cta-row { display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .cta-row .play-req-btn { align-self: auto; flex: 0 1 min(60%, 320px); width: auto; }
+    .cta-row .not-accepting-msg { width: auto; }
+    .cta-row #tip-slot:not(:has(.tip-btn.show)) { display: none; }
+    .cta-row .tip-btn.show { display: inline-flex; align-items: center; justify-content: center; height: 54px; font-size: 17px; }
+    .cta-br { display: none; }
+    @media (orientation: portrait) {
+      .cta-row:has(.tip-btn.show) .play-req-btn { height: 66px; line-height: 1.15; }
+      .cta-row:has(.tip-btn.show) .cta-br { display: inline; }
+      .cta-row .tip-btn.show { height: 66px; width: 32vw; max-width: 150px; white-space: normal; line-height: 1.15; padding: 0 12px; }
+    }
     .not-accepting-msg {
       width: 100%; text-align: center; color: var(--muted);
       font-size: 14px; font-style: italic; padding: 16px 16px;
@@ -523,9 +536,11 @@
   </div>
 
   <div class="play-footer">
-    <button class="play-req-btn" id="play-req-btn" onclick="startRequest()">Browse &amp; Request →</button>
-    <div class="not-accepting-msg" id="play-req-closed-msg" style="display:none">Not accepting requests right now</div>
-    <div id="tip-slot"></div>
+    <div class="cta-row">
+      <button class="play-req-btn" id="play-req-btn" onclick="startRequest()">Browse &amp;<br class="cta-br"> Request →</button>
+      <div class="not-accepting-msg" id="play-req-closed-msg" style="display:none">Not accepting requests right now</div>
+      <div id="tip-slot"></div>
+    </div>
     <div class="play-upnext">
       <svg viewBox="-10 -10 120 120" class="upnext-badge" id="un-badge-main" onclick="toggleApprovedQueueOverlay()"></svg>
     </div>
