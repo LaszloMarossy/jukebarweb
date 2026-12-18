@@ -2875,6 +2875,18 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       the kiosk not yet confirmed (automation couldn't reopen Admin; phone on another WiFi than the
       Mac). Still to run: card tip in Stripe test mode on each transport, cash note, Personal app has
       none, minimums, Local Only, Commercial with keys (needs the wizard's Tips step for the keys).
+      _2026-12-18, iPhone over its WiFi API:_ cash on → `/api/nowplaying` tips.cash true and the kiosk
+      shows "TIP THE BAR / Tips welcome — pay your bartender" beside the QR codes ✓; card tips without
+      keys → 409 `stripe_keys` ✓; amounts [1, 0, 5] → 400 ✓. **Found:** the iOS Commercial setup
+      saves an empty Stripe secret key (and the currency was empty), so a later Licensed setup starts
+      with no keys and card tips can't be used in Commercial at all → the Commercial "Tips" wizard step
+      must keep/ask for the keys and currency (both apps).
+      **Tablet to-do (zone is on the iPhone now, so no Soundtrack on the tablet for the moment):**
+      Venue build with tips installed 2026-12-18, not yet run. Run there: kiosk Admin Tips card (switches,
+      amounts Save, list), cash note on the kiosk, WiFi admin/bartender Tips card, a card tip from a
+      phone on the tablet's WiFi page (Licensed mode with keys), the report's "# Card tips" section,
+      Personal app shows no tips anywhere, bartender page "Up Next: N songs" line (WiFi + render),
+      and Commercial tips on the tablet once the zone is moved back.
 - [x] **H. Map** — _2026-12-18 ✓ iPhone, Commercial, Bar WiFi (user approved listing the phone's
       real position):_ "List on JukeBar map" on, address "Test listing" → `/api/map` lists "Venue
       iPhone", is_live true, coordinates, playlist "Favorite Songs" (117 artists — the Soundtrack
