@@ -6,6 +6,7 @@
    Use: <script src="/static/jb-support.js" defer></script>, plus an optional
    <div id="jb-support-slot"></div> where the link goes (inside <footer>: a plain inline link) (else it goes at the end of the page);
    data-float on the script tag = a small pill in the top-right corner instead (the map page).
+   <span id="jb-support-head"></span> as the last child of <header> = a second link there.
    window.jbSupportHide(true|false) hides/shows the link (guest page: hidden for Soundtrack songs). */
 (function () {
   const ME = document.currentScript;   // null later, inside DOMContentLoaded
@@ -24,6 +25,10 @@
   .jbs-link.float { position:fixed; top:80px; right:12px; z-index:900; margin:0; text-decoration:none;
     background:rgba(20,20,20,.85); border:1.5px solid #ffd47a; border-radius:40px; padding:7px 14px; font-size:14px; }
   .jbs-link.inline { display:inline; margin:0; padding:0; font:inherit; color:#ffd47a; text-decoration:none; }
+  .jbs-link.head { margin:0 0 0 auto; text-decoration:none; border:1.5px solid #ffd47a; border-radius:40px;
+    padding:7px 14px; font-size:14px; white-space:nowrap; }
+  header:has(.jbs-link.head) { flex-wrap:wrap; }
+  @media (max-width:600px) { .jbs-link.head { margin:4px auto 0; white-space:normal; } }
   .jbs-link.hidden { display:none; }
   #jbs-ov { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; z-index:2000;
     align-items:center; justify-content:center; padding:16px; }
@@ -58,6 +63,14 @@
     link.textContent = '♥ Like JukeBar?';
     link.onclick = open;
     (slot || document.body).appendChild(link);
+    const head = document.getElementById('jb-support-head');   // header link, same pop-up
+    if (head) {
+      const h = document.createElement('button');
+      h.type = 'button'; h.className = 'jbs-link head';
+      h.textContent = '♥ Support our free community features!';
+      h.onclick = open;
+      head.replaceWith(h);
+    }
 
     const ov = document.createElement('div');
     ov.id = 'jbs-ov';
@@ -70,8 +83,14 @@
         what the apps are sold for. Bars can list themselves on it and see what kind of music they play.
         We keep it running as long as we can; support helps pay for its servers and music data.</p>
       <h3>concertsnearby.com</h3>
-      <p>Our other project, completely free: artists put up their concerts for the places they play,
-        so people can find live music near them.</p>
+      <p>Our other project, completely free. Artists and venues can put up their tour dates, and
+        listeners in those places can listen to the music of the bands playing there soon — so they can
+        hear the music and choose which local concerts to go to, instead of never knowing about the
+        bands and missing the shows. It helps music discovery, and helps touring bands reach the people
+        who may like their music.</p>
+      <h3>JukeBar itself</h3>
+      <p>JukeBar is a one-time purchase — no subscription. Support also goes into ongoing development,
+        help for the people using the apps, and new features you'd like to see.</p>
       <div class="jbs-btns">
         ${btn(LINKS.support, 'main', '☕ Support the community features')}
         ${btn(LINKS.cnb, 'alt', '🎸 Visit concertsnearby.com')}
