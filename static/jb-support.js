@@ -60,7 +60,7 @@
     const slot = document.getElementById('jb-support-slot');
     link.className = 'jbs-link' + (me && me.hasAttribute('data-float') ? ' float'
                                  : slot && slot.closest('footer') ? ' inline' : '');
-    link.textContent = '♥ Like JukeBar?';
+    link.textContent = link.classList.contains('inline') ? '♥ Like & Support!' : '♥ Like JukeBar?';
     link.onclick = open;
     (slot || document.body).appendChild(link);
     const head = document.getElementById('jb-support-head');   // header link, same pop-up
