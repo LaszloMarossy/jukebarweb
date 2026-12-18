@@ -22,36 +22,34 @@ pasting final text, submitting for review.
 | Field | Limit | Draft |
 |---|---|---|
 | App name | 30 chars | `JukeBar` (7) |
-| Subtitle | 30 chars | `Bar Jukebox & Song Requests` (28) — alt: `Play Your Bar's Music, Live` |
+| Subtitle | 30 chars | JukeBar: `Party Jukebox: Guests Request` (28) · JukeBar Venue: `Bar Jukebox & Song Requests` (27) |
 | Promotional text | 170 chars | Editable anytime post-launch without a new review — good place for "Now with online Stripe payments!" style updates later. Leave blank or short for v1. |
 | Description | 4,000 chars | See draft below |
-| Keywords | 100 chars, comma-sep, no spaces, don't repeat title/subtitle words | `jukebox,bar,music,requests,dj,playlist,song,bartender,pub,venue,karaoke,queue` (count chars, trim to fit) |
+| Keywords | 100 chars, comma-sep, no spaces, don't repeat title/subtitle words | JukeBar: `jukebox,party,music,requests,dj,playlist,song,family,trip,queue,qr` · Venue: `jukebox,bar,music,requests,dj,playlist,song,bartender,pub,venue,tips,queue` (count chars, trim to fit) |
 | Support URL | required | `https://jukebars.com/#contact` |
 | Marketing URL | optional | `https://jukebars.com` |
 | Category (primary) | — | Music |
 | Category (secondary) | — | Utilities |
 | Copyright | free text | `© 2026 [your name/entity]` |
 
-**Description draft** (trim/adjust freely — condensed from `static/index.html`):
+**JukeBar (personal edition) — description draft** (refreshed 2026-12-18):
 
-> JukeBar turns your iPhone or iPad into a self-contained bar jukebox. Play your own Apple Music
-> playlist — customers scan a QR code to browse and request songs, no app install needed on their end.
+> JukeBar turns your iPhone or iPad into a jukebox for your get-together. Play any of your
+> playlists — your friends and family scan a QR code and pick the next songs from their own
+> phones, no app to install.
 >
-> • Works fully offline: playback, requests, and approvals all run on your device, no cloud required
-> • Auto-accept free requests, or charge per song / per 3-song bundle
-> • Bartenders approve requests from any browser on the same network
-> • Optional online mode: let customers and bartenders connect over the internet, not just local WiFi
-> • Optional Stripe payments: customers pay online, requests are approved automatically
-> • Session reports: every session archives to a CSV you can share via AirDrop or email
-> • Optional community map: opt in to list your bar and its music profile so nearby music fans can find you
+> • Any playlist from your library, including Apple Music songs
+> • Guests join your WiFi or your iPhone's Personal Hotspot — nothing goes over the internet
+> • Approve each request yourself, or auto-accept with limits so the queue never gets too long
+> • Pick songs on the device itself too, and see what's coming up next
+> • One admin PIN protects the settings; Guided Access keeps the screen on JukeBar
+> • Always free for your guests: no payments, no accounts, no sign-ups
 >
-> Music licensing for public performance remains the venue's responsibility, as with any public playback of music.
+> For personal use: your home, your car, a holiday cabin, a family trip, a party with friends.
+> Apple Music subscriptions are for personal use only — for a bar, café or other business,
+> see JukeBar Venue.
 
-### JukeBar Venue — description draft (added 2026-12-18)
-
-The section above predates the two-edition split (2026-12-11) and describes the old single app; the
-personal edition's copy needs the same refresh (Personal mode only, always free, no Stripe/map/reports).
-JukeBar Venue copy:
+**JukeBar Venue — description draft** (added 2026-12-18):
 
 > JukeBar Venue turns a phone or tablet into your bar's jukebox. Guests scan a QR code to browse
 > your playlist and request songs from their own phone — no app to install.

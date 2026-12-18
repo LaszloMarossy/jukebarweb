@@ -1,4 +1,4 @@
-# Google Play submission checklist — Spot On! JukeBar (Android)
+# Google Play submission checklist — JukeBar & JukeBar Venue (Android)
 
 Researched 2026-07-15. Designed to be filled out **offline** — bring a text editor, come back
 online only to enroll in Play App Signing, create the closed-test track, and upload the build.
@@ -38,34 +38,33 @@ apps with native (`.so`) libraries. Checked this repo already:
 
 | Field | Limit | Draft |
 |---|---|---|
-| Title | 30 chars | `Spot On! JukeBar` (17) |
-| Short description | 80 chars | `Bar jukebox: play Spotify or MP3s, let customers request songs by QR code` (75) |
+| Title | 30 chars | `JukeBar` (7) · Venue: `JukeBar Venue` (13) |
+| Short description | 80 chars | JukeBar: `Party jukebox: play Spotify or your music, guests request songs by QR` (70) · Venue: `Bar jukebox for licensed music: guests request songs by QR, pay or tip` (70) |
 | Full description | 4,000 chars | See draft below |
 | Category | — | Music & Audio |
 | Contact email | required | `giffyworks@gmail.com` |
 | Contact phone/website | optional | `https://jukebars.com` |
 | Privacy policy URL | **required**, must be live/public | `https://jukebars.com/#privacy` |
 
-**Full description draft** (condensed from `static/index.html`, adjust for Spotify-vs-Apple-Music wording):
+**JukeBar (personal edition) — full description draft** (refreshed 2026-12-18):
 
-> Spot On! JukeBar turns your Android phone or tablet into a self-contained bar jukebox. Play a
-> Spotify playlist or your own uploaded MP3s — customers scan a QR code to browse and request songs,
-> no app install needed on their end.
+> JukeBar turns your Android phone or tablet into a jukebox for your get-together. Play a Spotify
+> playlist or your own music files — your friends and family scan a QR code and pick the next
+> songs from their own phones, no app to install.
 >
-> • Works fully offline with local MP3s; Spotify streaming needs internet + subscription
-> • Auto-accept free requests, or charge per song / per 3-song bundle
-> • Bartenders approve requests from any browser on the same network
-> • Optional online mode: connect over the internet, not just local WiFi
-> • Optional Stripe payments: customers pay online, requests are approved automatically
-> • Optional community map: opt in to list your bar and its music profile so nearby music fans can find you
+> • Spotify (your own Premium account) and/or music files on your device
+> • Guests join your WiFi or your device's hotspot — nothing goes over the internet
+> • Approve each request yourself, or auto-accept with limits so the queue never gets too long
+> • Pick songs on the device itself too, and see what's coming up next
+> • One admin PIN protects the settings; screen pinning keeps the device on JukeBar
+> • Always free for your guests: no payments, no accounts, no sign-ups
 >
-> Music licensing for public performance remains the venue's responsibility, as with any public playback of music.
+> For personal use: your home, your car, a holiday cabin, a family trip, a party with friends.
+> Spotify subscriptions are for personal use only — for a bar, café or other business,
+> see JukeBar Venue. Spotify needs your own free Spotify developer Client ID (a short one-time step,
+> guided in the app).
 
-### JukeBar Venue — description draft (added 2026-12-18)
-
-The section above predates the two-edition split (2026-12-11) and describes the old single app; the
-personal edition's copy needs the same refresh (Personal mode only, always free, no Stripe/map/reports).
-JukeBar Venue copy:
+**JukeBar Venue — full description draft** (added 2026-12-18):
 
 > JukeBar Venue turns a phone or tablet into your bar's jukebox. Guests scan a QR code to browse
 > your playlist and request songs from their own phone — no app to install.
