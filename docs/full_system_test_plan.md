@@ -2868,7 +2868,19 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       "Connected", saved token intact, session started and the zone played ✓. F4 unavailable song: **dropped 2026-12-17** (user: it's up to Soundtrack to
       identify songs the account can't play — it already takes them out of imported playlists;
       JukeBar filters them from the catalog, and "Couldn't play" stays as a code-reviewed net).
-- [ ] **G. Tips**, **H. Map** — not built / not run.
+- [~] **G. Tips** — built 2026-12-17/18 on the relay (`tests/test_tips.py`, 7 tests ✓, 111 in all),
+      iOS (Venue + Personal build ✓) and Android (c315348, both flavors compile ✓); design in
+      `docs/tips_design.md`. _2026-12-18, iPhone (new build installed):_ kiosk Admin has the Tips
+      section (card switch, cash switch, "Card tips this session: 0, total 0.00") ✓; the cash note on
+      the kiosk not yet confirmed (automation couldn't reopen Admin; phone on another WiFi than the
+      Mac). Still to run: card tip in Stripe test mode on each transport, cash note, Personal app has
+      none, minimums, Local Only, Commercial with keys (needs the wizard's Tips step for the keys).
+- [x] **H. Map** — _2026-12-18 ✓ iPhone, Commercial, Bar WiFi (user approved listing the phone's
+      real position):_ "List on JukeBar map" on, address "Test listing" → `/api/map` lists "Venue
+      iPhone", is_live true, coordinates, playlist "Favorite Songs" (117 artists — the Soundtrack
+      playlist guests browse; the own-song playlist isn't a separate map entry) ✓. End Session →
+      still listed, is_live false ✓. New session with the switch off → removed from the map ✓.
+      Found a wizard typo ("know the your bar's music profile") — fixed in iOS 134102b.
 - [~] **I. iOS Commercial (iPhone 13, new 2026-12-17)** — Venue Debug build, zone moved to the
       iPhone (Soundtrack app there, steps in `docs/soundtrack_device_setup.md`). Wizard end to end
       ✓ (zone auto-picked when only one is online, own songs optional); kiosk: Soundtrack art + logo,
