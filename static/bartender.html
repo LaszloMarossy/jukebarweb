@@ -372,6 +372,7 @@
     <button class="btn-add-songs" onclick="openAddSongs()">＋ Add songs</button>
     <div id="pending-section">
       <div class="section-title">Requests</div>
+      <div id="upnext-count" style="font-family:'DM Sans',sans-serif;font-size:15px;color:#ffd47a;margin:4px 0 10px"></div>
       <div id="pending-list"></div>
     </div>
   </div>
@@ -614,6 +615,7 @@ async function poll(wait = false) {
     updatePaymentToggleUI();
     if (window.tipsStaff) tipsStaff(d, { admin: false });   // Tip the bar (Venue)
     renderRequests(d.requests || []);
+    renderUpNextCount(d.up_next_count, d.auto_manage_requests === true, d.auto_manage_max ?? 10, d.auto_manage_restart ?? 5);
     $('refresh-badge').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   } catch {}
 }
@@ -651,6 +653,18 @@ function renderNowPlaying(song) {
 }
 
 // ── Render requests ────────────────────────────────────────────────────────
+// Up Next count for the bartender (user, 2026-12-18): staff approving requests need to see how
+// many songs are already waiting — in Manual mode to decide whether to approve more, in Auto mode
+// to see why requests closed. The host's own up_next_count (songs, not requests).
+function renderUpNextCount(n, auto, max, restart) {
+  const el = document.getElementById('upnext-count');
+  if (!el) return;
+  n = Number(n) || 0;
+  let t = 'Up Next: ' + n + (n === 1 ? ' song' : ' songs') + ' waiting to play';
+  if (auto) t += ' · requests stop at ' + max + ', reopen at ' + restart;
+  el.textContent = t;
+}
+
 function renderRequests(requests) {
   for (const id of actedRequests.keys()) {
     const r = requests.find(r => r.id === id);
