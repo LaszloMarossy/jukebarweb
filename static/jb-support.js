@@ -4,7 +4,7 @@
    The pop-up says what support is for: the map and genre profiles (a free community extra, not
    part of the paid apps) and concertsnearby.com (free).
    Use: <script src="/static/jb-support.js" defer></script>, plus an optional
-   <div id="jb-support-slot"></div> where the link goes (else it goes at the end of the page);
+   <div id="jb-support-slot"></div> where the link goes (inside <footer>: a plain inline link) (else it goes at the end of the page);
    data-float on the script tag = a small pill in the top-right corner instead (the map page).
    window.jbSupportHide(true|false) hides/shows the link (guest page: hidden for Soundtrack songs). */
 (function () {
@@ -23,6 +23,7 @@
     text-decoration:underline; text-underline-offset:3px; opacity:.9; }
   .jbs-link.float { position:fixed; top:80px; right:12px; z-index:900; margin:0; text-decoration:none;
     background:rgba(20,20,20,.85); border:1.5px solid #ffd47a; border-radius:40px; padding:7px 14px; font-size:14px; }
+  .jbs-link.inline { display:inline; margin:0; padding:0; font:inherit; color:#ffd47a; text-decoration:none; }
   .jbs-link.hidden { display:none; }
   #jbs-ov { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; z-index:2000;
     align-items:center; justify-content:center; padding:16px; }
@@ -51,10 +52,11 @@
     const me = ME || document.querySelector('script[src*="jb-support.js"]');
     const link = document.createElement('button');
     link.type = 'button'; link.id = 'jbs-link';
-    link.className = 'jbs-link' + (me && me.hasAttribute('data-float') ? ' float' : '');
+    const slot = document.getElementById('jb-support-slot');
+    link.className = 'jbs-link' + (me && me.hasAttribute('data-float') ? ' float'
+                                 : slot && slot.closest('footer') ? ' inline' : '');
     link.textContent = '♥ Like JukeBar?';
     link.onclick = open;
-    const slot = document.getElementById('jb-support-slot');
     (slot || document.body).appendChild(link);
 
     const ov = document.createElement('div');

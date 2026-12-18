@@ -42,7 +42,7 @@ apps with native (`.so`) libraries. Checked this repo already:
 | Short description | 80 chars | `Bar jukebox: play Spotify or MP3s, let customers request songs by QR code` (75) |
 | Full description | 4,000 chars | See draft below |
 | Category | — | Music & Audio |
-| Contact email | required | `marossy@gmail.com` |
+| Contact email | required | `giffyworks@gmail.com` |
 | Contact phone/website | optional | `https://jukebars.com` |
 | Privacy policy URL | **required**, must be live/public | `https://jukebars.com/#privacy` |
 
