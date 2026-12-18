@@ -544,6 +544,7 @@
     <div class="play-upnext">
       <svg viewBox="-10 -10 120 120" class="upnext-badge" id="un-badge-main" onclick="toggleApprovedQueueOverlay()"></svg>
     </div>
+    <div id="jb-support-slot"></div>
   </div>
 
   <!-- ── APPROVED QUEUE OVERLAY ───────────────────────────────────────────── -->
@@ -1014,6 +1015,8 @@ async function fetchDisplay(wait = false) {
     }
 
     $('play-art')?.classList.toggle('st', song?.source === 'soundtrack');
+    // "Like JukeBar?" stays off Soundtrack songs until Soundtrack answers (2026-12-18).
+    window.jbSupportHide?.(song?.source === 'soundtrack');
     // Play screen text (large)
     $('play-np').innerHTML = song
       ? `<div class="play-np-artist">${esc(song.artist || '')}</div>
@@ -2014,5 +2017,6 @@ function applyClosedReason(d) {
 })();
 </script>
 <!--/TIP_SHEET-->
+<script src="/static/jb-support.js" defer></script>
 </body>
 </html>
