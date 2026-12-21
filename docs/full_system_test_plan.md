@@ -2881,6 +2881,14 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       saves an empty Stripe secret key (and the currency was empty), so a later Licensed setup starts
       with no keys and card tips can't be used in Commercial at all → the Commercial "Tips" wizard step
       must keep/ask for the keys and currency (both apps).
+      _2026-12-21, iPhone (Commercial, Local + Remote, Bar WiFi):_ new Commercial **Tips** step (B83)
+      ✓; two card tips (HUF 200 + 400, Stripe test, paid by the user from a phone) → kiosk pop-up
+      both times ✓, WiFi API lists both ✓; report of that session has "# Card tips" with both and
+      their payment ids ✓; Up Next count with Soundtrack songs (2 approved → 2 everywhere, after
+      B86) ✓; Local Only → card off, cash on, kiosk shows only "Tips welcome — pay your
+      bartender", no QR ✓. Found B83–B86 (fixed on iOS). Still open on iOS: render (internet)
+      tip + render bartender "Up Next" line, Personal app shows no tips, minimum amount on the
+      guest sheet.
       **Tablet to-do (zone is on the iPhone now, so no Soundtrack on the tablet for the moment):**
       Venue build with tips installed 2026-12-18, not yet run. Run there: kiosk Admin Tips card (switches,
       amounts Save, list), cash note on the kiosk, WiFi admin/bartender Tips card, a card tip from a
@@ -3875,6 +3883,42 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B86 · 2026-12-21 · iOS kiosk · WiFi pages' now playing / Up Next lagged behind
+- **Found during:** §18 G (Up Next count with Soundtrack songs), by Claude. Test: "G. Tips".
+- **What happens:** two Soundtrack requests approved → `/api/nowplaying` said 2 waiting, but the
+  admin/bartender API said 0 and the guest page's Up Next list was empty for a while. The kiosk's
+  2 s tick (which copies now playing + Up Next to the WiFi server) was a timer stored on the
+  view; the view is rebuilt on every app-state change, which restarted the timer each time.
+- **Fix (JukeBar 2740f00):** the tick runs as a task loop that view rebuilds don't restart.
+- **Verified:** 2026-12-21 iPhone: approve 2 → admin count 2 and guest list 2 within ~2 s ✓.
+- **Regression test:** §18 G.
+
+### B85 · 2026-12-21 · iOS Admin · first song after setup not shown
+- **Found during:** §18 G, by the user. Test: "G. Tips".
+- **What happens:** the Admin screen that opens after setup showed "—" and ▶ for the whole first
+  Soundtrack song (kiosk behind it had the song). Same cause as B86: its 2 s refresh timer was
+  re-created on every app-state change and never fired while the session was starting.
+- **Fix (JukeBar dcd43dc, 503128c):** refresh as a task loop; the player also reads the zone every
+  5 s until a song is known.
+- **Verified:** 2026-12-21 iPhone: song + cover + ⏸ on Admin ~5 s after Finish ✓.
+
+### B84 · 2026-12-21 · iOS Admin · tip "Amounts (HUF)" squeezed to a 2-letter column
+- **Found during:** §18 G, by the user. Test: "G. Tips".
+- **What happens:** with large text the label beside the three amount fields wrapped a letter or
+  two per line.
+- **Fix (JukeBar 503128c):** label on its own line above the fields.
+- **Verified:** 2026-12-21 iPhone ✓.
+
+### B83 · 2026-12-21 · Commercial setup (iOS + Android Venue) · nowhere to enter Stripe keys for card tips
+- **Found during:** §18 G (2026-12-18), by Claude. Test: "G. Tips".
+- **What happens:** Commercial setup skips the payments step, so a Commercial-only bar has no
+  Stripe keys or currency and card tips can never be switched on.
+- **Fix (JukeBar 95d2c64):** Commercial setup ends on a **Tips** step: cash/card switches,
+  currency, Stripe keys (needed for card tips; currency follows the Stripe account). Song
+  payments stay off. **Android: not yet** (same gap).
+- **Verified:** 2026-12-21 iPhone: Tips step pre-filled (both on, keys stored, HUF from the
+  account) → Finish → two test card tips from a phone ✓.
 
 ### B82 · 2026-12-17 · Commercial (iOS) · End Session left the zone at volume 0
 - **Found during:** §18 I, by Claude. Test: "iOS Commercial (iPhone 13".
