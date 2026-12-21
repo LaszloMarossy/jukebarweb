@@ -1863,7 +1863,8 @@ function applyClosedReason(d) {
 
   window.tipApply = function (cfg) {
     const link = cfg && cfg.card ? safeLink(cfg.link) : '';
-    T.cfg = cfg && (link || cfg.cash) ? { link, cash: !!cfg.cash } : null;
+    // A tip link or nothing (cash tips retired 2026-12-21).
+    T.cfg = cfg && link ? { link } : null;
     const b = btn(); if (b) b.classList.toggle('show', !!T.cfg);
     if (T.cfg && location.hash === '#tip' && !T.opened) { T.opened = true; window.tipOpen(); }
     if (!T.cfg && $t('tip-overlay').classList.contains('open')) tipClose();
@@ -1876,7 +1877,6 @@ function applyClosedReason(d) {
       h += `<a class="tip-pay" href="${escT(c.link)}" target="_blank" rel="noopener noreferrer">Tip the bar online →</a>`;
       h += '<div class="tip-note">Opens the bar\'s own Stripe payment page — choose your amount there.</div>';
     }
-    if (c.cash) h += `<div class="tip-cash">${c.link ? 'or tip your bartender directly' : 'Tip your bartender directly — thank you!'}</div>`;
     $t('tip-body').innerHTML = h;
     $t('tip-overlay').classList.add('open');
   };

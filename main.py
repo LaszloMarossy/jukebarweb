@@ -1300,8 +1300,9 @@ def _tip_link(raw) -> str:
 def _tips_public(bar: "BarSession") -> dict:
     """What a guest page needs to show "Tip the bar" (never keys or the tip list)."""
     card = bar.tips_card and not bar.free_only and bool(bar.tip_link)
-    cash = bar.tips_cash and not bar.free_only
-    return {"card": card, "cash": cash, "link": bar.tip_link if card else ""}
+    # Cash tips retired (user, 2026-12-21): a tip QR / link or nothing. tips_cash is kept on the
+    # wire for old hosts but never offered to guests.
+    return {"card": card, "cash": False, "link": bar.tip_link if card else ""}
 
 
 def _tips_staff(bar: "BarSession") -> dict:

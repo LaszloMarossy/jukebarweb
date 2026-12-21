@@ -7,6 +7,11 @@ Local Only, where the guest's phone can't reach the kiosk. Pop-ups read from Str
 several new tips show in a row with a random animation.
 
 ## What guests see
+**2026-12-21 (user): cash tips retired — a tip QR code / button or nothing.** "it is
+self-explanatory that people can tip the bar". `tips_cash` stays on the wire for older hosts but is
+ignored everywhere (guest pages get `cash: false`; no cash switch on any admin or setup page). Lines
+below about cash describe the earlier design.
+
 - **Kiosk screen** (iOS, Android), every kiosk mode incl. Local Only: "TIP THE BAR ONLINE" + a QR
   of the bar's Payment Link, and under it "or tip your bartender directly" when cash is on
   (user, 2026-12-21: "or", so it can't read as "pay the bartender only"). Cash only: "TIP THE

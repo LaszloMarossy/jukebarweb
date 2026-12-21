@@ -469,7 +469,8 @@ assume the short form captures every edge case the original entry reasoned throu
   profiler works from `map_entries.json`, never from a relay `BarSession`. The map's live dot (`MapEntry.live`, 2026-12-11, user) is set by a session start (map register, any transport incl. WiFi/hotspot) and cleared only by End Session (`/api/map/session_end` from both apps, or host unregister); a kiosk that crashes stays "live" — accepted. The relay's stale-session cleanup counts only the host's own sync and now-playing calls, never customer/kiosk page polls (B62, 2026-12-09). After 5 min of host silence the relay also refuses new requests and payment intents (`effective_accepting_requests`, `closed_reason: "offline"`) and `/display` drops the stale `now_playing`; an already-succeeded payment is still recorded (B65, 2026-12-10).
 - **Tip the bar (Venue; user, 2026-12-21):** card tips are the bar's own **Stripe Payment Link**
   (`tip_link`), shown as "TIP THE BAR ONLINE" + QR on the kiosk in every mode incl. Local Only,
-  plus "or tip your bartender directly" when cash is on; guests pay on Stripe's page, never via
+  or nothing at all — **no cash-tip option** (user, 2026-12-21: people know they can tip the bar;
+  `tips_cash` stays on the wire, ignored); guests pay on Stripe's page, never via
   jukebars.com. With the bar's secret key, the host's `TipWatcher` reads completed payments from
   Stripe every 20 s (pop-ups in a row with a random animation, Admin list, report); without it
   the owner sees tips in Stripe only. Details: `docs/tips_design.md`.

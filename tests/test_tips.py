@@ -53,7 +53,7 @@ def test_display_shows_only_the_link(client, host):
     host.settings.update(tips_card=True, tips_cash=True, tip_link=LINK)
     host.start_session(stripe_publishable_key="pk_test_x", stripe_secret_key="sk_test_x")
     t = client.get(f"/api/bar/{host.jukebar_id}/display?s={host.session}").json()["tips"]
-    assert t == {"card": True, "cash": True, "link": LINK}
+    assert t == {"card": True, "cash": False, "link": LINK}   # cash tips retired 2026-12-21
     assert "sk_test_x" not in str(t) and "pk_test_x" not in str(t)
 
 

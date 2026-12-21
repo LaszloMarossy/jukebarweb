@@ -980,9 +980,7 @@ function openAddSongs() {
       <div class="tps-row"><span class="tps-t">Card tips 💳</span>
         <button class="tps-sw" id="tps-card-sw" role="switch" aria-checked="false" aria-label="Card tips" onclick="tipsStaffToggle('tips_card')"></button></div>
       <div class="tps-w" id="tps-card-note" style="display:none"></div>
-      <div class="tps-row"><span class="tps-t">Tip at the bar (cash)</span>
-        <button class="tps-sw" id="tps-cash-sw" role="switch" aria-checked="false" aria-label="Cash tips" onclick="tipsStaffToggle('tips_cash')"></button></div>
-      <div class="tps-d">Guests see “or tip your bartender directly”. Cash tips aren't recorded.</div>
+      <div class="tps-d">On: a “Tip the bar” QR code on the kiosk and the guest pages opens your Payment Link. Off: nothing about tips is shown.</div>
       <div class="tps-t" style="margin-top:6px">Stripe Payment Link</div>
       <div class="tps-amts">
         <input class="tps-in" id="tps-link" type="url" inputmode="url" autocapitalize="off" spellcheck="false"
@@ -1020,11 +1018,10 @@ function openAddSongs() {
     Object.keys(S.local).forEach(f => { if (pending.includes(f)) S.local[f].seen = true; else if (S.local[f].seen) delete S.local[f]; });
     const cur = d.tips_currency || '';
     if (S.admin) {
-      const card = !!val('tips_card'), cash = !!val('tips_cash');
-      const cardSw = q('tps-card-sw'), cashSw = q('tps-cash-sw');
-      cardSw.setAttribute('aria-checked', card); cashSw.setAttribute('aria-checked', cash);
+      const card = !!val('tips_card');   // cash tips retired 2026-12-21
+      const cardSw = q('tps-card-sw');
+      cardSw.setAttribute('aria-checked', card);
       cardSw.classList.toggle('pending', pending.includes('tips_card'));
-      cashSw.classList.toggle('pending', pending.includes('tips_cash'));
       const link = val('tip_link') || '';
       cardSw.disabled = !link && !card;
       const note = link ? '' : 'Needs the bar\'s Stripe Payment Link — paste it below.';
@@ -1035,7 +1032,7 @@ function openAddSongs() {
       q('tps-watch').textContent = w || ''; q('tps-watch').style.display = w ? 'block' : 'none';
     } else {
       // Bartender: only when tips are on or some were taken.
-      q('tps-card').style.display = (d.tips_card || d.tips_cash || (d.tips || []).length) ? 'block' : 'none';
+      q('tps-card').style.display = (d.tips_card || (d.tips || []).length) ? 'block' : 'none';
     }
     const tips = d.tips || [];
     q('tps-sum').textContent = `Card tips this session: ${tips.length}, total ${cur} ${num(d.tips_total || 0)}`;
@@ -1054,7 +1051,7 @@ function openAddSongs() {
   }
   window.tipsStaffToggle = function (f) {
     if (!S.d) return;
-    const on = q(f === 'tips_card' ? 'tps-card-sw' : 'tps-cash-sw').getAttribute('aria-checked') === 'true';
+    const on = q('tps-card-sw').getAttribute('aria-checked') === 'true';
     send({ [f]: !on });
   };
   window.tipsStaffLink = function () {
