@@ -1804,7 +1804,8 @@ function openAddSongs() {
       <div class="tps-t" style="margin-top:6px">Stripe Payment Link</div>
       <div class="tps-amts">
         <input class="tps-in" id="tps-link" type="url" inputmode="url" autocapitalize="off" spellcheck="false"
-          placeholder="https://buy.stripe.com/…" aria-label="Stripe Payment Link" oninput="tipsStaffLink()">
+          placeholder="https://buy.stripe.com/…" aria-label="Stripe Payment Link" oninput="tipsStaffLink()"
+          onkeydown="if(event.key==='Enter'&&!q_tpsSaveOff()){event.preventDefault();tipsStaffSave()}">
         <button class="tps-save" id="tps-save" disabled onclick="tipsStaffSave()">Save</button></div>
       <div class="tps-d">Create it in your Stripe Dashboard → Payment Links → New → “Customers choose what to
         pay”. Optional: add two text fields, “Name” and “Message” — JukeBar shows them with each tip. Guests pay on Stripe's page.</div>
@@ -1879,12 +1880,17 @@ function openAddSongs() {
     q('tps-save').disabled = !ok || v === ((S.d && S.d.tip_link) || '');
     q('tps-err').textContent = ok ? '' : 'A link starting with https://';
   };
+  window.q_tpsSaveOff = function () { return q('tps-save').disabled; };   // Enter saves (2026-12-21)
   window.tipsStaffSave = async function () {
     const v = linkVal(); if (v && !LINK_RE.test(v)) return;
     q('tps-save').disabled = true;
+    const first = !((S.d && S.d.tip_link) || '');
     const body = { tip_link: v };
     if (!v) body.tips_card = false;   // no link → no card tips
-    if (!(await send(body))) q('tps-err').textContent = "Couldn't save — try again.";
+    let ok = await send(body);
+    // The bar's first link turns card tips on (2026-12-21) — a second call, once the link is set.
+    if (ok && v && first) ok = await send({ tips_card: true });
+    if (!ok) q('tps-err').textContent = "Couldn't save — try again.";
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
   };
 })();
