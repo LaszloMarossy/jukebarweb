@@ -3916,9 +3916,11 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   Stripe keys or currency and card tips can never be switched on.
 - **Fix (JukeBar 95d2c64):** Commercial setup ends on a **Tips** step: cash/card switches,
   currency, Stripe keys (needed for card tips; currency follows the Stripe account). Song
-  payments stay off. **Android: not yet** (same gap).
+  payments stay off. Android: the same step (spotonjukebar 171f79b).
 - **Verified:** 2026-12-21 iPhone: Tips step pre-filled (both on, keys stored, HUF from the
-  account) → Finish → two test card tips from a phone ✓.
+  account) → Finish → two test card tips from a phone ✓. Tablet: step shown after Managing
+  Requests; Card tips on → keys section, "✓ Secret key stored", currency locked to "✓ Account
+  currency: HUF" ✓ (not finished — the zone was busy on the iPhone).
 
 ### B82 · 2026-12-17 · Commercial (iOS) · End Session left the zone at volume 0
 - **Found during:** §18 I, by Claude. Test: "iOS Commercial (iPhone 13".
