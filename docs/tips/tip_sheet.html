@@ -1,8 +1,9 @@
 <!--TIP_SHEET-->
-<!-- Tip the bar (Venue, 2026-12-17) — generated from jukebarweb docs/tips/tip_sheet.html by
+<!-- Tip the bar (Venue) — generated from jukebarweb docs/tips/tip_sheet.html by
      docs/tips/make_tip_sheet.py; identical on all three customer pages, never edit here.
-     The page supplies: a <div id="tip-slot"></div> where the button goes, tipApply(d.tips) on every
-     poll, and window.TIP_HOOKS = { start(amount, name) → Promise, confirm(piId) → Promise }. -->
+     Card tips are the bar's own Stripe Payment Link (2026-12-21): the guest pays on Stripe's page.
+     The page supplies a <div id="tip-slot"></div> where the button goes and calls
+     tipApply(d.tips) on every poll, d.tips = { card, cash, link }. -->
 <style>
   .tip-btn { align-self:center; display:none; background:transparent; border:1.5px solid #ffd47a;
     color:#ffd47a; border-radius:50px; height:44px; padding:0 22px; font-size:16px; font-weight:700;
@@ -19,24 +20,11 @@
   .tip-title { font-size:22px; font-weight:800; color:#ffd47a; }
   .tip-x { background:none; border:none; color:#aaa; font-size:22px; cursor:pointer; padding:4px 8px; }
   .tip-sub { color:#cfc8c0; font-size:15px; margin-bottom:14px; }
-  .tip-amts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
-  .tip-amt { background:#2a2a2a; border:1.5px solid #444; color:#fff; border-radius:12px; height:52px;
-    font-size:18px; font-weight:700; cursor:pointer; font-family:inherit; }
-  .tip-amt.sel { border-color:#ffd47a; background:#3a3222; color:#ffd47a; }
-  .tip-other { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
-  .tip-other label { color:#cfc8c0; font-size:15px; white-space:nowrap; }
-  .tip-in { flex:1; min-width:0; background:#2a2a2a; border:1.5px solid #444; color:#fff;
-    border-radius:10px; height:44px; padding:0 12px; font-size:17px; font-family:inherit; box-sizing:border-box; }
-  .tip-in:focus { outline:none; border-color:#ffd47a; }
-  .tip-name { width:100%; margin-bottom:14px; }
-  .tip-pay { width:100%; background:#a78bfa; color:#000; border:none; border-radius:12px; height:54px;
-    font-size:18px; font-weight:800; cursor:pointer; font-family:inherit; }
-  .tip-pay:disabled { opacity:.45; pointer-events:none; }
+  .tip-pay { display:flex; align-items:center; justify-content:center; width:100%; background:#a78bfa;
+    color:#000; border:none; border-radius:12px; height:54px; font-size:18px; font-weight:800;
+    cursor:pointer; font-family:inherit; text-decoration:none; box-sizing:border-box; }
+  .tip-note { color:#cfc8c0; font-size:13px; text-align:center; margin-top:8px; }
   .tip-cash { text-align:center; color:#fff; font-size:16px; margin-top:14px; }
-  .tip-err { color:#f87171; font-size:14px; margin:8px 0 0; min-height:1em; }
-  .tip-thanks { text-align:center; padding:18px 0 6px; }
-  .tip-thanks .big { font-size:46px; }
-  .tip-thanks .t { font-size:22px; font-weight:800; color:#ffd47a; margin:6px 0; }
 </style>
 <div id="tip-overlay" onclick="if(event.target===this)tipClose()">
   <div class="tip-panel" role="dialog" aria-modal="true" aria-labelledby="tip-title">
@@ -47,18 +35,10 @@
 </div>
 <script>
 (function () {
-  const T = { cfg: null, amount: null, opened: false, busy: false };
+  const T = { cfg: null, opened: false };
   const $t = id => document.getElementById(id);
-  const ZERO = ['bif','clp','djf','gnf','jpy','kmf','krw','mga','pyg','rwf','ugx','vnd','vuv','xaf','xof','xpf'];
-  const fmt = v => {
-    const c = (T.cfg && T.cfg.currency) || '';
-    const whole = ZERO.includes(c) || Number(v) === Math.round(Number(v));
-    return `${c.toUpperCase()} ${Number(v).toFixed(whole ? 0 : 2)}`;
-  };
   const escT = s => String(s || '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
-  // Return from Stripe: read before the page tidies the address bar.
-  const ret = new URLSearchParams(location.search);
-  const retPi = ret.get('redirect_status') === 'succeeded' ? ret.get('payment_intent') : null;
+  const safeLink = l => /^https:\/\/[^\s<>"']+$/.test(l || '') ? l : '';
 
   function btn() {
     let b = $t('tip-btn');
@@ -73,29 +53,21 @@
   }
 
   window.tipApply = function (cfg) {
-    T.cfg = cfg && (cfg.card || cfg.cash) ? cfg : null;
-    const b = btn();
-    if (b) b.classList.toggle('show', !!T.cfg);
+    const link = cfg && cfg.card ? safeLink(cfg.link) : '';
+    T.cfg = cfg && (link || cfg.cash) ? { link, cash: !!cfg.cash } : null;
+    const b = btn(); if (b) b.classList.toggle('show', !!T.cfg);
     if (T.cfg && location.hash === '#tip' && !T.opened) { T.opened = true; window.tipOpen(); }
-    if (!T.cfg && $t('tip-overlay').classList.contains('open') && !T.busy) tipClose();
+    if (!T.cfg && $t('tip-overlay').classList.contains('open')) tipClose();
   };
 
   window.tipOpen = function () {
-    if (!T.cfg) return;
-    T.amount = null;
-    const c = T.cfg;
-    const name = escT(localStorage.getItem('jb_name') || '');
+    const c = T.cfg; if (!c) return;
     let h = '<div class="tip-sub">Thank you! Tips go to the bar and its staff.</div>';
-    if (c.card) {
-      h += '<div class="tip-amts">' + c.amounts.map((a, i) =>
-        `<button class="tip-amt" type="button" data-i="${i}" onclick="tipPick(${i})">${fmt(a)}</button>`).join('') + '</div>';
-      h += `<div class="tip-other"><label for="tip-other">Other amount</label>
-        <input class="tip-in" id="tip-other" inputmode="decimal" placeholder="${c.min ? 'min ' + fmt(c.min) : ''}" oninput="tipOther()"></div>`;
-      h += `<input class="tip-in tip-name" id="tip-name" maxlength="40" placeholder="Your name (optional)" value="${name}">`;
-      h += '<button class="tip-pay" id="tip-pay" type="button" disabled onclick="tipPay()">Choose an amount</button>';
-      h += '<div class="tip-err" id="tip-err"></div>';
+    if (c.link) {
+      h += `<a class="tip-pay" href="${escT(c.link)}" target="_blank" rel="noopener noreferrer">Tip the bar online →</a>`;
+      h += '<div class="tip-note">Opens the bar\'s own Stripe payment page — choose your amount there.</div>';
     }
-    if (c.cash) h += `<div class="tip-cash">${c.card ? 'or tip at the bar — pay your bartender' : 'Tip at the bar — pay your bartender. Thank you!'}</div>`;
+    if (c.cash) h += `<div class="tip-cash">${c.link ? 'or tip your bartender directly' : 'Tip your bartender directly — thank you!'}</div>`;
     $t('tip-body').innerHTML = h;
     $t('tip-overlay').classList.add('open');
   };
@@ -105,61 +77,7 @@
     if (location.hash === '#tip') history.replaceState(null, '', location.pathname + location.search);
   };
 
-  function setAmount(v) {
-    T.amount = v;
-    const ok = v != null && v > 0 && v >= (T.cfg.min || 0);
-    const p = $t('tip-pay');
-    p.disabled = !ok;
-    p.textContent = ok ? `Tip ${fmt(v)} by card →` : (v ? `At least ${fmt(T.cfg.min)}` : 'Choose an amount');
-  }
-  window.tipPick = function (i) {
-    document.querySelectorAll('.tip-amt').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
-    $t('tip-other').value = '';
-    setAmount(T.cfg.amounts[i]);
-  };
-  window.tipOther = function () {
-    document.querySelectorAll('.tip-amt').forEach(b => b.classList.remove('sel'));
-    const v = parseFloat(($t('tip-other').value || '').replace(',', '.'));
-    setAmount(isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null);
-  };
-  window.tipPay = async function () {
-    if (T.busy || !T.amount) return;
-    const name = ($t('tip-name').value || '').trim();
-    if (name) localStorage.setItem('jb_name', name);
-    T.busy = true;
-    const p = $t('tip-pay'); p.disabled = true; p.textContent = 'Starting secure payment…';
-    $t('tip-err').textContent = '';
-    try {
-      await window.TIP_HOOKS.start(T.amount, name, T.cfg);
-    } catch (e) {
-      $t('tip-err').textContent = (e && e.message) || 'Could not start the payment — check your connection.';
-      setAmount(T.amount);
-    } finally { T.busy = false; }
-  };
-
-  // Called by the page after a successful card payment (in place, or back from Stripe).
-  window.tipThanks = function (tip) {
-    $t('tip-body').innerHTML = `<div class="tip-thanks"><div class="big">🧡</div>
-      <div class="t">Thank you${tip && tip.name && tip.name !== 'a guest' ? ', ' + escT(tip.name) : ''}!</div>
-      <div class="tip-sub">${tip ? 'Your tip of ' + escT(fmt(tip.amount)) + ' went to the bar.' : ''}</div></div>`;
-    $t('tip-overlay').classList.add('open');
-  };
-  window.tipFinish = async function (piId) {
-    const pending = JSON.parse(sessionStorage.getItem('jb_pending_tip') || 'null');
-    if (!pending || pending.payment_intent_id !== piId) return false;
-    try {
-      const tip = await window.TIP_HOOKS.confirm(piId);
-      sessionStorage.removeItem('jb_pending_tip');
-      if (!T.cfg) T.cfg = { currency: (tip && tip.currency) || '' };
-      window.tipThanks(tip);
-    } catch {
-      $t('tip-body').innerHTML = '<div class="tip-err">Your card was charged but the tip could not be recorded — please show this to the bartender.</div>';
-      $t('tip-overlay').classList.add('open');
-    }
-    return true;
-  };
-  window.tipIsReturn = () => !!retPi && JSON.parse(sessionStorage.getItem('jb_pending_tip') || 'null')?.payment_intent_id === retPi;
-  document.addEventListener('DOMContentLoaded', () => { btn(); if (window.tipIsReturn()) window.tipFinish(retPi); });
+  document.addEventListener('DOMContentLoaded', btn);
 })();
 </script>
 <!--/TIP_SHEET-->

@@ -4970,3 +4970,19 @@ page, and as a pill on /discover; pop-up explains the map/genre profiles are a f
 long as possible, and concertsnearby.com. Support and store-rating buttons stay hidden until their URLs are
 set. Kept off the apps, WiFi pages and kiosk (App Store/Play rules), off Soundtrack songs (no answer from
 Soundtrack yet). Called "support", not "donation" (not a charity; taxable income for the maker).
+
+## 2026-12-21 — Card tips by the bar's Stripe Payment Link (all modes), tip pop-ups in a row
+User (Local Only kiosk showed no card tip): "local-only should have the settings in admin to display a QR
+code for tipping ... the text (Tip the Bar Online + QR code + or directly the bartender should be there".
+Asked whether Stripe itself offers a QR link: yes — Payment Links ("Customers choose what to pay"). User:
+"yes, go with payment link everywhere with notifications read out not 10 but 20 seconds; if multiple,
+display them in a row on the kiosk (with some graphical animations randomly - if not too much effort and
+not too heavy for the host)". Also confirmed: Render traffic from tips was tiny anyway (≈5 requests per
+tip vs. thousands of polls per hour); the Stripe reads go kiosk ↔ Stripe, never via Render.
+- `tip_link` replaces `tip_amounts` on all 3 backends + 13 surfaces; `tips_card` needs only the link
+  (409 `tip_link`); keys optional (secret key = notifications). Card tips now work in Local Only.
+- Retired: relay `tip-intent`/`tip-confirmed`/`new_tips`, LAN `/api/tip/*`, the guest tip sheet's amounts.
+- iOS `TipWatcher.swift`, Android `TipWatcher.kt` + Venue `StripePayments.linkTips`: every 20 s, the link's
+  completed Checkout Sessions since session start; name from the link's "Name" text field only.
+- Kiosk wording: "TIP THE BAR ONLINE" + QR + "or tip your bartender directly"; pop-ups side by side (≤4,
+  "+N more") with one of 4 random light animations. Design: `docs/tips_design.md`.

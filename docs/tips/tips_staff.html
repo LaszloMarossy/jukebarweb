@@ -1,9 +1,10 @@
 <!--TIPS_STAFF-->
-<!-- Tip the bar, staff card (Venue, 2026-12-17) — generated from jukebarweb docs/tips/tips_staff.html
+<!-- Tip the bar, staff card (Venue; Payment Link since 2026-12-21) — generated from jukebarweb docs/tips/tips_staff.html
      by docs/tips/make_tip_sheet.py; identical on all admin + bartender pages, never edit here.
      The page supplies <div id="tips-staff"></div> and calls, on every poll,
      tipsStaff(d, { admin, localOnly, pending: [...], post: async body => ok }) with d = its staff
-     payload (tips_card, tips_cash, tip_amounts, tips, tips_total, tips_keys, tips_currency, free_only).
+     payload (tips_card, tips_cash, tip_link, tips_watch, tips, tips_total, tips_keys, tips_currency,
+     free_only).
      Bartender pages pass admin:false — total and list only. -->
 <style>
   .tps-card { margin-top:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
@@ -22,8 +23,8 @@
   .tps-sw:disabled { opacity:.4; cursor:default; }
   .tps-sw.pending { opacity:.6; }
   .tps-amts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 6px; }
-  .tps-in { width:70px; height:38px; border-radius:8px; border:1.5px solid #555; background:#222; color:#fff;
-    text-align:center; font-size:16px; font-family:inherit; }
+  .tps-in { flex:1; min-width:0; height:38px; border-radius:8px; border:1.5px solid #555; background:#222; color:#fff;
+    padding:0 10px; font-size:15px; font-family:inherit; box-sizing:border-box; }
   .tps-save { height:38px; padding:0 16px; border-radius:8px; border:none; background:#fda185; color:#1a0f00;
     font-weight:800; cursor:pointer; font-family:inherit; }
   .tps-save:disabled { opacity:.4; cursor:default; }
@@ -50,25 +51,28 @@
       <div class="tps-w" id="tps-card-note" style="display:none"></div>
       <div class="tps-row"><span class="tps-t">Tip at the bar (cash)</span>
         <button class="tps-sw" id="tps-cash-sw" role="switch" aria-checked="false" aria-label="Cash tips" onclick="tipsStaffToggle('tips_cash')"></button></div>
-      <div class="tps-d">Guests see “or tip at the bar — pay your bartender”. Cash tips aren't recorded.</div>
-      <div id="tps-amts-block" style="display:none">
-        <div class="tps-amts"><span class="tps-d" style="margin:0">Amounts (<span id="tps-cur"></span>)</span>
-          <input class="tps-in" id="tps-a0" inputmode="decimal" aria-label="Tip amount 1" oninput="tipsStaffAmt()">
-          <input class="tps-in" id="tps-a1" inputmode="decimal" aria-label="Tip amount 2" oninput="tipsStaffAmt()">
-          <input class="tps-in" id="tps-a2" inputmode="decimal" aria-label="Tip amount 3" oninput="tipsStaffAmt()">
-          <button class="tps-save" id="tps-save" disabled onclick="tipsStaffSave()">Save</button></div>
-        <div class="tps-d">Guests may also enter their own amount.</div>
-        <div class="tps-err" id="tps-err"></div>
-      </div>` : '') + `
+      <div class="tps-d">Guests see “or tip your bartender directly”. Cash tips aren't recorded.</div>
+      <div class="tps-t" style="margin-top:6px">Stripe Payment Link</div>
+      <div class="tps-amts">
+        <input class="tps-in" id="tps-link" type="url" inputmode="url" autocapitalize="off" spellcheck="false"
+          placeholder="https://buy.stripe.com/…" aria-label="Stripe Payment Link" oninput="tipsStaffLink()">
+        <button class="tps-save" id="tps-save" disabled onclick="tipsStaffSave()">Save</button></div>
+      <div class="tps-d">Create it in your Stripe Dashboard → Payment Links → New → “Customers choose what to
+        pay”. Add an optional text field “Name” to see who tipped. Guests pay on Stripe's page.</div>
+      <div class="tps-err" id="tps-err"></div>
+      <div class="tps-w" id="tps-watch" style="display:none"></div>` : '') + `
       <div class="tps-sum" id="tps-sum"></div><div class="tps-list" id="tps-list"></div></div>`;
     S.built = true; S.admin = admin;
     return true;
   }
 
-  function parsed() {
-    const v = [0, 1, 2].map(i => parseFloat((q('tps-a' + i).value || '').replace(',', '.')));
-    return v.every(x => isFinite(x) && x > 0) ? v.map(x => Math.round(x * 100) / 100) : null;
-  }
+  const LINK_RE = /^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(\/[^\s<>"']*)?$/;
+  function linkVal() { return (q('tps-link').value || '').trim(); }
+  const WATCH = {
+    no_key: "To see tips here and get a pop-up on the kiosk, add the bar's Stripe secret key in the kiosk's Setup.",
+    not_found: "This link isn't in the Stripe account whose key is set, so tips can't be shown here.",
+    error: "Couldn't reach Stripe to read tips — retrying.",
+  };
 
   window.tipsStaff = function (d, opts) {
     const slot = q('tips-staff');
@@ -89,16 +93,14 @@
       cardSw.setAttribute('aria-checked', card); cashSw.setAttribute('aria-checked', cash);
       cardSw.classList.toggle('pending', pending.includes('tips_card'));
       cashSw.classList.toggle('pending', pending.includes('tips_cash'));
-      const noKeys = !d.tips_keys;
-      cardSw.disabled = (noKeys || !!opts.localOnly) && !card;
-      const note = noKeys ? "Needs the bar's Stripe keys — add them in the kiosk's Setup."
-        : opts.localOnly ? 'Not usable in Local Only mode — no customer page exists to pay from.' : '';
+      const link = val('tip_link') || '';
+      cardSw.disabled = !link && !card;
+      const note = link ? '' : 'Needs the bar\'s Stripe Payment Link — paste it below.';
       q('tps-card-note').textContent = note; q('tps-card-note').style.display = note ? 'block' : 'none';
-      q('tps-amts-block').style.display = card ? 'block' : 'none';
-      q('tps-cur').textContent = cur;
-      const amts = val('tip_amounts') || [];
-      const editing = [0, 1, 2].some(i => document.activeElement === q('tps-a' + i)) || !q('tps-save').disabled;
-      if (!editing && amts.length === 3) [0, 1, 2].forEach(i => { q('tps-a' + i).value = num(amts[i]); });
+      const editing = document.activeElement === q('tps-link') || !q('tps-save').disabled;
+      if (!editing) q('tps-link').value = link;
+      const w = card && link ? WATCH[d.tips_watch] : '';
+      q('tps-watch').textContent = w || ''; q('tps-watch').style.display = w ? 'block' : 'none';
     } else {
       // Bartender: only when tips are on or some were taken.
       q('tps-card').style.display = (d.tips_card || d.tips_cash || (d.tips || []).length) ? 'block' : 'none';
@@ -122,15 +124,17 @@
     const on = q(f === 'tips_card' ? 'tps-card-sw' : 'tps-cash-sw').getAttribute('aria-checked') === 'true';
     send({ [f]: !on });
   };
-  window.tipsStaffAmt = function () {
-    const v = parsed(), cur = (S.d && S.d.tip_amounts) || [];
-    q('tps-save').disabled = !v || v.every((x, i) => x === cur[i]);
-    q('tps-err').textContent = v ? '' : 'Three amounts above 0.';
+  window.tipsStaffLink = function () {
+    const v = linkVal(), ok = !v || LINK_RE.test(v);
+    q('tps-save').disabled = !ok || v === ((S.d && S.d.tip_link) || '');
+    q('tps-err').textContent = ok ? '' : 'A link starting with https://';
   };
   window.tipsStaffSave = async function () {
-    const v = parsed(); if (!v) return;
+    const v = linkVal(); if (v && !LINK_RE.test(v)) return;
     q('tps-save').disabled = true;
-    if (!(await send({ tip_amounts: v }))) q('tps-err').textContent = "Couldn't save — try again.";
+    const body = { tip_link: v };
+    if (!v) body.tips_card = false;   // no link → no card tips
+    if (!(await send(body))) q('tps-err').textContent = "Couldn't save — try again.";
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
   };
 })();

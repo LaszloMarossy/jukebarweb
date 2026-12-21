@@ -69,7 +69,6 @@
   const ret = safeReturnUrl(p.get('ret') || '');
   // Tip the bar (2026-12-17): same flow, its own heading. Display only — the amount and the
   // description shown below are read from Stripe, never from the link.
-  if (p.get('kind') === 'tip') { $('head').textContent = 'Tip the bar'; document.title = 'JukeBar · Tip the bar'; }
 
   // Only a JukeBar host's own page on the local network may be returned to — never an arbitrary
   // site, so this page can't be used to bounce people somewhere else.

@@ -87,11 +87,12 @@ class FakeHost:
             "free_only": False,
             # Commercial mode (2026-12-14, Soundtrack): "commercial" or "" — host-only.
             "music_mode": "",
-            # Tip the bar (2026-12-17): host-owned settings, normal echo.
-            "tips_card": False, "tips_cash": False, "tip_amounts": [1.0, 2.0, 5.0],
+            # Tip the bar: host-owned settings, normal echo; tip_link = the bar's Stripe
+            # Payment Link (2026-12-21). tips_watch: host-only status of its Stripe reading.
+            "tips_card": False, "tips_cash": False, "tip_link": "", "tips_watch": "off",
         }
         self.requests = {}
-        self.tips = {}   # card tips by PaymentIntent id, echoed every sync
+        self.tips = {}   # card tips the host read from Stripe (by Checkout Session id), echoed every sync
         self.up_next = []
         self.actions_seen = []
 
@@ -153,8 +154,6 @@ class FakeHost:
                               if auto else "pending",
                     "staff": bool(nr.get("staff")),
                 }
-        for t in data.get("new_tips", []):
-            self.tips.setdefault(t["id"], dict(t))
         for a in data["actions"]:
             self.actions_seen.append(a)
             req = self.requests.get(a.get("request_id", ""))

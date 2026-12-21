@@ -467,6 +467,12 @@ assume the short form captures every edge case the original entry reasoned throu
   experimental bonus, not part of what's sold, and may be dropped later. A bar with `listOnMap` on
   is profiled whenever its device has internet, on **any** transport (wifi/hotspot included) — the
   profiler works from `map_entries.json`, never from a relay `BarSession`. The map's live dot (`MapEntry.live`, 2026-12-11, user) is set by a session start (map register, any transport incl. WiFi/hotspot) and cleared only by End Session (`/api/map/session_end` from both apps, or host unregister); a kiosk that crashes stays "live" — accepted. The relay's stale-session cleanup counts only the host's own sync and now-playing calls, never customer/kiosk page polls (B62, 2026-12-09). After 5 min of host silence the relay also refuses new requests and payment intents (`effective_accepting_requests`, `closed_reason: "offline"`) and `/display` drops the stale `now_playing`; an already-succeeded payment is still recorded (B65, 2026-12-10).
+- **Tip the bar (Venue; user, 2026-12-21):** card tips are the bar's own **Stripe Payment Link**
+  (`tip_link`), shown as "TIP THE BAR ONLINE" + QR on the kiosk in every mode incl. Local Only,
+  plus "or tip your bartender directly" when cash is on; guests pay on Stripe's page, never via
+  jukebars.com. With the bar's secret key, the host's `TipWatcher` reads completed payments from
+  Stripe every 20 s (pop-ups in a row with a random animation, Admin list, report); without it
+  the owner sees tips in Stripe only. Details: `docs/tips_design.md`.
 - **"Like JukeBar?" (user, 2026-12-18):** a link + pop-up (`static/jb-support.js`) on jukebars.com
   pages only (map, help, personal, venue, internet guest page) — never in the apps, WiFi pages or
   kiosk (store rules: a developer tip in an app must be an in-app purchase). It says support pays

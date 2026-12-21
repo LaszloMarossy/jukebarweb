@@ -31,6 +31,7 @@ import io
 import ipaddress
 import json
 import os
+import re
 import math
 import time
 import uuid
@@ -165,13 +166,15 @@ class BarSession:
     music_mode: str = ""
     stripe_publishable_key: str = ""
     stripe_secret_key: str = ""
-    # Tip the bar (2026-12-17, docs/tips_design.md): Venue only, both modes (Commercial too —
-    # separate from stripe_enabled, which is song payments). Host-owned settings with the normal
-    # desired_settings echo. tips: confirmed card tips by PaymentIntent id (Stripe's amount);
-    # relay-born ones ride the sync response as new_tips until the host echoes them back.
+    # Tip the bar (docs/tips_design.md): Venue only, both modes (Commercial too — separate from
+    # stripe_enabled, which is song payments). Host-owned settings with the normal
+    # desired_settings echo. Card tips are the bar's own Stripe Payment Link (2026-12-21) — the
+    # guest pays on Stripe's page, never through the relay. tips: the host's list (it reads
+    # completed payments from Stripe itself), echoed every sync, for the staff pages.
     tips_card: bool = False
     tips_cash: bool = False
-    tip_amounts: list = field(default_factory=list)
+    tip_link: str = ""
+    tips_watch: str = ""
     tips: dict = field(default_factory=dict)
     now_playing: dict | None = None    # full song dict pushed by host on song change
     # Album art the host sent as artwork_data_url, kept out of now_playing (2026-12-11, Render
@@ -941,7 +944,8 @@ async def host_register(body: dict[str, Any]):
         bar.stripe_secret_key = body.get("stripe_secret_key", "")
         bar.tips_card = bool(body.get("tips_card", False))
         bar.tips_cash = bool(body.get("tips_cash", False))
-        bar.tip_amounts = _tip_amounts(body.get("tip_amounts"))
+        bar.tip_link = _tip_link(body.get("tip_link"))
+        bar.tips_watch = str(body.get("tips_watch") or "")
         bar.pin_hash = body.get("pin_hash", "")
         bar.bartender_pin_hash = body.get("bartender_pin_hash", "")
         bar.kiosk_mode = body.get("kiosk_mode", "localAndRemote")
@@ -977,7 +981,8 @@ async def host_register(body: dict[str, Any]):
             auto_manage_restart=int(body.get("auto_manage_restart", 5)),
             tips_card=bool(body.get("tips_card", False)),
             tips_cash=bool(body.get("tips_cash", False)),
-            tip_amounts=_tip_amounts(body.get("tip_amounts")),
+            tip_link=_tip_link(body.get("tip_link")),
+            tips_watch=str(body.get("tips_watch") or ""),
         )
         _bars[jukebar_id].now_playing = _strip_artwork(_bars[jukebar_id], body.get("now_playing"))
         # Fresh BarSession's reports dict starts empty regardless of what the host already has
@@ -1127,18 +1132,20 @@ async def host_sync(body: dict[str, Any]):
         if bar.desired_settings.get(field_name) == value:
             bar.desired_settings.pop(field_name, None)
 
-    # tip_amounts (2026-12-17): list-valued, same self-healing echo.
-    if "tip_amounts" in echoed:
-        amounts = _tip_amounts(echoed["tip_amounts"])
-        bar.tip_amounts = amounts
-        if bar.desired_settings.get("tip_amounts") == amounts:
-            bar.desired_settings.pop("tip_amounts", None)
+    # tip_link (2026-12-21): string-valued, same self-healing echo. tips_watch is host-only
+    # status (is the host reading tips from Stripe: on / no_key / not_found / error / off).
+    if "tip_link" in echoed:
+        link = _tip_link(echoed["tip_link"])
+        bar.tip_link = link
+        if bar.desired_settings.get("tip_link") == link:
+            bar.desired_settings.pop("tip_link", None)
+    if "tips_watch" in echoed:
+        bar.tips_watch = str(echoed["tips_watch"] or "")
     # The host's full tip list (upsert, never delete — like requests).
     for t in body.get("tips", []) or []:
         tid = str(t.get("id") or "")
         if tid:
             bar.tips.setdefault(tid, {}).update({k: t.get(k) for k in ("id", "amount", "currency", "name", "at") if k in t})
-            bar.tips[tid]["host_has"] = True
 
     # Admin pin_hash (2026-12-06, bug B38): register was the only place it was set, so a kiosk
     # Forgot-PIN reset left render accepting the OLD admin PIN until the next End Session. Hosts
@@ -1245,11 +1252,8 @@ async def host_sync(body: dict[str, Any]):
 
     reports_needed = _reconcile_reports(bar, body.get("report_filenames"))
 
-    new_tips = [{k: v for k, v in t.items() if k != "host_has"}
-                for t in bar.tips.values() if not t.get("host_has")]
     return {
         "requests": new_requests,
-        "new_tips": new_tips,
         "actions": actions,
         "desired_settings": dict(bar.desired_settings),
         "reports_needed": reports_needed,
@@ -1284,33 +1288,29 @@ async def host_report_upload(body: dict[str, Any]):
 # Customer endpoints (internet mode)
 # ---------------------------------------------------------------------------
 
-def _tip_amounts(raw) -> list:
-    """Three positive tip presets (bar currency), or [] — anything else is dropped."""
-    try:
-        vals = [round(float(x), 2) for x in (raw or [])][:3]
-    except (TypeError, ValueError):
-        return []
-    return vals if len(vals) == 3 and all(v > 0 for v in vals) else []
+_TIP_LINK_RE = re.compile(r"^https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(/[^\s<>\"']*)?$")
+
+
+def _tip_link(raw) -> str:
+    """The bar's Stripe Payment Link (2026-12-21): an https URL, or "" — anything else dropped."""
+    link = str(raw or "").strip()
+    return link if len(link) <= 300 and _TIP_LINK_RE.match(link) else ""
 
 
 def _tips_public(bar: "BarSession") -> dict:
     """What a guest page needs to show "Tip the bar" (never keys or the tip list)."""
-    card = (bar.tips_card and not bar.free_only and bar.kiosk_mode != "localOnly"
-            and bool(bar.stripe_publishable_key and bar.stripe_secret_key))
+    card = bar.tips_card and not bar.free_only and bool(bar.tip_link)
     cash = bar.tips_cash and not bar.free_only
-    cur = (bar.currency or "").lower()
-    return {"card": card, "cash": cash, "amounts": bar.tip_amounts if card else [],
-            "currency": cur, "min": STRIPE_MINIMUMS.get(cur, 0) if card else 0,
-            "publishable_key": bar.stripe_publishable_key if card else ""}
+    return {"card": card, "cash": cash, "link": bar.tip_link if card else ""}
 
 
 def _tips_staff(bar: "BarSession") -> dict:
     """Settings + this session's card tips for admin/bartender pages."""
-    tips = sorted(({k: v for k, v in t.items() if k != "host_has"} for t in bar.tips.values()),
-                  key=lambda t: t.get("at") or "")
-    return {"tips_card": bar.tips_card, "tips_cash": bar.tips_cash, "tip_amounts": bar.tip_amounts,
+    tips = sorted((dict(t) for t in bar.tips.values()), key=lambda t: t.get("at") or "")
+    return {"tips_card": bar.tips_card, "tips_cash": bar.tips_cash, "tip_link": bar.tip_link,
+            "tips_watch": bar.tips_watch,
             "tips": tips, "tips_total": round(sum(float(t.get("amount") or 0) for t in tips), 2),
-            "tips_keys": bool(bar.stripe_publishable_key and bar.stripe_secret_key),
+            "tips_keys": bool(bar.stripe_secret_key),
             "tips_currency": (bar.currency or "").upper()}
 
 
@@ -1831,80 +1831,6 @@ async def bar_create_payment_intent(
     return {"client_secret": pi["client_secret"], "payment_intent_id": pi["id"], "currency": currency, "amount": amount}
 
 
-@app.post("/api/bar/{jukebar_id}/tip-intent")
-async def bar_tip_intent(jukebar_id: str, s: str = Query(..., alias="s"), body: dict[str, Any] = ...):
-    """Card tip (2026-12-17, docs/tips_design.md): a PaymentIntent on the bar's own key.
-    Not gated by accepting_requests, pause or the offline-host close — a tip needs no kiosk."""
-    import httpx
-    bar = _customer_bar(jukebar_id, s)
-    pub = _tips_public(bar)
-    if bar.free_only:
-        raise HTTPException(409, "free_only")
-    if not pub["card"]:
-        raise HTTPException(404, "Card tips are off")
-    currency = pub["currency"]
-    if not currency:
-        raise HTTPException(400, "Stripe currency not set")
-    try:
-        amount_major = float(body.get("amount"))
-    except (TypeError, ValueError):
-        raise HTTPException(400, "amount required")
-    if amount_major <= 0 or amount_major < pub["min"]:
-        raise HTTPException(400, f"amount below the minimum ({pub['min']})")
-    if amount_major > 1000 * max(pub["amounts"] or [1]):
-        raise HTTPException(400, "amount too large")
-    name = str(body.get("name") or "").strip()[:40] or "a guest"
-    async with httpx.AsyncClient() as client:
-        resp = await client.post(
-            "https://api.stripe.com/v1/payment_intents",
-            data={"amount": _to_stripe_amount(amount_major, currency), "currency": currency,
-                  "automatic_payment_methods[enabled]": "true",
-                  "description": f"JukeBar {bar.bar_name} tip from {name}",
-                  "metadata[kind]": "tip", "metadata[name]": name},
-            auth=(bar.stripe_secret_key, ""), timeout=15.0)
-    if resp.status_code not in range(200, 300):
-        try:
-            msg = resp.json()["error"]["message"]
-        except Exception:
-            msg = f"Stripe error {resp.status_code}"
-        raise HTTPException(502, msg)
-    pi = resp.json()
-    return {"client_secret": pi["client_secret"], "payment_intent_id": pi["id"],
-            "currency": currency, "amount": pi["amount"]}
-
-
-@app.post("/api/bar/{jukebar_id}/tip-confirmed")
-async def bar_tip_confirmed(jukebar_id: str, s: str = Query(..., alias="s"), body: dict[str, Any] = ...):
-    """Records a card tip once Stripe says it succeeded — Stripe's amount, idempotent by PI id."""
-    import httpx
-    bar = _customer_bar(jukebar_id, s)
-    if not bar.stripe_secret_key:
-        raise HTTPException(400, "Stripe not configured")
-    pi_id = str(body.get("payment_intent_id") or "")
-    if not pi_id.startswith("pi_"):
-        raise HTTPException(400, "payment_intent_id required")
-    if pi_id in bar.tips:
-        return {"ok": True, "tip": {k: v for k, v in bar.tips[pi_id].items() if k != "host_has"}}
-    async with httpx.AsyncClient() as client:
-        resp = await client.get(f"https://api.stripe.com/v1/payment_intents/{pi_id}",
-                                auth=(bar.stripe_secret_key, ""), timeout=15.0)
-    if resp.status_code not in range(200, 300):
-        raise HTTPException(502, f"Stripe verify error {resp.status_code}")
-    pi = resp.json()
-    if pi.get("status") != "succeeded":
-        raise HTTPException(402, f"Payment not completed (status={pi.get('status')})")
-    if (pi.get("metadata") or {}).get("kind") != "tip":
-        raise HTTPException(400, "Not a tip")
-    cur = str(pi.get("currency") or "")
-    amount = pi.get("amount", 0) if cur in _STRIPE_ZERO_DECIMAL else round(pi.get("amount", 0) / 100, 2)
-    tip = {"id": pi_id, "amount": amount, "currency": cur,
-           "name": (pi.get("metadata") or {}).get("name", "a guest"),
-           "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    bar.tips[pi_id] = dict(tip)
-    _poke(jukebar_id)
-    return {"ok": True, "tip": tip}
-
-
 @app.post("/api/bar/{jukebar_id}/payment-confirmed")
 async def bar_payment_confirmed(
     jukebar_id: str, s: str = Query(..., alias="s"), body: dict[str, Any] = ...
@@ -2207,21 +2133,23 @@ async def bar_settings(jukebar_id: str, s: str = Query(..., alias="s"), token: s
         if field_name in body:
             _require_admin_token(bar, token)
             bar.desired_settings[field_name] = int(body[field_name])
-    # Tips (2026-12-17): admin only, Venue only; card tips need the bar's Stripe keys.
-    if any(k in body for k in ("tips_card", "tips_cash", "tip_amounts")):
+    # Tips: admin only, Venue only; card tips need the bar's Payment Link (2026-12-21).
+    if any(k in body for k in ("tips_card", "tips_cash", "tip_link")):
         _require_admin_token(bar, token)
         if bar.free_only:
             raise HTTPException(status_code=409, detail="free_only")
-        if body.get("tips_card") is True and not (bar.stripe_publishable_key and bar.stripe_secret_key):
-            raise HTTPException(status_code=409, detail="stripe_keys")
+        link = bar.desired_settings.get("tip_link", bar.tip_link)
+        if "tip_link" in body:
+            link = _tip_link(body["tip_link"])
+            if str(body["tip_link"] or "").strip() and not link:
+                raise HTTPException(status_code=400, detail="tip_link: an https:// link")
+        if body.get("tips_card") is True and not link:
+            raise HTTPException(status_code=409, detail="tip_link")
         for field_name in ("tips_card", "tips_cash"):
             if field_name in body:
                 bar.desired_settings[field_name] = bool(body[field_name])
-        if "tip_amounts" in body:
-            amounts = _tip_amounts(body["tip_amounts"])
-            if len(amounts) != 3:
-                raise HTTPException(status_code=400, detail="tip_amounts: three positive amounts")
-            bar.desired_settings["tip_amounts"] = amounts
+        if "tip_link" in body:
+            bar.desired_settings["tip_link"] = link
     return {"ok": True}
 
 
