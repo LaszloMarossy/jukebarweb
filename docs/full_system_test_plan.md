@@ -2886,9 +2886,15 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       both times ✓, WiFi API lists both ✓; report of that session has "# Card tips" with both and
       their payment ids ✓; Up Next count with Soundtrack songs (2 approved → 2 everywhere, after
       B86) ✓; Local Only → card off, cash on, kiosk shows only "Tips welcome — pay your
-      bartender", no QR ✓. Found B83–B86 (fixed on iOS). Still open on iOS: render (internet)
-      tip + render bartender "Up Next" line, Personal app shows no tips, minimum amount on the
-      guest sheet.
+      bartender", no QR ✓. Found B83–B86 (fixed on iOS).
+      _2026-12-21, iPhone Internet session (Commercial):_ kiosk shows request + Tip QR ✓; render
+      `/display` tips card+cash, min 175, amounts 200/400/1000 ✓; tip of HUF 100 → 400 "amount
+      below the minimum (175)" ✓; card tip HUF 200 on jukebars.com (user) → kiosk pop-up + guest
+      page notice ✓, render tips total 200 ✓; two guest requests via render → pending, free;
+      approved over render's API → render `up_next_count` 2 and guest Up Next 2 within one sync ✓;
+      user's request approved on the render bartender page → "Up Next: 2 songs waiting", kiosk 2,
+      guest page 2 ✓. Still open on iOS: Personal app shows no tips; report after an Internet
+      session's End Session (tips section).
       **Tablet to-do (zone is on the iPhone now, so no Soundtrack on the tablet for the moment):**
       Venue build with tips installed 2026-12-18, not yet run. Run there: kiosk Admin Tips card (switches,
       amounts Save, list), cash note on the kiosk, WiFi admin/bartender Tips card, a card tip from a
