@@ -1781,6 +1781,7 @@ function openAddSongs() {
   .tps-li { display:flex; justify-content:space-between; gap:10px; color:rgba(255,255,255,.88); font-size:14px;
     padding:5px 0; border-top:1px solid rgba(255,255,255,.07); }
   .tps-err { color:#f87171; font-size:13px; min-height:1em; }
+  .tps-msg { color:rgba(255,255,255,.75); font-size:14px; font-style:italic; padding:0 0 5px; }
 </style>
 <script>
 (function () {
@@ -1856,7 +1857,8 @@ function openAddSongs() {
     const tips = d.tips || [];
     q('tps-sum').textContent = `Card tips this session: ${tips.length}, total ${cur} ${num(d.tips_total || 0)}`;
     q('tps-list').innerHTML = tips.slice().reverse().map(t =>
-      `<div class="tps-li"><span>${esc(when(t.at))}  ${esc(t.name)}</span><span>${esc((t.currency || '').toUpperCase())} ${num(t.amount)}</span></div>`).join('');
+      `<div class="tps-li"><span>${esc(when(t.at))}  ${esc(t.name)}</span><span>${esc((t.currency || '').toUpperCase())} ${num(t.amount)}</span></div>` +
+      (t.message ? `<div class="tps-msg">“${esc(t.message)}”</div>` : '')).join('');
   };
 
   async function send(body) {

@@ -42,7 +42,9 @@ Every 20 s while card tips are on and a secret key is set: find the link's `plin
 URL (`GET /v1/payment_links`, up to 500), then `GET /v1/checkout/sessions?payment_link=…&status=
 complete&created[gte]=<session start>`; each `payment_status=paid` session is recorded once by its
 Checkout Session id (`cs_…`): Stripe's amount/currency, the name from the link's text field labelled
-"name" (else its first text field; never the cardholder's name), `payment_intent` for the report.
+"name" (else its first other text field; never the cardholder's name), the message from a field
+labelled "message"/"note"/"comment" (user, 2026-12-21: Name + Message, both optional), and
+`payment_intent` for the report.
 Kiosk ↔ api.stripe.com directly — jukebars.com carries no tip traffic.
 
 ## Where tips show up
@@ -52,7 +54,8 @@ Kiosk ↔ api.stripe.com directly — jukebars.com carries no tip traffic.
 - Admin (kiosk, WiFi, render): switches, the link field, the watch note, "Card tips this session:
   N, total X" + list (time, name, amount). Bartender pages: the total and list.
 - Host → relay: the full tip list rides every sync (relay upserts) for the render staff pages.
-- Reports: "# Card tips" section (at, name, amount, currency, payment_intent), each tip once.
+- Pop-up cards, Admin lists and staff pages show the message in quotes under the tip.
+- Reports: "# Card tips" section (at, name, amount, currency, payment_intent, message), each tip once.
   Cash tips aren't recorded.
 - End Session clears tips with everything else (the report keeps them).
 

@@ -69,11 +69,12 @@ def test_host_tip_list_reaches_staff_pages(client, host):
     host.settings.update(tips_card=True, tip_link=LINK, music_mode="commercial", tips_watch="on")
     host.start_session()
     host.tips["cs_1"] = {"id": "cs_1", "amount": 400.0, "currency": "huf", "name": "Anna",
-                         "at": "2026-12-21T17:00:00Z"}
+                         "message": "Great music!", "at": "2026-12-21T17:00:00Z"}
     host.sync()
     tok = _token(client, host)
     staff = _staff(client, host, tok)
     assert staff["tips_total"] == 400.0 and staff["tips"][0]["name"] == "Anna"
+    assert staff["tips"][0]["message"] == "Great music!"
     assert staff["tips_watch"] == "on"
     host.tips.clear()
     host.sync()

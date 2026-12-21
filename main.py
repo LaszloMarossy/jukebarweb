@@ -1145,7 +1145,7 @@ async def host_sync(body: dict[str, Any]):
     for t in body.get("tips", []) or []:
         tid = str(t.get("id") or "")
         if tid:
-            bar.tips.setdefault(tid, {}).update({k: t.get(k) for k in ("id", "amount", "currency", "name", "at") if k in t})
+            bar.tips.setdefault(tid, {}).update({k: t.get(k) for k in ("id", "amount", "currency", "name", "message", "at") if k in t})
 
     # Admin pin_hash (2026-12-06, bug B38): register was the only place it was set, so a kiosk
     # Forgot-PIN reset left render accepting the OLD admin PIN until the next End Session. Hosts
