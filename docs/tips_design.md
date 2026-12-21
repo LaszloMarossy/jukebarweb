@@ -20,7 +20,10 @@ several new tips show in a row with a random animation.
 
 ## Owner setup
 Stripe Dashboard → Payment Links → New → "Customers choose what to pay" (optional suggested,
-minimum, maximum). Add an optional **text field "Name"** to see who tipped. Paste the link in the
+minimum, maximum). Our guidance names only **two optional text fields, "Name" and "Message"** —
+the only ones JukeBar reads. Everything else (after-payment page or redirect, other fields,
+receipts) is the owner's own choice; guests tipped from Stripe's page and need not come back
+anywhere (user, 2026-12-21). Paste the link in the
 Commercial wizard's Tips step or Admin → Tips (any admin surface). The **secret key is optional**:
 with it the kiosk shows tips (pop-up, Admin list, report); without it the owner sees tips only in
 Stripe. No publishable key is needed for tips.
@@ -41,10 +44,10 @@ Stripe. No publishable key is needed for tips.
 Every 20 s while card tips are on and a secret key is set: find the link's `plink_…` once by its
 URL (`GET /v1/payment_links`, up to 500), then `GET /v1/checkout/sessions?payment_link=…&status=
 complete&created[gte]=<session start>`; each `payment_status=paid` session is recorded once by its
-Checkout Session id (`cs_…`): Stripe's amount/currency, the name from the link's text field labelled
-"name" (else its first other text field; never the cardholder's name), the message from a field
-labelled "message"/"note"/"comment" (user, 2026-12-21: Name + Message, both optional), and
-`payment_intent` for the report.
+Checkout Session id (`cs_…`): Stripe's amount/currency, the name from the text field labelled
+"Name" and the message from the one labelled "Message" — labels lowercased and trimmed, then
+matched exactly (both optional; other fields ignored, never
+the cardholder's name), and `payment_intent` for the report.
 Kiosk ↔ api.stripe.com directly — jukebars.com carries no tip traffic.
 
 ## Where tips show up
