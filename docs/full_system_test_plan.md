@@ -2893,8 +2893,13 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       page notice ✓, render tips total 200 ✓; two guest requests via render → pending, free;
       approved over render's API → render `up_next_count` 2 and guest Up Next 2 within one sync ✓;
       user's request approved on the render bartender page → "Up Next: 2 songs waiting", kiosk 2,
-      guest page 2 ✓. Still open on iOS: Personal app shows no tips; report after an Internet
-      session's End Session (tips section).
+      guest page 2 ✓. End Session (user) → that session's report has the HUF 200 tip under
+      "# Card tips" ✓. **Personal app (iPhone) ✓:** setup ends on Guided Access (no Tips step),
+      Admin has no Tips section, kiosk has only Connect/Request QRs, WiFi `/api/nowplaying` tips
+      card/cash false. Note: that Personal session started paused (Debussy queued, silent) because
+      the Venue app had been closed without End Session and the Soundtrack app still held the
+      audio — a test-device clash (one app per device in real use); ▶ in Admin played it.
+      Still open on iOS: overnight pause → "open the Soundtrack app" warning.
       **Tablet to-do (zone is on the iPhone now, so no Soundtrack on the tablet for the moment):**
       Venue build with tips installed 2026-12-18, not yet run. Run there: kiosk Admin Tips card (switches,
       amounts Save, list), cash note on the kiosk, WiFi admin/bartender Tips card, a card tip from a
