@@ -2942,6 +2942,20 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       online, paused) → back to JukeBar → zone playing, warning gone, requests open. Admin ⏭ etc.
       now have spoken labels (VoiceOver said "Go To Start"; JukeBar f785590).
 
+- [ ] **J. Kiosk layouts + tip details (new 2026-12-21, user)** — landscape (both apps, every
+      mode): two columns — album + Request | Now Playing (Soundtrack logo in the NOW PLAYING row)
+      + every QR in one row (Wi-Fi connect · request · tip; internet request · tip; Local Only tip
+      alone, centred), Up Next spanning both. Portrait Local Only: album biggest, Now Playing under
+      it, tip QR above Request/Up Next. iOS portrait with a tip QR and request QRs: three rows —
+      album | tip QR, Now Playing full width (readable on the small iPhone), connect + request QRs
+      — then Request + Up Next. Admin ⏭ ⏮ now two triangles + bar (Android kiosk + iOS kiosk).
+      Tip pop-up shows the Payment Link's Name and Message (labels lowercased, exact match).
+      _2026-12-21 Android tablet:_ landscape Local Only ✓, portrait Local Only ✓ (QR small with a
+      long song name — watch), logo in the NOW PLAYING row ✓. **To check on the iPhone:** every
+      layout above in both orientations (Local Only, Bar WiFi with 3 QRs, internet), whether the
+      QRs still scan on the small screen; Android Admin ⏭ on the tablet; two tips in a row →
+      side-by-side pop-up with a random animation; Name + Message in Admin lists and the report.
+
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
 
 Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Venue). Check the built APKs
