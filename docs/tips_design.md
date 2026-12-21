@@ -24,7 +24,9 @@ minimum, maximum). Our guidance names only **two optional text fields, "Name" an
 the only ones JukeBar reads. Everything else (after-payment page or redirect, other fields,
 receipts) is the owner's own choice; guests tipped from Stripe's page and need not come back
 anywhere (user, 2026-12-21). Paste the link in the
-Commercial wizard's Tips step or Admin → Tips (any admin surface). The **secret key is optional**:
+wizard (Commercial: its Tips step; Licensed music: the end of the payments step, since
+2026-12-21) or Admin → Tips (any admin surface; Return saves it, and the bar's first link turns card
+tips on). The **secret key is optional**:
 with it the kiosk shows tips (pop-up, Admin list, report); without it the owner sees tips only in
 Stripe. No publishable key is needed for tips.
 
