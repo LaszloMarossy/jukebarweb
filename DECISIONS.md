@@ -5015,4 +5015,7 @@ Only × portrait / landscape); two close tips paid in Stripe test mode.
   kept (kiosk mode, connection, music mode, rights, …): the venue questions first, then the music
   choice right before its rights statement. Mode page got a Back.
 - Seen: two kiosks on one Soundtrack zone both show its songs (each reads the zone from
-  Soundtrack). Misconfiguration, not a bug; possible later: jukebars.com warns both kiosks.
+  Soundtrack). No warning to be built — user: "staff can worry about two kiosks on the same zone -
+  the zone will not play on two locations anyway, so they can figure".
+- Overnight pause test runs on the tablet tonight (zone is there); the iPhone variant needs the
+  zone moved back for another night.
