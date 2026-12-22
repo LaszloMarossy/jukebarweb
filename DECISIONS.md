@@ -4986,3 +4986,25 @@ tip vs. thousands of polls per hour); the Stripe reads go kiosk ↔ Stripe, neve
   completed Checkout Sessions since session start; name from the link's "Name" text field only.
 - Kiosk wording: "TIP THE BAR ONLINE" + QR + "or tip your bartender directly"; pop-ups side by side (≤4,
   "+N more") with one of 4 random light animations. Design: `docs/tips_design.md`.
+
+## 2026-12-22 — Soundtrack round on the iPhone: layouts, "Couldn't play", tip watcher, pop-up timing
+User: "let's try to finish all soundtrack-related work overall so the free trial does not affect us
+anymore w development". All Soundtrack kiosk layouts checked on the iPhone (Bar WiFi / Internet / Local
+Only × portrait / landscape); two close tips paid in Stripe test mode.
+- Own songs that can't play now count as "Couldn't play" on both platforms (iOS waits for the item's
+  status before counting a start; Android `onPlayerError` skips on).
+- Wizard: step header pinned on the Kiosk mode / Connection pages; the mode page scrolls to the
+  pre-selected card; the Guided Access pop-up waits until the post-setup Admin screen is closed.
+- Internet portrait (iPhone): Up Next was pushed off-screen — Now Playing no longer takes a fixed 20%.
+- Local Only portrait (phone): album | tip QR side by side, Now Playing below (the stacked tip QR was
+  a stamp behind the Request button); iPad/tablet keep the stacked layout.
+- Bug (iOS): the Stripe tip watcher only started on an Admin setting change, so a fresh session never
+  showed tips — now started when setup finishes. Android was fine (starts at launch).
+- Tip pop-ups: user "they stayed on the screen for too short to read them; perhaps leave them up for
+  5 secs? They can stagger and overlap each other (if there is a barrage), and it is OK if some dont
+  display properly". Now each card arrives 1.2 s after the previous one, stays 5 s, fades on its own
+  (both apps); card 95% opaque (the song title showed through). User: "long enough".
+- The yellow "Soundtrack player is offline" bar covers the "TIP THE BAR" label on a phone — user:
+  "leave the warning where it is".
+- Also today: all PyCharm projects moved to ~/dev/code; grapefruitplayer renamed concertsnearby
+  (old env-var / prefs names kept as fallbacks; launchd labels, MacLord folder, repo/bucket names kept).
