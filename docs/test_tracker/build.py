@@ -127,6 +127,15 @@ def parse(md):
         if not raw.strip():
             continue
         cur_item = cur_target = None
+    # A "· **Verified:** …" that wrapped onto a continuation line was glued into the field
+    # above it; split it out now so every bug's fields are complete.
+    for b in bugs:
+        for key, val in list(b["fields"].items()):
+            parts = re.split(r"\s*·\s*\*\*([^*]+?):\*\*\s*", val)
+            if len(parts) > 1:
+                b["fields"][key] = parts[0].strip()
+                for i in range(1, len(parts) - 1, 2):
+                    b["fields"][parts[i]] = parts[i + 1].strip()
     for s in sections:
         for it in s["items"]:
             it["tags"], it["title"], it["body"] = title_of(it["text"])

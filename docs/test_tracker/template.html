@@ -165,7 +165,7 @@ const tally = items => ({n: items.length, d: items.filter(i => i.st === 'd').len
 const short = t => t.replace(/`/g, '').replace(/\s*\(.*$/, '').replace(/^(\w+\.|[0-9]+\.)\s*/, '$1 ').slice(0, 60);
 
 const T = tally(all);
-const verified = D.bugs.filter(b => (b.fields.Verified || '').trim()).length;
+const verified = D.bugs.filter(b => Object.keys(b.fields).some(k => k.startsWith('Verified') && b.fields[k].trim())).length;
 document.getElementById('figs').innerHTML = [
   ['d', `${T.d}<small style="font-size:.5em;color:#bdb5c4"> / ${T.n}</small>`, 'tests passed'],
   ['p', T.p, 'in progress'],
