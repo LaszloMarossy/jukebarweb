@@ -2751,7 +2751,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
 - [x] **A. Relay (pytest)** — `tests/test_commercial.py`: music_mode stored/echoed; Stripe and
       auto-accept 409 `commercial`; requests free + pending; reports/map allowed; credential never in
       a payload. _2026-12-14 ✓ (103 tests)._
-- [~] **C. Wizard, Android venue** — _2026-12-14:_ mode picker shows Licensed + "Soundtrack + own
+- [x] **C. Wizard, Android venue** — _2026-12-14:_ mode picker shows Licensed + "Soundtrack + own
       music" ✓; declaration unticked, Next disabled until ticked ✓; fake credential → "Soundtrack
       didn't accept this credential" ✓; real credential (pasted by the user) → company, both zones
       (online/offline, player name, current playlist) and 8 library playlists ✓; saved connection,
@@ -2762,6 +2762,10 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       no warning; nothing changed in Soundtrack); backup exclusion ✓ (the token lives in
       `setup_secrets`, excluded in both backup rule files). Disconnect not run (it deletes the
       stored token, which the user would have to paste again).
+      _2026-12-22 tablet, **Disconnect ✓**:_ "Disconnect Soundtrack" → confirmation ("JukeBar deletes
+      your Soundtrack API credential from this device. Your Soundtrack player keeps playing…") →
+      Disconnect → the page asks for a credential again, Next disabled; the Soundtrack player kept
+      playing ✓. The user re-pastes the token to reconnect.
 - [~] **D. Requests and queue, Android WiFi** — _2026-12-14 ✓:_ guest requests arrive pending, free;
       3 approvals with the 3rd moved up → zone played Cleo, Anna, Ben in that order, then its
       playlist; cancel an approved song → it never plays; own file between Soundtrack songs: zone
@@ -2837,6 +2841,11 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       Copy found: the network step's Hotspot card says "No internet required for music playback"
       and Local Only says "free vs. pay-to-bartender is still your choice on the next screen" —
       both wrong in Commercial. _2026-12-17: both already have Commercial wording (checked in the code)._
+      _2026-12-22 tablet, **kiosk-native request ✓**:_ Auto 1/0 → guest "KioskTest" picks a
+      Soundtrack song in the kiosk's A–Z browser → "Request submitted!" → pending, free →
+      approved → Up Next 1, kiosk replaces Request with "Up Next is full — requests reopen once
+      it has played out", `accepting_requests` false → Next → requested song plays, Up Next 0,
+      Request button back ✓. Auto-manage switched off afterwards. Open: hotspot.
 - [~] **D-sub. Live subscription (new 2026-12-14)** — S1 session start → "Subscribed to the
       zone" ✓; S2 skip from outside JukeBar → push ~2 s later, JukeBar reads the zone once and
       shows the new song ✓; S3 pause/play from outside → push ~1.5 s, screens follow ✓; S4 no
@@ -2906,6 +2915,18 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       phone on the tablet's WiFi page (Licensed mode with keys), the report's "# Card tips" section,
       Personal app shows no tips anywhere, bartender page "Up Next: N songs" line (WiFi + render),
       and Commercial tips on the tablet once the zone is moved back.
+      _2026-12-22, iPhone (Commercial, Local Only, Internet):_ two tips paid seconds apart → no
+      pop-up (**B91**, watcher never started after setup) → fixed → two tips again → two pop-ups
+      side by side with Name + Message + hearts ✓, Admin "Card tips this session: 2, total HUF
+      400.00", both names and messages ✓. User: cards too short to read → each card now arrives
+      1.2 s after the previous one, stays 5 s, fades on its own (both apps); card 95% opaque (the
+      song title showed through). Re-checked on the iPhone: user "long enough" ✓.
+      _2026-12-22, Android tablet (Commercial, Local + Remote, Bar WiFi; zone moved to the tablet):_
+      kiosk shows Connect + Request + Tip QRs ✓; two tips seconds apart → two pop-ups with Name +
+      Message and a random animation, staggered, gone after ~9 s ✓; WiFi admin API `tips_watch`
+      on, both tips with names and messages, total HUF 400 ✓. Note: the iPhone kiosk (its session
+      still open, same zone) showed the tablet's songs — both read the zone from Soundtrack; two
+      kiosks on one zone is a misconfiguration (own files would play on the wrong device).
 - [x] **H. Map** — _2026-12-18 ✓ iPhone, Commercial, Bar WiFi (user approved listing the phone's
       real position):_ "List on JukeBar map" on, address "Test listing" → `/api/map` lists "Venue
       iPhone", is_live true, coordinates, playlist "Favorite Songs" (117 artists — the Soundtrack
@@ -2941,6 +2962,12 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       is offline — open the Soundtrack app on this device", requests closed → app opened (zone
       online, paused) → back to JukeBar → zone playing, warning gone, requests open. Admin ⏭ etc.
       now have spoken labels (VoiceOver said "Go To Start"; JukeBar f785590).
+      _2026-12-22:_ "Couldn't play" gaps fixed on both platforms (**B87**) — builds only, not yet
+      tried with a broken file. Wizard re-run ×5 ✓: saved choices pre-selected (kiosk mode,
+      connection, Soundtrack, zone, playlist, own-song playlist "Last used — tap Next to keep it",
+      bar name, PIN, limits, tips); 11 steps for Soundtrack (13 Licensed); step header pinned on the
+      first two pages; mode page scrolls to the selected card; zone moved tablet → iPhone, "Check
+      again" → Online ✓. End Session via Admin → "Step 1 of 11" ✓. Still open: overnight pause.
 
 - [ ] **J. Kiosk layouts + tip details (new 2026-12-21, user)** — landscape (both apps, every
       mode): two columns — album + Request | Now Playing (Soundtrack logo in the NOW PLAYING row)
@@ -2955,6 +2982,17 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       layout above in both orientations (Local Only, Bar WiFi with 3 QRs, internet), whether the
       QRs still scan on the small screen; Android Admin ⏭ on the tablet; two tips in a row →
       side-by-side pop-up with a random animation; Name + Message in Admin lists and the report.
+      _2026-12-22 iPhone 13 mini (Soundtrack):_ Bar WiFi portrait + landscape ✓; Internet portrait
+      ✓ after **B88**, landscape ✓ (labels at slightly different heights, minor); Local Only
+      portrait ✓ after **B89** (phone: album | tip QR, Now Playing below), landscape ✓; Guided
+      Access pop-up ✓ after **B90**; two tips → side-by-side pop-ups with Name + Message, Admin list
+      ✓ (see G). The yellow "Soundtrack player is offline" bar covers "TIP THE BAR" on a phone —
+      user: leave it. Still open: QR scanning on the small screen, report's Message, tablet re-check.
+      _2026-12-22 tablet:_ Bar WiFi portrait (3 QRs) ✓; tip pop-ups side by side ✓ (see G).
+      **Wizard order (user: "stick to the same order as on ios"):** Android now runs kiosk mode →
+      connection → music mode → rights → Soundtrack → own files → bar name → PIN → limits → tips
+      → screen security, as iOS (spotonjukebar 4fb3c55); on the tablet: Step 1 Kiosk mode … Step 4
+      Music rights ✓, saved choices pre-selected ✓, Back from rights → mode page (now has ← Back) ✓.
 
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
 
@@ -3908,6 +3946,52 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B91 · 2026-12-22 · iOS kiosk · card tips never read after a fresh setup
+- **Found during:** §18 G (two tips close together), by the user: "I saw no message pop up on the kiosk". Test: "G. Tips".
+- **What happens:** two HUF 200 test tips paid → no pop-up, Admin "Card tips this session: 0",
+  and no warning. The Stripe tip watcher was only started by `reloadConfig()` (an Admin setting
+  change); finishing setup never started it, so its status stayed "off".
+- **Fix (JukeBar d256b36):** setup completion starts the watcher too. Android was fine (starts at launch).
+- **Verified:** 2026-12-22 iPhone: two tips paid seconds apart → two pop-ups side by side with
+  Name + Message, Admin "2, total HUF 400.00" with both names and messages ✓.
+- **Regression test:** §18 G.
+
+### B90 · 2026-12-22 · iOS kiosk · Guided Access pop-up ran out behind the post-setup Admin
+- **Found during:** §18 J (layouts), by Claude. Test: "J. Kiosk layouts + tip details".
+- **What happens:** the 10 s Guided Access reminder started on kiosk appear, while setup's Admin
+  screen covered it, so it was never seen.
+- **Fix (JukeBar 9a927e7):** it starts when that Admin screen is closed.
+- **Verified:** 2026-12-22 iPhone: Done → pop-up shown, gone after 10 s ✓.
+- **Regression test:** §18 J.
+
+### B89 · 2026-12-22 · iOS kiosk · Local Only portrait (phone): tip QR a stamp behind Request
+- **Found during:** §18 J, by Claude. Test: "J. Kiosk layouts + tip details".
+- **What happens:** album (42% of the height) + a long Now Playing left the tip QR ~60 pt,
+  overlapping the album name and cut by the Request button.
+- **Fix (JukeBar 4c8ef81):** on a phone, album | tip QR side by side, Now Playing full width
+  below; iPad keeps the stacked layout.
+- **Verified:** 2026-12-22 iPhone ✓ (landscape was already fine).
+- **Regression test:** §18 J.
+
+### B88 · 2026-12-22 · iOS kiosk · Internet portrait: Up Next pushed off the screen
+- **Found during:** §18 J, by Claude. Test: "J. Kiosk layouts + tip details".
+- **What happens:** Now Playing's flexible frame always took 20% of the height, pushing Up Next
+  below the bottom edge.
+- **Fix (JukeBar ed91b93):** Now Playing takes only the height it needs.
+- **Verified:** 2026-12-22 iPhone ✓.
+- **Regression test:** §18 J.
+
+### B87 · 2026-12-22 · Commercial (iOS + Android) · own file that can't play counted as started
+- **Found during:** §18 I ("Couldn't play"), code review by Claude.
+- **What happens:** iOS counted an own song as started before the player was ready, and a file
+  missing from the own-song list stayed in Up Next; Android had no player-error handler, so a
+  broken file left the kiosk silent.
+- **Fix (JukeBar 120763d, spotonjukebar d3b5af5):** iOS waits for the item's status (failed →
+  "Couldn't play", next song); missing file → removed + "Couldn't play"; Android
+  `onPlayerError` → "Couldn't play", cancel the rest of that request, next song.
+- **Verified:** builds only — not exercised with a broken file on a device yet.
+- **Regression test:** §18 I.
 
 ### B86 · 2026-12-21 · iOS kiosk · WiFi pages' now playing / Up Next lagged behind
 - **Found during:** §18 G (Up Next count with Soundtrack songs), by Claude. Test: "G. Tips".
