@@ -5008,3 +5008,11 @@ Only × portrait / landscape); two close tips paid in Stripe test mode.
   "leave the warning where it is".
 - Also today: all PyCharm projects moved to ~/dev/code; grapefruitplayer renamed concertsnearby
   (old env-var / prefs names kept as fallbacks; launchd labels, MacLord folder, repo/bucket names kept).
+- Tablet round (same day): tips, kiosk-native request with auto-manage and Soundtrack Disconnect
+  all pass. Android setup reordered to the iOS order — user: "the flow should be similar on both
+  devices (though there will be differences we need to keep), so wherever possible, stick to the
+  same order as on ios (unless the ios order is wrong, and we better change it there)". iOS order
+  kept (kiosk mode, connection, music mode, rights, …): the venue questions first, then the music
+  choice right before its rights statement. Mode page got a Back.
+- Seen: two kiosks on one Soundtrack zone both show its songs (each reads the zone from
+  Soundtrack). Misconfiguration, not a bug; possible later: jukebars.com warns both kiosks.
