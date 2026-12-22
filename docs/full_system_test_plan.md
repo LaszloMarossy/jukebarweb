@@ -2765,7 +2765,8 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       _2026-12-22 tablet, **Disconnect ✓**:_ "Disconnect Soundtrack" → confirmation ("JukeBar deletes
       your Soundtrack API credential from this device. Your Soundtrack player keeps playing…") →
       Disconnect → the page asks for a credential again, Next disabled; the Soundtrack player kept
-      playing ✓. The user re-pastes the token to reconnect.
+      playing ✓. Token pasted again → "Connected to giffyworks", zone pre-selected ✓ → steps 6–11 →
+      session started, kiosk playing with all three QRs ✓.
 - [~] **D. Requests and queue, Android WiFi** — _2026-12-14 ✓:_ guest requests arrive pending, free;
       3 approvals with the 3rd moved up → zone played Cleo, Anna, Ben in that order, then its
       playlist; cancel an approved song → it never plays; own file between Soundtrack songs: zone
