@@ -1,5 +1,5 @@
 """
-/Users/laszlo/PycharmProjects/jukebarweb/gcs_store.py
+/Users/laszlo/dev/code/jukebarweb/gcs_store.py
 
 RESPONSIBILITY: Thin read/write wrapper around one GCS bucket (env var
   GCS_BUCKET). The only file in this repo that imports the Google Cloud

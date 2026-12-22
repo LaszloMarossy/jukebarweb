@@ -1,5 +1,5 @@
 """
-/Users/laszlo/PycharmProjects/jukebarweb/main.py
+/Users/laszlo/dev/code/jukebarweb/main.py
 
 RESPONSIBILITY: Single-file FastAPI app — the relay between iOS/Android hosts
   and internet-mode customers/admins/bartenders, plus the public jukebars.com

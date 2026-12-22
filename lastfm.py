@@ -1,5 +1,5 @@
 """
-/Users/laszlo/PycharmProjects/jukebarweb/lastfm.py
+/Users/laszlo/dev/code/jukebarweb/lastfm.py
 
 RESPONSIBILITY: The only module that calls the Last.fm API. Fetches raw
   artist tags and resolves them into a palette genre + weighted pie

@@ -55,7 +55,7 @@ def main():
         print(f"  {count:3d}  {genre}")
 
     # 4. Dump full results to JSON for offline analysis
-    out_path = "/Users/laszlo/PycharmProjects/jukebarweb/spotify_genres_sample.json"
+    out_path = "/Users/laszlo/dev/code/jukebarweb/spotify_genres_sample.json"
     with open(out_path, "w") as f:
         json.dump(out, f, indent=2)
     print(f"\nFull results saved to {out_path}")
