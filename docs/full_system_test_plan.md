@@ -2985,6 +2985,9 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       song has left Up Next), a "Sorry — couldn't play" card (cancelled songs too, by design); reset
       after the page was hidden or a poll failed. **Android WiFi ✓**: card on the kiosk and on the
       phone's WiFi guest page. Still to run: render guest page (needs the relay deployed), iOS host.
+      _2026-12-23 render guest page:_ first run missed the card — the relay drops the failed song
+      from Up Next a packet later than the WiFi host (**B92**, fixed in jukebarweb 5620a2d, live).
+      Retest on render still to run (relay host + `zz_broken_test.mp3`, still on the tablet).
       Wizard stored values (user): Payment Link and Stripe keys shown faded with "Tap to change"
       (secret keys as `sk_test_••••1234`), inputs keep a faint border (Android; iOS to do).
 
@@ -3067,6 +3070,73 @@ Phase 1 (Soundtrack → Venue) and phase 2 (Spotify → Personal, Stripe → Ven
       Personal wording). iOS WiFi admin page ✓ (user signed in): no Stripe row, "Approve each
       request (free)" + "Approval off: …", no Reports tab, no bartender controls; Sessions tab has
       only Waiting to Retry, server and stats._
+
+## 20. Kiosk layouts v2 + guest page Now Playing (new 2026-12-23, user) {Common}
+
+Mock-up approved by the user ("Let's go for these all over!"): artifact "JukeBar kiosk layouts".
+Both apps, both editions; check portrait and landscape on the tablet and the iPhone.
+
+- [x] **K1 · Portrait, networked** — album + tip QR on top (album centred without a tip), Now
+      Playing filling the middle, request QR(s) across the bottom at half width each.
+      _2026-12-23 ✓ tablet Venue + Personal, iPhone Venue + Personal._
+- [x] **K2 · Landscape, two request QRs (Bar WiFi)** — CONNECT + REQUEST stacked full height on
+      the right, both the same size; tip QR (85%) at the bottom, level with "2. REQUEST"; Up Next
+      only left of it. _2026-12-23 ✓ tablet (after sizing the column without the status/nav bars)
+      and iPhone (user: "the tip QR can be almost as big as the other two")._
+- [x] **K3 · Landscape, one request QR (Internet / Relay, Remote Only)** — tip under SCAN TO
+      REQUEST in the right column; album (+ Request button) grow toward Up Next; Up Next full
+      width; Now Playing never runs into a QR title (user, 2026-12-23: the old tip took half the
+      middle and the text ran into "TIP THE BAR"). _2026-12-23 ✓ tablet (Remote Only, no Request
+      button by design) and iPhone (Local + Remote, Internet / Relay, Request button under the
+      album)._
+- [x] **K4 · Title and notch** — "JukeBar <name>" at 0.62 × the logo on Android, as iOS; iPhone
+      landscape: only the album + Request move in from the camera notch, both rotation directions.
+      _2026-12-23 ✓._
+- [x] **K5 · Render guest page Now Playing** — left-aligned, artist – album – song line sized by
+      the screen: 9% of its short side, 36–110 px (just above the "Now Playing" label on a small
+      phone, bigger on tablets); shrinks only for a word wider than the page. _2026-12-23: iPhone
+      Safari first stayed at the minimum (**B93**), then the fit broke for ~10 min (**B94**);
+      after the fixes ✓ user: "the client page now looks good!"._
+- [ ] **K6 · WiFi guest pages Now Playing** (Android assets + iOS WebApps `customer.html`) — same
+      rule as K5 (`.hero-line`, `fitHeroNp`). _2026-12-23 headless Chrome 500×1000 + 1000×500 ✓;
+      not yet looked at on a phone against a rebuilt kiosk._
+
+## 21. Service switches — relay and community can be closed or capped (new 2026-12-23, user) {Venue}
+
+Design, inventory and operating steps: `docs/service_switches.md`. Render env vars
+`RELAY_ACCEPTING`, `RELAY_MAX_BARS`, `RELAY_MESSAGE`, `COMMUNITY_ACCEPTING`, `COMMUNITY_MESSAGE`.
+Changing one restarts Render — not during a live test.
+
+- [x] **S1 · Relay tests (pytest)** — `tests/test_service_switches.py`: open by default; closed
+      relay refuses a new session (503 `relay_closed`) but the running one re-registers and syncs;
+      cap counts bars, a listed bar keeps its place; closed community → map/register 503,
+      `/api/map` empty with `community_closed`, genres 404. _2026-12-23 ✓ (114 tests)._
+- [x] **S2 · No answer = not offered** — with jukebars.com not answering the status call, the
+      Connection step shows "Internet / Relay isn't available — jukebars.com couldn't be
+      reached…" instead of the card and a saved Internet choice is dropped (Next off until another
+      choice). _2026-12-23 ✓ tablet; iPhone ✓ after **B95**._
+- [x] **S3 · Open path** — status open → Internet / Relay card back, "List on JukeBar map" on the
+      Name step, a full internet session registers and shows its request QR. _2026-12-23 ✓
+      tablet + iPhone (iPhone session registered, QR shown)._
+- [x] **S4 · Full relay, refused at register** — `RELAY_MAX_BARS=1`, iPhone holds the place,
+      tablet passed the Connection step before the cap → orange line under the kiosk title with
+      the server's message. _2026-12-23 ✓ — found **B96** (QR still shown, text doubled); this path
+      now only remains for a kiosk already running when the relay fills (e.g. Render restart)._
+- [x] **S5 · Full relay at the Connection step** — Internet / Relay replaced by "The internet
+      relay is full right now. Try again later, or use Bar WiFi or Hotspot."; saved choice
+      dropped. _2026-12-23 ✓ tablet._
+- [x] **S6 · Full relay at Finish** (user, 2026-12-23: don't start a kiosk that looks like it's
+      playing) — `RELAY_MAX_BARS=2`, tablet passed the Connection step while open, a dummy bar
+      filled the second place → Finish shows "Internet / Relay isn't available" with the server's
+      message and "the kiosk hasn't started"; "Choose another connection" → Connection step with the
+      full note. _2026-12-23 ✓ tablet; dummy bar unregistered at once. iOS pop-up built, not yet
+      run on the iPhone._
+- [ ] **S7 · Closed relay / closed community from Render** — `RELAY_ACCEPTING=0` with a
+      `RELAY_MESSAGE`: the message shows in the wizard on both apps, a running session carries on
+      until End Session. `COMMUNITY_ACCEPTING=0`: no map option in the wizard, `/discover` shows
+      "The community map is paused" + message, an existing listing comes back when reopened.
+- [ ] **S8 · Personal edition unaffected** — Personal never offers Internet / Relay or the map;
+      its wizard and session start are unchanged with the relay closed.
 
 ## Appendix B — Bugs found during testing
 
@@ -3965,6 +4035,55 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B96 · 2026-12-23 · Android kiosk · refused relay session still showed its request QR
+- **Found during:** §21 S4. Test: "Full relay, refused at register".
+- **What happens:** with the relay full, the kiosk started anyway, showed the orange "full" line
+  under its title — and a SCAN TO REQUEST QR that led guests to "JukeBar not found or offline".
+  The line also said "or use Bar WiFi or Hotspot. End the session and choose Bar WiFi or Hotspot."
+- **Fix (spotonjukebar a44d406):** no request QR while the relay refuses the session; the staff
+  hint is added only when the server's text doesn't already mention Hotspot (iOS the same). And,
+  per the user, Finish in internet mode now asks the relay first and doesn't start the kiosk (§21
+  S6).
+- **Verified:** 2026-12-23 tablet: S5 and S6 ✓.
+- **Regression test:** §21 S6.
+
+### B95 · 2026-12-23 · iOS wizard · Next enabled with the hidden Internet choice
+- **Found during:** §21 S2. Test: "No answer = not offered".
+- **What happens:** the Internet / Relay card was replaced by the "isn't available" note, but the
+  saved Internet choice stayed selected, so Next went on with a connection that wasn't offered.
+  The code dropped it only when the answer *changed*, and "not offered" is also the start value.
+- **Fix (JukeBar 4e5a2c8):** checked after every status answer.
+- **Verified:** 2026-12-23 iPhone: note shown, Next off ✓.
+- **Regression test:** §21 S2.
+
+### B94 · 2026-12-23 · Render guest page · Now Playing update threw for ~10 minutes
+- **Found during:** §20 K5. Test: "Render guest page Now Playing".
+- **What happens:** jukebarweb 05bac23 removed the `tooWide()` helper while `fitPlayNp()` still
+  called it, so every Now Playing render threw — Up Next stopped updating too. Live ~10 min.
+- **Fix (jukebarweb e956293):** helper restored; the headless check now also catches exceptions.
+- **Verified:** 2026-12-23: live page has the helper, fit runs without errors ✓.
+- **Regression test:** §20 K5.
+
+### B93 · 2026-12-23 · Render guest page (iPhone Safari) · Now Playing shrank to the minimum
+- **Found during:** §20 K5. Test: "Render guest page Now Playing".
+- **What happens:** Safari counts the lean of a final italic letter as horizontal overflow, so the
+  "word wider than the page" shrink ran all the way down (Chrome doesn't, so previews looked fine).
+- **Fix (jukebarweb 05bac23/e956293; WiFi pages a44d406/4e5a2c8):** `tooWide()` allows a quarter
+  of a character for it.
+- **Verified:** 2026-12-23 iPhone Safari (served from the Mac): 54 px with no overflow ✓; user:
+  "the client page now looks good!".
+- **Regression test:** §20 K5.
+
+### B92 · 2026-12-23 · Render guest page · "Sorry — couldn't play" card missed
+- **Found during:** §18 I (render guest page run). Test: "I. iOS Commercial".
+- **What happens:** the page shows the card when Now Playing changes to something other than the
+  song that was first in Up Next *and* that song has left Up Next. The relay removes the failed
+  song from Up Next a packet later than the WiFi hosts, so the check ran too early and passed.
+- **Fix (jukebarweb 5620a2d):** the candidate is kept pending for the next packets until it has
+  left Up Next.
+- **Verified:** not yet re-run on render (see §18 I note).
+- **Regression test:** §18 I.
 
 ### B91 · 2026-12-22 · iOS kiosk · card tips never read after a fresh setup
 - **Found during:** §18 G (two tips close together), by the user: "I saw no message pop up on the kiosk". Test: "G. Tips".

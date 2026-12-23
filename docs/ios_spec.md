@@ -98,6 +98,25 @@ All fields pre-filled from the previous session's config; going through the wiza
 
 `NWPathMonitor` watches for network changes; server restarts automatically when WiFi interface changes.
 
+**Internet / Relay is offered only while jukebars.com takes new kiosks** (service switches, user
+2026-12-23; `docs/service_switches.md`). The Connection step asks `GET /api/service-status`
+(`AppState.refreshServiceStatus()`); a closed or full relay, or no answer, replaces the card with
+the server's message and drops a saved Internet choice. Finish asks again: full/closed → a pop-up
+("Internet / Relay isn't available") and back to the Connection step, the kiosk never starts. A
+running kiosk refused later (Render restart while full) shows the reason under its title. The
+"List on JukeBar map" toggle on the Name step is hidden the same way while the map is closed.
+
+### Kiosk screen layout (2026-12-23, same as Android)
+- **Portrait** (every networked mode): album + tip QR on top (album centred when there's no tip),
+  Now Playing filling the middle (the artist – album – song line as big as fits, Soundtrack logo
+  beside NOW PLAYING), request QR(s) across the bottom, half width each.
+- **Landscape:** request QRs stacked in a full-height right column. Two request QRs (Bar WiFi:
+  CONNECT + REQUEST): the tip QR at 85% sits at the bottom, level with REQUEST, Up Next runs left
+  of it. One request QR (Internet / Relay): the tip goes under it in the column, and the album +
+  Request button grow toward Up Next. iPhone: only the album + Request button move in from the
+  camera notch.
+- **Local Only:** no QR column; the tip QR beside or under Now Playing.
+
 ### Kiosk Mode
 - `UIAccessibility.requestGuidedAccessSession()` locks device to the app
 - Exit: triple-click side button + iOS Guided Access PIN

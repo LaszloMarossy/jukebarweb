@@ -123,12 +123,29 @@ a paused Soundtrack app on Android can still be started through the API. Details
 - nowPlaying push within 2 s of any change; heartbeat every 30 s
 - Web admin at `jukebars.com/admin/{jukebarId}` supports approve/deny/control/stop_session
 - Session re-registers automatically after Render cold starts (404 triggers re-register)
+- **Offered only while jukebars.com takes new kiosks** (service switches, 2026-12-23;
+  `docs/service_switches.md`): `relay/ServiceStatus.refresh()` at the Connection step and again at
+  Finish; closed/full/no answer → the option is replaced by the server's message, and Finish shows
+  a pop-up and returns to the Connection step without starting the kiosk. A running kiosk refused
+  later shows the reason under its title and hides its request QR; it keeps retrying on its sync
+  loop, so a freed place lets it in.
+
+## Kiosk screen layout (2026-12-23, same as iOS)
+
+- Portrait: album + tip QR on top, Now Playing (`KioskNowPlayingFit`, measured to fill) in the
+  middle, request QR(s) across the bottom.
+- Landscape: request QRs in a full-height right column (sized without the status/navigation
+  bars). Two request QRs: the tip (85%) at the bottom level with REQUEST, Up Next left of it. One
+  request QR: the tip under it in the column, album up to half the left width. Title font 0.62 ×
+  the logo, as iOS.
 
 ---
 
 ## Discover map
 
 - Opt-in per session; controlled by `listOnMap` in bar settings
+- Hidden in the wizard, and not registered, while the server's community switch is closed; the
+  owner's choice and any stored listing are kept for when it reopens (2026-12-23)
 - Registers at `POST /api/map/register` with bar name, location text, playlist info, artist list, and GPS coordinates (lat/lng from device location)
 - Unregisters on End Session / Stop Session
 - Bar appears on `jukebars.com` discover map; requires `ACCESS_COARSE_LOCATION` permission
