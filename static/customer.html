@@ -700,21 +700,27 @@ function stE(s, fg) {
   if (!s || !s.explicit) return '';
   return `<img alt="Explicit" src="${stIsLight(fg) ? ST_BRAND.explicitBlack : ST_BRAND.explicitWhite}" style="width:16px;height:16px;vertical-align:-2px;margin-left:6px">`;
 }
-// Now Playing as big as fits (user, 2026-12-23): the biggest font at which the wrapped
-// artist – album – song line still fits between its top and the buttons, however long it is.
+// Now Playing, left-aligned and big (user, 2026-12-23): twice the old size, growing into any
+// room above the buttons; the page scrolls if the line needs more.
 function fitPlayNp() {
   const line = document.querySelector('#play-np .play-np-line');
   const foot = document.querySelector('#s-play .play-footer');
   if (!line || !foot || !line.offsetParent) return;
-  line.style.fontSize = '16px';
+  // Twice the size it had before (clamp(24px, 5.5dvh, 44px)), user 2026-12-23: the guest page
+  // scrolls, so the line may push the buttons down. Smaller only when one word is wider than
+  // the page; bigger when there is room above the buttons.
+  let f = 2 * Math.min(44, Math.max(24, window.innerHeight * 0.055));
+  line.style.fontSize = f + 'px';
+  while (f > 24 && line.scrollWidth > line.clientWidth + 1) { f -= 2; line.style.fontSize = f + 'px'; }
   const extra = ['spotify-unavailable-msg', 'music-warning']
     .map(id => $(id)).filter(e => e && e.offsetParent).reduce((h, e) => h + e.offsetHeight + 8, 0);
   const avail = foot.getBoundingClientRect().top - line.getBoundingClientRect().top - 20 - extra;
-  let lo = 16, hi = Math.min(110, Math.max(16, window.innerHeight * 0.12));
-  for (let k = 0; k < 9; k++) {
+  let lo = f, hi = Math.min(140, Math.max(f, window.innerHeight * 0.16));
+  for (let k = 0; k < 9 && line.scrollHeight <= avail; k++) {
     const mid = (lo + hi) / 2;
     line.style.fontSize = mid + 'px';
     if (line.scrollHeight <= avail && line.scrollWidth <= line.clientWidth + 1) lo = mid; else hi = mid;
+    line.style.fontSize = lo + 'px';
   }
   line.style.fontSize = Math.floor(lo) + 'px';
 }
