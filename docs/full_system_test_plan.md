@@ -2974,6 +2974,19 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       the music started by itself, no "Soundtrack player is offline" warning (LAN
       `/api/nowplaying`: playing, source soundtrack). Android's Soundtrack app stays reachable
       overnight. Still open: the same on iOS (zone must be moved back to the iPhone for a night).
+      _"Couldn't play", tablet ✓ (2026-12-23, B87):_ broken own file (`zz_broken_test.mp3`, valid
+      tags + random bytes, pushed to `Music/playlist/`) requested as "Phil", plus a normal song as a
+      second request → its turn: ExoPlayer "None of the available extractors could read the stream"
+      → "Own file couldn't be played" → the zone played the next request ~3 s later, no silence; the
+      second request rightly untouched (separate free request). Found: nothing told anyone — new
+      **"Couldn't play" notices** (user): a 😞 card on the kiosk for a requested song that won't
+      play (Android + iOS, same timing as the tip cards), and the guest page's own check — when Now
+      Playing changes and isn't the song that was first in Up Next on the previous packet (and that
+      song has left Up Next), a "Sorry — couldn't play" card (cancelled songs too, by design); reset
+      after the page was hidden or a poll failed. **Android WiFi ✓**: card on the kiosk and on the
+      phone's WiFi guest page. Still to run: render guest page (needs the relay deployed), iOS host.
+      Wizard stored values (user): Payment Link and Stripe keys shown faded with "Tap to change"
+      (secret keys as `sk_test_••••1234`), inputs keep a faint border (Android; iOS to do).
 
 - [ ] **J. Kiosk layouts + tip details (new 2026-12-21, user)** — landscape (both apps, every
       mode): two columns — album + Request | Now Playing (Soundtrack logo in the NOW PLAYING row)
@@ -3996,7 +4009,8 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
 - **Fix (JukeBar 120763d, spotonjukebar d3b5af5):** iOS waits for the item's status (failed →
   "Couldn't play", next song); missing file → removed + "Couldn't play"; Android
   `onPlayerError` → "Couldn't play", cancel the rest of that request, next song.
-- **Verified:** builds only — not exercised with a broken file on a device yet.
+- **Verified:** Android tablet 2026-12-23 — broken own file requested → "Couldn't play", next song
+  ~3 s later, no silence (§18 I). iOS not exercised with a broken file yet.
 - **Regression test:** §18 I.
 
 ### B86 · 2026-12-21 · iOS kiosk · WiFi pages' now playing / Up Next lagged behind

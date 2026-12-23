@@ -961,7 +961,7 @@ async function fetchDisplay(wait = false) {
     const res = await fetch(`/api/bar/${S.jukebarId}/display?s=${enc(S.session)}${lp}`);
     S.lastStatus = res.status;
     if (res.status === 204) return;   // nothing changed
-    if (!res.ok) return;
+    if (!res.ok) { if (window.JBSorry) JBSorry.stale(); return; }
     const d = await res.json();
     if (d.v) S.dispV = d.v;
 
@@ -1043,6 +1043,7 @@ async function fetchDisplay(wait = false) {
         : (r.song_titles || []).map(t => ({ artist: '', album: '', title: t, duration_seconds: 0 }));
       return details.map(s => ({ ...s, requester: r.requester_name || '' }));
     });
+    if (window.JBSorry) JBSorry.check(song, S.upNextFlat);   // "Sorry — couldn't play" (2026-12-23)
 
     renderUpNextBadges(S.upNextFlat.length);
     if ($('aq-overlay')?.classList.contains('open')) renderApprovedQueueList();
@@ -1057,7 +1058,7 @@ async function fetchDisplay(wait = false) {
     if ($('basket')?.classList.contains('show')) renderBasket();
 
     if (S.nav.level === 'letters' && $('s-browse').classList.contains('active')) renderLetters();
-  } catch {}
+  } catch { if (window.JBSorry) JBSorry.stale(); }
 }
 
 // ── Render browse ────────────────────────────────────────────────────────────
@@ -1891,5 +1892,66 @@ function applyClosedReason(d) {
 </script>
 <!--/TIP_SHEET-->
 <script src="/static/jb-support.js?v=4" defer></script>
+<script>
+// "Sorry — couldn't be played" (user, 2026-12-23). Identical in all three customer.html copies
+// (relay static/, Android assets/, iOS WebApps/). Each poll packet carries Now Playing and Up Next
+// together; when Now Playing changes to a new song and it isn't the song that was first in Up Next
+// on the previous packet — and that song has left Up Next — the guest gets a sorry card for it
+// (a failed song, or one staff cancelled: sorry either way). After the page was hidden (phone
+// asleep) or a poll failed, the next packet only sets a new baseline: songs that played unseen
+// meanwhile must not look skipped.
+window.JBSorry = (() => {
+  let lastNp = '', top = null, stale = true;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stale = true; });
+  const norm = s => (s || '').toLowerCase().trim();
+  const key = s => norm(s.artist) + '|' + norm(s.title);
+  const same = (a, b) => !!a && !!b && (a.artist && b.artist ? key(a) === key(b) : norm(a.title) === norm(b.title));
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function box() {
+    let b = document.getElementById('jb-sorry');
+    if (b) return b;
+    const st = document.createElement('style');
+    st.textContent = `#jb-sorry{position:fixed;left:0;right:0;top:12px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+      .jb-sorry-card{pointer-events:auto;max-width:400px;width:100%;background:rgba(10,10,14,.96);border:2px solid #ff8a80;border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center;color:#fff;font-size:15px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .4s}
+      .jb-sorry-card.show{opacity:1;transform:none}
+      .jb-sorry-card .f{font-size:30px}
+      .jb-sorry-card b{color:#ff8a80}
+      .jb-sorry-card .r{color:rgba(255,255,255,.7);font-size:13px}`;
+    document.head.appendChild(st);
+    b = document.createElement('div'); b.id = 'jb-sorry'; b.setAttribute('aria-live', 'polite');
+    document.body.appendChild(b);
+    return b;
+  }
+  function show(s) {
+    const c = document.createElement('div');
+    c.className = 'jb-sorry-card';
+    c.innerHTML = `<span class="f" aria-hidden="true">😞</span><span><b>Sorry — couldn't play</b><br>` +
+      `${esc(s.title)}${s.artist ? ` <span class="r">(${esc(s.artist)})</span>` : ''}` +
+      `${s.requester ? `<br><span class="r">requested by ${esc(s.requester)}</span>` : ''}</span>`;
+    const gone = () => { c.classList.remove('show'); setTimeout(() => c.remove(), 450); };
+    c.onclick = gone;
+    box().appendChild(c);
+    requestAnimationFrame(() => c.classList.add('show'));
+    setTimeout(gone, 7000);
+  }
+  return {
+    // np = the packet's now playing ({artist, title}, or null while nothing plays);
+    // upNext = the packet's Up Next, flattened per song ({artist, title, requester}).
+    check(np, upNext) {
+      upNext = upNext || [];
+      const playing = np && np.title ? np : null;
+      if (stale) {
+        stale = false;
+      } else if (playing && key(playing) !== lastNp && lastNp && top &&
+                 !same(top, playing) && !upNext.some(s => same(s, top))) {
+        show(top);
+      }
+      if (playing) lastNp = key(playing);
+      top = upNext.find(s => !same(s, playing)) || null;
+    },
+    stale() { stale = true; },
+  };
+})();
+</script>
 </body>
 </html>
