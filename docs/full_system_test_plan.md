@@ -2969,6 +2969,11 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       bar name, PIN, limits, tips); 11 steps for Soundtrack (13 Licensed); step header pinned on the
       first two pages; mode page scrolls to the selected card; zone moved tablet → iPhone, "Check
       again" → Online ✓. End Session via Admin → "Step 1 of 11" ✓. Still open: overnight pause.
+      _Overnight pause, tablet ✓ (2026-12-23):_ session ended 2026-12-22 evening (zone paused), tablet
+      left overnight → JukeBar Venue opened, setup run → the zone connected during the wizard and
+      the music started by itself, no "Soundtrack player is offline" warning (LAN
+      `/api/nowplaying`: playing, source soundtrack). Android's Soundtrack app stays reachable
+      overnight. Still open: the same on iOS (zone must be moved back to the iPhone for a night).
 
 - [ ] **J. Kiosk layouts + tip details (new 2026-12-21, user)** — landscape (both apps, every
       mode): two columns — album + Request | Now Playing (Soundtrack logo in the NOW PLAYING row)

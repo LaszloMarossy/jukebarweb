@@ -5019,3 +5019,9 @@ Only × portrait / landscape); two close tips paid in Stripe test mode.
   the zone will not play on two locations anyway, so they can figure".
 - Overnight pause test runs on the tablet tonight (zone is there); the iPhone variant needs the
   zone moved back for another night.
+- 2026-12-23: overnight pause on the tablet passed — after a night paused, the zone came back
+  during setup and played by itself, no offline warning (user: "it connected during the wizard,
+  and now plays the music"). iOS variant still to do.
+- Test tracker count fixed: "Verified" notes wrapped onto a second line weren't counted (showed
+  40 of 91 verified; really 85). User asked whether 51 bugs were still open — none are; all 91
+  have a fix, 6 lack a recorded device check (B47–B50 Spotify, B67, B68).
