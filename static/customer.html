@@ -122,7 +122,9 @@
     }
     /* One wrapping line (user, 2026-12-23): artist coral bold, album bright-yellow italic, song bright orange —
        the colours and styles tell the parts apart. Same on the kiosks and every guest page. */
-    .play-np-line { font-family: 'Bubblegum Sans', cursive; line-height: 1.15; font-size: 28px; }
+    /* Just above the "Now Playing" label on a small phone (36 px), growing with the screen
+       (9% of its short side, up to 110 px) — user 2026-12-23. */
+    .play-np-line { font-family: 'Bubblegum Sans', cursive; line-height: 1.15; font-size: clamp(36px, 9vmin, 110px); }
     .play-np-artist { font-size: 1em; font-weight: 800; color: var(--accent); }
     .play-np-album  { font-size: .89em; font-style: italic; color: #ffe14d; }
     .play-np-title  { font-size: .86em; color: #ffa53a; }
@@ -700,29 +702,15 @@ function stE(s, fg) {
   if (!s || !s.explicit) return '';
   return `<img alt="Explicit" src="${stIsLight(fg) ? ST_BRAND.explicitBlack : ST_BRAND.explicitWhite}" style="width:16px;height:16px;vertical-align:-2px;margin-left:6px">`;
 }
-// Now Playing, left-aligned and big (user, 2026-12-23): twice the old size, growing into any
-// room above the buttons; the page scrolls if the line needs more.
+// Now Playing, left-aligned (user, 2026-12-23): the size comes from CSS (.play-np-line — just
+// above the "Now Playing" label on a small phone, growing with the screen); shrink only for a
+// word wider than the page.
 function fitPlayNp() {
   const line = document.querySelector('#play-np .play-np-line');
-  const foot = document.querySelector('#s-play .play-footer');
-  if (!line || !foot || !line.offsetParent) return;
-  // Twice the size it had before (clamp(24px, 5.5dvh, 44px)), user 2026-12-23: the guest page
-  // scrolls, so the line may push the buttons down. Smaller only when one word is wider than
-  // the page; bigger when there is room above the buttons.
-  let f = 2 * Math.min(44, Math.max(24, window.innerHeight * 0.055));
-  line.style.fontSize = f + 'px';
-  while (f > 24 && line.scrollWidth > line.clientWidth + 1) { f -= 2; line.style.fontSize = f + 'px'; }
-  const extra = ['spotify-unavailable-msg', 'music-warning']
-    .map(id => $(id)).filter(e => e && e.offsetParent).reduce((h, e) => h + e.offsetHeight + 8, 0);
-  const avail = foot.getBoundingClientRect().top - line.getBoundingClientRect().top - 20 - extra;
-  let lo = f, hi = Math.min(140, Math.max(f, window.innerHeight * 0.16));
-  for (let k = 0; k < 9 && line.scrollHeight <= avail; k++) {
-    const mid = (lo + hi) / 2;
-    line.style.fontSize = mid + 'px';
-    if (line.scrollHeight <= avail && line.scrollWidth <= line.clientWidth + 1) lo = mid; else hi = mid;
-    line.style.fontSize = lo + 'px';
-  }
-  line.style.fontSize = Math.floor(lo) + 'px';
+  if (!line || !line.offsetParent) return;
+  line.style.fontSize = '';
+  let f = parseFloat(getComputedStyle(line).fontSize);
+  while (f > 20 && tooWide(line)) { f -= 2; line.style.fontSize = f + 'px'; }
 }
 window.addEventListener('resize', () => fitPlayNp());
 document.fonts?.ready?.then(() => fitPlayNp());
