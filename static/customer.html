@@ -115,21 +115,23 @@
 
     .play-np-section { width: 100%; max-width: 440px; }
     .play-np-label {
-      font-size: clamp(18px, 4dvh, 32px); font-weight: 800;
-      color: var(--accent); margin-bottom: 8px;
+      font-size: clamp(22px, 4.8dvh, 40px); font-weight: 800;
+      color: #fff; margin-bottom: 8px;   /* labels white, the song line in colour (user, 2026-12-23) */
     }
-    .play-np-artist {
-      font-size: clamp(22px, 5dvh, 40px); font-weight: 800;
-      color: var(--text); line-height: 1.2;
-    }
-    .play-np-title {
-      font-size: clamp(16px, 3.5dvh, 28px); font-weight: 600;
-      color: rgba(255,255,255,.8); line-height: 1.3; margin-top: 6px;
-    }
-    .play-np-album {
-      font-size: clamp(12px, 2.2dvh, 20px); color: rgba(255,255,255,.45);
-      margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    /* One wrapping line (user, 2026-12-23): artist coral bold, album bright-yellow italic, song bright orange —
+       the colours and styles tell the parts apart. Same on the kiosks and every guest page. */
+    .play-np-line { font-family: 'Bubblegum Sans', cursive; line-height: 1.15; }
+    .play-np-artist { font-size: clamp(24px, 5.5dvh, 44px); font-weight: 800; color: var(--accent); }
+    .play-np-album  { font-size: clamp(20px, 4.4dvh, 37px); font-style: italic; color: #ffe14d; }
+    .play-np-title  { font-size: clamp(19px, 4.2dvh, 36px); color: #ffa53a; }
+    .play-np-album, .play-np-title { margin-left: .1em; }
+    /* Bold white dashes between artist – album – song (user, 2026-12-23). */
+    .play-np-album::before, .play-np-title::before { content: "–"; color: #fff; font-weight: 800; font-style: normal; margin: 0 .35em; }
+    /* The music service's logo beside the label, as on the kiosk (user, 2026-12-23). */
+    .np-label-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; }
+    .play-np-label { font-family: 'Bubblegum Sans', cursive; }
+    .np-label-row .play-np-label { margin-bottom: 0; }
+    .np-label-row img { width: clamp(110px, 32vw, 160px); height: auto; }
     .play-np-idle { font-size: 16px; color: var(--muted); }
 
     /* ══════════════════════════════════════════════════════════════
@@ -524,7 +526,8 @@
       </div>
     </div>
     <div class="play-np-section">
-      <div class="play-np-label">Now Playing</div>
+      <div class="np-label-row"><div class="play-np-label">Now Playing</div>
+        <img id="play-st-logo" alt="Soundtrack" style="display:none"></div>
       <div id="play-np"><div class="play-np-idle">Nothing playing right now</div></div>
       <!-- 2026-12-07: Spotify failed on the kiosk (Android) — its Spotify songs are skipped. -->
       <div id="spotify-unavailable-msg" style="display:none; font-size:12px; color:#fbbf24; margin-top:8px; text-align:center">
@@ -1019,11 +1022,11 @@ async function fetchDisplay(wait = false) {
     window.jbSupportHide?.(song?.source === 'soundtrack');
     // Play screen text (large)
     $('play-np').innerHTML = song
-      ? `<div class="play-np-artist">${esc(song.artist || '')}</div>
-         <div class="play-np-title">${esc(song.title || '')}</div>
-         ${song.album ? `<div class="play-np-album">${esc(song.album)}</div>` : ''}
-         ${song.source === 'soundtrack' ? `<img alt="Soundtrack" src="${ST_BRAND.logoWhite}" style="width:96px;margin-top:12px">` : ''}`
+      ? `<div class="play-np-line"><span class="play-np-artist">${esc(song.artist || '')}</span>${
+           song.album ? `<span class="play-np-album">${esc(song.album)}</span>` : ''}${
+           song.title ? `<span class="play-np-title">${esc(song.title)}</span>` : ''}</div>`
       : `<div class="play-np-idle">Nothing playing right now</div>`;
+    stLogo('play-st-logo', song);
 
     // Up Next — badge shows just the count; full detail lives in the
     // tap-through approved-queue overlay (see renderApprovedQueueList()).
@@ -1907,33 +1910,51 @@ window.JBSorry = (() => {
   const key = s => norm(s.artist) + '|' + norm(s.title);
   const same = (a, b) => !!a && !!b && (a.artist && b.artist ? key(a) === key(b) : norm(a.title) === norm(b.title));
   const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // A modal pop-up that stays until the guest closes it (user, 2026-12-23): a phone is personal,
+  // so it need not get out of anyone's way — and a 7 s toast was gone before it could be read.
   function box() {
     let b = document.getElementById('jb-sorry');
     if (b) return b;
     const st = document.createElement('style');
-    st.textContent = `#jb-sorry{position:fixed;left:0;right:0;top:12px;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
-      .jb-sorry-card{pointer-events:auto;max-width:400px;width:100%;background:rgba(10,10,14,.96);border:2px solid #ff8a80;border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center;color:#fff;font-size:15px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .4s}
-      .jb-sorry-card.show{opacity:1;transform:none}
-      .jb-sorry-card .f{font-size:30px}
-      .jb-sorry-card b{color:#ff8a80}
-      .jb-sorry-card .r{color:rgba(255,255,255,.7);font-size:13px}`;
+    st.textContent = `#jb-sorry{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:20px}
+      #jb-sorry.open{display:flex}
+      .jb-sorry-box{max-width:420px;width:100%;max-height:85dvh;overflow-y:auto;background:#17171f;border:2px solid #ff8a80;border-radius:20px;padding:22px 20px 18px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+      .jb-sorry-box .f{font-size:56px;line-height:1}
+      .jb-sorry-box .h{color:#ff8a80;font-size:26px;font-weight:800;margin:10px 0 6px;line-height:1.2}
+      .jb-sorry-box .s{color:rgba(255,255,255,.7);font-size:15px;margin-bottom:10px}
+      .jb-sorry-song{padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+      .jb-sorry-song .a{font-size:18px;font-weight:800;color:#fff}
+      .jb-sorry-song .t{font-size:20px;color:rgba(255,255,255,.95)}
+      .jb-sorry-song .r{font-size:14px;font-style:italic;color:rgba(255,255,255,.6);margin-top:2px}
+      .jb-sorry-ok{margin-top:14px;background:#ff8a80;color:#000;font-weight:800;font-size:18px;border:0;border-radius:50px;height:50px;width:min(70%,260px);cursor:pointer}`;
     document.head.appendChild(st);
-    b = document.createElement('div'); b.id = 'jb-sorry'; b.setAttribute('aria-live', 'polite');
+    b = document.createElement('div'); b.id = 'jb-sorry';
+    b.setAttribute('role', 'alertdialog'); b.setAttribute('aria-live', 'assertive');
+    b.innerHTML = `<div class="jb-sorry-box"><div class="f" aria-hidden="true">😞</div>` +
+      `<div class="h">Sorry — we couldn't play</div>` +
+      `<div class="s">It couldn't be played, or staff had to skip it.</div>` +
+      `<div id="jb-sorry-list"></div><button class="jb-sorry-ok" type="button">OK</button></div>`;
+    const close = () => { b.classList.remove('open'); document.getElementById('jb-sorry-list').innerHTML = ''; };
+    b.addEventListener('click', e => { if (e.target === b) close(); });   // tap outside
+    b.querySelector('.jb-sorry-ok').onclick = close;
     document.body.appendChild(b);
     return b;
   }
   function show(s) {
-    const c = document.createElement('div');
-    c.className = 'jb-sorry-card';
-    c.innerHTML = `<span class="f" aria-hidden="true">😞</span><span><b>Sorry — couldn't play</b><br>` +
-      `${esc(s.title)}${s.artist ? ` <span class="r">(${esc(s.artist)})</span>` : ''}` +
-      `${s.requester ? `<br><span class="r">requested by ${esc(s.requester)}</span>` : ''}</span>`;
-    const gone = () => { c.classList.remove('show'); setTimeout(() => c.remove(), 450); };
-    c.onclick = gone;
-    box().appendChild(c);
-    requestAnimationFrame(() => c.classList.add('show'));
-    setTimeout(gone, 7000);
+    const b = box();
+    const row = document.createElement('div');
+    row.className = 'jb-sorry-song';
+    row.innerHTML = (s.artist ? `<div class="a">${esc(s.artist)}</div>` : '') +
+      `<div class="t">${esc(s.title)}</div>` +
+      (s.requester ? `<div class="r">requested by ${esc(s.requester)}</div>` : '');
+    document.getElementById('jb-sorry-list').appendChild(row);   // more while open: added to the list
+    b.classList.add('open');
   }
+  // pend: the song that was due when Now Playing moved on to another one while it was still listed
+  // in Up Next. The relay can drop a failed request from Up Next a packet or two after Now Playing
+  // has changed (2026-12-23, render test: no sorry); it is sorry as soon as it leaves Up Next
+  // without having played — and forgotten if it does play (a Commercial handover blip).
+  let pend = null;
   return {
     // np = the packet's now playing ({artist, title}, or null while nothing plays);
     // upNext = the packet's Up Next, flattened per song ({artist, title, requester}).
@@ -1941,10 +1962,14 @@ window.JBSorry = (() => {
       upNext = upNext || [];
       const playing = np && np.title ? np : null;
       if (stale) {
-        stale = false;
-      } else if (playing && key(playing) !== lastNp && lastNp && top &&
-                 !same(top, playing) && !upNext.some(s => same(s, top))) {
-        show(top);
+        stale = false; pend = null;
+      } else {
+        if (pend && same(pend, playing)) pend = null;                       // it played after all
+        else if (pend && !upNext.some(s => same(s, pend))) { show(pend); pend = null; }
+        if (playing && key(playing) !== lastNp && lastNp && top && !same(top, playing)) {
+          if (!upNext.some(s => same(s, top))) show(top);                   // gone: sorry now
+          else pend = top;                                                  // still listed: wait
+        }
       }
       if (playing) lastNp = key(playing);
       top = upNext.find(s => !same(s, playing)) || null;
