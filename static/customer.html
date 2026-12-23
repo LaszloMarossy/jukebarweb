@@ -702,6 +702,9 @@ function stE(s, fg) {
   if (!s || !s.explicit) return '';
   return `<img alt="Explicit" src="${stIsLight(fg) ? ST_BRAND.explicitBlack : ST_BRAND.explicitWhite}" style="width:16px;height:16px;vertical-align:-2px;margin-left:6px">`;
 }
+// Wider than its box? Safari counts the lean of a final italic letter as overflow, which made
+// the text shrink to its minimum on iPhones — allow a quarter of a character for it (2026-12-23).
+function tooWide(el) { return el.scrollWidth > el.clientWidth + parseFloat(getComputedStyle(el).fontSize) * 0.25; }
 // Now Playing, left-aligned (user, 2026-12-23): the size comes from CSS (.play-np-line — just
 // above the "Now Playing" label on a small phone, growing with the screen); shrink only for a
 // word wider than the page.
