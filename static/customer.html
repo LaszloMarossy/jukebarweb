@@ -95,7 +95,7 @@
 
     .play-body {
       flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
+      align-items: center; justify-content: flex-start;   /* Now Playing fills down to the buttons */
       padding: 24px 20px; text-align: center; gap: 20px;
       overflow-y: auto;
     }
@@ -113,22 +113,24 @@
     @media (min-width: 1024px) { .play-art.st { border-radius: 8px; } }
     .play-art-ph svg { width: min(14dvh, 28vw); height: min(14dvh, 28vw); }
 
-    .play-np-section { width: 100%; max-width: 440px; }
+    /* Now Playing fills the space between the album and the buttons, left-aligned, its font as
+       big as fits (fitPlayNp, user 2026-12-23) — same as the kiosks. */
+    .play-np-section { width: 100%; max-width: 900px; align-self: center; text-align: left; }
     .play-np-label {
       font-size: clamp(22px, 4.8dvh, 40px); font-weight: 800;
       color: #fff; margin-bottom: 8px;   /* labels white, the song line in colour (user, 2026-12-23) */
     }
     /* One wrapping line (user, 2026-12-23): artist coral bold, album bright-yellow italic, song bright orange —
        the colours and styles tell the parts apart. Same on the kiosks and every guest page. */
-    .play-np-line { font-family: 'Bubblegum Sans', cursive; line-height: 1.15; }
-    .play-np-artist { font-size: clamp(24px, 5.5dvh, 44px); font-weight: 800; color: var(--accent); }
-    .play-np-album  { font-size: clamp(20px, 4.4dvh, 37px); font-style: italic; color: #ffe14d; }
-    .play-np-title  { font-size: clamp(19px, 4.2dvh, 36px); color: #ffa53a; }
+    .play-np-line { font-family: 'Bubblegum Sans', cursive; line-height: 1.15; font-size: 28px; }
+    .play-np-artist { font-size: 1em; font-weight: 800; color: var(--accent); }
+    .play-np-album  { font-size: .89em; font-style: italic; color: #ffe14d; }
+    .play-np-title  { font-size: .86em; color: #ffa53a; }
     .play-np-album, .play-np-title { margin-left: .1em; }
     /* Bold white dashes between artist – album – song (user, 2026-12-23). */
     .play-np-album::before, .play-np-title::before { content: "–"; color: #fff; font-weight: 800; font-style: normal; margin: 0 .35em; }
     /* The music service's logo beside the label, as on the kiosk (user, 2026-12-23). */
-    .np-label-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; }
+    .np-label-row { display: flex; align-items: center; justify-content: flex-start; gap: 14px; margin-bottom: 8px; }
     .play-np-label { font-family: 'Bubblegum Sans', cursive; }
     .np-label-row .play-np-label { margin-bottom: 0; }
     .np-label-row img { width: clamp(110px, 32vw, 160px); height: auto; }
@@ -698,6 +700,27 @@ function stE(s, fg) {
   if (!s || !s.explicit) return '';
   return `<img alt="Explicit" src="${stIsLight(fg) ? ST_BRAND.explicitBlack : ST_BRAND.explicitWhite}" style="width:16px;height:16px;vertical-align:-2px;margin-left:6px">`;
 }
+// Now Playing as big as fits (user, 2026-12-23): the biggest font at which the wrapped
+// artist – album – song line still fits between its top and the buttons, however long it is.
+function fitPlayNp() {
+  const line = document.querySelector('#play-np .play-np-line');
+  const foot = document.querySelector('#s-play .play-footer');
+  if (!line || !foot || !line.offsetParent) return;
+  line.style.fontSize = '16px';
+  const extra = ['spotify-unavailable-msg', 'music-warning']
+    .map(id => $(id)).filter(e => e && e.offsetParent).reduce((h, e) => h + e.offsetHeight + 8, 0);
+  const avail = foot.getBoundingClientRect().top - line.getBoundingClientRect().top - 20 - extra;
+  let lo = 16, hi = Math.min(110, Math.max(16, window.innerHeight * 0.12));
+  for (let k = 0; k < 9; k++) {
+    const mid = (lo + hi) / 2;
+    line.style.fontSize = mid + 'px';
+    if (line.scrollHeight <= avail && line.scrollWidth <= line.clientWidth + 1) lo = mid; else hi = mid;
+  }
+  line.style.fontSize = Math.floor(lo) + 'px';
+}
+window.addEventListener('resize', () => fitPlayNp());
+document.fonts?.ready?.then(() => fitPlayNp());
+
 function stLogo(id, song) {
   const e = document.getElementById(id); if (!e) return;
   const on = !!(song && song.source === 'soundtrack');
@@ -1027,6 +1050,7 @@ async function fetchDisplay(wait = false) {
            song.title ? `<span class="play-np-title">${esc(song.title)}</span>` : ''}</div>`
       : `<div class="play-np-idle">Nothing playing right now</div>`;
     stLogo('play-st-logo', song);
+    fitPlayNp();
 
     // Up Next — badge shows just the count; full detail lives in the
     // tap-through approved-queue overlay (see renderApprovedQueueList()).
@@ -1426,6 +1450,7 @@ function clearSearch() {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id)?.classList.add('active');
+  if (id === 's-play') fitPlayNp();
 }
 function showError(title, msg) {
   $('err-title').textContent = title;
