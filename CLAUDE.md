@@ -474,6 +474,14 @@ assume the short form captures every edge case the original entry reasoned throu
   jukebars.com. With the bar's secret key, the host's `TipWatcher` reads completed payments from
   Stripe every 20 s (pop-ups in a row with a random animation, Admin list, report); without it
   the owner sees tips in Stripe only. Details: `docs/tips_design.md`.
+- **Service switches (user, 2026-12-23):** the internet relay and the community extras (map,
+  genre profiles) can each be closed to new kiosks, or the relay capped (pilot throttle), from
+  Render env vars (`RELAY_ACCEPTING`, `RELAY_MAX_BARS`, `RELAY_MESSAGE`, `COMMUNITY_ACCEPTING`,
+  `COMMUNITY_MESSAGE`). Both apps' wizards ask `GET /api/service-status` and offer only what is
+  open; no answer = not offered. Register refuses new sessions (503), running sessions carry on,
+  stored map listings are kept. Bar WiFi/Hotspot, tips, Soundtrack and `/pay` never depend on
+  them. Inventory, operating steps, the later subscription idea (`access: "account"`):
+  `docs/service_switches.md`.
 - **"Like JukeBar?" (user, 2026-12-18):** a link + pop-up (`static/jb-support.js`) on jukebars.com
   pages only (map, help, personal, venue, internet guest page) — never in the apps, WiFi pages or
   kiosk (store rules: a developer tip in an app must be an in-app purchase). It says support pays

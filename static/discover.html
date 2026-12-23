@@ -679,6 +679,14 @@ async function loadBars() {
   const bars = data.bars || [];
   profilingOn = data.profiling_on || false;
 
+  // Service switch (2026-12-23): the community map is closed — say so instead of "none yet".
+  if (data.community_closed) {
+    const e = document.getElementById('empty');
+    e.querySelector('h2').textContent = 'The community map is paused';
+    e.querySelector('p').textContent = data.message || '';
+    e.style.display = 'block';
+    return;
+  }
   const mapped = bars.filter(b => b.lat != null && b.lng != null);
   const count  = mapped.length;
 

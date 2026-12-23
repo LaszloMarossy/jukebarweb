@@ -68,6 +68,21 @@ CARTO_API_KEY     = os.environ.get("CARTO_API_KEY", "")
 PROFILING_ON      = os.environ.get("PROFILING_ON", "false").lower() == "true"
 PROFILE_CACHE_TTL = 300.0   # seconds between GCS profile re-reads
 
+# Service switches (user, 2026-12-23; docs/service_switches.md). The internet relay and the
+# community extras (map, genre profiles) can each be closed to NEW kiosks from the Render
+# dashboard, without a code change: the apps ask GET /api/service-status at startup and only
+# offer what is open; register refuses the rest (an older app that doesn't ask). Bar WiFi /
+# Hotspot, Soundtrack, tips and the static /pay page never depend on these.
+def _env_on(name: str, default: bool = True) -> bool:
+    v = os.environ.get(name)
+    return default if v is None or v.strip() == "" else v.strip().lower() in ("1", "true", "yes", "on")
+
+RELAY_ACCEPTING     = _env_on("RELAY_ACCEPTING")
+RELAY_MAX_BARS      = int(os.environ.get("RELAY_MAX_BARS", "0") or 0)    # 0 = no cap (pilot throttle)
+RELAY_MESSAGE       = os.environ.get("RELAY_MESSAGE", "").strip()
+COMMUNITY_ACCEPTING = _env_on("COMMUNITY_ACCEPTING")
+COMMUNITY_MESSAGE   = os.environ.get("COMMUNITY_MESSAGE", "").strip()
+
 
 # ---------------------------------------------------------------------------
 # Data models
@@ -614,6 +629,34 @@ async def health():
     return {"status": "ok"}
 
 
+def _relay_status(jukebar_id: str = "") -> dict:
+    """access: open | full | closed. ("account" is reserved for a later subscription relay,
+    where a bar signs in on the kiosk; apps treat any value but "open" as not offered.)
+    A bar already on the relay is never "full" — a new session replaces its own place."""
+    if not RELAY_ACCEPTING:
+        return {"accepting": False, "access": "closed", "message": RELAY_MESSAGE or
+                "The internet relay is not available for new kiosks. Bar WiFi and Hotspot work as before."}
+    if RELAY_MAX_BARS > 0 and len(_bars) >= RELAY_MAX_BARS and jukebar_id not in _bars:
+        return {"accepting": False, "access": "full", "message": RELAY_MESSAGE or
+                "The internet relay is full right now. Try again later, or use Bar WiFi or Hotspot."}
+    return {"accepting": True, "access": "open", "message": RELAY_MESSAGE}
+
+
+def _community_status() -> dict:
+    if not COMMUNITY_ACCEPTING:
+        return {"accepting": False, "access": "closed", "message": COMMUNITY_MESSAGE or
+                "The jukebars.com map and genre profiles are not available."}
+    return {"accepting": True, "access": "open", "message": COMMUNITY_MESSAGE}
+
+
+@app.get("/api/service-status")
+async def service_status(jukebar_id: str = Query(default="")):
+    """What this server offers a kiosk that is starting up (user, 2026-12-23). A kiosk that
+    gets no answer offers neither — the same as having no internet."""
+    return JSONResponse({"version": 1, "relay": _relay_status(jukebar_id),
+                         "community": _community_status()}, headers=_NO_CACHE)
+
+
 @app.get("/.well-known/apple-developer-merchantid-domain-association")
 async def apple_pay_domain_verification():
     p = Path("static/.well-known/apple-developer-merchantid-domain-association")
@@ -704,6 +747,8 @@ async def map_register(body: dict[str, Any]):
     jukebar_id = body.get("jukebar_id", "")
     if not jukebar_id:
         raise HTTPException(400, "jukebar_id required")
+    if not COMMUNITY_ACCEPTING:   # service switch (2026-12-23)
+        raise HTTPException(503, {"error": "community_closed", "message": _community_status()["message"]})
     # Personal mode (user, 2026-12-07): the map and playlist profile are only for Licensed music
     # — a personal-use bar is never listed. The host sends free_only; a live session's echo
     # covers an older client that doesn't. Any existing entry is removed.
@@ -810,6 +855,9 @@ async def map_bars():
     is_live: the bar's session started and hasn't been ended (MapEntry.live), any transport.
     profiling_on=true means discover.html should use genre colors.
     """
+    if not COMMUNITY_ACCEPTING:   # service switch (2026-12-23): listings kept, not shown
+        return {"bars": [], "profiling_on": False, "community_closed": True,
+                "message": _community_status()["message"]}
     await _maybe_refresh_profiles()
     result = []
     for e in _map_entries.values():
@@ -921,6 +969,13 @@ async def host_register(body: dict[str, Any]):
     # WiFi or hotspot only — personal users stay off jukebars.com. The apps no longer offer it.
     if body.get("free_only"):
         raise HTTPException(409, "free_only")
+    # Service switch (2026-12-23): a closed or full relay takes no new sessions; the session
+    # already running (a settings re-register) carries on until it ends.
+    _live = _bars.get(jukebar_id)
+    if not (_live is not None and _live.session == session):
+        st = _relay_status(jukebar_id)
+        if not st["accepting"]:
+            raise HTTPException(503, {"error": "relay_" + st["access"], "message": st["message"]})
 
     catalog = body.get("catalog", [])
     pk = body.get("stripe_publishable_key", "")
@@ -1570,6 +1625,8 @@ async def bar_genres(jukebar_id: str, playlist: str | None = Query(default=None)
     playlist param is optional — if omitted, falls back to the bar's currently
     registered playlist_name (so the customer page can call this without knowing it).
     """
+    if not COMMUNITY_ACCEPTING:   # service switch (2026-12-23)
+        raise HTTPException(404, "community_closed")
     # B56 (2026-12-09): refresh here too — only /api/map did, so a kiosk/customer page polling
     # this endpoint never saw a new profile unless someone happened to open /discover.
     await _maybe_refresh_profiles()
