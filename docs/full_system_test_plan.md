@@ -3129,8 +3129,11 @@ Changing one restarts Render — not during a live test.
       playing) — `RELAY_MAX_BARS=2`, tablet passed the Connection step while open, a dummy bar
       filled the second place → Finish shows "Internet / Relay isn't available" with the server's
       message and "the kiosk hasn't started"; "Choose another connection" → Connection step with the
-      full note. _2026-12-23 ✓ tablet; dummy bar unregistered at once. iOS pop-up built, not yet
-      run on the iPhone._
+      full note. _2026-12-23 ✓ tablet; dummy bar unregistered at once._ _2026-12-24 ✓ iPhone
+      (JukeBar 4e5a2c8, Venue): Local + Remote, Internet / Relay, step 11 → two dummy bars filled
+      the cap of 2 → Finish: "Internet / Relay isn't available", the server's message, "The kiosk
+      hasn't started." (no doubled hint) → Choose another connection → step 2 with the full note,
+      Next greyed out; dummies unregistered, status open again._
 - [ ] **S7 · Closed relay / closed community from Render** — `RELAY_ACCEPTING=0` with a
       `RELAY_MESSAGE`: the message shows in the wizard on both apps, a running session carries on
       until End Session. `COMMUNITY_ACCEPTING=0`: no map option in the wizard, `/discover` shows
