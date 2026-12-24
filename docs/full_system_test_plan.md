@@ -3137,7 +3137,7 @@ Changing one restarts Render — not during a live test.
       the cap of 2 → Finish: "Internet / Relay isn't available", the server's message, "The kiosk
       hasn't started." (no doubled hint) → Choose another connection → step 2 with the full note,
       Next greyed out; dummies unregistered, status open again._
-- [ ] **S7 · Closed relay / closed community from Render** — `RELAY_ACCEPTING=0` with a
+- [x] **S7 · Closed relay / closed community from Render** — `RELAY_ACCEPTING=0` with a
       `RELAY_MESSAGE`: the message shows in the wizard on both apps, a running session carries on
       until End Session. `COMMUNITY_ACCEPTING=0`: no map option in the wizard, `/discover` shows
       "The community map is paused" + message, an existing listing comes back when reopened.
@@ -3149,6 +3149,12 @@ Changing one restarts Render — not during a live test.
       env-var change restarts Render, so a running internet kiosk counts as new afterwards and is
       refused — "running kiosks carry on" doesn't hold for a close done this way (fix offered:
       the kiosk marks a reconnect of its running session, a closed relay lets it through)._
+      _2026-12-24 relay closed + community reopened (one restart): status relay `closed` with the
+      user's message; a new internet register → 503 `relay_closed` with it ✓; Connection step shows
+      "Internet / Relay isn't available" + the message — tablet ✓, iPhone ✓. Community open again:
+      `/api/map` lists the stored "andy spotter" listing again ✓ (listings survive close + reopen);
+      Bar name step "List on JukeBar map" back, the closed-map message gone — tablet ✓, iPhone ✓.
+      Not run: a running internet kiosk through the close — see **B97**._
 - [x] **S8 · Personal edition unaffected** — Personal never offers Internet / Relay or the map;
       its wizard and session start are unchanged with the relay closed. _2026-12-24 ✓ (relay open;
       Personal has no relay path to close): Android Personal (tablet) — connection step only Android
@@ -4056,6 +4062,17 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B97 · 2026-12-24 · Relay (any host) · closing the relay also refuses kiosks already running
+- **Found during:** §21 S7, while planning it. Test: "Closed relay / closed community from Render".
+- **What happens:** the switches are Render env vars, and saving one restarts the service, which
+  wipes its list of live bars. A running internet kiosk's next re-register then counts as a new
+  session and a closed relay refuses it (orange line, no internet requests) — so "kiosks already
+  running carry on" never holds for a close done this way. Same for a cap after a restart.
+- **Fix:** not yet. Offered: the kiosk marks a re-register of the session it already ran on the
+  relay ("resume"), and a closed or full relay lets a resume through.
+- **Verified:** —
+- **Regression test:** §21 S7.
 
 ### B96 · 2026-12-23 · Android kiosk · refused relay session still showed its request QR
 - **Found during:** §21 S4. Test: "Full relay, refused at register".
