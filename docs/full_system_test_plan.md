@@ -3097,9 +3097,12 @@ Both apps, both editions; check portrait and landscape on the tablet and the iPh
       phone, bigger on tablets); shrinks only for a word wider than the page. _2026-12-23: iPhone
       Safari first stayed at the minimum (**B93**), then the fit broke for ~10 min (**B94**);
       after the fixes ✓ user: "the client page now looks good!"._
-- [ ] **K6 · WiFi guest pages Now Playing** (Android assets + iOS WebApps `customer.html`) — same
+- [x] **K6 · WiFi guest pages Now Playing** (Android assets + iOS WebApps `customer.html`) — same
       rule as K5 (`.hero-line`, `fitHeroNp`). _2026-12-23 headless Chrome 500×1000 + 1000×500 ✓;
-      not yet looked at on a phone against a rebuilt kiosk._
+      not yet looked at on a phone against a rebuilt kiosk._ _2026-12-24 ✓ Android host (Personal,
+      spotonjukebar a44d406) on iPhone Safari: left-aligned, just above the label, wraps, no shrink;
+      iOS host (Venue, JukeBar 4e5a2c8) on the tablet's Chrome: bigger with the screen, long album
+      name wraps, Soundtrack logo beside NOW PLAYING._
 
 ## 21. Service switches — relay and community can be closed or capped (new 2026-12-23, user) {Venue}
 
@@ -3138,8 +3141,15 @@ Changing one restarts Render — not during a live test.
       `RELAY_MESSAGE`: the message shows in the wizard on both apps, a running session carries on
       until End Session. `COMMUNITY_ACCEPTING=0`: no map option in the wizard, `/discover` shows
       "The community map is paused" + message, an existing listing comes back when reopened.
-- [ ] **S8 · Personal edition unaffected** — Personal never offers Internet / Relay or the map;
-      its wizard and session start are unchanged with the relay closed.
+- [x] **S8 · Personal edition unaffected** — Personal never offers Internet / Relay or the map;
+      its wizard and session start are unchanged with the relay closed. _2026-12-24 ✓ (relay open;
+      Personal has no relay path to close): Android Personal (tablet) — connection step only Android
+      Hotspot + Local WiFi, no "isn't available" note; Bar name step only the "map is for music you
+      can play in public" note, no toggle; session started over WiFi. iOS Personal (iPhone) — the
+      same (iPhone Hotspot + Local WiFi; note, no toggle); session started over WiFi. Side finding:
+      with the Venue app still running on the same iPhone, Personal's kiosk said "Server failed to
+      start" (both apps use port 8080) and its request QR led to Venue's server; with Venue closed
+      ✓. Only matters with both editions on one phone — not logged as a bug._
 
 ## Appendix B — Bugs found during testing
 
