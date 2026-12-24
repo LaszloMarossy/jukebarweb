@@ -20,15 +20,15 @@ Path: `/Users/laszlo/dev/giffy/JukeBar/JukeBar/`
 ### 2. Customer Web App (HTML/JS, served by JukeBar)
 Customers scan the QR code → browser opens on their phone → browse artists/albums/songs, pick up to 3, submit request, track status. No install required. Must be on the same WiFi as the host device.
 
-URL: `http://<device-LAN-IP>:8080/request`
+URL: `http://<device-LAN-IP>:<port>/request` (port 8080 Personal, 8081 Venue — see below)
 
 ### 3. Bartender Web App (HTML/JS, served by JukeBar)
 Bartender opens a URL on any browser on the same WiFi → pairs with PIN → approves/denies requests. No install required.
 
-URL: `http://<device-LAN-IP>:8080/bartender`
+URL: `http://<device-LAN-IP>:<port>/bartender`
 
 ### 4. Embedded HTTP Server (Swifter, inside JukeBar)
-Runs on port 8080, binds to `0.0.0.0` (all interfaces). Serves both web apps and handles all API requests. All logic is on-device. No auth tokens — local network presence is the security boundary.
+Runs on port 8080 in JukeBar (Personal) and 8081 in JukeBar Venue (`lanPort`, 2026-12-24: different ports so both apps can run on one device), binds to `0.0.0.0` (all interfaces). Serves both web apps and handles all API requests. All logic is on-device. No auth tokens — local network presence is the security boundary.
 
 ### 5. Local Storage (`Documents/` on the device)
 JSON files in the app's `Documents/` folder. No database. Reports accessible via iOS Files app; shareable via AirDrop/email.
@@ -222,7 +222,7 @@ Design and test list: `docs/commercial_mode_design.md`; owner setup: `docs/sound
 ## Bartender Web App — Behaviour
 
 ### Entry
-- Bartender joins bar WiFi/hotspot, opens `http://<device-IP>:8080/bartender`
+- Bartender joins bar WiFi/hotspot, opens `http://<device-IP>:<port>/bartender`
 - URL shown in the host admin UI; also accessible as QR code
 
 ### Pairing (every session)
@@ -337,7 +337,7 @@ Multiple bar owners can independently verify the same domain against their own s
 | Component | Technology |
 |---|---|
 | Host App | Swift, SwiftUI, MusicKit, MediaPlayer |
-| Embedded HTTP Server | Swifter (SPM), port 8080 |
+| Embedded HTTP Server | Swifter (SPM), port 8080 Personal / 8081 Venue |
 | Local Storage | JSON files in `Documents/` |
 | In-memory Catalog | `CatalogIndex` struct (artist→album→song tree + O(1) song lookup) |
 | Customer Web App | HTML, CSS, vanilla JavaScript |

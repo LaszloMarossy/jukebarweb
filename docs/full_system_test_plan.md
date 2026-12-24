@@ -3163,7 +3163,11 @@ Changing one restarts Render — not during a live test.
       same (iPhone Hotspot + Local WiFi; note, no toggle); session started over WiFi. Side finding:
       with the Venue app still running on the same iPhone, Personal's kiosk said "Server failed to
       start" (both apps use port 8080) and its request QR led to Venue's server; with Venue closed
-      ✓. Only matters with both editions on one phone — not logged as a bug._
+      ✓. Only matters with both editions on one phone — not logged as a bug._ _Fixed 2026-12-24
+      (user: "use non-conflicting ports"): Personal 8080, Venue 8081 (spotonjukebar + JukeBar
+      "Separate LAN ports"). Both apps in a session at once — tablet: 8080 Personal + 8081 Venue
+      both answer, Venue's QR shows :8081 ✓; iPhone: the same ✓ (a backgrounded iOS app answers
+      only while it plays audio itself — Venue's music is on Soundtrack, so it waits until shown)._
 
 ## Appendix B — Bugs found during testing
 

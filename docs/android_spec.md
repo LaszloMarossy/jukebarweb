@@ -59,7 +59,7 @@ The app runs a foreground service (`LanForegroundService`, see DECISIONS.md) for
 ### Platform
 - Language: Kotlin
 - UI: Jetpack Compose
-- Embedded HTTP server: NanoHTTPD or Ktor (port 8080)
+- Embedded HTTP server: NanoHTTPD (port 8080 Personal, 8081 Venue — `BuildConfig.LAN_PORT`, 2026-12-24, so both apps can run on one device)
 - Media library: Spotify Android SDK + ExoPlayer for local files
 - Storage: same JSON file pattern in app's external files dir
 
@@ -90,7 +90,7 @@ a paused Soundtrack app on Android can still be started through the API. Details
 2. **Customer Web App** — reused from JukeBar, served by the embedded HTTP server (WiFi/hotspot modes) or by jukebarweb relay (internet mode)
 3. **Bartender Web App** — reused from JukeBar, same delivery as above
 4. **Admin Web App** — reused from JukeBar, same delivery
-5. **Embedded HTTP Server** — NanoHTTPD on port 8080 (WiFi/hotspot modes)
+5. **Embedded HTTP Server** — NanoHTTPD on port 8080 Personal / 8081 Venue (WiFi/hotspot modes)
 6. **jukebarweb relay** — Render.com cloud relay for internet mode; shared with iOS JukeBar
 
 ---
