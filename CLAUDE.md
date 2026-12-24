@@ -481,7 +481,11 @@ assume the short form captures every edge case the original entry reasoned throu
   open; no answer = not offered. Register refuses new sessions (503), running sessions carry on,
   stored map listings are kept. Bar WiFi/Hotspot, tips, Soundtrack and `/pay` never depend on
   them. Inventory, operating steps, the later subscription idea (`access: "account"`):
-  `docs/service_switches.md`.
+  `docs/service_switches.md`. **Operator page `/ops`** (user, 2026-12-24; key `OPS_KEY`)
+  changes them in memory without a restart (gentle close: running bars carry on), disconnects
+  all relay bars (hard close), changes the key, and lists the env vars to store with Render's
+  "Save only" so a restart keeps them — env vars alone restart Render, which drops running
+  relay bars (B97).
 - **"Like JukeBar?" (user, 2026-12-18):** a link + pop-up (`static/jb-support.js`) on jukebars.com
   pages only (map, help, personal, venue, internet guest page) — never in the apps, WiFi pages or
   kiosk (store rules: a developer tip in an app must be an in-app purchase). It says support pays

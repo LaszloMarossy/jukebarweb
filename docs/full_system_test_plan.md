@@ -3169,6 +3169,16 @@ Changing one restarts Render — not during a live test.
       both answer, Venue's QR shows :8081 ✓; iPhone: the same ✓ (a backgrounded iOS app answers
       only while it plays audio itself — Venue's music is on Soundtrack, so it waits until shown)._
 
+- [~] **S9 · Operator page `/ops` (new 2026-12-24, user)** — `OPS_KEY` set in Render; sign in;
+      close the relay live → status closed at once, a running internet kiosk carries on and
+      syncs, a new one refused; the "Keep it after the next restart" table names the env vars and
+      values; Disconnect all relay bars (only while closed) → the kiosk shows the orange line;
+      change the key → old key refused, table asks for `OPS_KEY`; wrong keys → 429 after 5.
+      _2026-12-24 pytest (8 tests) ✓; local server on the Mac, page in the tablet's Chrome: sign
+      in, live close (status closed at once), table "set to 0" / message, two test bars listed,
+      Disconnect → 0 bars, Generate + Change key → old key 401 ✓. Live on Render with a real
+      kiosk: to run after deploy._
+
 ## Appendix B — Bugs found during testing
 
 One entry per bug found while working through this plan. **Found during** names the test that was
@@ -4073,10 +4083,12 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   wipes its list of live bars. A running internet kiosk's next re-register then counts as a new
   session and a closed relay refuses it (orange line, no internet requests) — so "kiosks already
   running carry on" never holds for a close done this way. Same for a cap after a restart.
-- **Fix:** not yet. Offered: the kiosk marks a re-register of the session it already ran on the
-  relay ("resume"), and a closed or full relay lets a resume through.
-- **Verified:** —
-- **Regression test:** §21 S7.
+- **Fix (jukebarweb, operator page; user's design 2026-12-24):** the switches can be changed at
+  `/ops` in the server's memory without a restart, so running bars carry on (gentle close); a
+  restart or the page's "Disconnect all relay bars" is the hard close. Env vars are stored with
+  Render's "Save only" so a restart keeps the values (the page lists them).
+- **Verified:** 2026-12-24 local server + tablet Chrome (S9); live run on Render pending.
+- **Regression test:** §21 S9.
 
 ### B96 · 2026-12-23 · Android kiosk · refused relay session still showed its request QR
 - **Found during:** §21 S4. Test: "Full relay, refused at register".

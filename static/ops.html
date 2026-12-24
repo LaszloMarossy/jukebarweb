@@ -1,0 +1,289 @@
+<!--
+  static/ops.html
+
+  RESPONSIBILITY: Operator page (user, 2026-12-24; docs/service_switches.md "Operator page").
+    Changes the relay / community service switches in the server's memory at once, without a
+    restart (running relay bars carry on), disconnects every relay bar (the hard way without a
+    restart), changes the ops key, and lists the Render env vars to store with "Save only" so a
+    restart keeps what was set here.
+  CALLED BY: Browser at jukebars.com/ops — served by ops_page() in main.py, 404 unless OPS_KEY
+    is set. API: /api/ops/state, /api/ops/switches, /api/ops/disconnect-relay, /api/ops/key,
+    all with the X-Ops-Key header.
+  KEY METHODS: api() — every call; render() — draws the state; the key lives in sessionStorage
+    (gone when the tab closes).
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>JukeBar — Operator</title>
+  <link rel="stylesheet" href="/static/jb-type.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#111; --card:#1a1a1a; --card2:#222; --accent:#fda185; --text:#f0ece8;
+            --muted:#999; --border:#2e2e2e; --green:#4ade80; --red:#f87171; --amber:#fbbf24; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--jb-font, system-ui, sans-serif); }
+    body { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; line-height: 1.45; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    h1 span { color: var(--accent); }
+    h2 { font-size: 17px; margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    label { display: block; font-size: 14px; color: var(--muted); margin: 10px 0 4px; }
+    input[type=text], input[type=password], input[type=number], textarea {
+      width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; }
+    textarea { min-height: 64px; resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .switch { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text); margin: 6px 0; cursor: pointer; }
+    .switch input { width: 20px; height: 20px; accent-color: var(--accent); }
+    button { background: var(--accent); color: #000; border: 0; border-radius: 10px; padding: 10px 16px;
+             font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    button.danger { background: var(--red); color: #000; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    .pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; }
+    .open { background: #14532d; color: var(--green); }
+    .closed { background: #4c1d1d; color: var(--red); }
+    .full { background: #4a3a10; color: var(--amber); }
+    .msg { font-size: 14px; margin-top: 10px; min-height: 1em; }
+    .msg.err { color: var(--red); } .msg.ok { color: var(--green); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    code { background: var(--card2); border-radius: 6px; padding: 1px 6px; font-size: 13px; word-break: break-all; }
+    .warn { color: var(--amber); }
+    .bad { color: var(--red); font-weight: 700; } .good { color: var(--green); }
+    ol { padding-left: 20px; font-size: 14px; } ol li { margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>JukeBar <span>Operator</span></h1>
+  <div class="sub">Service switches for jukebars.com. Changes here take effect at once, without a restart.</div>
+
+  <!-- Sign in -->
+  <div class="card" id="login">
+    <h2>Sign in</h2>
+    <label for="key">Ops key</label>
+    <input type="password" id="key" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button id="loginBtn">Sign in</button></div>
+    <div class="msg err" id="loginMsg"></div>
+  </div>
+
+  <div id="main" class="hidden">
+    <!-- Switches -->
+    <div class="card">
+      <h2>Internet relay <span class="pill" id="relayPill"></span></h2>
+      <label class="switch"><input type="checkbox" id="relayOn"> Accept new kiosks</label>
+      <label for="cap">Most bars on the relay at once (0 = no cap)</label>
+      <input type="number" id="cap" min="0" step="1">
+      <label for="relayMsg">Message to kiosks when closed or full (empty = the standard text)</label>
+      <textarea id="relayMsg" maxlength="500"></textarea>
+      <div class="muted" style="margin-top:6px">Kiosks already on the relay carry on until their End Session. They can't reconnect while it's closed or full.</div>
+
+      <h2 style="margin-top:22px">Community map and genre profiles <span class="pill" id="commPill"></span></h2>
+      <label class="switch"><input type="checkbox" id="commOn"> Open</label>
+      <label for="commMsg">Message in the wizard and on /discover when closed (empty = the standard text)</label>
+      <textarea id="commMsg" maxlength="500"></textarea>
+
+      <div class="row" style="margin-top:14px">
+        <button id="applyBtn">Apply now</button>
+        <button class="ghost" id="resetBtn">Undo my edits</button>
+      </div>
+      <div class="msg" id="applyMsg"></div>
+    </div>
+
+    <!-- Keep after restart -->
+    <div class="card">
+      <h2>Keep it after the next restart</h2>
+      <div id="envState" class="msg"></div>
+      <table id="envTable" style="margin-top:8px">
+        <thead><tr><th>Render variable</th><th>Render has</th><th>What to do</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <ol style="margin-top:12px">
+        <li>Open the Render dashboard → the jukebarweb service → <b>Environment</b>.</li>
+        <li>Change the variables marked above: add or edit the ones with a value, delete the ones marked “delete”.</li>
+        <li>Save with <b>“Save only”</b> (in the save button’s menu). Don’t pick “Save, rebuild and deploy” or “Save and deploy”: those restart the server now, which disconnects every bar on the relay.</li>
+        <li>The values here stay in effect until the next restart, which then starts with the same ones.</li>
+      </ol>
+      <div class="muted" style="margin-top:8px">“Render has” is what Render gave this server when it last started. A “Save only” change shows here only after the next restart, so a row can stay marked until then.</div>
+    </div>
+
+    <!-- Bars + disconnect -->
+    <div class="card">
+      <h2>Bars on the relay (<span id="barCount">0</span>)</h2>
+      <table id="barTable"><thead><tr><th>Bar</th><th>Last heard</th></tr></thead><tbody></tbody></table>
+      <div style="margin-top:14px">
+        <div class="muted" id="discNote"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="danger" id="discBtn">Disconnect all relay bars…</button>
+          <button class="danger hidden" id="discYes"></button>
+          <button class="ghost hidden" id="discNo">Cancel</button>
+        </div>
+        <div class="msg" id="discMsg"></div>
+      </div>
+    </div>
+
+    <!-- Ops key -->
+    <div class="card">
+      <h2>Change the ops key</h2>
+      <label for="newKey">New key (at least 12 characters)</label>
+      <div class="row"><input type="text" id="newKey" autocomplete="off" style="flex:1"><button class="ghost" id="genBtn">Generate</button></div>
+      <label for="newKey2">New key again</label>
+      <input type="text" id="newKey2" autocomplete="off">
+      <div class="row" style="margin-top:12px"><button id="keyBtn">Change key now</button></div>
+      <div class="msg" id="keyMsg"></div>
+      <div class="muted" style="margin-top:8px">The old key stops working at once. Then set <code>OPS_KEY</code> to the new key in Render with “Save only”, or the next restart brings the old key back. Lost the key? Set a new <code>OPS_KEY</code> in Render and let it restart (that disconnects the relay bars).</div>
+    </div>
+
+    <div class="row"><button class="ghost" id="logoutBtn">Sign out</button><span class="muted" id="updated"></span></div>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let key = sessionStorage.getItem('opsKey') || '';
+let state = null, dirty = false, timer = null;
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: {'X-Ops-Key': key, 'Content-Type': 'application/json'},
+    body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store'});
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error((j && j.detail) || ('Error ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+
+function pill(el, st) { el.textContent = st.access; el.className = 'pill ' + st.access; }
+
+function fillForm() {
+  const s = state.settings;
+  $('relayOn').checked = s.relay_accepting; $('cap').value = s.relay_max_bars;
+  $('relayMsg').value = s.relay_message; $('commOn').checked = s.community_accepting;
+  $('commMsg').value = s.community_message; dirty = false;
+}
+
+function render() {
+  pill($('relayPill'), state.relay); pill($('commPill'), state.community);
+  if (!dirty) fillForm();
+  // env rows
+  const tb = $('envTable').querySelector('tbody'); tb.innerHTML = '';
+  let todo = 0;
+  for (const r of state.env) {
+    let has, what;
+    if (r.name === 'OPS_KEY') {
+      has = '<span class="muted">(hidden)</span>';
+      what = r.ok ? '<span class="good">OK</span>' : '<span class="bad">set it to the key you changed to</span>';
+    } else {
+      has = r.render === '' ? '<span class="muted">not set</span>' : '<code>' + esc(r.render) + '</code>';
+      if (r.ok) what = '<span class="good">OK</span>';
+      else if (r.want === '') what = '<span class="bad">delete it</span>' + (r.name.endsWith('_ACCEPTING') ? ' <span class="muted">(or set 1)</span>' : r.name === 'RELAY_MAX_BARS' ? ' <span class="muted">(or set 0)</span>' : '');
+      else what = '<span class="bad">set to</span> <code>' + esc(r.want) + '</code>';
+    }
+    if (!r.ok) todo++;
+    tb.insertAdjacentHTML('beforeend', `<tr><td><code>${r.name}</code></td><td>${has}</td><td>${what}</td></tr>`);
+  }
+  $('envState').className = 'msg ' + (todo ? 'warn' : 'ok');
+  $('envState').textContent = todo
+    ? `${todo} variable${todo > 1 ? 's' : ''} in Render don't match what's in effect now. A restart would bring the old value${todo > 1 ? 's' : ''} back.`
+    : 'Render matches what is in effect now — a restart keeps it.';
+  // bars
+  const bb = $('barTable').querySelector('tbody'); bb.innerHTML = '';
+  $('barCount').textContent = state.bars.length;
+  for (const b of state.bars) {
+    const ago = b.seen_s_ago < 60 ? b.seen_s_ago + ' s ago' : Math.round(b.seen_s_ago / 60) + ' min ago';
+    bb.insertAdjacentHTML('beforeend', `<tr><td>${esc(b.bar_name || '(no name)')} <span class="muted">${esc(b.jukebar_id.slice(0, 8))}</span></td><td>${ago}</td></tr>`);
+  }
+  if (!state.bars.length) bb.innerHTML = '<tr><td colspan="2" class="muted">None</td></tr>';
+  const open = state.settings.relay_accepting;
+  $('discBtn').disabled = open || !state.bars.length;
+  $('discNote').textContent = open
+    ? 'To disconnect them, first close the relay (untick “Accept new kiosks” and Apply) — otherwise they reconnect within seconds.'
+    : 'Drops every bar above at once, like a restart: their internet requests stop, their music and Bar WiFi / Hotspot guests carry on, and they can\'t reconnect while the relay is closed.';
+  $('updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+async function refresh() {
+  try { state = await api('/api/ops/state'); render(); }
+  catch (e) { if (e.status === 401 || e.status === 404) signOut('Signed out: ' + e.message); }
+}
+
+async function signIn() {
+  key = $('key').value.trim(); $('loginMsg').textContent = '';
+  try {
+    state = await api('/api/ops/state');
+    sessionStorage.setItem('opsKey', key);
+    $('login').classList.add('hidden'); $('main').classList.remove('hidden'); $('key').value = '';
+    render(); clearInterval(timer); timer = setInterval(refresh, 10000);
+  } catch (e) { $('loginMsg').textContent = e.message; key = ''; }
+}
+
+function signOut(why) {
+  key = ''; sessionStorage.removeItem('opsKey'); clearInterval(timer);
+  $('main').classList.add('hidden'); $('login').classList.remove('hidden');
+  $('loginMsg').textContent = why || '';
+}
+
+for (const id of ['relayOn', 'cap', 'relayMsg', 'commOn', 'commMsg'])
+  $(id).addEventListener('input', () => { dirty = true; });
+
+$('applyBtn').onclick = async () => {
+  const cap = Number($('cap').value);
+  const m = $('applyMsg');
+  if (!Number.isInteger(cap) || cap < 0) { m.className = 'msg err'; m.textContent = 'The cap must be a whole number, 0 for no cap.'; return; }
+  try {
+    state = await api('/api/ops/switches', {relay_accepting: $('relayOn').checked, relay_max_bars: cap,
+      relay_message: $('relayMsg').value, community_accepting: $('commOn').checked, community_message: $('commMsg').value});
+    dirty = false; render();
+    m.className = 'msg ok'; m.textContent = 'In effect now. To keep it after a restart, update Render as listed below.';
+  } catch (e) { m.className = 'msg err'; m.textContent = e.message; }
+};
+$('resetBtn').onclick = () => { fillForm(); $('applyMsg').textContent = ''; };
+
+$('discBtn').onclick = () => {
+  $('discYes').textContent = `Yes, disconnect ${state.bars.length} bar${state.bars.length > 1 ? 's' : ''}`;
+  $('discBtn').classList.add('hidden'); $('discYes').classList.remove('hidden'); $('discNo').classList.remove('hidden');
+};
+const discReset = () => { $('discBtn').classList.remove('hidden'); $('discYes').classList.add('hidden'); $('discNo').classList.add('hidden'); };
+$('discNo').onclick = discReset;
+$('discYes').onclick = async () => {
+  const m = $('discMsg');
+  try { const j = await api('/api/ops/disconnect-relay', {}); state = j; render();
+        m.className = 'msg ok'; m.textContent = `Disconnected ${j.disconnected} bar${j.disconnected === 1 ? '' : 's'}.`; }
+  catch (e) { m.className = 'msg err'; m.textContent = e.message; }
+  discReset();
+};
+
+$('genBtn').onclick = () => {
+  const a = new Uint8Array(18); crypto.getRandomValues(a);
+  const k = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_');
+  $('newKey').value = k; $('newKey2').value = k;
+};
+$('keyBtn').onclick = async () => {
+  const m = $('keyMsg'), k = $('newKey').value.trim();
+  if (k !== $('newKey2').value.trim()) { m.className = 'msg err'; m.textContent = 'The two keys differ.'; return; }
+  if (k.length < 12) { m.className = 'msg err'; m.textContent = 'At least 12 characters.'; return; }
+  try {
+    state = await api('/api/ops/key', {new_key: k});
+    key = k; sessionStorage.setItem('opsKey', k); render();
+    $('newKey').value = ''; $('newKey2').value = '';
+    m.className = 'msg ok';
+    m.innerHTML = 'Key changed — the old one no longer works. Now set <code>OPS_KEY</code> = <code>' + esc(k) +
+      '</code> in Render with “Save only”, and keep the key somewhere safe.';
+  } catch (e) { m.className = 'msg err'; m.textContent = e.message; }
+};
+
+$('loginBtn').onclick = signIn;
+$('key').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
+$('logoutBtn').onclick = () => signOut('');
+if (key) { $('key').value = key; signIn(); }
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ KEY METHODS:
 import asyncio
 import base64
 import hashlib
+import hmac
 import io
 import ipaddress
 import json
@@ -655,6 +656,139 @@ async def service_status(jukebar_id: str = Query(default="")):
     gets no answer offers neither — the same as having no internet."""
     return JSONResponse({"version": 1, "relay": _relay_status(jukebar_id),
                          "community": _community_status()}, headers=_NO_CACHE)
+
+
+# ---------------------------------------------------------------------------
+# Operator page /ops (user, 2026-12-24; docs/service_switches.md "Operator page")
+# ---------------------------------------------------------------------------
+# Changes the service switches in memory, at once, with no restart — running relay bars carry
+# on (the gentle way). "Disconnect all relay bars" is the hard way without a restart. Memory is
+# lost on restart, so the page lists the Render env vars to store with "Save only". Signed in
+# with OPS_KEY; without it /ops and /api/ops/* are 404. The key can be changed here too (memory
+# only — same Render step). Wrong keys: 5 per IP per 15 min, then 429.
+OPS_KEY = os.environ.get("OPS_KEY", "").strip()
+OPS_MAX_FAILS, OPS_FAIL_WINDOW, OPS_MIN_KEY_LEN = 5, 900, 12
+_ops_fails: dict[str, list[float]] = {}
+
+def _ops_check(request: Request) -> None:
+    if not OPS_KEY:
+        raise HTTPException(404, "Not Found")
+    ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    fails = [t for t in _ops_fails.get(ip, []) if now - t < OPS_FAIL_WINDOW]
+    _ops_fails[ip] = fails
+    if len(fails) >= OPS_MAX_FAILS:
+        raise HTTPException(429, "Too many wrong keys — try again in 15 minutes")
+    given = request.headers.get("x-ops-key", "")
+    if not hmac.compare_digest(given.encode(), OPS_KEY.encode()):
+        fails.append(now)
+        raise HTTPException(401, "Wrong key")
+    _ops_fails.pop(ip, None)
+
+def _ops_env_rows() -> list[dict]:
+    """Each switch: its live value, the value Render started this process with, and what to
+    store in Render so a restart keeps the live value. "" = leave the variable out."""
+    def onoff(v: bool) -> str: return "" if v else "0"    # on is the default: no variable
+    live = {"RELAY_ACCEPTING": onoff(RELAY_ACCEPTING),
+            "RELAY_MAX_BARS": "" if RELAY_MAX_BARS == 0 else str(RELAY_MAX_BARS),
+            "RELAY_MESSAGE": RELAY_MESSAGE,
+            "COMMUNITY_ACCEPTING": onoff(COMMUNITY_ACCEPTING),
+            "COMMUNITY_MESSAGE": COMMUNITY_MESSAGE}
+    rows = []
+    for name, want in live.items():
+        raw = os.environ.get(name, "").strip()
+        if name.endswith("_ACCEPTING"):
+            started = "" if _env_on(name) else "0"
+        elif name == "RELAY_MAX_BARS":
+            started = "" if (int(raw or 0) == 0) else str(int(raw))
+        else:
+            started = raw
+        rows.append({"name": name, "render": raw, "want": want, "ok": started == want})
+    rows.append({"name": "OPS_KEY", "render": None, "want": None,
+                 "ok": hmac.compare_digest(os.environ.get("OPS_KEY", "").strip().encode(), OPS_KEY.encode())})
+    return rows
+
+def _ops_state() -> dict:
+    now = time.time()
+    return {
+        "relay": _relay_status(), "community": _community_status(),
+        "settings": {"relay_accepting": RELAY_ACCEPTING, "relay_max_bars": RELAY_MAX_BARS,
+                     "relay_message": RELAY_MESSAGE, "community_accepting": COMMUNITY_ACCEPTING,
+                     "community_message": COMMUNITY_MESSAGE},
+        "bars": sorted(({"bar_name": b.bar_name, "jukebar_id": jid,
+                         "seen_s_ago": int(now - b.last_seen)} for jid, b in _bars.items()),
+                       key=lambda r: r["bar_name"].lower()),
+        "env": _ops_env_rows(),
+    }
+
+@app.get("/ops", response_class=HTMLResponse)
+async def ops_page():
+    if not OPS_KEY:
+        raise HTTPException(404, "Not Found")
+    headers = {**_NO_CACHE, "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer"}
+    return HTMLResponse((Path("static") / "ops.html").read_text(encoding="utf-8"), headers=headers)
+
+@app.get("/api/ops/state")
+async def ops_state(request: Request):
+    _ops_check(request)
+    return JSONResponse(_ops_state(), headers=_NO_CACHE)
+
+@app.post("/api/ops/switches")
+async def ops_switches(request: Request, body: dict[str, Any]):
+    """Any of relay_accepting, relay_max_bars, relay_message, community_accepting,
+    community_message; the rest stay as they are. Running relay bars are never touched."""
+    _ops_check(request)
+    global RELAY_ACCEPTING, RELAY_MAX_BARS, RELAY_MESSAGE, COMMUNITY_ACCEPTING, COMMUNITY_MESSAGE
+    def flag(k):
+        v = body[k]
+        if not isinstance(v, bool): raise HTTPException(422, f"{k} must be true or false")
+        return v
+    def text(k):
+        v = body[k]
+        if not isinstance(v, str) or len(v) > 500: raise HTTPException(422, f"{k}: text up to 500 characters")
+        return v.strip()
+    new = {}
+    if "relay_accepting" in body: new["RELAY_ACCEPTING"] = flag("relay_accepting")
+    if "community_accepting" in body: new["COMMUNITY_ACCEPTING"] = flag("community_accepting")
+    if "relay_message" in body: new["RELAY_MESSAGE"] = text("relay_message")
+    if "community_message" in body: new["COMMUNITY_MESSAGE"] = text("community_message")
+    if "relay_max_bars" in body:
+        v = body["relay_max_bars"]
+        if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 100000:
+            raise HTTPException(422, "relay_max_bars: a whole number, 0 = no cap")
+        new["RELAY_MAX_BARS"] = v
+    for k, v in new.items():
+        globals()[k] = v
+    if new:
+        print(f"[ops] switches changed: {', '.join(sorted(new))}")
+    return JSONResponse(_ops_state(), headers=_NO_CACHE)
+
+@app.post("/api/ops/disconnect-relay")
+async def ops_disconnect_relay(request: Request):
+    """The hard way without a restart: every bar on the relay is dropped, as a restart would.
+    Only while the relay is closed — an open one would take them straight back."""
+    _ops_check(request)
+    if RELAY_ACCEPTING:
+        raise HTTPException(409, "Close the relay first — otherwise the kiosks reconnect at once")
+    ids = list(_bars)
+    for jid in ids:
+        _bars.pop(jid, None)
+        _poke(jid)          # held polls answer 404 at once; the kiosk's re-register is refused
+    print(f"[ops] disconnected {len(ids)} relay bars")
+    return JSONResponse({"disconnected": len(ids), **_ops_state()}, headers=_NO_CACHE)
+
+@app.post("/api/ops/key")
+async def ops_change_key(request: Request, body: dict[str, Any]):
+    """New key in memory at once; the old one stops working. Lost on restart unless OPS_KEY is
+    stored in Render too (the page says so)."""
+    _ops_check(request)
+    global OPS_KEY
+    new = body.get("new_key")
+    if not isinstance(new, str) or len(new.strip()) < OPS_MIN_KEY_LEN or len(new) > 200:
+        raise HTTPException(422, f"The new key needs at least {OPS_MIN_KEY_LEN} characters")
+    OPS_KEY = new.strip()
+    print("[ops] key changed")
+    return JSONResponse(_ops_state(), headers=_NO_CACHE)
 
 
 @app.get("/.well-known/apple-developer-merchantid-domain-association")

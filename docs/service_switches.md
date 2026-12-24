@@ -50,6 +50,34 @@ service, so avoid doing it during a live test. All are optional:
 | `COMMUNITY_ACCEPTING` | on | `0` closes the map and genre profiles |
 | `COMMUNITY_MESSAGE` | (default text) | shown in the wizard and on `/discover` |
 
+### Operator page `/ops` (2026-12-24): change them without a restart
+
+Changing an env var restarts Render, and a restart wipes the relay's list of running bars, so
+running internet kiosks are refused when they reconnect (B97). The operator page changes the
+switches **in the server's memory, at once, with no restart**:
+
+- **Sign in** with `OPS_KEY` (a Render env var you set once; without it `/ops` is 404). Five
+  wrong keys from one address lock it out for 15 minutes.
+- **Gentle close:** untick "Accept new kiosks" (or set a cap) and Apply. Running relay bars carry
+  on until their End Session; new ones are refused; a bar that ends can't come back.
+- **Hard close:** with the relay closed, **Disconnect all relay bars** drops every running
+  internet kiosk at once (their music, Bar WiFi / Hotspot guests and the map are untouched).
+  A restart does the same.
+- **Keep it after a restart:** memory is lost on restart, so the page lists each env var with
+  what Render has and what to set it to ("delete it" where the default is wanted). In Render →
+  Environment, change those and pick **"Save only"** — not "Save, rebuild and deploy" or "Save
+  and deploy", which restart now. "Render has" shows the values of the last start, so a "Save
+  only" change shows as matching only after the next restart.
+- **Change the ops key:** new key in memory at once (old one refused), then set `OPS_KEY` to it
+  in Render with "Save only". Lost key: set a new `OPS_KEY` in Render and let it restart (that
+  disconnects the relay bars).
+- Any restart during a gentle close — a push to `main`, a Render restart of its own — turns it
+  into a hard one. Avoid pushes while winding down.
+
+| Variable | Meaning |
+|---|---|
+| `OPS_KEY` | the operator page key (at least 12 characters); unset = no operator page |
+
 ### What the apps do
 
 | | iOS | Android |
