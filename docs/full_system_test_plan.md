@@ -3141,6 +3141,14 @@ Changing one restarts Render — not during a live test.
       `RELAY_MESSAGE`: the message shows in the wizard on both apps, a running session carries on
       until End Session. `COMMUNITY_ACCEPTING=0`: no map option in the wizard, `/discover` shows
       "The community map is paused" + message, an existing listing comes back when reopened.
+      _2026-12-24 community closed by the user (`COMMUNITY_ACCEPTING=0` + a message): status
+      `community closed` with the message, `/api/map` empty with `community_closed` ✓;
+      `/discover` (tablet Chrome) "The community map is paused" + the message ✓; Venue wizard Bar
+      name step shows the message under Discovery, no map switch — tablet ✓, iPhone ✓. Still to
+      run: reopen → listings back; relay closed with a message. Found while planning it: every
+      env-var change restarts Render, so a running internet kiosk counts as new afterwards and is
+      refused — "running kiosks carry on" doesn't hold for a close done this way (fix offered:
+      the kiosk marks a reconnect of its running session, a closed relay lets it through)._
 - [x] **S8 · Personal edition unaffected** — Personal never offers Internet / Relay or the map;
       its wizard and session start are unchanged with the relay closed. _2026-12-24 ✓ (relay open;
       Personal has no relay path to close): Android Personal (tablet) — connection step only Android
