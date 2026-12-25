@@ -3169,15 +3169,19 @@ Changing one restarts Render — not during a live test.
       both answer, Venue's QR shows :8081 ✓; iPhone: the same ✓ (a backgrounded iOS app answers
       only while it plays audio itself — Venue's music is on Soundtrack, so it waits until shown)._
 
-- [~] **S9 · Operator page `/ops` (new 2026-12-24, user)** — `OPS_KEY` set in Render; sign in;
+- [x] **S9 · Operator page `/ops` (new 2026-12-24, user)** — `OPS_KEY` set in Render; sign in;
       close the relay live → status closed at once, a running internet kiosk carries on and
       syncs, a new one refused; the "Keep it after the next restart" table names the env vars and
       values; Disconnect all relay bars (only while closed) → the kiosk shows the orange line;
       change the key → old key refused, table asks for `OPS_KEY`; wrong keys → 429 after 5.
       _2026-12-24 pytest (8 tests) ✓; local server on the Mac, page in the tablet's Chrome: sign
       in, live close (status closed at once), table "set to 0" / message, two test bars listed,
-      Disconnect → 0 bars, Generate + Change key → old key 401 ✓. Live on Render with a real
-      kiosk: to run after deploy._
+      Disconnect → 0 bars, Generate + Change key → old key 401 ✓. 2026-12-25 live on Render
+      (user on jukebars.com/ops): tablet Venue kiosk "st test" on Internet / Relay; relay closed
+      live → status closed at once, tablet kept syncing (sync/nowplaying 200), iPhone Venue wizard
+      Connection step showed "Internet / Relay isn't available" + the message; Disconnect all relay
+      bars → tablet sync 404, re-register 503, orange line with the message, request QR gone,
+      music and tip QR kept; relay reopened ✓._
 
 ## Appendix B — Bugs found during testing
 
@@ -4087,7 +4091,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   `/ops` in the server's memory without a restart, so running bars carry on (gentle close); a
   restart or the page's "Disconnect all relay bars" is the hard close. Env vars are stored with
   Render's "Save only" so a restart keeps the values (the page lists them).
-- **Verified:** 2026-12-24 local server + tablet Chrome (S9); live run on Render pending.
+- **Verified:** 2026-12-24 local server + tablet Chrome (S9); 2026-12-25 live on Render with a real kiosk (S9).
 - **Regression test:** §21 S9.
 
 ### B96 · 2026-12-23 · Android kiosk · refused relay session still showed its request QR
