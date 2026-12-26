@@ -4162,6 +4162,19 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
 
+### B102 · 2026-12-26 · iOS + Android kiosk · a 5- or 6-digit admin PIN could never open the kiosk Admin
+- **Found during:** scripted final round (e2e End Session flow, 6-digit test PIN). Test: "Scripted final round".
+- **What happens:** the kiosk's Admin PIN box checked the PIN as soon as 4 digits were typed; a
+  wrong check cleared the box and counted a wrong try (lockout from the 4th). The wizard allows
+  4–6 digits, so with a 5–6 digit PIN the 4th digit always failed: the kiosk Admin could never be
+  opened (WiFi/render admin pages, with an Enter button, still worked). Every manual test used a
+  4-digit PIN.
+- **Fix (spotonjukebar + JukeBar):** from 4 digits the PIN is checked quietly — the right one
+  unlocks at once; a wrong one counts only at 6 digits or on the new **Unlock** button (also the
+  keyboard's submit on iOS), which gives 4–5 digit PINs their "Incorrect PIN".
+- **Verified:** 2026-12-26 by script on the tablet and the iPhone (6-digit test PIN): wrong PIN →
+  "Incorrect PIN" ✓, right PIN → Admin ✓, End Session ✓.
+
 ### B101 · 2026-12-26 · iOS Personal · a first install ran the Venue wizard and a paid-capable session
 - **Found during:** scripted final round (e2e wizard, fresh install of the Personal app on the iPhone). Test: "Scripted final round".
 - **What happens:** on a phone that never had the Personal app, the wizard showed Payment methods

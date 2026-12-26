@@ -133,6 +133,43 @@ def cmd_rules(a) -> int:
     return 0 if ok else 1
 
 
+def cmd_endsession(a) -> int:
+    from .flows import endsession
+    d, dev, ed = make_driver(a.device, a.edition)
+    if isinstance(d, IOS):
+        d.launch()
+    rep = Report(os.path.dirname(os.path.abspath(__file__)), f"endsession-{a.device}-{a.edition}")
+    sec = env.secrets()
+    pin = sec.get("ADMIN_PIN") or latest_test_pin(a.device, a.edition)
+    if not pin:
+        sys.exit("no admin PIN: set ADMIN_PIN in e2e/.env.local or run the wizard first")
+    base = f"http://{dev['lan_ip']}:{ed['port']}"
+    ok = endsession.run(d, rep, base, pin, sec.get("BARTENDER_PIN") or env.test_pin(), a.bar_name)
+    if ok and getattr(endsession.run, "old", None):
+        from .flows.wizard import Wizard
+        profile = dict(PROFILES[a.profile], bar_name=a.bar_name, pin=pin, port=ed["port"], fresh=False,
+                       tip_link=sec.get("TIP_LINK"), stripe_sk=sec.get("STRIPE_SK_TEST"),
+                       stripe_pk=sec.get("STRIPE_PK_TEST"))
+        ok = Wizard(d, rep, profile, dev["platform"], dev).run() and endsession.check_old(rep, base, endsession.run.old)
+    print(f"\nreport: {rep.dir}/report.html")
+    return 0 if ok else 1
+
+
+def cmd_tips(a) -> int:
+    from .flows import tips
+    d, dev, ed = make_driver(a.device, a.edition)
+    if isinstance(d, IOS):
+        d.launch()
+    rep = Report(os.path.dirname(os.path.abspath(__file__)), f"tips-{a.device}-{a.edition}")
+    sec = env.secrets()
+    pin = sec.get("ADMIN_PIN") or latest_test_pin(a.device, a.edition)
+    if not (pin and sec.get("TIP_LINK")):
+        sys.exit("needs TIP_LINK in e2e/.env.local and a wizard run (with STRIPE_SK_TEST) first")
+    ok = tips.run(d, rep, f"http://{dev['lan_ip']}:{ed['port']}", pin, sec["TIP_LINK"])
+    print(f"\nreport: {rep.dir}/report.html")
+    return 0 if ok else 1
+
+
 def cmd_texts(a) -> int:
     d, _, _ = make_driver(a.device, a.edition)
     if isinstance(d, IOS):
@@ -153,11 +190,17 @@ def main(argv=None) -> int:
     ru = sub.add_parser("rules", help="pause / accepting / auto-manage, Local Only, Personal")
     ru.set_defaults(f=cmd_rules)
     ru.add_argument("--kind", default="venue", choices=["venue", "local-only", "personal"])
+    es = sub.add_parser("endsession", help="End Session from the kiosk, old tokens refused")
+    es.set_defaults(f=cmd_endsession)
+    es.add_argument("--bar-name", default="E2E Bar")
+    es.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
+    tp = sub.add_parser("tips", help="tip with a Stripe test card; pop-up, Admin list (needs .env.local)")
+    tp.set_defaults(f=cmd_tips)
     rd = sub.add_parser("round", help="fresh install, wizard, requests, web pages")
     rd.set_defaults(f=cmd_round)
     rd.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
     rd.add_argument("--bar-name", default="E2E Bar")
-    for s in (w, t, r, wb, rd, ru):
+    for s in (w, t, r, wb, rd, ru, es, tp):
         s.add_argument("--device", required=True, choices=["tablet", "iphone"])
         s.add_argument("--edition", default="venue", choices=["venue", "personal"])
     w.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))

@@ -28,6 +28,16 @@ class Api:
             with urllib.request.urlopen(r, timeout=20) as resp:
                 raw = resp.read()
                 return resp.status, (json.loads(raw) if raw[:1] in (b"{", b"[") else raw)
+        except urllib.error.URLError as e:
+            if not isinstance(e, urllib.error.HTTPError):
+                return 0, f"unreachable: {e.reason}"       # server down (e.g. after End Session)
+            raw = e.read()
+            try:
+                return e.code, json.loads(raw)
+            except Exception:
+                return e.code, raw.decode(errors="replace")
+        except (ConnectionError, TimeoutError) as e:
+            return 0, f"unreachable: {e}"
         except urllib.error.HTTPError as e:
             raw = e.read()
             try:

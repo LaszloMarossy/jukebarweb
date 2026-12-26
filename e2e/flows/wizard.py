@@ -48,7 +48,7 @@ class Wizard:
             _next(self.d)
 
     def music_rights(self):
-        box = "personal use only" if self.p["mode"] == "Personal" else "I own or have"
+        box = "won't charge for requests" if self.p["mode"] == "Personal" else "I own or have"
         self.d.tap_scrolling(box, swipes=4)
         if "Square" in self.d.texts():            # iOS: the checkbox itself (an unticked "Square")
             self.d.tap("Square", exact=True)
@@ -91,9 +91,20 @@ class Wizard:
 
     def tips(self):
         if self.p.get("tip_link"):
-            self.d.type(self.p["tip_link"], "buy.stripe.com")
+            try:
+                self.d.set_switch("Tip the bar", True)       # Android shows the boxes only when on
+            except NotFound:
+                pass
+            time.sleep(1)
+            try:
+                self.d.type(self.p["tip_link"], "buy.stripe.com", verify=False)
+            except NotFound:
+                self.d.type(self.p["tip_link"], "#0", verify=False)
         if self.p.get("stripe_sk"):
-            self.d.type(self.p["stripe_sk"], "sk_")
+            try:
+                self.d.type(self.p["stripe_sk"], "sk_", verify=False)
+            except NotFound:
+                self.d.type(self.p["stripe_sk"], "#1", verify=False)
         self.d.hide_keyboard()
         _next(self.d)
 
@@ -113,21 +124,24 @@ class Wizard:
             self.rep.check("fresh install: Stripe starts off (user, 2026-12-26)", not was_s)
         _next(self.d)
 
-    def stripe_keys(self):
+    def stripe_keys(self):  # noqa: C901
         if not self.p.get("stripe"):            # resumed here from an earlier run: go turn Stripe off
             for _ in range(3):
                 self.d.tap("Back"); time.sleep(1)
                 if "Payment methods" in (self.d.step_caption() or ""):
                     return self.payment_methods()
             raise NotFound("couldn't get back to Payment methods")
-        self.d.type(self.p["stripe_pk"], "pk_")
-        self.d.type(self.p["stripe_sk"], "sk_")
+        self.d.type(self.p["stripe_pk"], "pk_", verify=False)
+        self.d.type(self.p["stripe_sk"], "sk_", verify=False)
         self.d.hide_keyboard()
         _next(self.d)
 
     def request_approval(self):
         if self.p.get("approval"):
-            self.d.tap_scrolling(self.p["approval"], swipes=3)
+            try:
+                self.d.set_switch(self.p["approval"], True)
+            except NotFound:
+                self.d.swipe_up(); self.d.set_switch(self.p["approval"], True)
         _next(self.d)
 
     def screen_security(self):
@@ -165,6 +179,8 @@ class Wizard:
             self.allow_app_permissions()
             if not self.d.wait_in_app():
                 return self.rep.check("another app came to the front — stopped (nothing recorded)", False)
+            if self.skip_spotify():
+                continue
             cap = self.d.step_caption()
             if cap is None:
                 self.rep.check("wizard finished", True, shot=self.d.shot(self.rep.path("admin-summary")))
@@ -194,6 +210,19 @@ class Wizard:
                 except NotFound:
                     pass
         return self.rep.check("wizard: too many steps", False)
+
+    def skip_spotify(self) -> bool:
+        """Android Personal: the Spotify screens are skipped and never screenshotted or recorded
+        (Spotify's terms keep its content out of AI tools; the script tests with own files)."""
+        texts = self.d.texts()
+        if "Skip Spotify  →" in texts or any(t.startswith("Skip Spotify") for t in texts):
+            self.d.tap("Skip Spotify"); self.rep.note("Spotify connect screen → Skip Spotify (not recorded)")
+            time.sleep(1.5); return True
+        cap = next((t for t in texts if re.match(r"Step \d+ of \d+ · Spotify", t)), None)
+        if cap:
+            self.d.tap("Skip", exact=True); self.rep.note(f"{cap} → Skip (not recorded)")
+            time.sleep(1.5); return True
+        return False
 
     def allow_app_permissions(self):
         """iOS asks the app under test for Apple Music / local network access on a fresh install."""

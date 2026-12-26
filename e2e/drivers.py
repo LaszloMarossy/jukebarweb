@@ -34,7 +34,7 @@ class Driver:
 
     def texts(self) -> list[str]: ...
     def tap(self, text: str, exact: bool = False, timeout: float = 8) -> None: ...
-    def type(self, text: str, field: str) -> None: ...
+    def type(self, text: str, field: str, verify: bool = True) -> None: ...
     def shot(self, path: str) -> str: ...
     def swipe_up(self) -> None: ...
     def back(self) -> None: ...
@@ -53,6 +53,8 @@ class Driver:
 
     def field_values(self) -> list[str]:
         return []
+
+    def long_press(self, text: str, secs: float = 1.5) -> None: ...
 
     def has(self, text: str) -> bool:
         return any(text in t for t in self.texts())
@@ -173,7 +175,7 @@ class Android(Driver):
                 raise NotFound(f"{self.name}: no element {'==' if exact else '~'} {text!r}")
             time.sleep(0.7)
 
-    def type(self, text: str, field: str) -> None:
+    def type(self, text: str, field: str, verify: bool = True) -> None:
         fields = [n for n in self._nodes() if n["cls"].endswith("EditText")]
         n = next((f for f in fields if field in f["hint"] or field in f["label"]), None)
         if n is None and field.startswith("#") and len(fields) > int(field[1:]):
@@ -190,6 +192,8 @@ class Android(Driver):
             self.adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * (len(n["label"]) + 4)))
             self.adb("shell", "input", "text", text.replace(" ", "%s"))
             time.sleep(0.6)
+            if not verify:              # e.g. a PIN box that unlocks and closes as it fills
+                return
             now = [f for f in self._nodes() if f["cls"].endswith("EditText")]
             if idx >= len(now):
                 return
@@ -199,6 +203,20 @@ class Android(Driver):
                 return
             n = got
         raise NotFound(f"{self.name}: typing into {field!r} didn't stick (reads {n['label']!r})")
+
+    def long_press(self, text: str, secs: float = 1.5) -> None:
+        n = self.find(text)
+        if n is None:
+            raise NotFound(f"{self.name}: no element ~ {text!r}")
+        x, y = map(str, n["xy"])
+        self.adb("shell", "input", "swipe", x, y, x, y, str(int(secs * 1000))); time.sleep(1)
+
+    def tap_above(self, text: str, dy: int = 70) -> None:
+        """Tap just above a caption (a button whose label sits underneath it)."""
+        n = self.find(text, exact=True)
+        if n is None:
+            raise NotFound(f"{self.name}: no element == {text!r}")
+        self.adb("shell", "input", "tap", str(n["xy"][0]), str(n["xy"][1] - dy)); time.sleep(0.8)
 
     def set_switch(self, label: str, on: bool) -> bool:
         """Set the switch on the row titled `label`; returns its previous state."""
@@ -333,7 +351,7 @@ class IOS(Driver):
                 raise NotFound(f"{self.name}: no element {'==' if exact else '~'} {text!r}")
             time.sleep(0.7)
 
-    def type(self, text: str, field: str) -> None:
+    def type(self, text: str, field: str, verify: bool = True) -> None:
         q = field.replace("'", "\\'")
         kinds = "(type == 'XCUIElementTypeTextField' OR type == 'XCUIElementTypeSecureTextField')"
         def ids(pred):
@@ -378,6 +396,12 @@ class IOS(Driver):
         if cur != on:
             self._req("POST", self._s(f"/element/{e}/click")); time.sleep(0.8)
         return cur
+
+    def long_press(self, text: str, secs: float = 1.5) -> None:
+        e = self._find(text, False)
+        if not e:
+            raise NotFound(f"{self.name}: no element ~ {text!r}")
+        self._req("POST", self._s(f"/wda/element/{e}/touchAndHold"), {"duration": secs}); time.sleep(1)
 
     def field_values(self) -> list[str]:
         try:

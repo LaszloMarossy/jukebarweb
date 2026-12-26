@@ -1,5 +1,13 @@
 """Collects checks + screenshots of a run into out/<run>/report.html."""
-import html, os, time
+import html, os, re, time
+
+_SECRET = re.compile(r"(sk|pk|rk)_(test|live)_[A-Za-z0-9]+|buy\.stripe\.com/[A-Za-z0-9_]+")
+
+
+def mask(text: str) -> str:
+    """Never let a Stripe key or Payment Link reach a report or the console."""
+    return _SECRET.sub(lambda m: m.group(0).split("_")[0] + "_•••" if not m.group(0).startswith("buy")
+                       else "buy.stripe.com/•••", text or "")
 
 
 class Report:
@@ -14,12 +22,14 @@ class Report:
         return os.path.join(self.dir, f"{self.n:03d}-{safe}.png")
 
     def check(self, label: str, ok: bool, detail: str = "", shot: str | None = None) -> bool:
+        label, detail = mask(label), mask(detail)
         self.rows.append((label, ok, detail, shot))
         print(f"  {'✓' if ok else '✗'} {label}{' — ' + detail if detail else ''}", flush=True)
         self.write()
         return ok
 
     def note(self, label: str, shot: str | None = None, detail: str = ""):
+        label, detail = mask(label), mask(detail)
         self.rows.append((label, None, detail, shot)); self.write()
 
     @property
