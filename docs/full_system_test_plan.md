@@ -2714,12 +2714,22 @@ Supersedes the same-day "free mode" build (Android: Spotify playlist ⇒ free; i
       (and guests, if enabled) connect?"; Venue still shows all three. A saved Internet choice comes
       back as hotspot (Android) / unset (iOS). Relay: a free_only register → 409 (test
       `test_personal_register_is_refused` ✓).
-- [ ] Personal has no bartender role, both hosts: kiosk Admin has no Bartender Access section;
+- [x] Personal has no bartender role, both hosts: kiosk Admin has no Bartender Access section;
       WiFi admin page hides Bartender Access and Active Bartender Sessions; the approval toggle
       reads "Approve each request (free)" (wizard, kiosk Admin, WiFi admin); a bartender PIN saved
       before is cleared at session start (no bartender QR, `/bartender` 404); POST admin settings
       with `bartender_pin` → 409 `free_only`. With approval on, a guest request waits on the WiFi
       admin page and Approve plays it; with it off, auto-accept + Stop at / Resume at still work.
+      _2026-12-26 ✓ both hosts (tablet Personal + iPhone Personal, Remote Only, Local WiFi, own
+      files / Apple Music library; admin page in Chrome on the Mac, user signed in):_ wizard step
+      "Approve each request (free)", no bartender/payment step ✓; kiosk Admin has no Bartender
+      Access and no Tips ✓; WiFi admin page: no Bartender Access, no Active Bartender Sessions,
+      toggle "Approve each request (free)" ✓; `/bartender` 404, no bartender QR ✓; POST settings
+      with `bartender_pin` → 409 `free_only` ✓; approval on → guest request pending, free →
+      Approve → Up Next → played ✓; approval off → next request approved at once; Automatically
+      stop 1/2 → 403 "Not accepting requests right now" → Next → requests reopen ✓. A request
+      already pending stays pending when approval is switched off (only new ones auto-accept).
+      Found **B98** (fixed)._
       _2026-12-14 **Android ✓** (tablet, personal build, local folder, Spotify skipped): network step
       shows Hotspot + WiFi, no Internet, new heading; approval step "Approve each request (free)";
       Stop at / Resume at present; kiosk Admin has no Bartender Access and no Reports; WiFi server:
@@ -4080,6 +4090,15 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B98 · 2026-12-26 · Android + iOS · Personal kiosk Admin said "Bar WiFi"
+- **Found during:** §17 Personal no-bartender run on the tablet. Test: "Personal has no bartender role, both hosts".
+- **What happens:** the kiosk Admin's Setup card showed "Network mode: Bar WiFi" in the Personal
+  app, while the Personal wizard calls the same choice "Local WiFi" (both platforms).
+- **Fix (spotonjukebar `AdminScreen.kt`, JukeBar `Models.swift`):** the label follows the edition —
+  "Local WiFi" in Personal, "Bar WiFi" in Venue.
+- **Verified:** 2026-12-26 iPhone Personal Admin "Local WiFi" ✓; tablet Personal Admin "Local WiFi" ✓.
+- **Regression test:** §17 "Personal has no bartender role, both hosts".
 
 ### B97 · 2026-12-24 · Relay (any host) · closing the relay also refuses kiosks already running
 - **Found during:** §21 S7, while planning it. Test: "Closed relay / closed community from Render".
