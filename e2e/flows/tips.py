@@ -6,6 +6,7 @@ user; Claude never reads .env.local.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import time
 
@@ -23,10 +24,21 @@ def run(d: Driver, rep: Report, base: str, pin: str, tip_link: str, amount: str 
         return rep.check("TIP_LINK is a Stripe TEST Payment Link (buy.stripe.com/test_…)", False)
     if not d.wait_in_app():
         return rep.check("app under test not in front — stopped (nothing recorded)", False)
-    s, shot = session_token(d, rep)
-    api = Api(base)
-    adm = (api.call("POST", "/api/admin/auth", {"pin": pin})[1] or {}).get("token")
-    before = len(api.call("GET", f"/api/requests?token={adm}")[1].get("tips") or [])
+    from .render import RELAY, bar_link
+    jid, rs, _ = bar_link(d, rep)
+    if jid:                                   # Internet session: no LAN server, read via the relay
+        api = Api(RELAY)
+        h = hashlib.sha256(pin.encode()).hexdigest()
+        adm = (api.call("POST", f"/api/bar/{jid}/authenticate?s={rs}", {"pin_hash": h, "role": "admin"})[1] or {}).get("token")
+        staff = lambda: api.call("GET", f"/api/bar/{jid}/requests?s={rs}&token={adm}")[1] or {}
+    else:
+        session_token(d, rep)
+        api = Api(base)
+        adm = (api.call("POST", "/api/admin/auth", {"pin": pin})[1] or {}).get("token")
+        staff = lambda: api.call("GET", f"/api/requests?token={adm}")[1] or {}
+    if not rep.check("admin sign-in for the tip list", bool(adm)):
+        return False
+    before = len(staff().get("tips") or [])
     name, msg = "E2E Tipper", f"Scripted {time.strftime('%H:%M')}"
 
     with sync_playwright() as p:
@@ -65,7 +77,12 @@ def run(d: Driver, rep: Report, base: str, pin: str, tip_link: str, amount: str 
 
     seen = d.wait("tipped the bar", 90)          # TipWatcher polls Stripe every 20 s
     rep.check("kiosk shows the tip pop-up", seen, shot=d.shot(rep.path("kiosk-tip")) if seen else None)
-    lst = api.call("GET", f"/api/requests?token={adm}")[1].get("tips") or []
+    lst = []
+    for _ in range(8):                        # relay: the host's next sync carries it
+        lst = staff().get("tips") or []
+        if len(lst) > before:
+            break
+        time.sleep(3)
     rep.check("Admin tip list has the new tip with name and message",
               len(lst) > before and any(name in str(t) and msg in str(t) for t in lst), f"{len(lst)} tips")
     return rep.failed == 0

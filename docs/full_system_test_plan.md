@@ -3259,10 +3259,12 @@ Changing one restarts Render — not during a live test.
       Chromium, pause/accepting/auto-manage, Local Only (iPhone), Personal rules (iPhone), End Session
       + old tokens refused (both), tips with Stripe's test card on the tablet (user-started: HUF 200,
       pop-up "E2E Tipper tipped the bar" with the message, Admin list ✓), jukebars.com pages of
-      an Internet session on the tablet (guest request, admin sign-in + ✓ → approved by the
-      kiosk's echo, bartender PIN set from admin, pairing, Up Next line). Found B100, B101, B102.
+      an Internet session on the tablet and the iPhone (guest request, admin sign-in + ✓ →
+      approved by the kiosk's echo, bartender PIN set from admin, pairing, Up Next line), tips on
+      the iPhone too (Internet session: HUF 200 pop-up with the message, list via jukebars.com).
+      Found B100, B101, B102.
       Left: Android Personal fresh install (user: not yet — keeps the Spotify login), tablet Local
-      Only (screen pinning, with the user), iPhone Internet session + tips, Soundtrack items._
+      Only (screen pinning, with the user), Soundtrack items._
       The same scripts run unattended on both devices and the web
       pages, with test PINs and Stripe test cards supplied by the user to the script (not typed
       by Claude): fresh install of both editions, wizard, PINs, every surface, tips, reports.

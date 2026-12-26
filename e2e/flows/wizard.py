@@ -39,7 +39,7 @@ class Wizard:
     def customer_connection(self):
         target = self.p["network"]
         if target == "Internet":
-            target = "Internet / Relay" if self.platform == "android" else "Internet"
+            target = "Internet / Relay"           # card title on both platforms
         try:
             self.d.tap_scrolling(target, exact=True, swipes=4)
         except NotFound:                   # the card list may be scrolled past it (Internet is first)
@@ -74,7 +74,7 @@ class Wizard:
     def bar_name(self):
         if self.d.has("Tap to change"):
             self.d.tap("Tap to change")
-        self.d.type(self.p["bar_name"], "name")
+        self.d.type(self.p["bar_name"], "#0")          # the step's only box
         self.d.hide_keyboard(); time.sleep(1)
         if self.p["bar_name"] not in self.d.field_values():
             raise NotFound(f"bar name didn't read back as {self.p['bar_name']!r}")
@@ -101,20 +101,36 @@ class Wizard:
             self.rep.note("Tips: saved Payment Link and key kept")
             return
         if self.p.get("tip_link"):
-            try:
-                self.d.set_switch("Tip the bar", True)       # Android shows the boxes only when on
-            except NotFound:
-                pass
+            self.d.hide_keyboard()
+            for _ in range(3):                               # start from the top of the step
+                self.d.swipe_down()
+            for attempt in range(8):                         # small screens: switch below the fold
+                try:
+                    self.d.set_switch("QR code", True)       # boxes appear only when it's on
+                    break
+                except NotFound:
+                    self.d.hide_keyboard(); self.d.nudge_up()
+            else:
+                raise NotFound(f"{self.d.name}: no tip switch — {" | ".join(self.d.texts())[:300]}")
             time.sleep(1)
-            try:
-                self.d.type(self.p["tip_link"], "buy.stripe.com", verify=False)
-            except NotFound:
-                self.d.type(self.p["tip_link"], "#0", verify=False)
+            for attempt in range(8):
+                try:
+                    self.d.type(self.p["tip_link"], "buy.stripe.com", verify=False)
+                    break
+                except NotFound:
+                    self.d.hide_keyboard(); self.d.nudge_up()
+            else:
+                raise NotFound(f"{self.d.name}: no Payment Link box — {" | ".join(self.d.texts())[:300]}")
+            self.rep.note("Tips: Payment Link entered", self.d.shot(self.rep.path("tips-link")))
         if self.p.get("stripe_sk"):
-            try:
-                self.d.type(self.p["stripe_sk"], "sk_", verify=False)
-            except NotFound:
-                self.d.type(self.p["stripe_sk"], "#1", verify=False)
+            for attempt in range(8):
+                try:
+                    self.d.type(self.p["stripe_sk"], "sk_", verify=False)
+                    break
+                except NotFound:
+                    self.d.hide_keyboard(); self.d.nudge_up()
+            else:
+                raise NotFound(f"{self.d.name}: no secret key box — {" | ".join(self.d.texts())[:300]}")
         self.d.hide_keyboard()
         _next(self.d)
 

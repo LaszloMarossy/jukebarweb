@@ -38,6 +38,7 @@ class Driver:
     def shot(self, path: str) -> str: ...
     def swipe_up(self) -> None: ...
     def swipe_down(self) -> None: ...
+    def nudge_up(self) -> None: ...
     def back(self) -> None: ...
 
     def in_app(self) -> bool:
@@ -261,6 +262,11 @@ class Android(Driver):
         self.adb("shell", "input", "swipe", "600", "500", "600", "1400", "300")
         time.sleep(0.6)
 
+    def nudge_up(self) -> None:
+        self.hide_keyboard()
+        self.adb("shell", "input", "swipe", "600", "1100", "600", "800", "300")
+        time.sleep(0.6)
+
     def back(self) -> None:
         self.adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(0.6)
@@ -375,14 +381,18 @@ class IOS(Driver):
                 return []
         e = None
         if not field.startswith("#"):
-            hit = ids(f"{kinds} AND (placeholderValue CONTAINS '{q}' OR label CONTAINS '{q}' OR identifier CONTAINS '{q}')")
+            hit = ids(f"{kinds} AND (placeholderValue CONTAINS '{q}' OR label CONTAINS '{q}' OR name CONTAINS '{q}')")
             e = hit[0] if hit else None
         if e is None:
             allf = ids(kinds)
             if field.startswith("#") and len(allf) > int(field[1:]):
                 e = allf[int(field[1:])]
             elif len(allf) == 1:
-                e = allf[0]
+                # only a box with no placeholder of its own: never a different named box
+                # (a secret key once went into the visible Payment Link box this way)
+                ph = self._req("GET", self._s(f"/element/{allf[0]}/attribute/placeholderValue"))
+                if not ph:
+                    e = allf[0]
         if not e:
             raise NotFound(f"{self.name}: no text field like {field!r}")
         self._req("POST", self._s(f"/element/{e}/clear"))
@@ -399,15 +409,27 @@ class IOS(Driver):
             except Exception:
                 return []
         rect = lambda e: self._req("GET", self._s(f"/element/{e}/rect"))
+        own = find_all(f"type == 'XCUIElementTypeSwitch' AND label CONTAINS '{q}'")
         sws = find_all("type == 'XCUIElementTypeSwitch'")
         txt = find_all(f"type != 'XCUIElementTypeSwitch' AND label CONTAINS '{q}'")
-        if not sws or not txt:
-            raise NotFound(f"{self.name}: no switch near {label!r}")
-        ty = rect(txt[0]); ty = ty["y"] + ty["height"] / 2
-        e = min(sws, key=lambda e: abs(rect(e)["y"] + rect(e)["height"] / 2 - ty))
-        cur = str(self._req("GET", self._s(f"/element/{e}/attribute/value"))) == "1"
+        if own:                              # a SwiftUI Toggle carries its own label
+            e = own[0]
+        else:
+            if not sws or not txt:
+                raise NotFound(f"{self.name}: no switch near {label!r}")
+            ty = rect(txt[0]); ty = ty["y"] + ty["height"] / 2
+            e = min(sws, key=lambda e: abs(rect(e)["y"] + rect(e)["height"] / 2 - ty))
+        val = lambda: str(self._req("GET", self._s(f"/element/{e}/attribute/value"))) == "1"
+        cur = val()
         if cur != on:
             self._req("POST", self._s(f"/element/{e}/click")); time.sleep(0.8)
+            if val() == cur:                 # a labelled Toggle: the click hit the label, tap the knob
+                r = rect(e)
+                self._req("POST", self._s("/wda/tap"), {"x": r["x"] + r["width"] - 30,
+                                                       "y": r["y"] + r["height"] / 2})
+                time.sleep(0.8)
+            if val() == cur:
+                raise NotFound(f"{self.name}: switch near {label!r} didn't change")
         return cur
 
     def long_press(self, text: str, secs: float = 1.5) -> None:
@@ -437,11 +459,23 @@ class IOS(Driver):
         self._req("POST", self._s("/wda/swipe"), {"direction": "down"})
         time.sleep(0.6)
 
+    def nudge_up(self) -> None:
+        """A short scroll (a third of the screen): /wda/swipe jumps a whole page past rows."""
+        self._req("POST", self._s("/wda/dragfromtoforduration"),
+                  {"fromX": 8, "fromY": 480, "toX": 8, "toY": 300, "duration": 0.1})
+        time.sleep(0.8)
+
     def back(self) -> None:
         self.tap("Back", exact=True)
 
     def hide_keyboard(self) -> None:
         try:
             self._req("POST", self._s("/wda/keyboard/dismiss"), {})
+        except Exception:
+            pass
+        try:                                  # the app's own keyboard toolbar button
+            if self._req("POST", self._s("/elements"), {"using": "predicate string",
+                         "value": "type == 'XCUIElementTypeKeyboard'"}):
+                self.tap("Done", exact=True)
         except Exception:
             pass
