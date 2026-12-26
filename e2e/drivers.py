@@ -183,6 +183,11 @@ class Android(Driver):
         self.hide_keyboard()
         fields = [n for n in self._nodes() if n["cls"].endswith("EditText")]
         n = next((f for f in fields if field in f["hint"] or field in f["label"]), None)
+        if n is None and not field.startswith("#"):    # Compose: the placeholder is its own text on the box
+            ph = next((t for t in self._nodes() if not t["cls"].endswith("EditText") and field in t["label"]
+                       and any(abs(t["xy"][1] - f["xy"][1]) < 40 for f in fields)), None)
+            if ph:
+                n = min(fields, key=lambda f: abs(f["xy"][1] - ph["xy"][1]))
         if n is None and field.startswith("#") and len(fields) > int(field[1:]):
             n = fields[int(field[1:])]                 # "#0", "#1": the n-th text field
         if n is None and len(fields) == 1:

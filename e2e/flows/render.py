@@ -111,7 +111,13 @@ def run(d: Driver, rep: Report, lan: str, admin_pin: str, bartender_pin: str, ba
                 loc = a.locator(f"[onclick=\"switchTab('{tab.lower()}')\"]")
                 if loc.count() and loc.first.is_visible():
                     loc.first.click(); a.wait_for_timeout(1200)
-                    rep.note(f"admin page: {tab} tab", _shot(a, rep, f"admin-{tab}"))
+                    path = rep.path(f"admin-{tab}"); a.screenshot(path=path, full_page=True)
+                    rep.note(f"admin page: {tab} tab", path)
+                    if tab == "Actions":
+                        manual = "active" in (a.get_attribute("#am-label-manual", "class") or "")
+                        mx, rs = a.input_value("#am-max-input"), a.input_value("#am-restart-input")
+                        rep.check("Actions: auto-manage reads Manually, Stop at / Resume at 10 / 5",
+                                  manual and (mx, rs) == ("10", "5"), f"manual {manual}, {mx} / {rs}")
 
             # ── bartender ───────────────────────────────────────────────────────
             code, _ = relay.call("POST", T("/settings"), {"bartender_pin_hash": sha(bartender_pin)})

@@ -155,6 +155,18 @@ def cmd_endsession(a) -> int:
     return 0 if ok else 1
 
 
+def cmd_longpause(a) -> int:
+    from .flows import longpause
+    d, dev, ed = make_driver(a.device, a.edition)
+    if isinstance(d, IOS):
+        d.launch()
+    rep = Report(os.path.dirname(os.path.abspath(__file__)), f"longpause-{a.device}-{a.edition}")
+    pin = env.secrets().get("ADMIN_PIN") or latest_test_pin(a.device, a.edition)
+    ok = longpause.run(d, rep, f"http://{dev['lan_ip']}:{ed['port']}", pin, a.minutes)
+    print(f"\nreport: {rep.dir}/report.html")
+    return 0 if ok else 1
+
+
 def cmd_render(a) -> int:
     from .flows import render
     d, dev, ed = make_driver(a.device, a.edition)
@@ -210,6 +222,9 @@ def main(argv=None) -> int:
     es.set_defaults(f=cmd_endsession)
     es.add_argument("--bar-name", default="E2E Bar")
     es.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
+    lp = sub.add_parser("longpause", help="a long pause keeps Up Next (default 35 min)")
+    lp.set_defaults(f=cmd_longpause)
+    lp.add_argument("--minutes", type=int, default=35)
     rn = sub.add_parser("render", help="jukebars.com pages of an Internet session (wizard --profile licensed-internet)")
     rn.set_defaults(f=cmd_render)
     rn.add_argument("--bar-name", default="E2E Bar")
@@ -219,7 +234,7 @@ def main(argv=None) -> int:
     rd.set_defaults(f=cmd_round)
     rd.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
     rd.add_argument("--bar-name", default="E2E Bar")
-    for s in (w, t, r, wb, rd, ru, es, tp, rn):
+    for s in (w, t, r, wb, rd, ru, es, tp, rn, lp):
         s.add_argument("--device", required=True, choices=["tablet", "iphone"])
         s.add_argument("--edition", default="venue", choices=["venue", "personal"])
     w.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))

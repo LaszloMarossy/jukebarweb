@@ -2058,11 +2058,13 @@ reassert it:
       knowing/matching the old PIN at all)
       _2026-12-07, Android ✓ tablet: kiosk Admin PIN 9999 → "Incorrect PIN", an empty entry → "Incorrect PIN"; 2222 unlocks. (Forgot-PIN flow not re-run: needs the user's biometric.)_
       _2026-12-26 sweep:_ iOS not run; Forgot-PIN needs the user's biometric — **scripted final round** (wrong PIN on both kiosks) + the user for Forgot-PIN.
-- [ ] Normal cases still work: entering a genuinely new PIN (not leaving it blank) on the wizard
+      _2026-12-26 scripted round: wrong PIN → "Incorrect PIN" on both kiosks (tablet + iPhone, `e2e endsession`), right 6-digit PIN unlocks ✓. Forgot-PIN still needs the user's biometric._
+- [X] Normal cases still work: entering a genuinely new PIN (not leaving it blank) on the wizard
       step still changes the PIN as expected; first-time setup (no saved PIN yet) still requires a
       valid 4-6 digit PIN before the wizard lets you proceed past this step
       _2026-12-09 **iOS ✓** (iPhone wizard): mismatched confirm → "PINs don't match.", Next blocked; 4444 + 4444 → LAN admin 4444 ok / 2222 refused, kiosk 2222 "Incorrect PIN", 4444 unlocks; set back to 2222 the same way. First-time setup (no saved PIN) needs a fresh install — not run._
       _2026-12-26 sweep:_ **Scripted final round:** needs a fresh install — covered by the scripted run (see Release checklist).
+      _2026-12-26 scripted round: fresh installs on the tablet and the iPhone with a new 6-digit PIN through the wizard: kiosk, WiFi admin and jukebars.com admin all accept it ✓_
 - [X] iOS: confirmed via code read (not a live bug there) that `advanceFromPin()`/`verify()` never
       had either half of this bug — no regression test needed on iOS specifically, but worth a
       quick sanity pass that "leave blank to keep PIN" still behaves correctly there too, unrelated
@@ -2119,13 +2121,14 @@ exists anymore, by design.
       effective-accepting-requests check, unlike request/create-payment-intent
       _2026-12-05, 2026-12-05, render: a fake payment-confirmed while paused got past the accepting check and failed only at Stripe's verify (502), never "Not accepting" — the endpoint is ungated. A real in-flight card payment not run (needs the user)._
       _2026-12-09 **Android ✓ real payment**: Pay Online opened for "the loan" (payment intent created), then render paused playback → bar `closed_reason` paused; the user then paid → relay `approved` / `stripe` / paid, Up Next 1 while still paused; the customer page showed "Request submitted!" with the paused message. Resumed afterwards._
-- [ ] **No wipe of existing Up Next**: with paid/approved requests already in the queue, pause for
+- [X] **No wipe of existing Up Next**: with paid/approved requests already in the queue, pause for
       an extended period (longer than the old 30-min window used to matter) — confirm Up Next is
       completely untouched; this new mechanism only ever blocks *new* submissions, never removes
       existing ones
       _2026-12-05, 2026-12-05, **Android** (short pause only): Up Next 1 before and after the pause. The extended pause not run._
       _2026-12-07, **Android ✓ extended**: Remote Only internet session, two approved songs in Up Next, paused 35 min → same two Up Next entries, unchanged._
       _2026-12-26 sweep:_ Android ✓ extended; iOS not run — **scripted final round** (35 min pause on the iPhone).
+      _2026-12-26 scripted round: **iOS ✓ extended** — iPhone, two approved songs in Up Next, paused 35 min: Up Next unchanged, new requests refused (403) at every 5-min check, play resumes with the songs queued (`e2e longpause`)._
 - [X] **Leave the app paused indefinitely (well past 30 minutes)** — confirm nothing automatically
       happens: no session/QR rotation, no forced re-pause action (redundant since it's already
       paused), no app termination, no blocking screen. The kiosk should behave identically at 5
@@ -2133,10 +2136,11 @@ exists anymore, by design.
       _2026-12-07, **Android ✓** (35 min): same session/QR (`session_valid` true), no blocking screen — kiosk shows "The music is paused — requests open again once it's playing.", new requests 403 while paused, Play from render resumed and requests reopened. iOS not run._
       _2026-12-08, iOS attempt (Bar WiFi, 2 approved songs, paused via LAN admin): at 13 min the session, Up Next and closed reason "paused" were unchanged; at 36 min the LAN server didn't answer because another app was in front on the phone (JukeBar backgrounded) — **inconclusive**, re-run with the phone untouched._
       _2026-12-08 **iOS ✓** (rerun, 36 min, phone left alone): same session and kiosk QR, Up Next unchanged (2 approved), closed reason "paused", new requests refused; Play reopened requests and new requests worked again. Found B53 along the way (iOS refused with 400 instead of 403; customer pages showed "session expired" for a just-closed bar)._
-- [ ] Regression: End Session still works exactly as before and is unaffected by any of this —
+- [X] Regression: End Session still works exactly as before and is unaffected by any of this —
       it's the one and only mechanism left for "wipe everything and start over"
       _2026-12-05, 2026-12-05, **Android ✓**: End Session after a pause/play cycle — see §2 End Session note._
       _2026-12-26 sweep:_ iOS End Session used in every iOS wizard run since 2026-12-05 without a fault, but not checked against this item — **scripted final round**.
+      _2026-12-26 scripted round: **iOS ✓** — iPhone End Session from the kiosk Admin (`e2e endsession`): back to the wizard; in the new session the old admin token 401, bartender 401, guest link 403, waiting request gone ✓ (tablet the same)._
 
 - [X] **LAN transport (WiFi/Hotspot) — added 2026-08-06 after an initial gap was found and
       closed.** The first pass only covered the relay (internet transport) and the local kiosk
@@ -2425,9 +2429,10 @@ the on-device migration/UX-prefill tradeoffs).
       (relay `pin_hash`) without needing to re-enter or reset it. No Forgot-PIN flow should be
       required just from updating.
       _2026-12-26 sweep:_ not applicable — no build was ever released, so no install from before 2026-08 exists to migrate.
-- [ ] **Fresh install**: set a new admin PIN via the wizard, confirm kiosk-native unlock, LAN
+- [X] **Fresh install**: set a new admin PIN via the wizard, confirm kiosk-native unlock, LAN
       admin.html auth, and render admin.html auth all accept it
       _2026-12-26 sweep:_ **Scripted final round:** needs a fresh install — covered by the scripted run (see Release checklist).
+      _2026-12-26 scripted round: tablet + iPhone fresh installs: kiosk Admin unlock ✓, WiFi admin page ✓ (`e2e web`), jukebars.com admin page ✓ (`e2e render`, Internet session)._
 - [X] **Wizard re-run, leave PIN blank**: re-run setup on an existing bar, leave both PIN fields
       blank (now start empty, not prefilled — this is a deliberate UX change, confirm it's
       expected not a regression), tap Next — confirm the *previous* PIN still works afterward, not
@@ -2505,13 +2510,14 @@ See scenario **A10** above for the cross-surface propagation story — these are
 per-surface/UI/edge-case items that don't need a full multi-actor trace to verify.
 
 **Wire contract basics**
-- [ ] `BarSession.auto_manage_requests` defaults `False`, `auto_manage_max` defaults `10`,
+- [X] `BarSession.auto_manage_requests` defaults `False`, `auto_manage_max` defaults `10`,
       `auto_manage_restart` defaults `5` on a bar that's never touched this feature — confirm a
       freshly-registered bar's render admin shows "Manually" with 10/5 pre-filled in the (faded,
       inactive) number fields, not blank/zero.
       _2026-12-04, relay test `test_auto_manage_defaults_on_a_bar_that_never_sent_them`: a bar registered without the fields reads Manual, 10/5 in the admin view ✓. Render admin screen itself not looked at (needs a login on jukebars.com)._
       _2026-12-14: that test wasn't actually in `tests/test_settings.py` — added now, passes; `static/admin.html` falls back to `?? 10` / `?? 5` (code read). Screen still not looked at._
       _2026-12-26 sweep:_ relay test ✓; render admin screen — **scripted final round** (signed-in render admin on a fresh bar).
+      _2026-12-26 scripted round: render admin on a freshly installed tablet bar (Internet session): Actions reads "Manually", Stop at / Resume at 10 / 5 ✓ (`e2e render`)._
 - [X] **Last call (redesigned 2026-12-04, replaces the old "both zero = inert" valve)**: in Auto, a
       Stop at ≤ Resume at pair (equal and 0/0 included) stops new requests at once and keeps the bar
       closed while Up Next plays out — the same as Manual + off. Raising Stop at above Resume at
