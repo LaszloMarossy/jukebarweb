@@ -2926,6 +2926,21 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       phone on the tablet's WiFi page (Licensed mode with keys), the report's "# Card tips" section,
       Personal app shows no tips anywhere, bartender page "Up Next: N songs" line (WiFi + render),
       and Commercial tips on the tablet once the zone is moved back.
+      _2026-12-26 tablet (Venue, Licensed music, Remote Only, Bar WiFi, port 8081; Stripe test
+      Payment Link + test secret key):_ kiosk Admin Tips card (switch, link, "Card tips this session")
+      ✓; kiosk shows Tip + Connect + Request QRs ✓; three test tips paid by the user from a phone
+      (card 4242…, then Apple Pay in test mode) → WiFi admin page "Card tips this session: 2, total
+      HUF 500" with name + message ✓; session report "# Card tips" has time, name, amount, currency,
+      payment id and message ✓ (covers J's "report's Message"); kiosk pop-up seen by the user ✓.
+      Found **B99** (a tip without name/message showed "null", fixed). User (2026-12-26): pop-ups
+      too small → each card now at least a third of the screen high and up to 85% wide, text scaled
+      with the card (Android + iOS kiosks only) — tablet ✓ ("Las tipped the bar / HUF 200 / Happy
+      holidays", 11:43). Cash items retired (2026-12-21). Personal shows no tips ✓ (§17 run).
+      WiFi bartender page (user paired in Chrome): Tips card "Card tips this session: 2, total HUF
+      400" with both tips ✓; "Up Next: 0 songs waiting to play" → guest request approved on the
+      bartender page → "Up Next: 1 song waiting to play" ✓. B99 ✓ (empty-fields tip listed as
+      "a guest", no message line). Still open: the bigger pop-up on the iPhone; render bartender
+      "Up Next" line.
       _2026-12-22, iPhone (Commercial, Local Only, Internet):_ two tips paid seconds apart → no
       pop-up (**B91**, watcher never started after setup) → fixed → two tips again → two pop-ups
       side by side with Name + Message + hearts ✓, Admin "Card tips this session: 2, total HUF
@@ -4090,6 +4105,18 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B99 · 2026-12-26 · Android Venue · a tip without name or message showed "null"
+- **Found during:** §18 G. Tips on the tablet. Test: "G. Tips".
+- **What happens:** a test tip paid with the Payment Link's optional Name and Message left empty
+  was listed on the WiFi admin page as "null" with the message “null” (and would have shown
+  "null tipped the bar" on the kiosk). Stripe sends `"value": null` for an empty optional field and
+  Android's org.json `optString` turns a JSON null into the word "null".
+- **Fix (spotonjukebar `StripePayments.kt`):** a JSON null reads as an empty string, so the name
+  falls back to "A guest" and the message line is left out. iOS reads the field as an optional
+  string and was not affected.
+- **Verified:** 2026-12-26 tablet: a tip with Name and Message left empty → admin and bartender pages list "a guest" with no message line ✓.
+- **Regression test:** §18 "G. Tips".
 
 ### B98 · 2026-12-26 · Android + iOS · Personal kiosk Admin said "Bar WiFi"
 - **Found during:** §17 Personal no-bartender run on the tablet. Test: "Personal has no bartender role, both hosts".
