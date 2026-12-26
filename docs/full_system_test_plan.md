@@ -4162,6 +4162,20 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
 
+### B101 · 2026-12-26 · iOS Personal · a first install ran the Venue wizard and a paid-capable session
+- **Found during:** scripted final round (e2e wizard, fresh install of the Personal app on the iPhone). Test: "Scripted final round".
+- **What happens:** on a phone that never had the Personal app, the wizard showed Payment methods
+  (with Stripe), Prices and Tips, and the session reported `free_only: false`, `music_mode: ""`.
+  The one-mode Personal app skips the mode picker; its mode came only from the saved config, and
+  `prefillFromSavedConfig()` returned early when there was none, so the mode stayed unset.
+  Every earlier test ran on a phone with a saved setup, so it never showed.
+- **Fix (JukeBar):** the one-mode edition sets its mode first, before the saved-config check.
+- **Verified:** 2026-12-26 iPhone, fresh install via `e2e.run wizard --fresh`: steps Kiosk mode →
+  … → Request approval → Screen security, no payment steps ✓; `free_only` true; bartender PIN 409,
+  `/bartender` 404, Stripe 409, no report, request waits and stays free ✓; WiFi guest + admin pages ✓.
+  Android Personal (mode comes from `Edition.coerce` on every read) not yet run fresh — its wizard
+  has the Spotify steps, which the script must skip without reading.
+
 ### B100 · 2026-12-26 · Android Venue · Stripe switched on by default on a fresh install
 - **Found during:** scripted final round (e2e wizard, fresh install on the tablet). Test: "Scripted final round".
 - **What happens:** a new install's Payment methods step had Stripe — Pay Online on (iOS: off), so
@@ -4171,7 +4185,7 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   now false (saved choices unchanged); both wizards show, while Stripe is off, what it needs: own
   Stripe account, the two keys from Developers → API keys, test keys to try it.
 - **Verified:** 2026-12-26 tablet, fresh install via `e2e.run wizard --fresh`: Stripe off, the
-  explanation under it ✓, wizard → kiosk ✓. iOS: built; text check on the iPhone to do.
+  explanation under it ✓, wizard → kiosk ✓. iPhone fresh install: Stripe off + the text ✓.
 
 ### B99 · 2026-12-26 · Android Venue · a tip without name or message showed "null"
 - **Found during:** §18 G. Tips on the tablet. Test: "G. Tips".

@@ -48,7 +48,10 @@ class Wizard:
             _next(self.d)
 
     def music_rights(self):
-        self.d.tap_scrolling("I own or have", swipes=4)
+        box = "personal use only" if self.p["mode"] == "Personal" else "I own or have"
+        self.d.tap_scrolling(box, swipes=4)
+        if "Square" in self.d.texts():            # iOS: the checkbox itself (an unticked "Square")
+            self.d.tap("Square", exact=True)
         _next(self.d)
 
     def own_music_files(self):
@@ -66,7 +69,7 @@ class Wizard:
             self.d.tap("Tap to change")
         self.d.type(self.p["bar_name"], "name")
         self.d.hide_keyboard(); time.sleep(1)
-        if self.p["bar_name"] not in self.d.texts():
+        if self.p["bar_name"] not in self.d.field_values():
             raise NotFound(f"bar name didn't read back as {self.p['bar_name']!r}")
         _next(self.d)
         for _ in range(10):                       # the old page's field must be gone before the PIN
@@ -104,6 +107,8 @@ class Wizard:
         was_s = sw("Stripe", bool(self.p.get("stripe")))
         was_b = sw("bartender", bool(self.p.get("bartender")))
         self.rep.note(f"payment defaults: Stripe {'on' if was_s else 'off'}, bartender {'on' if was_b else 'off'}")
+        if not self.p.get("stripe") and self.p["kiosk"] != "Local Only":
+            self.rep.check("Stripe off: the step says what Stripe needs (B100)", self.d.has("To take card payments"))
         if self.p.get("fresh"):
             self.rep.check("fresh install: Stripe starts off (user, 2026-12-26)", not was_s)
         _next(self.d)
@@ -170,6 +175,8 @@ class Wizard:
                 return self.rep.check(f"wizard stuck on {cap}", False, " | ".join(self.d.texts()[:25]),
                                       self.d.shot(self.rep.path("stuck")))
             last = cap
+            if self.p["mode"] == "Personal" and title in ("Payment methods", "Prices", "Tips", "Stripe keys"):
+                self.rep.check(f"Personal never shows {title} (B101)", False, shot=self.d.shot(self.rep.path("personal-payments")))
             h = self.HANDLERS.get(title)
             if h is None:
                 return self.rep.check(f"unknown wizard step: {cap}", False, " | ".join(self.d.texts()[:30]),

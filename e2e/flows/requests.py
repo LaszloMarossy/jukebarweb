@@ -78,10 +78,11 @@ def run(d: Driver, rep: Report, base: str, admin_pin: str, bartender_pin: str) -
     code, r1 = api.call("POST", G("/api/request"),
                         {"customer_id": "e2e-guest-1", "requester_name": "E2E Guest", "song_ids": [pick[0]]})
     rid = (r1 or {}).get("request_id")
-    rep.check("guest request accepted, waiting for approval", code == 200 and (r1 or {}).get("status") == "pending",
-              f"HTTP {code} {r1}")
+    # (Android answers {"status": "pending"}, iOS {"ok": true, "price": …}; the list is what counts)
     lst = api.call("GET", A("/api/requests"))[1]
     row = next((x for x in lst.get("requests", []) if x.get("request_id") == rid), None)
+    rep.check("guest request accepted, waiting for approval", code == 200 and bool(row) and row.get("status") == "pending",
+              f"HTTP {code} {r1}")
     rep.check("admin list shows it with the guest's name", bool(row) and row.get("requester_name") == "E2E Guest",
               json.dumps(row)[:160] if row else "missing")
     code, _ = api.call("POST", A("/api/request/approve"), {"request_id": rid})
@@ -133,7 +134,7 @@ def run(d: Driver, rep: Report, base: str, admin_pin: str, bartender_pin: str) -
 
     # play the requests, then a report
     for _ in range(3):
-        api.call("POST", A("/api/player/next"), {}); time.sleep(2.5)
+        api.call("POST", A(f"/api/player/next?s={s}"), {}); time.sleep(2.5)
     code, rp = api.call("POST", A("/api/reports/generate"), {})
     files = [x.get("filename") or x.get("name") for x in (rp or {}).get("reports", [])] if code == 200 else []
     rep.check("report generated", code == 200 and bool(files), f"HTTP {code} created={(rp or {}).get('created')}")

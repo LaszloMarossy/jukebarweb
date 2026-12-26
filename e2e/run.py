@@ -25,7 +25,7 @@ PROFILES = {
     "licensed-local":       dict(kiosk="Local Only", network="Bar WiFi", mode="Licensed music"),
     "licensed-internet":    dict(kiosk="Remote Only", network="Internet", mode="Licensed music"),
     # Personal
-    "personal-wifi":        dict(kiosk="Remote Only", network="Bar WiFi", mode="Personal",
+    "personal-wifi":        dict(kiosk="Remote Only", network="Local WiFi", mode="Personal",
                                  approval="Approve each request"),
 }
 
@@ -117,6 +117,22 @@ def cmd_round(a) -> int:
     return 0 if all(rc == 0 for _, rc in results) and len(results) == 3 else 1
 
 
+def cmd_rules(a) -> int:
+    from .flows import rules
+    d, dev, ed = make_driver(a.device, a.edition)
+    if isinstance(d, IOS):
+        d.launch()
+    if not d.wait_in_app():
+        sys.exit("app under test not in front — stopped")
+    rep = Report(os.path.dirname(os.path.abspath(__file__)), f"rules-{a.kind}-{a.device}-{a.edition}")
+    pin = env.secrets().get("ADMIN_PIN") or latest_test_pin(a.device, a.edition)
+    if not pin:
+        sys.exit("no admin PIN: set ADMIN_PIN in e2e/.env.local or run the wizard first")
+    ok = getattr(rules, a.kind.replace("-", "_"))(d, rep, f"http://{dev['lan_ip']}:{ed['port']}", pin)
+    print(f"\nreport: {rep.dir}/report.html")
+    return 0 if ok else 1
+
+
 def cmd_texts(a) -> int:
     d, _, _ = make_driver(a.device, a.edition)
     if isinstance(d, IOS):
@@ -134,11 +150,14 @@ def main(argv=None) -> int:
     r = sub.add_parser("requests"); r.set_defaults(f=cmd_requests)
     wb = sub.add_parser("web"); wb.set_defaults(f=cmd_web)
     wb.add_argument("--bar-name", default="E2E Bar")
+    ru = sub.add_parser("rules", help="pause / accepting / auto-manage, Local Only, Personal")
+    ru.set_defaults(f=cmd_rules)
+    ru.add_argument("--kind", default="venue", choices=["venue", "local-only", "personal"])
     rd = sub.add_parser("round", help="fresh install, wizard, requests, web pages")
     rd.set_defaults(f=cmd_round)
     rd.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
     rd.add_argument("--bar-name", default="E2E Bar")
-    for s in (w, t, r, wb, rd):
+    for s in (w, t, r, wb, rd, ru):
         s.add_argument("--device", required=True, choices=["tablet", "iphone"])
         s.add_argument("--edition", default="venue", choices=["venue", "personal"])
     w.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))

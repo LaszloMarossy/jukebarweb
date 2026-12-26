@@ -51,6 +51,9 @@ class Driver:
             time.sleep(1)
         return False
 
+    def field_values(self) -> list[str]:
+        return []
+
     def has(self, text: str) -> bool:
         return any(text in t for t in self.texts())
 
@@ -216,6 +219,9 @@ class Android(Driver):
             f.write(self.adb("exec-out", "screencap", "-p", binary=True))
         return path
 
+    def field_values(self) -> list[str]:
+        return [n["label"] for n in self._nodes() if n["cls"].endswith("EditText")]
+
     def keyboard_up(self) -> bool:
         return "mInputShown=true" in self.adb("shell", "dumpsys", "input_method", check=False)
 
@@ -258,8 +264,11 @@ class IOS(Driver):
                         app_path], capture_output=True, check=True)
 
     def launch(self) -> None:
-        v = self._req("POST", "/session", {"capabilities": {"alwaysMatch": {"bundleId": self.bundle}}})
+        """Attach without restarting the app (a session with bundleId relaunches it, and a
+        relaunch ends the JukeBar session), then bring it to the front (starts it if needed)."""
+        v = self._req("POST", "/session", {"capabilities": {"alwaysMatch": {}}})
         self.sid = v["sessionId"]
+        self._req("POST", self._s("/wda/apps/activate"), {"bundleId": self.bundle})
         time.sleep(2)
 
     def in_app(self) -> bool:
@@ -369,6 +378,14 @@ class IOS(Driver):
         if cur != on:
             self._req("POST", self._s(f"/element/{e}/click")); time.sleep(0.8)
         return cur
+
+    def field_values(self) -> list[str]:
+        try:
+            els = self._req("POST", self._s("/elements"), {"using": "predicate string",
+                            "value": "type == 'XCUIElementTypeTextField'"}) or []
+            return [str(self._req("GET", self._s(f"/element/{e['ELEMENT']}/attribute/value")) or "") for e in els]
+        except Exception:
+            return []
 
     def shot(self, path: str) -> str:
         with open(path, "wb") as f:

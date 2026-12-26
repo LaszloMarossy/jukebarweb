@@ -73,13 +73,15 @@ def run(d: Driver, rep: Report, base: str, admin_pin: str, bartender_pin: str, b
                           f"up_next_count {np2.get('up_next_count')}", _shot(a, rep, "admin-approved"))
             for tab in ("Actions", "Reports", "Sessions"):
                 loc = a.locator(f"[onclick=\"switchTab('{tab.lower()}')\"]")
-                if loc.count():
+                if loc.count() and loc.first.is_visible():     # Personal hides Reports
                     loc.first.click(); a.wait_for_timeout(1200)
                     rep.note(f"admin page: {tab} tab", _shot(a, rep, f"admin-{tab}"))
             g.wait_for_timeout(5500)
             rep.note("guest page after approval (Up Next badge)", _shot(g, rep, "guest-upnext"))
 
-            # ── bartender page ────────────────────────────────────────────────────────
+            # ── bartender page (none in Personal) ─────────────────────────────────────
+            if np.get("free_only"):
+                return rep.failed == 0
             code, _ = api.call("POST", A("/api/admin/settings"), {"bartender_pin": bartender_pin})
             t = b.new_page(**PHONE)
             t.goto(f"{base}/bartender"); t.wait_for_timeout(1500)
