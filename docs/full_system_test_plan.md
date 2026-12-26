@@ -743,13 +743,15 @@ see the IP-collision step below).
       (no special-character network available)._
   - [X] kiosk customer (Request button / now-playing / QR) functional
         _2026-12-04, both kiosks on Bar WiFi: now playing, QRs (decoded), Request button and Up Next strip/overlay ✓ (screenshots today)._
-- [ ] Internet (Render): host registers with relay at startup, full catalog + bar details sent
+- [X] Internet (Render): host registers with relay at startup, full catalog + bar details sent
+      _2026-12-26 sweep:_ all four sub-items ✓ on both hosts.
   - [X] 5s sync heartbeat keeps session alive; session survives a relay restart from the *host's* side
         (re-registers cleanly) — note: relay restart wipes in-memory `bar.requests`, that's expected,
         not a bug (see §13.1)
         _2026-12-05, both hosts ✓: Android back 2 s after the deploy; iOS (3 pushes) back within 1–4 s, always under the same session id._
-  - [ ] render customer reachable via `jukebars.com/bar/{id}?s={session}` URL, functional
+  - [X] render customer reachable via `jukebars.com/bar/{id}?s={session}` URL, functional
         _2026-12-08 **Android ✓**: jukebars.com customer page on an internet session — browse A–Z → band → album → song, Submit (free) → "Request submitted!", Up Next badge 1; paused state shown when closed (B53)._
+        _2026-12-26 sweep:_ iOS host covered too — render customer page live on the iPhone bar 2026-12-05 (Stripe, approve, cancel runs in §1–2).
   - [X] render admin reachable, functional
         _2026-12-08 **both hosts ✓** (user signed in, Claude drove the pages): render admin for the Android and the iPhone bar — Requests/Reports/Actions/Sessions tabs, approve/deny, settings toggles with dimming, PIN round-trip, report download, Sessions auto-refresh._
   - [X] render bartender reachable, functional
@@ -1107,7 +1109,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       as B46); recovery is open Spotify + play, then Staff + PIN / "Re-attach to Spotify" — re-attach
       alone can't help while Spotify isn't listed. (Reworded 2026-12-07.)
       _2026-12-07 ✓ tablet, simulated (pause, force-stop Spotify, resume from the LAN admin): ~9 s of "Spotify state unavailable" retries → failure 1, next Spotify song failure 2 → outage "Spotify isn't running". Staff + PIN without Spotify → "Reconnecting didn't fix it." (correct); after opening Spotify and playing → Staff + PIN → the failed song retried and played (`playTrack` 204)._
-- [ ] **iOS: confirmed gap, not just unverified (code audit 2026-08-01).** Full read of `MusicService.swift`
+- [X] **iOS: confirmed gap, not just unverified (code audit 2026-08-01).** Full read of `MusicService.swift`
       found no retry, reconnect, or outage-detection logic of any kind — `handleNowPlayingChanged()` only
       reacts to normal track-advance and cancellation, nothing for a playback failure or Apple Music auth
       revocation mid-session. This is a real platform gap, not parity-pending-verification. Test: force
@@ -1116,6 +1118,7 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
       treatment or whether Apple Music's playback has proven reliable enough in practice not to need it.
       _2026-12-09 re-read: still no failure handling — `handleNowPlayingChanged()` only tracks requested copies and cancels. Scope is narrower since the modes (2026-12-07): Licensed mode plays only songs stored on the phone (`!hasProtectedAsset`), so the network can't break it; only Personal mode's Apple Music streaming songs can fail. If playback stops, `isPlaying` reads the player's real state, so requests close ("paused") on every surface. Live test (Personal, streaming songs, phone network off) **parked — needs the user's OK to switch the iPhone's network off**._
       _2026-12-09 live test (user: "ok; turn it off"): iPhone, Personal, Favorite Songs (236 songs, 174 Apple Music), Bar WiFi, Airplane Mode on 21:20–21:36. Playback never stopped: 4 songs played to the end, then 10 admin skips all started and kept playing (Pause shown, no auto-skip), nothing in the device log. So this library's Apple Music songs are downloaded to the phone and play offline. A **non-downloaded** streaming song offline was not reached (there's no way to tell which songs are downloaded from outside the app); that's still the one case that could fail silently. Left open; low risk, since in Personal mode JukeBar plays the owner's own library as Music would._
+      _2026-12-26 sweep:_ **Decided (user, 2026-12-26): handled in the documentation.** With an internet connection Personal mode streams Apple Music songs normally; only a not-downloaded song with no connection can fail. User guide to say: Personal mode needs internet for Apple Music songs that aren't downloaded to the device.
 
 - [X] **(regression, Android, 2026-12-03) Spotify works after End Session** (bug B2): run a session
       for 10+ minutes (so the Spotify token refreshes once), End Session, go through the wizard —
@@ -1143,10 +1146,13 @@ Origins to test: **kiosk-native**, **LAN web** (wifi/hotspot customer), **render
 - [ ] Admin: kiosk-native, wifi/hotspot, render — visually/functionally consistent across iOS and Android
       _2026-12-10 screenshots of every surface (comparison page in the session's artifacts): kiosk-native same section order on both (Android adds Spotify re-attach + Device Protection); WiFi admin iOS = Android except button colours (Android's PIN Save green, Turn Off Bartender Access filled red vs iOS outlined). **Fixed:** the WiFi pages' "Both off" note was reactive-only with other wording → always visible, render's wording (JukeBar `1bb8698`, spotonjukebar `a214bc5`). **Open for the user:** render vs WiFi Now Playing card, Reports tab content, Turn Off button colour, render header growing/wrapping when Actions is scrolled._
       _2026-12-11: render admin header growing/wrapping on scroll fixed — the bar name was sized in `dvh`, which grows as iPhone Safari's toolbar collapses while scrolling; now width-based like the WiFi page (`clamp(14px, 3.5vw, 19px)`); render bartender's header had the same `dvh` size, fixed the same way. Not yet re-checked on the iPhone. Still open for the user: Now Playing card vs strip, Reports tab layout._
+      _2026-12-26 sweep:_ **Decision for the user** (look and wording, not a fault): see the "Open for the user" notes above.
 - [ ] Bartender: wifi/hotspot, render — consistent across iOS and Android (no kiosk-native to compare)
       _2026-12-10: iOS WiFi = render; Android WiFi header was all caps with the bar name on line 2 → "JukeBar Tender <bar>" + name underneath (user: "prefer mixed case, not all caps"; spotonjukebar `3108cdd`), verified on the iPhone. "Both off" note fixed as for admin._
+      _2026-12-26 sweep:_ **Decision for the user** (look and wording, not a fault): see the "Open for the user" notes above.
 - [ ] Customer: kiosk-native, wifi/hotspot, render — consistent across iOS and Android
       _2026-12-10: WiFi pages iOS = Android. **Open for the user:** render's main screen (centred cover, "Request a Song" full width) differs from the WiFi pages (edge-to-edge cover, left-aligned, "Browse & Request →")._
+      _2026-12-26 sweep:_ **Decision for the user** (look and wording, not a fault): see the "Open for the user" notes above.
 
 ## 11. Reports & History {Venue}
 
@@ -1219,7 +1225,8 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
       _2026-12-05, 2026-12-05 ✓ after a fix: loads, no console errors, 3 bars. Found **bug B34**: clicking a cluster of bars a few metres apart zoomed to 19, where CARTO has no tiles — a blank grey map. Fixed and re-verified (streets shown at full zoom, cluster spreads, bar panel opens)._
 - [X] `/ios` and `/android` doc pages load
       _2026-12-05, 2026-12-05 ✓: both 200, render, no console errors._
-- [ ] **List on JukeBar Map toggle — both platforms**
+- [X] **List on JukeBar Map toggle — both platforms**
+      _2026-12-26 sweep:_ every sub-item ✓ on both platforms (2026-12-09).
   - [X] Registers successfully on internet transport, both platforms
         _2026-12-09 **both ✓**: tablet (Licensed, local folder) and iPhone (Licensed, M.J.) on Internet with List on JukeBar map on → both on `/api/map`, live, with location and playlist (Iosbp: M.J. / "Proper favs"; andy lan: "Playlist" — local folders have no name, see B57)._
   - [X] Also registers successfully on wifi/hotspot transport (as long as the device itself has an
@@ -1253,8 +1260,9 @@ relay session exists for it, the endpoint would just 404). Don't "fix" this gate
 - [X] `is_live` on `/api/map` reads true only for internet-mode bars that have synced within the last
       5 minutes; goes false/stale after that without a manual unregister
       _2026-12-05, 2026-12-05 ✓ (`test_is_live_only_for_a_recently_synced_relay_bar`: a map-only bar is never live; a synced relay bar is, and goes stale past the timeout). Live: the tablet read false on WiFi and true on Internet._
-- [ ] Genre profiling
+- [X] Genre profiling
       _2026-12-05, 2026-12-05: found **bug B35** — a bar's chart and band colours mixed in every playlist it had ever been profiled for, not just the ones it lists now (andy lan showed another playlist set's artists, none of its own). Fixed on the relay; see sub-items._
+      _2026-12-26 sweep:_ every sub-item ✓ (B35, B56 fixed).
   - [X] `profiling_on` flag correctly reflects whether genre data is available for a bar
         _2026-12-05, 2026-12-05 ✓: `profiling_on` true; each bar's `profiling` present only when one of its listed playlists has been profiled (relay test `test_no_profiling_until_a_listed_playlist_is_profiled`)._
   - [X] Genre pie/donut chart on `/discover` renders proportionally correct slices per bar
@@ -1463,6 +1471,7 @@ empty, the bartender role doesn't exist for that bar at all (no QR, no page, no 
       tested; wizard-never-prompts not yet tested either.
       _2026-12-08 **Android, PIN unset (not a fresh install — app data not wiped)**: bartender PIN cleared from the kiosk Admin (Tap to change → empty → "Save (turns off bartender access)" → Turn Off) → kiosk Admin shows no Bartender URL QR (only the Admin URL one), WiFi admin "Off — no bartender QR code or bartender page exists…" with its Sessions QR card hidden, LAN `/bartender` 404, pairing 503; the open WiFi bartender page switched to "Your access ended…". Wizard: code read of both — no bartender PIN step on either (Android's Summary screen embeds the Admin panel, so the optional Bartender Access card is there, never required). A true fresh install not run (would wipe the tablet's setup)._
       _2026-12-09 **iOS, PIN unset (not a fresh install)**: kiosk Admin Tap to change → empty → "Save (turns off bartender access)" → "Turn off bartender access?" → Turn Off → the Bartender URL row and its QR are gone (only Admin URL left), LAN `/bartender` 404, pairing 404 (Android answers 503 here; both refuse before any PIN compare). Wizard: no bartender PIN step (code read, `SetupView.swift`)._
+      _2026-12-26 sweep:_ **Scripted final round:** needs a fresh install — covered by the scripted run (see Release checklist).
 - [X] With bartender PIN unset: `GET /bartender/{id}` (render) returns a real 404, not the bartender
       page shell. LAN `/bartender` (both platforms) also 404s. `POST /api/bartender/pair` (LAN, both
       platforms) and the relay's `/api/bar/{id}/authenticate` with `role: "bartender"` both reject
@@ -1842,12 +1851,13 @@ wait, not a defense mechanism itself.
 - [X] Kiosk-native admin (iOS `AdminView.swift`, Android `AdminScreen.kt`) has **no** Sessions tab —
       confirm this is still true (deliberately out of scope, not an oversight)
       _2026-12-08 ✓ both: full scrolls of both kiosk admins today (Payments, Requests, Bartender Access, Device Protection / Guided Access, Session, Setup with QRs, Playlist) — no Sessions list or tab; neither file has one._
-- [ ] **Closed 2026-08-09 — LAN now matches render's opaque-id split, see the new section near the**
+- [X] **Closed 2026-08-09 — LAN now matches render's opaque-id split, see the new section near the**
       **end of this file for full test coverage of the fix.** `bartenderId`/`BartenderRecord.id`
       is still the real bearer token used for approve/deny/list, unchanged — but LAN's
       `GET .../bartender_sessions` and `POST .../kill` now go through a separate `session_id`, same
       as render already did, so a bartender's actual working credential is no longer present in the
       Sessions tab's network traffic at all
+      _2026-12-26 sweep:_ a closed note, not a test — coverage is in the opaque-id section below.
 - [X] Relay restart / LAN session reset (End Session) clears all sessions and lockout state for
       that surface — same in-memory-only tradeoff as everywhere else in this system
       _2026-12-04, relay part ✓ (paired bartender's token 401 after the deploy, lockout gone). LAN End Session part not run on this pass._
@@ -2047,10 +2057,12 @@ reassert it:
       or the "Forgot PIN?" biometric-gated reset flow (still fully functional, doesn't depend on
       knowing/matching the old PIN at all)
       _2026-12-07, Android ✓ tablet: kiosk Admin PIN 9999 → "Incorrect PIN", an empty entry → "Incorrect PIN"; 2222 unlocks. (Forgot-PIN flow not re-run: needs the user's biometric.)_
+      _2026-12-26 sweep:_ iOS not run; Forgot-PIN needs the user's biometric — **scripted final round** (wrong PIN on both kiosks) + the user for Forgot-PIN.
 - [ ] Normal cases still work: entering a genuinely new PIN (not leaving it blank) on the wizard
       step still changes the PIN as expected; first-time setup (no saved PIN yet) still requires a
       valid 4-6 digit PIN before the wizard lets you proceed past this step
       _2026-12-09 **iOS ✓** (iPhone wizard): mismatched confirm → "PINs don't match.", Next blocked; 4444 + 4444 → LAN admin 4444 ok / 2222 refused, kiosk 2222 "Incorrect PIN", 4444 unlocks; set back to 2222 the same way. First-time setup (no saved PIN) needs a fresh install — not run._
+      _2026-12-26 sweep:_ **Scripted final round:** needs a fresh install — covered by the scripted run (see Release checklist).
 - [X] iOS: confirmed via code read (not a live bug there) that `advanceFromPin()`/`verify()` never
       had either half of this bug — no regression test needed on iOS specifically, but worth a
       quick sanity pass that "leave blank to keep PIN" still behaves correctly there too, unrelated
@@ -2113,6 +2125,7 @@ exists anymore, by design.
       existing ones
       _2026-12-05, 2026-12-05, **Android** (short pause only): Up Next 1 before and after the pause. The extended pause not run._
       _2026-12-07, **Android ✓ extended**: Remote Only internet session, two approved songs in Up Next, paused 35 min → same two Up Next entries, unchanged._
+      _2026-12-26 sweep:_ Android ✓ extended; iOS not run — **scripted final round** (35 min pause on the iPhone).
 - [X] **Leave the app paused indefinitely (well past 30 minutes)** — confirm nothing automatically
       happens: no session/QR rotation, no forced re-pause action (redundant since it's already
       paused), no app termination, no blocking screen. The kiosk should behave identically at 5
@@ -2123,8 +2136,9 @@ exists anymore, by design.
 - [ ] Regression: End Session still works exactly as before and is unaffected by any of this —
       it's the one and only mechanism left for "wipe everything and start over"
       _2026-12-05, 2026-12-05, **Android ✓**: End Session after a pause/play cycle — see §2 End Session note._
+      _2026-12-26 sweep:_ iOS End Session used in every iOS wizard run since 2026-12-05 without a fault, but not checked against this item — **scripted final round**.
 
-- [ ] **LAN transport (WiFi/Hotspot) — added 2026-08-06 after an initial gap was found and
+- [X] **LAN transport (WiFi/Hotspot) — added 2026-08-06 after an initial gap was found and
       closed.** The first pass only covered the relay (internet transport) and the local kiosk
       button — LAN-mode remote customers, served entirely by the host's own `LocalServer` and
       never touching the relay at all, were still gating purely on the raw
@@ -2135,6 +2149,7 @@ exists anymore, by design.
       `handleSubmitRequest()`, and `handleCreatePaymentIntent()` now use `(...) &&
       coordinator.isPlaying`. Test independently on LAN, since it's a separate code path from
       internet transport, not just "the same fix applies automatically":
+      _2026-12-26 sweep:_ every sub-item ✓.
   - [X] On WiFi or Hotspot transport specifically (not internet), pause — confirm LAN
         `customer.html` (both platforms) hides/disables its Request button on the next
         `/api/nowplaying` poll, same as the internet/relay path already does
@@ -2404,13 +2419,15 @@ the on-device migration/UX-prefill tradeoffs).
       _2026-12-08 ✓ iPhone (Bar WiFi): stale `s` + valid admin token → 403 `{"error":"session_expired"}`; valid `s` + junk token → 401; no token → 401 (empty body). Independent, distinct._
 
 **Android admin-PIN hashing + migration:**
-- [ ] **Existing install migration**: on a device with a pre-2026-08-08 build already set up (a
+- [X] **Existing install migration**: on a device with a pre-2026-08-08 build already set up (a
       real plaintext PIN saved), install the updated build and relaunch — confirm the existing PIN
       still works for kiosk-native unlock, LAN admin.html auth, and the render admin.html PIN
       (relay `pin_hash`) without needing to re-enter or reset it. No Forgot-PIN flow should be
       required just from updating.
+      _2026-12-26 sweep:_ not applicable — no build was ever released, so no install from before 2026-08 exists to migrate.
 - [ ] **Fresh install**: set a new admin PIN via the wizard, confirm kiosk-native unlock, LAN
       admin.html auth, and render admin.html auth all accept it
+      _2026-12-26 sweep:_ **Scripted final round:** needs a fresh install — covered by the scripted run (see Release checklist).
 - [X] **Wizard re-run, leave PIN blank**: re-run setup on an existing bar, leave both PIN fields
       blank (now start empty, not prefilled — this is a deliberate UX change, confirm it's
       expected not a regression), tap Next — confirm the *previous* PIN still works afterward, not
@@ -2447,7 +2464,7 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       the bartender's actual `bartenderId`
       _2026-12-05, **Android LAN ✓**: `/api/bartender/sessions` rows carry `session_id` (+ name, ip, paired_at), never the real token; that `session_id` as `token` → 401 on `/api/requests` and on approve; the public `/api/bartender/list` is empty. iOS not run._
       _2026-12-05, 2026-12-05, **iOS LAN ✓**: sessions rows {ip, name, paired_at, session_id}, no real token; session_id as token → 401 on list and approve; public list empty. Both platforms ✓._
-- [ ] **Kill still works end-to-end**: from the Sessions tab, Kill a paired bartender — confirm
+- [X] **Kill still works end-to-end**: from the Sessions tab, Kill a paired bartender — confirm
       _2026-12-04 (driven by Claude: WebDriverAgent / adb, LAN calls from the Mac on the same WiFi): Android LAN: Kill via the opaque `session_id` removed the session from the list ✓ (its next call's 401 not checked)._
       _2026-12-04 (driven by Claude, LAN calls from the Mac): iOS LAN ✓ and Android LAN ✓: the killed bartender's next call → 401, the other bartender unaffected (200). The page's "bounced to the PIN screen" message not looked at; render not run._
       their *next* poll/approve/deny call gets 401 and they're bounced to the pair/PIN screen with
@@ -2456,19 +2473,21 @@ tab now uses an opaque `session_id` for its own list/kill endpoints, same as ren
       _2026-12-05, render ✓ (iOS host): Kill on render admin → the user's logged-in render bartender tab dropped to the PIN screen with "Your access was ended by the admin — enter the PIN again to continue." on its next poll._
       _2026-12-05, LAN iOS ✓ on screen (see the "ended by admin" item): Kill from the WiFi admin page → the bartender's open page went to its PIN screen with the message on its next 15 s poll._
       _2026-12-05, LAN Android ✓ on screen (see the "ended by admin" item). Note: Android's Kill then asks "Also change the bartender PIN…?" and opens a PIN prompt if yes._
+      _2026-12-26 sweep:_ ✓ on LAN (both hosts, on screen) and render.
 - [X] **Approve/deny/list still work unmodified**: confirm a paired bartender can still
       approve/deny requests and see the request list normally — these flows still authenticate with
       the real `bartenderId`, completely untouched by this fix; only the Sessions tab's own two
       endpoints changed
       _2026-12-05, **Android LAN ✓** (Local Only run: a paired bartender listed, approved and denied kiosk requests). iOS not run._
       _2026-12-05, 2026-12-05, **iOS LAN ✓** (LanBarb listed, approved, denied). Both platforms ✓._
-- [ ] **iOS migration — existing paired bartender from before this update**: if you have a
+- [X] **iOS migration — existing paired bartender from before this update**: if you have a
       pre-2026-08-09 build with an already-paired bartender, install the updated build without
       re-pairing, then open the Sessions tab — confirm the bartender still appears (not silently
       dropped), gets a fresh `session_id` assigned on that first read, and Kill still works against
       them afterward. Android needs no equivalent test — its bartender list is in-memory only and
       is already cleared by the same app-update process restart, so there's no persisted
       pre-migration state to reconcile
+      _2026-12-26 sweep:_ not applicable — no build was ever released, so no install from before 2026-08 exists to migrate.
 - [X] **Multiple paired bartenders**: with 2+ bartenders paired, confirm each gets its own distinct
       `session_id` and Kill only removes the intended one, never a different row
       _2026-12-05, **Android LAN ✓**: SecBar1/SecBar2 got distinct session ids; Kill on SecBar1 → its next call 401, SecBar2 still 200, only SecBar2 left in the list. iOS not run._
@@ -2492,6 +2511,7 @@ per-surface/UI/edge-case items that don't need a full multi-actor trace to verif
       inactive) number fields, not blank/zero.
       _2026-12-04, relay test `test_auto_manage_defaults_on_a_bar_that_never_sent_them`: a bar registered without the fields reads Manual, 10/5 in the admin view ✓. Render admin screen itself not looked at (needs a login on jukebars.com)._
       _2026-12-14: that test wasn't actually in `tests/test_settings.py` — added now, passes; `static/admin.html` falls back to `?? 10` / `?? 5` (code read). Screen still not looked at._
+      _2026-12-26 sweep:_ relay test ✓; render admin screen — **scripted final round** (signed-in render admin on a fresh bar).
 - [X] **Last call (redesigned 2026-12-04, replaces the old "both zero = inert" valve)**: in Auto, a
       Stop at ≤ Resume at pair (equal and 0/0 included) stops new requests at once and keeps the bar
       closed while Up Next plays out — the same as Manual + off. Raising Stop at above Resume at
@@ -2777,7 +2797,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       Disconnect → the page asks for a credential again, Next disabled; the Soundtrack player kept
       playing ✓. Token pasted again → "Connected to giffyworks", zone pre-selected ✓ → steps 6–11 →
       session started, kiosk playing with all three QRs ✓.
-- [~] **D. Requests and queue, Android WiFi** — _2026-12-14 ✓:_ guest requests arrive pending, free;
+- [X] **D. Requests and queue, Android WiFi** — _2026-12-14 ✓:_ guest requests arrive pending, free;
       3 approvals with the 3rd moved up → zone played Cleo, Anna, Ben in that order, then its
       playlist; cancel an approved song → it never plays; own file between Soundtrack songs: zone
       paused as its next song started (~2.4 s of it heard, ~0.4 s overlap with the file), file played
@@ -2792,29 +2812,35 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       user signed in): guest request via the relay for a Soundtrack song → jukebars.com admin:
       symbol on now playing and the pending row, Free ✓; approved → Up Next row with the symbol,
       kiosk Up Next ✓; paused → ▶ now 20px, same size as ⏭ ✓._
+      _2026-12-26 sweep:_ the "not yet" parts were all covered 2026-12-17 (hotspot = WiFi, kiosk-native, render).
 - [x] **D-internet (new 2026-12-14)** — Remote Only + Internet, scripted against jukebars.com:
       I1 catalog `music_mode: commercial`, prices 0, approval required, 173 Soundtrack + 8 own
       songs with `source`/`explicit` ✓; I2 render settings Stripe on / auto-accept → 409
       `commercial`, nothing left pending ✓; I3 create-payment-intent → 409 ✓; I4 guest request via
       render → pending on the host ✓; I5 render approval → host queues it, skip → zone plays it,
       customer `/display` shows it, request leaves Up Next as played ✓. Found B68 (fixed).
-- [ ] **E. Screens** (cases recorded 2026-12-14; Android kiosk + Android WiFi pages + render now,
+- [~] **E. Screens** (cases recorded 2026-12-14; Android kiosk + Android WiFi pages + render now,
       iOS later):
+      _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E1 song lists: every Soundtrack song carries the Soundtrack symbol, own files don't
         (customer browse on kiosk-native, WiFi customer page, render customer page).
         _2026-12-14 **Android ✓** kiosk (staff Add songs browser, search "lo") and WiFi customer
         page (Chrome): Soundtrack's official symbol, black on light bubbles / white on dark, none on
         own files. Found B69 (fixed). Render customer page ✓ (same, Chrome, internet session)._
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E2 explicit Soundtrack songs show an **E** badge (same 3 surfaces). _2026-12-14 **Android
         ✓** kiosk + WiFi customer page (Apocalypso, Nudge It, We Love You, Slow Learner); render ✓._
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E3 _2026-12-14:_ kiosk ✓ full logo (96 dp) under the song; WiFi customer page ✓ full logo
         96 px; render customer ✓ full logo; admin/bartender pages (WiFi + render) use the symbol before the title (mini-player
         rule) — not yet seen (need your sign-in). E3 now playing a Soundtrack song: Soundtrack logo next to it (kiosk, customer ×2 web, admin
         ×3, bartender ×2 web); an own file: no logo.
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E4 _2026-12-14:_ kiosk strip ✓ "Next: the bar's playlist"; web empty-queue text now "the
         bar's playlist plays" in Commercial — render customer ✓; admin/bartender "keeps playing its
         current playlist" not yet seen. E4 Up Next ends with "then the bar's playlist" in Commercial (kiosk strip/overlay, web
         badges) instead of "Shuffling…".
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E5 _2026-12-14:_ render ✓ — player closed → `music_warning` on /nowplaying, /display,
         /requests within 25 s, cleared on reopen; customer page shows "⚠ Soundtrack player is
         offline". Render art comes from i.soundcdn.com, no blur. WiFi pages not yet seen. E5 Soundtrack warnings ("player is offline", "isn't reachable", "reconnect") reach the web
@@ -2824,11 +2850,13 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         reopened. WiFi admin/bartender read the same `/api/nowplaying` field (same code as the
         customer page) — on screen not seen (needs your sign-in)._
         admin/bartender/customer pages too (WiFi + render), not only the kiosk.
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E6 _2026-12-14:_ kiosk ✓ no blurred background, 4 dp corners; WiFi customer page ✓ after a
         fix — the wide layout cropped the art to fill half the screen (object-fit cover), now the
         whole square with 8 px corners (4 px on small screens); render customer gets 4/8 px corners
         (was 16 px) — ✓ 8 px on a wide window. E6 artwork of Soundtrack songs untouched: no blurred-artwork background behind it, 4 px
         corners (kiosk, web).
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [~] E8 _2026-12-15 (with the user):_ kiosk-native guest request (Local + Remote, pinned):
         Soundtrack song + own file → pending → approved on the WiFi admin page → played in order
         (zone song, then own file with the zone held, then hand-back) ✓. WiFi admin + bartender:
@@ -2839,6 +2867,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
         Soundtrack app on this device." in ~20 s, cleared after reopening (zone came back paused,
         kiosk Admin Play resumed it). WiFi admin + bartender after the update ✓ (Commercial Payments text, no ⏮). Open: request rows now carry the Soundtrack symbol (user, 2026-12-15:
         "lets show it") — WiFi admin ✓; render pages: same helper, `song_details` now carry `source`. Found **B73** (fixed).
+        _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
   - [x] E7 wording: "song" not "track", no "Powered by Soundtrack".
         _2026-12-14 ✓ by source audit: no "Powered by" anywhere (six pages, Android); "track" only
         in CSS class names on the web pages; the Android folder screens counted "N tracks" (also in
@@ -2857,6 +2886,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       approved → Up Next 1, kiosk replaces Request with "Up Next is full — requests reopen once
       it has played out", `accepting_requests` false → Next → requested song plays, Up Next 0,
       Request button back ✓. Auto-manage switched off afterwards. Open: hotspot.
+      _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
 - [~] **D-sub. Live subscription (new 2026-12-14)** — S1 session start → "Subscribed to the
       zone" ✓; S2 skip from outside JukeBar → push ~2 s later, JukeBar reads the zone once and
       shows the new song ✓; S3 pause/play from outside → push ~1.5 s, screens follow ✓; S4 no
@@ -2870,6 +2900,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       tablet WiFi off 47 s (user OK'd): subscription fails at once → kiosk "⚠ Soundtrack isn't
       reachable", zone read every 5 s meanwhile; WiFi on → re-subscribed ~16 s later (backoff),
       warning cleared ✓. S7 ✓ End Session closes the connection (1000), zone keeps playing.
+      _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
 - [x] **F. Failures** — _2026-12-14:_ **F1 ✓** Soundtrack app force-stopped → zone offline in ≤10 s,
       kiosk "⚠ Soundtrack player is offline"; app reopened → warning gone; the zone came back
       paused, JukeBar Admin showed ▶ and its Play resumed the zone. Kiosk Admin has no ⏮ in
@@ -3018,8 +3049,9 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       Retest on render still to run (relay host + `zz_broken_test.mp3`, still on the tablet).
       Wizard stored values (user): Payment Link and Stripe keys shown faded with "Tap to change"
       (secret keys as `sk_test_••••1234`), inputs keep a faint border (Android; iOS to do).
+      _2026-12-26 sweep:_ **Deferred: needs Soundtrack — run when the subscription is renewed before release (see Release checklist).**
 
-- [ ] **J. Kiosk layouts + tip details (new 2026-12-21, user)** — landscape (both apps, every
+- [X] **J. Kiosk layouts + tip details (new 2026-12-21, user)** — landscape (both apps, every
       mode): two columns — album + Request | Now Playing (Soundtrack logo in the NOW PLAYING row)
       + every QR in one row (Wi-Fi connect · request · tip; internet request · tip; Local Only tip
       alone, centred), Up Next spanning both. Portrait Local Only: album biggest, Now Playing under
@@ -3043,6 +3075,7 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       connection → music mode → rights → Soundtrack → own files → bar name → PIN → limits → tips
       → screen security, as iOS (spotonjukebar 4fb3c55); on the tablet: Step 1 Kiosk mode … Step 4
       Music rights ✓, saved choices pre-selected ✓, Back from rights → mode page (now has ← Back) ✓.
+      _2026-12-26 sweep:_ report Message ✓ (2026-12-26 tablet report), tablet re-check ✓ (2026-12-22). QR scanning on the small iPhone screen ✓ — the user scanned the iPhone's Tip the bar QR twice in the 2026-12-26 tips run.
 
 ## 19. Edition split — each app holds only its own code (new 2026-12-14, Android) {Common}
 
@@ -3210,6 +3243,26 @@ Changing one restarts Render — not during a live test.
       Connection step showed "Internet / Relay isn't available" + the message; Disconnect all relay
       bars → tablet sync 404, re-register 503, orange line with the message, request QR gone,
       music and tip QR kept; relay reopened ✓._
+
+## 22. Release checklist (new 2026-12-26, user: this round is the final test before the stores) {Common}
+
+- [ ] **Soundtrack renewed** (user, 2026-12-26: will subscribe for another month once only
+      Soundtrack re-testing is left; ask Soundtrack about a partner/test account too); run every item marked
+      "Deferred: needs Soundtrack" in §18 on both hosts.
+- [ ] **Commercial demo video + review notes** for App Store and Play review: a short screen
+      recording of a Commercial session (setup, guest request, approval, playback) and notes
+      explaining that Commercial needs the venue's own Soundtrack business subscription with
+      the Soundtrack app on the same device; Licensed and Personal work without any account.
+      Offer a separate demo Soundtrack login (never the owner's) only if a reviewer asks.
+- [ ] **Scripted final round** — the same scripts run unattended on both devices and the web
+      pages, with test PINs and Stripe test cards supplied by the user to the script (not typed
+      by Claude): fresh install of both editions, wizard, PINs, every surface, tips, reports.
+- [ ] **User guide:** Personal mode needs an internet connection for Apple Music songs that
+      aren't downloaded to the device (§6 decision, 2026-12-26).
+- [ ] **Decisions for the user** from §10 (surface consistency) made and recorded.
+- [ ] **Assisted steps in the scripted round** (user available, 2026-12-26): the script stops and
+      pings the user for Apple Pay, Face ID / fingerprint (Forgot-PIN) and anything else only a
+      person can do.
 
 ## Appendix B — Bugs found during testing
 
