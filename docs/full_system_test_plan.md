@@ -2939,8 +2939,11 @@ one zone), Soundtrack app on the tablet as the zone's player; iPhone later.
       WiFi bartender page (user paired in Chrome): Tips card "Card tips this session: 2, total HUF
       400" with both tips ✓; "Up Next: 0 songs waiting to play" → guest request approved on the
       bartender page → "Up Next: 1 song waiting to play" ✓. B99 ✓ (empty-fields tip listed as
-      "a guest", no message line). Still open: the bigger pop-up on the iPhone; render bartender
-      "Up Next" line.
+      "a guest", no message line). _iPhone (Venue, Licensed, Bar WiFi, Stripe test link + key):_
+      first build — the card filled almost the whole screen with the text in a third of it (user)
+      → card now only as tall as its text, at least a third of the screen → re-checked: "Laz tipped
+      the bar / HUF 200 / Last time" about a third of the screen, large type ✓. Still open: render
+      bartender "Up Next" line.
       _2026-12-22, iPhone (Commercial, Local Only, Internet):_ two tips paid seconds apart → no
       pop-up (**B91**, watcher never started after setup) → fixed → two tips again → two pop-ups
       side by side with Name + Message + hearts ✓, Admin "Card tips this session: 2, total HUF
