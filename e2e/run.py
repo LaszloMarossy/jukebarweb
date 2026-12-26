@@ -23,7 +23,7 @@ PROFILES = {
                                  stripe=True, bartender=True),
     "licensed-wifi-both":   dict(kiosk="Local + Remote", network="Bar WiFi", mode="Licensed music"),
     "licensed-local":       dict(kiosk="Local Only", network="Bar WiFi", mode="Licensed music"),
-    "licensed-internet":    dict(kiosk="Remote Only", network="Internet", mode="Licensed music"),
+    "licensed-internet":    dict(kiosk="Remote Only", network="Internet", mode="Licensed music", bartender=True),
     # Personal
     "personal-wifi":        dict(kiosk="Remote Only", network="Local WiFi", mode="Personal",
                                  approval="Approve each request"),
@@ -155,6 +155,22 @@ def cmd_endsession(a) -> int:
     return 0 if ok else 1
 
 
+def cmd_render(a) -> int:
+    from .flows import render
+    d, dev, ed = make_driver(a.device, a.edition)
+    if isinstance(d, IOS):
+        d.launch()
+    rep = Report(os.path.dirname(os.path.abspath(__file__)), f"render-{a.device}-{a.edition}")
+    sec = env.secrets()
+    pin = sec.get("ADMIN_PIN") or latest_test_pin(a.device, a.edition)
+    if not pin:
+        sys.exit("no admin PIN: set ADMIN_PIN in e2e/.env.local or run the wizard first")
+    ok = render.run(d, rep, f"http://{dev['lan_ip']}:{ed['port']}", pin,
+                    sec.get("BARTENDER_PIN") or env.test_pin(), a.bar_name)
+    print(f"\nreport: {rep.dir}/report.html")
+    return 0 if ok else 1
+
+
 def cmd_tips(a) -> int:
     from .flows import tips
     d, dev, ed = make_driver(a.device, a.edition)
@@ -194,13 +210,16 @@ def main(argv=None) -> int:
     es.set_defaults(f=cmd_endsession)
     es.add_argument("--bar-name", default="E2E Bar")
     es.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
+    rn = sub.add_parser("render", help="jukebars.com pages of an Internet session (wizard --profile licensed-internet)")
+    rn.set_defaults(f=cmd_render)
+    rn.add_argument("--bar-name", default="E2E Bar")
     tp = sub.add_parser("tips", help="tip with a Stripe test card; pop-up, Admin list (needs .env.local)")
     tp.set_defaults(f=cmd_tips)
     rd = sub.add_parser("round", help="fresh install, wizard, requests, web pages")
     rd.set_defaults(f=cmd_round)
     rd.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))
     rd.add_argument("--bar-name", default="E2E Bar")
-    for s in (w, t, r, wb, rd, ru, es, tp):
+    for s in (w, t, r, wb, rd, ru, es, tp, rn):
         s.add_argument("--device", required=True, choices=["tablet", "iphone"])
         s.add_argument("--edition", default="venue", choices=["venue", "personal"])
     w.add_argument("--profile", default="licensed-wifi-remote", choices=sorted(PROFILES))

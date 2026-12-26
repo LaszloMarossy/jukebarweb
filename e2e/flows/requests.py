@@ -11,6 +11,12 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+import ssl
+try:
+    import certifi
+    _SSL = ssl.create_default_context(cafile=certifi.where())
+except ImportError:                       # plain python.org builds lack a CA bundle; certifi fixes it
+    _SSL = ssl.create_default_context()
 
 from ..drivers import Driver
 from ..report import Report
@@ -23,9 +29,10 @@ class Api:
     def call(self, method: str, path: str, body: dict | None = None):
         data = json.dumps(body).encode() if body is not None else None
         r = urllib.request.Request(self.base + path, data=data, method=method,
-                                   headers={"Content-Type": "application/json"})
+                                   headers={"Content-Type": "application/json",
+                                            "User-Agent": "jukebar-e2e/1.0"})   # Cloudflare 1010 blocks Python-urllib
         try:
-            with urllib.request.urlopen(r, timeout=20) as resp:
+            with urllib.request.urlopen(r, timeout=20, context=_SSL) as resp:
                 raw = resp.read()
                 return resp.status, (json.loads(raw) if raw[:1] in (b"{", b"[") else raw)
         except urllib.error.URLError as e:

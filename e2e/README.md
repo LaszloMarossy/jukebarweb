@@ -16,7 +16,7 @@ python3 -m e2e.run texts  --device tablet                             # what's o
 - `--fresh` uninstalls first: **wipes that app's setup** (saved keys, PINs, playlist choice).
 - Profiles (`run.py`): kiosk mode × connection × music mode × payments.
 - Secrets: copy `.env.example` to `.env.local` (gitignored) and fill in **test** values. The
-  scripts read it when you start them; Claude never reads it. With no `ADMIN_PIN`, each run makes
+  scripts read it when you start them; Claude never reads it, and runs Claude starts set `E2E_NO_SECRETS=1` so the scripts skip it too. With no `ADMIN_PIN`, each run makes
   a random test PIN and saves it as `out/<run>/test_pin.txt`.
 - Steps only a person can do (Apple Pay, Face ID, a fingerprint) ping you with a Mac notification
   and wait.

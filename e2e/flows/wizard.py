@@ -38,7 +38,14 @@ class Wizard:
 
     def customer_connection(self):
         target = self.p["network"]
-        self.d.tap_scrolling(target, exact=True, swipes=4)
+        if target == "Internet":
+            target = "Internet / Relay" if self.platform == "android" else "Internet"
+        try:
+            self.d.tap_scrolling(target, exact=True, swipes=4)
+        except NotFound:                   # the card list may be scrolled past it (Internet is first)
+            for _ in range(3):
+                self.d.swipe_down()
+            self.d.tap_scrolling(target, exact=True, swipes=4)
         time.sleep(1)
 
 
@@ -90,6 +97,9 @@ class Wizard:
         _next(self.d)
 
     def tips(self):
+        if self.d.has("Tap to change"):      # saved link/key shown masked: keep them
+            self.rep.note("Tips: saved Payment Link and key kept")
+            return
         if self.p.get("tip_link"):
             try:
                 self.d.set_switch("Tip the bar", True)       # Android shows the boxes only when on

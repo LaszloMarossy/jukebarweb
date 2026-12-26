@@ -39,6 +39,8 @@ def run(d: Driver, rep: Report, base: str, pin: str, bartender_pin: str, bar_nam
         field = "Enter PIN" if isinstance(d, IOS) else "#0"
         wrong = "".join(str((int(c) % 9) + 1) for c in pin)[:len(pin)]
         _type_pin(d, wrong, field); time.sleep(1.5)
+        if len(pin) < 6 and not d.has("Incorrect PIN"):    # 4–5 digits: a wrong try counts on Unlock
+            d.tap("Unlock", exact=True); time.sleep(1.5)
         rep.check("kiosk Admin: a wrong PIN shows Incorrect PIN", d.has("Incorrect PIN"),
                   shot=d.shot(rep.path("kiosk-wrong-pin")))
         _type_pin(d, pin, field); time.sleep(2)

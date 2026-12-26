@@ -37,6 +37,7 @@ class Driver:
     def type(self, text: str, field: str, verify: bool = True) -> None: ...
     def shot(self, path: str) -> str: ...
     def swipe_up(self) -> None: ...
+    def swipe_down(self) -> None: ...
     def back(self) -> None: ...
 
     def in_app(self) -> bool:
@@ -255,6 +256,11 @@ class Android(Driver):
         self.adb("shell", "input", "swipe", "600", "1100", "600", "400", "300")
         time.sleep(0.6)
 
+    def swipe_down(self) -> None:
+        self.hide_keyboard()
+        self.adb("shell", "input", "swipe", "600", "500", "600", "1400", "300")
+        time.sleep(0.6)
+
     def back(self) -> None:
         self.adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(0.6)
@@ -425,6 +431,10 @@ class IOS(Driver):
 
     def swipe_up(self) -> None:
         self._req("POST", self._s("/wda/swipe"), {"direction": "up"})
+        time.sleep(0.6)
+
+    def swipe_down(self) -> None:
+        self._req("POST", self._s("/wda/swipe"), {"direction": "down"})
         time.sleep(0.6)
 
     def back(self) -> None:

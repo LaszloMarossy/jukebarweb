@@ -20,7 +20,11 @@ def devices() -> dict:
 
 
 def secrets() -> dict:
+    """The user's own values. E2E_NO_SECRETS=1 (set for runs Claude starts) skips the file:
+    generated test PINs only, no Stripe values."""
     out, p = {}, os.path.join(HERE, ".env.local")
+    if os.environ.get("E2E_NO_SECRETS") == "1":
+        return out
     if os.path.exists(p):
         for line in open(p):
             line = line.strip()
