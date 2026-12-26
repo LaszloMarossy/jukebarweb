@@ -4162,6 +4162,17 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
 
+### B100 · 2026-12-26 · Android Venue · Stripe switched on by default on a fresh install
+- **Found during:** scripted final round (e2e wizard, fresh install on the tablet). Test: "Scripted final round".
+- **What happens:** a new install's Payment methods step had Stripe — Pay Online on (iOS: off), so
+  a new owner landed on the Stripe keys step ("Required — or go back and turn Stripe off").
+- **Fix (spotonjukebar + JukeBar, user: "Stripe should be off by default, with prompts explaining
+  what they need to use it"):** Android `BarDetails.stripeEnabled` and its saved-setting default
+  now false (saved choices unchanged); both wizards show, while Stripe is off, what it needs: own
+  Stripe account, the two keys from Developers → API keys, test keys to try it.
+- **Verified:** 2026-12-26 tablet, fresh install via `e2e.run wizard --fresh`: Stripe off, the
+  explanation under it ✓, wizard → kiosk ✓. iOS: built; text check on the iPhone to do.
+
 ### B99 · 2026-12-26 · Android Venue · a tip without name or message showed "null"
 - **Found during:** §18 G. Tips on the tablet. Test: "G. Tips".
 - **What happens:** a test tip paid with the Payment Link's optional Name and Message left empty

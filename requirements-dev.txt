@@ -1,1 +1,2 @@
 pytest>=8
+playwright   # e2e web checks (e2e/README.md)

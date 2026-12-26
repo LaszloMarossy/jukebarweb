@@ -1,0 +1,26 @@
+{
+  "tablet": {
+    "platform": "android",
+    "serial": "R9TX3085PCK",
+    "lan_ip": "192.168.1.106",
+    "music_folder": ["Music"],
+    "editions": {
+      "venue":    {"package": "com.giffy.jukebar.venue", "port": 8081,
+                   "build": "~/dev/giffy/spotonjukebar/app/build/outputs/apk/venue/debug/app-venue-debug.apk"},
+      "personal": {"package": "com.giffy.spotonjukebar", "port": 8080,
+                   "build": "~/dev/giffy/spotonjukebar/app/build/outputs/apk/personal/debug/app-personal-debug.apk"}
+    }
+  },
+  "iphone": {
+    "platform": "ios",
+    "udid": "00008110-000C3D9E2EB8801E",
+    "lan_ip": "192.168.1.51",
+    "playlist": "Favorite Songs",
+    "editions": {
+      "venue":    {"bundle": "giffy.JukeBar.venue", "port": 8081,
+                   "build": "~/dev/tools/jb-dd-venue/Build/Products/Debug-Venue-iphoneos/JukeBar.app"},
+      "personal": {"bundle": "giffy.JukeBar", "port": 8080,
+                   "build": "~/dev/tools/jb-dd/Build/Products/Debug-iphoneos/JukeBar.app"}
+    }
+  }
+}

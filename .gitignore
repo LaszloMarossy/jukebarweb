@@ -8,3 +8,7 @@ gcs-key.json
 
 # generated test tracker page (see docs/test_tracker/README.md)
 docs/test_tracker/index.html
+
+# e2e: secrets and run output (see e2e/README.md)
+e2e/.env.local
+e2e/out/
