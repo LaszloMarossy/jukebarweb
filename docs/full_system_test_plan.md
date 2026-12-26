@@ -3269,8 +3269,11 @@ Changing one restarts Render — not during a live test.
       approved by the kiosk's echo, bartender PIN set from admin, pairing, Up Next line), tips on
       the iPhone too (Internet session: HUF 200 pop-up with the message, list via jukebars.com).
       Found B100, B101, B102.
-      Left: Android Personal fresh install (user: not yet — keeps the Spotify login), tablet Local
-      Only (screen pinning, with the user), Soundtrack items._
+      Tablet Local Only ✓ (user pinned the app; the 5 guest-only endpoints 404, admin 200) and
+      End Session from an Internet session ✓ (jukebars.com refuses the old admin token and guest
+      link at once, 404). B103 found and fixed.
+      Left: Android Personal fresh install (user: not yet — keeps the Spotify login), Forgot-PIN
+      (user's biometric), Soundtrack items._
       The same scripts run unattended on both devices and the web
       pages, with test PINs and Stripe test cards supplied by the user to the script (not typed
       by Claude): fresh install of both editions, wizard, PINs, every surface, tips, reports.
@@ -4178,6 +4181,17 @@ test** names the item added so it stays covered. Newest last. Full diagnosis for
   it Soundtrack PLAYING again; WiFi back → JukeBar followed the zone. Afterwards, until online,
   the kiosk shows "—" (the zone's song is unknown), requests stay open.
 - **Regression test:** §18 F2.
+
+### B103 · 2026-12-26 · iOS + Android wizard · one slow jukebars.com answer blocked Finish on Internet
+- **Found during:** scripted final round (fresh tablet install, Internet profile). Test: "Scripted final round".
+- **What happens:** Finish on an Internet session re-asks `GET /api/service-status` once, with a
+  6 s timeout. That one call got no answer, so the wizard showed "Internet / Relay isn't
+  available — jukebars.com couldn't be reached" and the kiosk didn't start, though the same call
+  from the tablet answered in 0.18 s right after.
+- **Fix (spotonjukebar `ServiceStatus.kt` + JukeBar `AppState.refreshServiceStatus()`):** up to 3
+  tries, 4 s each, 1.5 s apart, before anything is called unavailable.
+- **Verified:** 2026-12-26 builds (both editions, both platforms); fresh tablet Internet session
+  finishes ✓. The slow-answer case itself can't be forced from the script.
 
 ### B102 · 2026-12-26 · iOS + Android kiosk · a 5- or 6-digit admin PIN could never open the kiosk Admin
 - **Found during:** scripted final round (e2e End Session flow, 6-digit test PIN). Test: "Scripted final round".

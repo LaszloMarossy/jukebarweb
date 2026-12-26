@@ -272,6 +272,11 @@ class Android(Driver):
         self.adb("shell", "input", "swipe", "600", "1100", "600", "800", "300")
         time.sleep(0.6)
 
+    def pinned(self) -> bool:
+        """Screen Pinning / Lock Task on (the confirmation prompt doesn't take focus)."""
+        out = self.adb("shell", "dumpsys activity activities | grep -m1 mLockTaskModeState", check=False)
+        return "NONE" not in out and "mLockTaskModeState" in out
+
     def back(self) -> None:
         self.adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(0.6)

@@ -268,6 +268,12 @@ class Wizard:
         except NotFound:
             pass
         time.sleep(4)
+        if self.p["kiosk"] != "Remote Only" and self.platform == "android":
+            # Local Only / Local + Remote: Android asks the person to pin the app (Screen Pinning)
+            from .. import assist
+            ok = self.d.pinned() or assist.ask_user("Tap 'Pin' on the tablet's screen-pinning prompt",
+                                                    until=self.d.pinned, timeout=300)
+            self.rep.check("Local kiosk: the app is pinned to the screen", ok)
         if not self.d.wait_in_app():
             return self.rep.check("another app came to the front — stopped (nothing recorded)", False)
         shot = self.d.shot(self.rep.path("kiosk"))
