@@ -176,6 +176,9 @@ class Android(Driver):
             time.sleep(0.7)
 
     def type(self, text: str, field: str, verify: bool = True) -> None:
+        # An open keyboard can cover the next field: the tap would land on the keyboard and the
+        # text go into the previous field (a secret key replaced the Payment Link that way).
+        self.hide_keyboard()
         fields = [n for n in self._nodes() if n["cls"].endswith("EditText")]
         n = next((f for f in fields if field in f["hint"] or field in f["label"]), None)
         if n is None and field.startswith("#") and len(fields) > int(field[1:]):
@@ -188,9 +191,13 @@ class Android(Driver):
         for attempt in range(3):
             self.adb("shell", "input", "tap", str(n["xy"][0]), str(n["xy"][1]))
             time.sleep(0.6)
+            now = [f for f in self._nodes() if f["cls"].endswith("EditText")]
+            if idx < len(now) and not now[idx]["focused"]:
+                raise NotFound(f"{self.name}: field {field!r} didn't take focus — not typing")
             self.adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
             self.adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * (len(n["label"]) + 4)))
-            self.adb("shell", "input", "text", text.replace(" ", "%s"))
+            if text:
+                self.adb("shell", "input", "text", text.replace(" ", "%s"))
             time.sleep(0.6)
             if not verify:              # e.g. a PIN box that unlocks and closes as it fills
                 return

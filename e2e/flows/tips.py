@@ -39,14 +39,25 @@ def run(d: Driver, rep: Report, base: str, pin: str, tip_link: str, amount: str 
                 if loc.count():
                     loc.first.fill(value); return True
                 return False
-            fill(r"^(amount|price|pay what)", amount) or fill(r"amount", amount)
+            # the bar's own currency, not the one Stripe guesses from the browser's location
+            for cur in ("HUF",):
+                loc = pg.get_by_text(cur, exact=True)
+                if loc.count():
+                    loc.first.click(); pg.wait_for_timeout(800)
             fill(r"^name$", name); fill(r"message", msg)
             fill(r"^email", "e2e@example.com")
-            fill(r"card number", TEST_CARD[0]); fill(r"expiration|expiry|mm ?/ ?yy", TEST_CARD[1])
-            fill(r"cvc|security code", TEST_CARD[2]); fill(r"cardholder|name on card", name)
-            fill(r"zip|postal", "10001")
+            # card payment has to be picked before its fields appear (Stripe may list BLIK etc. first)
+            card = pg.get_by_text("Card", exact=True)
+            if card.count():
+                card.first.click(); pg.wait_for_timeout(1500)
+            for sel, val in (("#cardNumber", TEST_CARD[0]), ("#cardExpiry", TEST_CARD[1]),
+                             ("#cardCvc", TEST_CARD[2]), ("#billingName", name)):
+                if pg.locator(sel).count():
+                    pg.locator(sel).fill(val)
+            if pg.locator("#billingPostalCode").count():
+                pg.locator("#billingPostalCode").fill("10001")
             rep.note("Stripe test checkout filled", _shot(pg, rep, "stripe-filled"))
-            pg.get_by_role("button", name=re.compile(r"^(pay|tip|donate|support)", re.I)).first.click()
+            pg.locator("button[type=submit], [data-testid=hosted-payment-submit-button]").first.click()
             pg.wait_for_timeout(9000)
             rep.note("after paying", _shot(pg, rep, "stripe-paid"))
         finally:
